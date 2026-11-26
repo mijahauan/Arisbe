@@ -17,9 +17,6 @@ from __future__ import annotations
 
 from typing import Callable, Dict, Tuple
 
-import eg_navigation as nav
-from calculus_enum import edges_on
-from dau_kernel import remove
 from dau_kernel import expand, positive, tops
 from tarski import dominating_nodes
 
@@ -49,17 +46,6 @@ def failure_kind(layer: str, detail: str) -> str:
     if layer == "structure":
         return "+".join(sorted({_structure_tag(c) for c in detail.split("; ")}))
     return _SINGLE_KIND[layer]
-
-
-# -- helpers shared with the adjudication scripts ------------------------------
-
-def orphans(g, X, c0=None) -> set:
-    """Vertices outside X whose every edge lies in X (erasing X isolates them)
-    — only those in context ``c0`` when given (the engine's closure looks
-    there, and nowhere else)."""
-    vs = {v.id for v in g.V}
-    return {v for v in vs - set(X) if edges_on(g, v) and set(edges_on(g, v)) <= set(X)
-            and (c0 is None or g.get_context(v) == c0)}
 
 
 def closed(g, m, c0, for_erasure=False) -> set:
@@ -128,9 +114,10 @@ REFUSAL: Dict[str, Pred] = {
         lambda r, d: _rule(r, "ERA") and r.outcome.applied and "leave an edge behind" in r.why,
     "era-refuses-a-cut-named-with-its-contents":
         lambda r, d: _rule(r, "ERA") and _named_apart(r),
-    "era-closure-drags-a-quoting-name":
-        lambda r, d: _rule(r, "ERA") and not r.outcome.applied and not r.outcome.crashed
-        and "selected without its oval" in r.outcome.message,
+    # Retired 2026-11-26 (Phase 3, item 2), with the structure entry below:
+    # era-closure-drags-a-quoting-name and era-also-erases-the-vertex-it-isolates.
+    # Both described one closure — ERA of an edge adding each vertex the
+    # erasure would isolate. ERA now takes the edge alone (Def 15.2, p.165).
     "it-plus-refuses-a-cut-named-with-its-contents":
         lambda r, d: _rule(r, "IT+") and _named_apart(r),
     "it-minus-refuses-a-cut-named-with-its-contents":
@@ -156,14 +143,6 @@ REFUSAL: Dict[str, Pred] = {
 
 
 # -- structure ----------------------------------------------------------------
-
-def _era_isolates(r, d) -> bool:
-    if not (_rule(r, "ERA") and r.verdict):
-        return False
-    X = expand(r.g, r.move.selection)
-    c0 = r.g.get_context(tops(r.g, X)[0])
-    return nav.same_graph(remove(r.g, X | orphans(r.g, X, c0)), r.outcome.result)
-
 
 def _it_plus_added(r):
     X = expand(r.g, r.move.selection)
@@ -195,7 +174,6 @@ def _it_plus_reuses(r, d) -> bool:
 STRUCTURE: Dict[str, Pred] = {
     "dc-plus-result-not-an-egi":
         lambda r, d: _rule(r, "DC+") and not dominating_nodes(r.outcome.result),
-    "era-also-erases-the-vertex-it-isolates": _era_isolates,
     "it-plus-auto-closes-a-vertex-selection": _it_plus_auto_closes,
     "it-plus-reuses-a-selected-vertex-in-a-deeper-context": _it_plus_reuses,
 }

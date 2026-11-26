@@ -521,15 +521,19 @@ def retract_from_m(
       child whose lifted subtree is ``same_graph`` to the parsed target is
       erased as a unit (cut closure takes the subtree).
     * ``relation`` (+ optional exact ``labels``) — atom-level: every matching
-      cell-level fact is erased, each its own ERA; an argument vertex private
-      to an erased atom goes with it (the for-erasure closure), a shared vertex
-      stays.
+      cell-level fact is erased, each its own ERA. ERA takes the edge only
+      (Def 15.2, p.165), so an argument vertex in the atom's own cell that the
+      erasure leaves isolated is then erased by its own rule — ``VERTEX_ERA``
+      for a line, ``CONSTANT_EXISTENCE`` for a name (Def 24.10, p.271). A
+      shared vertex stays, and so does one standing outside the cell.
 
-    Returns the new graph and the executed derivation (one ``"ERA"`` per rule
-    application). Raises ``ValueError`` when nothing matches (a retraction must
-    have something to retract) and when an erasure would take more than the
-    matched element + its private vertices (a cross-cell ligature — surface it,
+    Returns the new graph and the executed derivation (one entry per rule
+    application: ``"ERA"``, then one per vertex erased). Raises ``ValueError``
+    when nothing matches (a retraction must have something to retract) and
+    when an erasure would take more than the matched element (surface it,
     never silently erase more)."""
+    from derived_rules import erase_if_isolated
+
     scroll = find_world_scroll(egi)
     if scroll is None:
         raise ValueError("no standing world-scroll to retract from — M is not resident")
@@ -580,24 +584,23 @@ def retract_from_m(
                 f"no cell-level fact {relation}{want if want is not None else ''} "
                 "to retract")
         for eid in matches:
+            cell = g.get_context(eid)
             args = list(dict.fromkeys(g.nu.get(eid, ())))
-            private = {
-                v for v in args
-                if not any(v in inc for e2, inc in g.nu.items() if e2 != eid)
-            }
             before_ids = ({v.id for v in g.V} | {e.id for e in g.E}
                           | {c.id for c in g.Cut})
             g = apply_rule("ERA", g, selection=[eid])
             after_ids = ({v.id for v in g.V} | {e.id for e in g.E}
                          | {c.id for c in g.Cut})
-            removed = before_ids - after_ids
-            expected = {eid} | private
-            if removed - expected:
+            if before_ids - after_ids != {eid}:
                 raise ValueError(
                     f"retracting {relation} atom {eid} would erase more than the "
-                    f"atom and its private vertices ({sorted(removed - expected)}) "
-                    "— a cross-cell ligature; retract the wider content explicitly")
+                    f"atom ({sorted(before_ids - after_ids - {eid})}); retract "
+                    "the wider content explicitly")
             derivation.append("ERA")
+            for v in args:      # shared, or standing outside the cell: it stays
+                g, rule = erase_if_isolated(g, v, cell)
+                if rule:
+                    derivation.append(rule)
 
     return g, derivation
 

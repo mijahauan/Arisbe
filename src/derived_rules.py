@@ -200,7 +200,37 @@ def existential_generalization(
     # Erase the freed identity edge =(v, v') in its positive context: this is the
     # weakening (a = a' ↦ a' existential).
     identity_edge_id = f"id_{v}_{new_vertex_id}"
-    return apply_rule("ERA", g, selection=[identity_edge_id])
+    g = apply_rule("ERA", g, selection=[identity_edge_id])
+    # ERA takes the edge only (Def 15.2, p.165). Where the detached hook was the
+    # old line's last, that line now stands isolated and is erased by its own
+    # rule — until 2026-11-26 the erasure above took it along.
+    return erase_if_isolated(g, v, target_context)[0]
+
+
+# What erases a vertex that an edge's erasure has left isolated: Def 15.2
+# (p.166) for a line, Def 24.10 (p.271) for a name.
+VERTEX_ERASURE_RULES = frozenset({"VERTEX_ERA", "CONSTANT_EXISTENCE"})
+
+
+def erase_if_isolated(
+    egi: RelationalGraphWithCuts, vertex_id: ElementID, area: ElementID
+) -> Tuple[RelationalGraphWithCuts, Optional[str]]:
+    """Erase ``vertex_id`` if it stands in ``area`` and no edge reaches it.
+
+    The step that follows an edge's erasure when the caller means the line to
+    go with its last edge. A generic vertex goes by the vertex rule (Def 15.2,
+    p.166: "an isolated vertex may be erased from arbitrary contexts"), a
+    constant by Existence of Constants (Def 24.10, p.271); both are
+    equivalences, and the step is certified through the door.
+
+    A vertex some edge still reaches is left alone, and so is one standing
+    outside ``area`` — in an enclosing context it is another reader's line.
+    Returns the graph and the rule applied, or ``None`` when nothing was."""
+    if egi.get_context(vertex_id) != area or any(vertex_id in inc for inc in egi.nu.values()):
+        return egi, None
+    rule = "VERTEX_ERA" if egi.get_vertex(vertex_id).is_generic else "CONSTANT_EXISTENCE"
+    g, _ = certify(egi, Act("engine", rule, (vertex_id,)))
+    return g, rule
 
 
 def universal_generalization(

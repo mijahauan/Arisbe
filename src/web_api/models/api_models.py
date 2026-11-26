@@ -250,10 +250,11 @@ class ErgasterionClosureRequest(BaseModel):
     """Preview the closed sub-graph a selection expands to (read-only).
 
     A selection is acted on as a *closed* sub-graph: selecting a cut pulls in
-    all its contents, selecting an edge pulls in its incident vertices, etc.
-    This lets the workshop show what a selection really covers before applying
-    a rule.  ``for_erasure`` tightens the closure for ERA/IT- (a selected
-    vertex requires every edge referencing it).
+    all its contents, selecting an edge pulls in the vertices it would leave
+    isolated, etc.  This lets the workshop show what a selection really covers
+    before applying a rule.  ``for_erasure`` is the closure ERA acts on: a
+    selected vertex requires every edge referencing it, and a selected edge
+    takes none of its vertices (Dau Def 15.2, p.165 — the vertex stays).
     """
 
     selected_elements: List[str]

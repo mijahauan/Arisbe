@@ -489,10 +489,12 @@ class ERAInteraction(RuleInteraction):
         # for_erasure=True so a selected vertex pulls in every referencing
         # edge, including those in descendant cuts — otherwise ERA would
         # leave dangling references. See issue #9.
+        # edges_alone=True: a selected edge takes none of its vertices
+        # (Def 15.2, p.165: V^(e) := V); the vertex it isolates stays.
         validator = SubgraphClosureValidator(egi)
         analysis = validator.analyze_closure(
             selection, allow_expansion=True, context_area=area,
-            for_erasure=True)
+            for_erasure=True, edges_alone=True)
 
         if not analysis.is_closed:
             violations = "; ".join(v.description for v in analysis.violations[:3])

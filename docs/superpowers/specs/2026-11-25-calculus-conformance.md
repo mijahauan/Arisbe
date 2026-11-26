@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 item 1 built 2026-11-26 (§3.3c); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a). **No ruling is open**
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1 and 2 built 2026-11-26 (§3.3c, §3.3d); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a). **No ruling is open**
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -318,6 +318,7 @@ fourth is a ledger entry met on a production caller:
    isolates. That is the ledger's own `era-also-erases-the-vertex-it-isolates`. It matters for
    Phase 3 item 2: once ERA removes the edge only, retraction must name the vertex's erasure as
    its own step, or the individual is left standing in the model.
+   **Retired 2026-11-26 (§3.3d):** it does.
 
 Departures 2 and 3 show what one certificate per engine call cannot see: a change made *between*
 calls. Phase 4's stored certificates need a chain of custody — each certificate issued on the
@@ -389,6 +390,76 @@ slowest single check was 1.06 s, a CONSTANT_IDENTITY judgement on a 152-element 
 default calculus run takes about 134 s, past the two-minute budget. The exhaustive pass took
 3 h 01 min, sharing the machine with the full suite for its first hour.
 
+### 3.3d What Phase 3 item 2 built (2026-11-26)
+
+The directive's second family: ERA of an edge removes the edge and nothing else. Figures below
+are from `tests/calculus_extent.json`, `tests/test_calculus_certify.py`, one full-suite run with
+`ARISBE_CERTIFY_LOG` set and one exhaustive pass, both on the same frozen tree.
+
+**The closure no longer adds a vertex to a selected edge.**
+`SubgraphClosureValidator.analyze_closure` takes `edges_alone`: a selected edge requires none of
+its vertices, which is Def 15.2's V^(e) := V (p.165). `ErasureRule`, `ERAInteraction`, the ERA
+branch of `validate_for_rule` and the two web routes pass it. A vertex the erasure leaves without
+edges stays on the sheet. An edge named together with its vertex still goes as one closed
+subgraph, because the selection names it.
+
+**Two ledger entries are retired; twelve remain.** `era-also-erases-the-vertex-it-isolates`
+(structure, DIFFERS; 285 default instances, 5,860 exhaustive) and
+`era-closure-drags-a-quoting-name` (refusal, INCOMPLETE; 6 default, 18 exhaustive). A structure
+DIFFERS failure has no extent key of its own, so the first is proved by its instances: all 285
+default-mode keys were re-run and none fails, and both the default and the exhaustive structure
+layers pass against a ledger that no longer holds the entry, where a surviving failure would be
+reported as new. The second is read from the pinned diff: `B:ERA:refused/legal` 6 → gone in the
+default run and 1,536 → 1,518 in the exhaustive one, with `applied/legal` up by the same 6 and 18.
+No `failed` cell appeared in the soundness layer; `B:ERA:sampled` rose by the newly applied moves.
+In the default run the kernel now accepts 11,089 of 14,552 applied moves, rejects 3,349 and leaves
+114 unjudged. ERA's rejected row went from 578 to 293.
+
+**ERA's rejected row does not reach zero in this family, and one pinned count rose.** The 293 are
+`era-auto-closes-a-vertex-selection`, which is item 4's. That entry's exhaustive count went from
+9,891 to 9,911. The twenty are moves on `forcing_forces` and `swan_third_tense` that name a vertex
+whose edge reaches a quoting name. The old closure added the quoting name, and the quotation guard
+then refused the whole move: a correct refusal for an unrelated reason. With the name no longer
+added, the engine auto-closes these selections and applies them like every other move in the
+entry (`B:ERA:applied/illegal` 972 → 992, `refused/illegal` 11,929 → 11,909). Each was identified
+by running the old closure beside the new one over every tier-B exhaustive ERA move: 20 moves the
+kernel judges illegal and 18 it judges legal changed from refused to applied, and no move changed
+the other way. One of that shape is held as a test in `tests/test_edge_erasure.py` and is to be
+replaced by the refusal when item 4 lands. The exhaustive pass itself reported the rise as its
+one failure (9 passed, 1 failed). The count was re-pinned with the reason in the entry, and the
+exhaustive refusal and structure layers were then re-run alone against the re-pinned ledger: no
+problem in either, and the refusal extent equals its pin (358 s). The whole pass was not re-run;
+the soundness layer does not read that count.
+
+**Three callers leaned on the old closure and now name the vertex's erasure as its own step.**
+`derived_rules.erase_if_isolated` erases a vertex left without edges in the stated area by
+VERTEX_ERA, or by CONSTANT_EXISTENCE when it carries a name, through the door.
+`world_scroll.retract_from_m` calls it for each argument of the atom it erased, so a retraction's
+derivation reads `["ERA"]` when the individual is still held elsewhere and
+`["ERA", "CONSTANT_EXISTENCE"]` or `["ERA", "VERTEX_ERA"]` when the atom was its last.
+`derived_rules.existential_generalization` calls it after erasing the identity edge and returns
+the graph it returned before. The induction proofs' premise erasures, in test code, erase the
+lines they leave by VERTEX_ERA.
+
+**One departure is left of the four.** `retract-leans-on-era-erasing-the-vertex-it-isolates` is
+retired and held as a positive test. Outside the calculus suite the full suite's non-accepted
+certificates fell from 218 to 7, and `retract_from_m` issued 204 of the former and none of the
+latter. The seven are three tests that reproduce a known departure on purpose, one workshop dry
+run, and three unjudged steps of `entertain_episode` and `discharge_episode` on quotation-bearing
+graphs. `ui-scribes-its-identity-edge-by-no-rule` remains.
+
+**The gate's correspondence clause.** `tests/test_edge_erasure.py` erases each positive-context
+edge of four graphs, lays the result out with ELK, attests it and reads it back from the drawing;
+every vertex an erasure leaves draws and re-reads. Two corpus graphs the erasure correspondence
+tests could not reach before are reached now: `swan_third_tense` and `forcing_forces` skipped
+`test_transformation_invariance_era` and its exhaustive twin because ERA was refused on the edge
+attached to a quoting name. Four skips became four passes.
+
+**Cost.** The kernel's checks took 386 s across 59,667 certificates in the full-suite run's main
+process; the slowest single check was 3.10 s, a CONSTANT_IDENTITY judgement on a 156-element
+graph, on a machine shared with the exhaustive pass. The exhaustive pass took 2 h 58 min, sharing
+the machine with the full suite for its first hour.
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -435,6 +506,7 @@ constant — 180 of the 250 default-mode moves involve constants). This also res
 `era-closure-drags-a-quoting-name` (4.3), whose refusal is caused by the same closure. *Drawing
 consequence:* an isolated heavy dot now remains on the sheet after an edge is erased; the
 correspondence check must cover that state (it should already — verify).
+**Built 2026-11-26 (§3.3d); retired.** The correspondence check covers the state.
 
 **`it-plus-reuses-a-selected-vertex-in-a-deeper-context`** (structure, PROVISIONAL, 1,903).
 Dau Def 15.2 iteration (p.166) copies every vertex of the subgraph: V′ := V×{1} ∪ V0×{2}.
@@ -467,7 +539,7 @@ erasure is an equivalence again. Also resolves `vertex-era-positive-only` (4.3).
 
 ### 4.2 Larger move than named — conform by refusing, with a proposal
 
-**`era-auto-closes-a-vertex-selection`** (refusal, SEVERE, PROVISIONAL, 9,891). Dau Def 15.2
+**`era-auto-closes-a-vertex-selection`** (refusal, SEVERE, PROVISIONAL, 9,911 — 9,891 until item 2 uncovered twenty more, §3.3d). Dau Def 15.2
 (pp.164–165) erases an edge, an isolated vertex, or a closed subgraph (Def 12.10, p.134:
 E_v ⊆ E′ for every selected vertex). Named a vertex without all its edges, the engine erases the
 closure. **Resolution: refuse the named selection; offer the closure as a proposal.** The analyser
@@ -498,6 +570,7 @@ interactions. **Open:** at tier A, IT− refuses the top-elements-only move too 
 for IT− the normaliser may not be the whole story; investigate before claiming it fixed.
 
 **`era-closure-drags-a-quoting-name`** (18) — resolved by the edge-only erasure of 4.1.
+**Built 2026-11-26 (§3.3d); retired.**
 
 **`heavy-dot-negative-only`** (3,140) — Dau Def 15.2 (pp.164, 166) inserts an isolated vertex in
 any context. `HEAVY_DOT` (`formal_transformation_rules.py:1809`) refuses positive contexts.

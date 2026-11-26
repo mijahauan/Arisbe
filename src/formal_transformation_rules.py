@@ -886,12 +886,15 @@ class ErasureRule(FormalTransformationRule):
         # for_erasure=True so a selected vertex pulls in every referencing
         # edge (regardless of area) — otherwise erasure would leave
         # descendant-area edges dangling. See issue #9.
+        # edges_alone=True: a selected edge takes none of its vertices
+        # (Def 15.2, p.165: V^(e) := V). A vertex the erasure isolates stays,
+        # and is erased by its own rule — VERTEX_ERA or CONSTANT_EXISTENCE.
         if context.selected_subgraph:
             validator = SubgraphClosureValidator(context.source_egi)
             analysis = validator.analyze_closure(
                 context.selected_subgraph, allow_expansion=True,
                 context_area=context.target_area,
-                for_erasure=True)
+                for_erasure=True, edges_alone=True)
 
             if not analysis.is_closed:
                 # Show detailed violations

@@ -14,7 +14,9 @@ ratified 2026-07-16: M's elements in cells at even depth), as a standing test:
   enlargement carries a ``derivation`` that opens with ``"INS"`` (a closed
   cell) and may go on to the licensed steps joining a shared individual's
   lines (the constant rules and a merge, since 2026-11-26), a retraction
-  one-or-more executed ``"ERA"``s (inside a cell — the fallibilist pole), the
+  one-or-more executed ``"ERA"``s (inside a cell — the fallibilist pole), each
+  followed by the erasure of any vertex it left isolated (the vertex rule or
+  Existence of Constants, since 2026-11-26), the
   challenge composite its executed ERA/INS list, a world-withdrawal the
   executed ``["ERA", "DC+", "INS"]`` triple;
 * every recorded **PEEL verdict is earned, permanently** — recomputing the peel
@@ -40,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 import eg_navigation as nav
 from canonical_signature import compute_canonical_signatures
 from derived_rules import CONSTANT_JOIN_RULES
+from derived_rules import VERTEX_ERASURE_RULES
 from domain_oracle import CorpusOracle
 from eg_navigation import same_graph
 from egif_parser_dau import parse_egif
@@ -223,12 +226,13 @@ def test_m_changes_are_explicit_rule_licensed_steps(tomos, uod_id):
                 f"— got {d!r}")
         if p.get("act") == "m_retraction":
             d = p.get("derivation")
-            assert d and set(d) == {"ERA"}, (
+            assert d and d[0] == "ERA" and set(d) <= {"ERA"} | VERTEX_ERASURE_RULES, (
                 f"{uod_id}/{step.step_id}: retraction without its executed "
                 f"licensed ERA(s) — got {d!r}")
         if p.get("act") == "m_revision":
             d = p.get("derivation")
-            assert d and set(d) <= {"ERA", "INS"} | CONSTANT_JOIN_RULES, (
+            assert d and set(d) <= ({"ERA", "INS"} | CONSTANT_JOIN_RULES
+                                    | VERTEX_ERASURE_RULES), (
                 f"{uod_id}/{step.step_id}: challenge composite without its "
                 f"executed ERA/INS list — got {d!r}")
         if p.get("act") == "world_withdrawal":

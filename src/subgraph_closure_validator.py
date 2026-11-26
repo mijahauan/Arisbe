@@ -111,7 +111,8 @@ class SubgraphClosureValidator:
     def analyze_closure(self, selection: FrozenSet[ElementID],
                        allow_expansion: bool = True,
                        context_area: Optional[ElementID] = None,
-                       for_erasure: bool = False) -> ClosureAnalysis:
+                       for_erasure: bool = False,
+                       edges_alone: bool = False) -> ClosureAnalysis:
         """
         Analyze if selection forms a closed subgraph.
 
@@ -128,6 +129,13 @@ class SubgraphClosureValidator:
                 operations), the Beta-aware ``context_area`` skip applies
                 and edges in non-matching areas of the vertex are treated
                 as independent. See issue #9.
+            edges_alone: If True, a selected edge requires none of its
+                vertices: the edge clause of Dau's erasure (Def 15.2, p.165)
+                sets V^(e) := V, so a vertex stays even when the edge was its
+                last. ERA passes this. When False (default) an edge carries
+                each vertex that the selection would otherwise leave
+                isolated, which is the Def 12.10 subgraph the other rules
+                act on.
 
         Returns:
             ClosureAnalysis with validation results and expansion details
@@ -156,8 +164,9 @@ class SubgraphClosureValidator:
             for elem_id in list(current_subgraph):
                 if elem_id in self._edge_ids:
                     # Edge closure: all vertices in ν mapping must be included
-                    # (Beta: vertices in ancestor areas are free)
-                    edge_violations = self._check_edge_closure(
+                    # (Beta: vertices in ancestor areas are free) — unless the
+                    # caller erases edges alone (Def 15.2, p.165).
+                    edge_violations = [] if edges_alone else self._check_edge_closure(
                         elem_id, current_subgraph, context_area)
                     if edge_violations:
                         violations_this_pass.extend(edge_violations)
@@ -205,7 +214,7 @@ class SubgraphClosureValidator:
         
         # Final validation
         is_closed = self._is_truly_closed(
-            frozenset(current_subgraph), context_area, for_erasure)
+            frozenset(current_subgraph), context_area, for_erasure, edges_alone)
         
         total_added = current_subgraph - set(selection)
         
@@ -375,11 +384,13 @@ class SubgraphClosureValidator:
     
     def _is_truly_closed(self, subgraph: FrozenSet[ElementID],
                          context_area: Optional[ElementID] = None,
-                         for_erasure: bool = False) -> bool:
+                         for_erasure: bool = False,
+                         edges_alone: bool = False) -> bool:
         """Final strict validation that subgraph is closed.
 
         Edge rule: a vertex endpoint is OK to omit if (b) it is Beta-free or
-        (c) it has other connecting edges outside the subgraph (semi-free).
+        (c) it has other connecting edges outside the subgraph (semi-free) —
+        and always when ``edges_alone`` (the edge clause of erasure).
 
         Vertex rule: every connecting edge must be in the subgraph. With a
         Beta ``context_area`` and ``for_erasure=False``, only same-area
@@ -396,7 +407,8 @@ class SubgraphClosureValidator:
                     return False
 
         # Edge rule: check each edge in the subgraph
-        subgraph_edges = {e_id for e_id in subgraph if e_id in self._edge_ids}
+        subgraph_edges = set() if edges_alone else {
+            e_id for e_id in subgraph if e_id in self._edge_ids}
         for edge_id in subgraph_edges:
             for vertex_id in self.egi.nu.get(edge_id, ()):
                 if vertex_id not in subgraph:
@@ -469,9 +481,11 @@ class SubgraphClosureValidator:
         
         # Analyze closure. ERA must pull in every referencing edge to avoid
         # leaving dangling references after vertex removal; INS does not.
+        # ERA also erases an edge without its vertices (Def 15.2, p.165).
         analysis = self.analyze_closure(selection, allow_expansion=True,
                                         context_area=context_area,
-                                        for_erasure=(rule_name == "ERA"))
+                                        for_erasure=(rule_name == "ERA"),
+                                        edges_alone=(rule_name == "ERA"))
         
         if analysis.is_closed:
             if analysis.added_elements:

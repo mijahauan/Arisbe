@@ -202,12 +202,12 @@ def test_the_workshop_s_dry_run_is_tallied_apart_and_never_raises(monkeypatch):
     from rule_interaction import advance_interaction, begin_interaction
 
     g = parse_egif("(P *x)")
-    edge = next(iter(g.nu))
+    vertex = next(iter(g.V)).id          # a vertex with an edge: ERA closes over the edge
     state = begin_interaction("ERA", g)
-    advance_interaction(state, [edge])
+    advance_interaction(state, [vertex])
     monkeypatch.setattr(calculus_certify, "MODE", "enforce")
     before = _count("protocol:dry-run")
-    result, cert = calculus_certify.protocol_apply(state, selection=[edge], dry_run=True)
+    result, cert = calculus_certify.protocol_apply(state, selection=[vertex], dry_run=True)
     assert result.success and cert.status == REJECTED          # reported, not raised
     assert _count("protocol:dry-run") == before + 1
 

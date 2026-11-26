@@ -18,6 +18,7 @@ least-number principle in action.
 """
 
 import eg_navigation as nav
+from calculus_certify import Act, certify
 from derived_rules import existential_generalization, instantiate_to_lines
 from eg_navigation import same_graph
 from eg_splice import graft
@@ -36,6 +37,18 @@ P7 = Schema.from_egif(
 def _sheet_cut(egi):
     """The single scroll cut sitting on the sheet."""
     return nav.child_cuts(egi, egi.sheet)[0]
+
+
+def _erase_isolated_lines(egi, area):
+    """Erase every line of identity in ``area`` that no edge reaches, each by
+    the vertex rule (Dau Def 15.2, p.166) as its own certified step. Erasing an
+    edge leaves its vertices (p.165), so a proof that spends a premise must
+    say what becomes of the line the premise alone was holding."""
+    g = egi
+    for v in sorted(nav.child_vertices(egi, area)):
+        if not any(v in incident for incident in g.nu.values()):
+            g, _ = certify(g, Act("engine", "VERTEX_ERA", (v,)))
+    return g
 
 
 def test_mechanized_induction_inference_least_even():
@@ -513,10 +526,11 @@ def test_totality_step_lemma_existential():
             g = apply_rule("ERA", g, selection=[e])
         for e in list(_by_rel(g, cin(g), "succ")):
             g = apply_rule("ERA", g, selection=[e])
-        return g
+        return _erase_isolated_lines(g, cin(g))     # the successor witness sz
 
     chain.apply_derived("erasure", clear_proof_cut, label="1e",
-                        note="Erase the spent premises; the consequent remains.")
+                        note="Erase the spent premises and the line they leave; "
+                             "the consequent remains.")
 
     # ⊢ (with the axioms surviving, since IT+ copies them) the step lemma scroll.
     goal = parse_egif(
@@ -759,6 +773,7 @@ def _derive_totality_body(g, ci, x):
         g = apply_rule("ERA", g, selection=[e])
     for e in list(_by_rel(g, cin(g), "succ")):
         g = apply_rule("ERA", g, selection=[e])
+    g = _erase_isolated_lines(g, cin(g))            # the successor witness sz
     # ci now also holds the step lemma scroll.
 
     # ---- erase the spent axiom copies in ci -------------------------------- #

@@ -231,7 +231,11 @@ def test_loop_chain_is_rule_licensed_from_the_first_move():
 
 def test_decay_records_the_faded_flavor():
     """§9.7/D6: disuse-decay is the same licensed ERA as refutation-driven
-    retraction, distinguished by the recorded flavor."""
+    retraction, distinguished by the recorded flavor. Since 2026-11-26 ERA
+    takes the atom's edge only, so an individual the atom alone named is
+    erased by its own recorded step."""
+    from derived_rules import VERTEX_ERASURE_RULES
+
     pool = ['(swan "Bianca")', '(white "Bianca")', '(swan "Ciel")']
     res = run('(swan "Alba") (white "Alba") (rumor "X")', CorpusProposer(pool),
               rounds=3, ttl=2, uod_id="decay", name="decay")
@@ -239,7 +243,9 @@ def test_decay_records_the_faded_flavor():
     assert decay_steps
     for s in decay_steps:
         assert s.parameters["flavor"] == "pruned:disuse"
-        assert s.parameters["derivation"] == ["ERA"]
+        d = s.parameters["derivation"]
+        assert d[0] == "ERA" and set(d) <= {"ERA"} | VERTEX_ERASURE_RULES
+    assert ["ERA", "CONSTANT_EXISTENCE"] in [s.parameters["derivation"] for s in decay_steps]
 
 
 def test_denial_cell_interior_survives_licensed_decay(tmp_path):

@@ -116,15 +116,18 @@ def test_certify_returns_the_engine_s_graph_and_an_accepted_certificate():
 
 
 def test_observe_mode_counts_a_rejection_and_changes_nothing():
-    """ERA of an edge also erases the vertex it isolates — the ledger's
-    ``era-also-erases-the-vertex-it-isolates``. The engine's result comes back
-    untouched; the certificate says the kernel did not accept it."""
+    """ERA of a vertex that still has an edge: the engine closes the selection
+    over the edge and erases both — the ledger's
+    ``era-auto-closes-a-vertex-selection``. The engine's result comes back
+    untouched; the certificate says the kernel did not accept it. (Until
+    2026-11-26 the example was ERA of an edge taking the vertex it isolated;
+    Phase 3 item 2 conformed that move, so it is accepted now.)"""
     g = parse_egif("(P *x)")
-    edge, _ = _ids(g)
+    _, vertex = _ids(g)
     before = calculus_certify.OBSERVED.counts[("protocol", "ERA", "ERA", REJECTED)]
-    h, cert = certify(g, Act("protocol", "ERA", (edge,)))
-    assert cert.status == REJECTED and "differs from the licensed change" in cert.why
-    assert len(h.V) == 0                       # the engine did what it does today
+    h, cert = certify(g, Act("protocol", "ERA", (vertex,)))
+    assert cert.status == REJECTED and "would leave an edge behind" in cert.why
+    assert (len(h.V), len(h.E)) == (0, 0)      # the engine did what it does today
     assert calculus_certify.OBSERVED.counts[("protocol", "ERA", "ERA", REJECTED)] == before + 1
 
 
@@ -132,10 +135,10 @@ def test_enforce_mode_raises_on_the_same_move(monkeypatch):
     """The switch Phase 4 throws. Shown working now, so that throwing it is a
     one-line change whose effect is already known."""
     g = parse_egif("(P *x)")
-    edge, _ = _ids(g)
+    edge, vertex = _ids(g)
     monkeypatch.setattr(calculus_certify, "MODE", "enforce")
     with pytest.raises(CalculusViolation) as caught:
-        certify(g, Act("protocol", "ERA", (edge,)))
+        certify(g, Act("protocol", "ERA", (vertex,)))
     assert caught.value.certificate.status == REJECTED
     h, cert = certify(g, Act("protocol", "DC+", (edge,), g.sheet))     # an accepted move still passes
     assert cert.accepted
@@ -168,7 +171,12 @@ CERTIFIED_DEFAULT = {
     "CONSTANT_IDENTITY:accepted": 30,
     "DC+:accepted": 2117, "DC+:rejected": 2542, "DC+:unjudged": 79,
     "DC-:accepted": 29,
-    "ERA:accepted": 1141, "ERA:rejected": 578, "ERA:unjudged": 3,
+    # Phase 3, item 2 (2026-11-26): 285 of ERA's 578 rejections were an edge
+    # erased together with the vertex it isolated; they are accepted now, and
+    # so are 6 erasures of an edge on a quoting name that the engine used to
+    # refuse. The 293 left are a vertex selection closed over its edges
+    # (era-auto-closes-a-vertex-selection), which is item 4's.
+    "ERA:accepted": 1432, "ERA:rejected": 293, "ERA:unjudged": 3,
     "EXTEND_LIGATURE:accepted": 589, "EXTEND_LIGATURE:unjudged": 4,
     "INS:accepted": 1447,
     "IT+:accepted": 1661, "IT+:rejected": 514, "IT+:unjudged": 15,
@@ -188,11 +196,11 @@ CERTIFIED_DEFAULT = {
 
 
 def test_the_certificate_counts_are_pinned():
-    """14,546 applied moves: 10,798 accepted, 3,634 rejected, 114 unjudged. The
+    """14,552 applied moves: 11,089 accepted, 3,349 rejected, 114 unjudged. The
     rejections are the refusal layer's 2,835 SEVERE and the structure layer's
-    799 DIFFERS, move for move; three rules carry all of them (DC+, ERA, IT+).
+    514 DIFFERS, move for move; three rules carry all of them (DC+, ERA, IT+).
     Before Phase 3's first family it was 13,257 / 9,273 / 3,869 / 115, with
-    VERTEX_ERA the fourth."""
+    VERTEX_ERA the fourth; before its second, 14,546 / 10,798 / 3,634 / 114."""
     counted = Counter()
     for key, n in run("default").certified.items():
         _tier, rule, status = key.split(":")
@@ -201,7 +209,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 10798, REJECTED: 3634, UNJUDGED: 114}
+    assert by_status == {ACCEPTED: 11089, REJECTED: 3349, UNJUDGED: 114}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():

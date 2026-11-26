@@ -86,8 +86,9 @@ REASONS = {
         P + "Dau Def 15.2 (p.164–165): erasure takes an edge, an isolated vertex, or a CLOSED "
         "subgraph (Def 12.10, p.134: E_v ⊆ E′ for every selected vertex). Named a vertex without "
         "all its edges, the engine auto-expands the selection to the closed subgraph it generates "
-        "(ERAInteraction: analyze_closure(allow_expansion=True, for_erasure=True)) and erases that "
-        "— and, where an edge's other vertex is left isolated, that vertex too. Measured by "
+        "(ERAInteraction: analyze_closure(allow_expansion=True, for_erasure=True)) and erases that. "
+        "(Until 2026-11-26 it also erased an edge's other vertex where that was left isolated; ERA "
+        "now takes an edge without its vertices.) Measured by "
         "calculus_adjudication on every move in this entry: the removed set is legal as an ERA "
         "and G ⊨ G′ at domain sizes 1–2 — a protocol convention, not an unsound step; but the "
         "engine performs a larger move than the one named instead of refusing it."),
@@ -98,19 +99,10 @@ REASONS = {
         "requires every NAMED element to lie in one area and refuses ('All selected elements must "
         "be in the same area'); measured on every move in this entry, the same move named by its "
         "top elements alone is applied. An input-form restriction, not a missing rule."),
-    "era-closure-drags-a-quoting-name": ("ERA", INCOMPLETE,
-        "Dau Def 15.2 (p.165): erasing an edge removes the edge only (V^(e) := V) — its vertex "
-        "stays, even when the edge was its last. Offered an edge whose argument is a QUOTING NAME "
-        "(a proposition-sorted vertex bound to a quotation oval, B-min), the engine's erasure "
-        "closure (analyze_closure, for_erasure) adds the vertex the erasure would isolate — the "
-        "same closure as structure entry era-also-erases-the-vertex-it-isolates — and the "
-        "quotation guard then refuses the whole move ('Quoting name … selected without its "
-        "oval: the quotation moves only whole'). The move named — erase the edge, keep the name "
-        "and its oval — touches no quotation apparatus. Measured by calculus_adjudication in the "
-        "default mode on every move in this entry: the refused name is a vertex the erasure "
-        "isolates (name_is_isolated) and legal() judges the named move legal. Incompleteness, "
-        "not unsoundness. "
-        "In the exhaustive mode: 18 moves in 18 keys, the refused name the isolated vertex on all 18."),
+    # Retired 2026-11-26 (the conformance arc's Phase 3, item 2):
+    # era-closure-drags-a-quoting-name. ERA takes an edge without its vertices
+    # (Def 15.2, p.165), so the closure no longer adds a quoting name and the
+    # quotation guard has nothing to refuse.
     "it-plus-refuses-a-cut-named-with-its-contents": ("IT+", INCOMPLETE,
         "Dau Def 12.10 (p.134) with Def 15.2 iteration (p.164, 166): naming a cut together with "
         "some of its contents names the same subgraph as the cut alone, which may be iterated "
@@ -234,12 +226,6 @@ def measure(rec, eid, c: Counter):
     elif eid.endswith("-cut-named-with-its-contents"):
         t = tuple(tops(g, expand(g, m.selection)))
         c["tops_only_applied"] += apply_move(g, Move(m.rule, t, m.target, m.content)).applied
-    elif eid == "era-closure-drags-a-quoting-name":
-        import re
-        X = expand(g, m.selection)
-        name = re.search(r"Quoting name (\S+) selected", out.message)
-        iso = {v for v in {x.id for x in g.V} - X if edges_on(g, v) and set(edges_on(g, v)) <= X}
-        c["name_is_isolated"] += bool(name and name.group(1) in iso)
     elif eid == "it-minus-strictly-enclosing-only":
         c["on_sheet" if "No enclosing areas" in out.message else "in_a_cut"] += 1
 

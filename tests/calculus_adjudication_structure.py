@@ -20,9 +20,6 @@ Figures, per entry ("moves" = candidate moves, "keys" = distinct instance keys):
   not_judged           moves legal() does not judge (label egi-only: EGI-hood and maps only)
   in_refusal_entry     keys that are also instances of the named refusal entry
   non_egi              the engine's result violates dominating nodes (Def 12.5)
-  orphans_erased       the engine's result = Dau's erasure, then each vertex it left isolated erased
-  closure_adds_orphans the engine's own closure (analyze_closure, for_erasure) adds exactly those vertices
-  orphan_constant      moves where an erased orphan is a constant vertex (the rest are generic)
   sound                G ⊨ G′ at domain sizes 1–2 (exhaustive where tuple bits <= 12, else 256 samples)
   equivalent           G ⊨ G′ and G′ ⊨ G at those sizes
   equivalent_to_dau    G′ (engine) ≡ G′ (Dau's result) at those sizes
@@ -50,9 +47,9 @@ for _p in (Path(__file__).resolve().parent, Path(__file__).resolve().parent.pare
 import eg_navigation as nav  # noqa: E402
 from calculus_adjudication import P, _entail  # noqa: E402
 from calculus_classifiers import classify as _classify, closed as _closed  # noqa: E402
-from calculus_classifiers import failure_kind, orphans as _orphans  # noqa: E402
+from calculus_classifiers import failure_kind  # noqa: E402
 from calculus_enum import DEFAULT_BOUNDS, dominating_violations, tier_a, tier_b_sources  # noqa: E402
-from dau_kernel import _g, iterate, remove  # noqa: E402
+from dau_kernel import _g, iterate  # noqa: E402
 from calculus_layers import structure  # noqa: E402
 from calculus_ledger import LEDGER, refresh_reasons, update_ledger  # noqa: E402
 from dau_kernel import expand, tops  # noqa: E402
@@ -93,22 +90,10 @@ REASONS = {
         "15,022 keys, every result non-EGI — the refusal entry's 14,954 keys and 68 more, all "
         "tier B: DC+ moves on quotation-bearing graphs that touch the apparatus, which legal() "
         "does not judge (not_judged), so the refusal layer counts them without scoring them."),
-    "era-also-erases-the-vertex-it-isolates": ("structure", "ERA",
-        P + "Dau Def 15.2 (p.165): erasing an edge e removes e only — V^(e) := V — so its vertex "
-        "stays, isolated if e was its last edge. The engine's closure (ErasureRule / ERAInteraction: "
-        "analyze_closure(allow_expansion=True, for_erasure=True)) adds that vertex to the selection "
-        "and erases it too — only a vertex in the erased edge's own context: one isolated in an "
-        "outer context is kept, as Dau keeps it. Measured by calculus_adjudication_structure on "
-        "every move in this entry (250 moves in the default mode: 216 tier A, 34 tier B): the "
-        "result is Dau's erasure followed by erasing each vertex it isolated in that context "
-        "(orphans_erased), the engine's closure adds exactly those vertices, G ⊨ G′ at domain "
-        "sizes 1–2, and the engine's G′ ≡ Dau's G′ there (erasing an isolated vertex is Def 15.2's "
-        "vertex rule, p.166, an equivalence; for a constant (180 of the 250) Def 24.10's Existence "
-        "of Constants, p.271); on 1 move a vertex isolated in an outer context is kept "
-        "(orphan_outside_its_context_kept). "
-        "Sound, but a larger move than the one named. The same closure is behind refusal entry "
-        "era-auto-closes-a-vertex-selection's also_isolated_vertex figure. "
-        "In the exhaustive mode: 5,904 moves in 5,825 keys, every one orphans_erased, equivalent_to_dau and sound; 4 keep an orphan in an outer context."),
+    # Retired 2026-11-26 (the conformance arc's Phase 3, item 2):
+    # era-also-erases-the-vertex-it-isolates. ERA of an edge now removes the
+    # edge only (Def 15.2, p.165: V^(e) := V); the vertex it isolates is erased
+    # by its own rule, VERTEX_ERA or CONSTANT_EXISTENCE.
     "it-plus-auto-closes-a-vertex-selection": ("structure", "IT+",
         P + "Dau Def 15.2 iteration (p.164, 166) copies a NOT NECESSARILY CLOSED subgraph "
         "(Def 12.10, p.134), so a vertex named without its edges is iterated as a vertex. "
@@ -163,15 +148,6 @@ def measure(rec, eid, c: Counter, refusal_keys):
             c["in_refusal_entry"] += rec.key in refusal_keys["dc-plus-strands-a-vertex"]
         return
     X = expand(g, m.selection)
-    if eid == "era-also-erases-the-vertex-it-isolates":
-        orph = _orphans(g, X, g.get_context(tops(g, X)[0]))
-        c["orphan_outside_its_context_kept"] += bool(_orphans(g, X) - orph)
-        c["orphans_erased"] += nav.same_graph(remove(g, X | orph), h)
-        c["closure_adds_orphans"] += _closed(g, m, g.get_context(tops(g, X)[0]), True) - X == orph
-        c["orphan_constant"] += any(v.label for v in g.V if v.id in orph)
-        c["sound"] += _entail(g, h)[0]
-        c["equivalent_to_dau"] += all(_entail(remove(g, X), h))
-        return
     c0 = g.get_context(tops(g, X)[0])
     closed = _closed(g, m, c0)
     added = closed - X

@@ -1,6 +1,6 @@
 # Arisbe Core API Reference
 
-**Last Generated**: 2026-09-25T07:25:33-05:00  
+**Last Generated**: 2026-11-26T09:15:45-06:00  
 **Source of truth**: `tools/core_protection_system.py` (`protected_modules`)  
 **Module count**: 14
 
@@ -2065,7 +2065,7 @@ A closed subgraph must satisfy:
 
 - `__init__(self, egi: egi_core_dau.RelationalGraphWithCuts)`
   Initialize self.  See help(type(self)) for accurate signature.
-- `analyze_closure(self, selection: FrozenSet[str], allow_expansion: bool = True, context_area: Optional[str] = None, for_erasure: bool = False) -> subgraph_closure_validator.ClosureAnalysis`
+- `analyze_closure(self, selection: FrozenSet[str], allow_expansion: bool = True, context_area: Optional[str] = None, for_erasure: bool = False, edges_alone: bool = False) -> subgraph_closure_validator.ClosureAnalysis`
   Analyze if selection forms a closed subgraph.
 - `get_expansion_description(self, analysis: subgraph_closure_validator.ClosureAnalysis) -> str`
   Get detailed description of what was added to achieve closure.

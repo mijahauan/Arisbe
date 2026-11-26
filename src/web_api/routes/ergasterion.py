@@ -2075,8 +2075,12 @@ async def preview_closure(session_id: str, request: ErgasterionClosureRequest):
             )
         selection = frozenset(request.selected_elements or [])
         validator = SubgraphClosureValidator(session.current_egi)
+        # The client sets for_erasure for ERA alone, and ERA takes an edge
+        # without its vertices (Def 15.2, p.165) — so the preview must too,
+        # or it would show a vertex going that the rule leaves standing.
         analysis = validator.analyze_closure(
-            selection, allow_expansion=True, for_erasure=request.for_erasure
+            selection, allow_expansion=True, for_erasure=request.for_erasure,
+            edges_alone=request.for_erasure,
         )
         return ApiResponse(
             success=True,

@@ -456,14 +456,19 @@ class TestTier3RulesRestraint:
 class TestClosureGuardOnExpandedSet:
     """Docket ①: the guard must see what will actually be erased (Examination IV).
 
-    A direct-engine ERA of ordinary host ink (the ``superseded`` edge on
-    ``swan_third_tense``) closes over the quoting name — the for-erasure
-    expansion pulls a vertex argument into the erasure set from outside the
-    raw selection, without pulling in the vertex's oval. Left unrefused, the
-    oval survives with its quoting-name entry silently pruned: a mention
-    demoted to an asserted negation."""
+    Until 2026-11-26 a direct-engine ERA of ordinary host ink (the
+    ``superseded`` edge on ``swan_third_tense``) closed over the quoting name —
+    the for-erasure expansion pulled a vertex argument into the erasure set
+    from outside the raw selection, without pulling in the vertex's oval. Left
+    unrefused, the oval would survive with its quoting-name entry silently
+    pruned: a mention demoted to an asserted negation. The guard refused it.
 
-    def test_direct_engine_era_of_host_ink_refuses_via_expanded_closure(self, tomos):
+    ERA now takes an edge without its vertices (Dau Def 15.2, p.165), so that
+    erasure no longer reaches the name at all: the edge goes and the mention
+    stands whole. What the docket protects is held by the outcome — the name
+    is still bound to its oval — and the deiteration path keeps its refusal."""
+
+    def test_direct_engine_era_of_host_ink_leaves_the_mention_whole(self, tomos):
         uod = tomos.load_uod("swan_third_tense", attest=False)
         egi = uod.current_egi
         superseded = next(e for e in egi.E if egi.rel.get(e.id) == "superseded")
@@ -475,8 +480,11 @@ class TestClosureGuardOnExpandedSet:
             nesting_depth=0,
         )
         result = ErasureRule().apply_transformation(ctx)
-        assert not result.success
-        assert "quotation" in (result.error_message or "").lower()
+        assert result.success, result.error_message
+        after = result.result_egi
+        assert {e.id for e in egi.E} - {e.id for e in after.E} == {superseded.id}
+        assert {v.id for v in after.V} == {v.id for v in egi.V}      # the quoting name stays
+        assert after.quotation == egi.quotation and after.sort == egi.sort
 
     def test_deiteration_delegating_path_cannot_demote_the_oval(self, tomos):
         uod = tomos.load_uod("swan_third_tense", attest=False)

@@ -367,11 +367,13 @@ class TestErasureRestoreReversibility:
 
         # Compute the closure expansion ERA will perform internally — this
         # is the exact set of element IDs ERA's mutation should remove.
-        # Must mirror ERA's for_erasure=True (issue #9).
+        # Must mirror ERA's for_erasure=True (issue #9) and, since 2026-11-26,
+        # its edges_alone=True: an edge is erased without its vertices (Dau
+        # Def 15.2, p.165), so the closure of an edge is the edge.
         validator = SubgraphClosureValidator(egi)
         analysis = validator.analyze_closure(
             selection, allow_expansion=True, context_area=area_id,
-            for_erasure=True,
+            for_erasure=True, edges_alone=True,
         )
         expected_erased = analysis.closed_subgraph
 

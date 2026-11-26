@@ -254,8 +254,10 @@ class TestRetract:
     def test_retract_relation_prunes_orphans(self):
         wrapped, _ = wrap_m(parse_egif('(swan "Alba") (black "Nox")'))
         revised, derivation = retract_from_m(wrapped, relation="black")
-        assert derivation == ["ERA"]
-        # "Nox" was only ever posited by the retracted habit — pruned with it
+        # "Nox" was only ever posited by the retracted habit. ERA takes the
+        # atom's edge (Def 15.2, p.165); the name it leaves isolated goes by
+        # Existence of Constants (Def 24.10, p.271), its own recorded step.
+        assert derivation == ["ERA", "CONSTANT_EXISTENCE"]
         assert nav.same_graph(m_view(revised), parse_egif('(swan "Alba")'))
 
     def test_retract_relation_takes_every_atom_of_the_name(self):

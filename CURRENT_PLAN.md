@@ -1,29 +1,63 @@
 # Current Plan
 
 **Last Updated**: 2026-11-26 — **the calculus-conformance arc: Phases 0, 1 and 2 are done, and
-Phase 3's first family (item 1) is built and measured. No ruling is open.**
+Phase 3's first two families (items 1 and 2) are built and measured.**
 
-**▶ START HERE — Phase 3, item 2 of
+**▶ START HERE — Phase 3, item 3 of
 [the calculus-conformance directive](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md):
-"ERA of an edge removes the edge only (§4.1); the isolated vertex stays."** The specification is
+"IT+ copies every vertex; the deeper-context join becomes copy, extend, merge as discrete steps
+… the isolated-vertex defect is fixed; `derived_rules.universal_instantiation` is checked for a
+double join."** The specification is
 [2026-11-25-calculus-conformance.md](docs/superpowers/specs/2026-11-25-calculus-conformance.md);
-read §3.3b and §3.3c first. The directive supersedes the September block below — docket item 10
-(the UoD alphabet) waits behind this arc.
-
-*Two things to know before starting item 2.*
-- **It will break retraction unless retraction changes with it.** `world_scroll.retract_from_m`
-  names an atom's edge alone and relies on ERA taking the vertex it isolates (the departure
-  `retract-leans-on-era-erasing-the-vertex-it-isolates`, 204 non-accepted certificates in the
-  full suite). Once ERA removes the edge only, the vertex's erasure is its own step — VERTEX_ERA
-  for a generic vertex, CONSTANT_EXISTENCE for a constant. Both entry points exist since item 1.
-- **The gate has a correspondence clause written for this item:** "an isolated vertex left by
-  edge erasure must draw and re-read."
+read §3.3c, §3.3d, §4.1's IT+ paragraph and §7a first. The directive supersedes the September
+block below — docket item 10 (the UoD alphabet) waits behind this arc.
 
 **Gate for each family:** its extent key gone from the pinned diff; refusal, structure and
 soundness re-pinned together; **its `rejected` row in `tests/test_calculus_certify.py`'s
-`CERTIFIED_DEFAULT` at zero** (remaining: DC+ 2,542 · ERA 578 · IT+ 514); the correspondence
+`CERTIFIED_DEFAULT` at zero** (remaining: DC+ 2,542 · IT+ 514 · ERA 293); the correspondence
 suite green on the affected rules. The author chose **one exhaustive run per family**
 (2026-11-26); raise `.core_modification_authorized` for the family and remove it after its commit.
+
+**What Phase 3 item 2 did (2026-11-26).** Full account in the specification's §3.3d.
+- **ERA of an edge removes the edge only.** `analyze_closure(..., edges_alone=True)` asks nothing
+  of a selected edge's vertices (Def 15.2, p.165: V^(e) := V); every ERA caller passes it. A
+  vertex left without edges stays and is erased by its own rule.
+- **Two ledger entries retired; 12 remain.** `era-also-erases-the-vertex-it-isolates` (all 285
+  default instances re-run, none fails; the exhaustive structure layer passes without the entry)
+  and `era-closure-drags-a-quoting-name` (`B:ERA:refused/legal` 6 → gone by default, 1,536 →
+  1,518 exhaustive). No soundness `failed` cell appeared.
+- **Certificates, default run:** 14,552 applied — 11,089 accepted, 3,349 rejected, 114 unjudged.
+  ERA's rejected row went from 578 to 293.
+- **ERA's row is not at zero, and that is item 4's.** The 293 are
+  `era-auto-closes-a-vertex-selection`. Its exhaustive count ROSE from 9,891 to 9,911 and was
+  re-pinned with the reason in the entry: twenty moves on `forcing_forces` and `swan_third_tense`
+  that name a vertex whose edge reaches a quoting name were refused before only because the old
+  closure added the quoting name and the quotation guard refused the move. They are auto-closed
+  and applied now, like the rest of the entry. Found by running the old closure beside the new
+  over every tier-B exhaustive ERA move (20 illegal and 18 legal moves went from refused to
+  applied; none went the other way). One is held in `tests/test_edge_erasure.py`.
+- **Retraction and existential generalisation name the vertex's erasure as its own step**
+  (`derived_rules.erase_if_isolated`). A retraction's derivation is `["ERA"]` for a shared
+  individual and `["ERA", "CONSTANT_EXISTENCE"]` or `["ERA", "VERTEX_ERA"]` for a private one.
+  `KNOWN_DEPARTURES` holds one, `ui-scribes-its-identity-edge-by-no-rule`.
+- **Measured on the frozen tree.** Full suite: 1 failed (`test_memory_stability`, the documented
+  flake), 5,331 passed, 344 skipped, 1 xfailed, 10 deselected; census reconciles at
+  5,677 = 5,664 + 13. Two tests were added afterwards (the held case above, by both ways), so the
+  committed tree collects 5,679 = 5,666 + 13. Four skips became passes: `swan_third_tense` and
+  `forcing_forces` now run both ERA correspondence tests. Outside the calculus suite,
+  non-accepted certificates fell from 218 to 7; `retract_from_m` from 204 to none.
+  Exhaustive calculus, 2 h 58 min, the first hour shared: 9 passed and 1 failed — the count
+  that rose. After the re-pin the exhaustive refusal and structure layers were re-run alone
+  (358 s): no ledger problem in either, and the refusal extent equals its pin. **The whole
+  exhaustive pass was not re-run after the re-pin**; the soundness layer does not read that count.
+
+**Left by item 2, for item 3 or the author:**
+1. **Stored corpus chains keep `["ERA"]` for a retraction that would now record a vertex erasure
+   too.** They replay to their recorded states; Phase 4 regenerates them, after asking.
+2. **Universal instantiation's identity edge** is the last production departure. It is an edge
+   inserted onto existing vertices in a negative context (INS_EDGE, which the kernel judges and
+   the engine cannot perform until item 9). Item 3 either brings that entry point forward or
+   leaves the departure standing until item 9; say which.
 
 **What Phase 3 item 1 did (2026-11-26).** Full account in the specification's §3.3c.
 - **Three rules gained an entry point and two a kernel judgement.** `VERTEX_ERA`,
@@ -112,7 +146,7 @@ does. Commits `d5c28d6`, `d7cfc75`, `1414990`, and the one carrying this handoff
   5,620 = 5,607 + 13. The exhaustive calculus mode was not run.
 
 **Four departures on production's own paths — the directive's "any other rejection is a
-finding".** *(Departures 1 and 2 were retired by Phase 3 item 1 on 2026-11-26; 3 and 4 stand.
+finding".** *(Departures 1 and 2 were retired by Phase 3 item 1 on 2026-11-26 and 4 by item 2 the same day; 3 stands.
 The figures in this block are Phase 2's.)* Found by running the whole suite with `ARISBE_CERTIFY_LOG` set, which names the
 caller of every move the kernel did not accept: outside the calculus suite, 11,315 such
 certificates, of which `world_scroll._join_admitted_individuals` issued 11,101 and

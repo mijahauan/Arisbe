@@ -16,7 +16,9 @@ test code, the MCP verifier's tests and one dry run.
 Two of the four found then were retired on 2026-11-26 (Phase 3, item 1), and
 their tests below now hold the repaired behaviour instead: admission and
 discharge join a shared individual's lines by Dau's constant rules and the
-checked merge, every step certified and recorded.
+checked merge, every step certified and recorded. A third went the same day
+with item 2: ERA takes an atom's edge only, and retraction erases the vertex
+that leaves isolated as its own certified step.
 
 ``KNOWN_DEPARTURES`` is the register. It is the counterpart, for production
 paths, of ``tests/calculus_ledger.json`` for the suite's moves.
@@ -43,12 +45,6 @@ KNOWN_DEPARTURES = {
         "iteration and the merge are each certified and accepted; the edge between them is "
         "named by no rule and checked by nothing — not even that its area is negative "
         "(specification 3.3a finding 5; Phase 3 item 3). instantiate_to_lines does the same.",
-    "retract-leans-on-era-erasing-the-vertex-it-isolates":
-        "world_scroll.retract_from_m erases an atom by selecting its edge and relies on ERA "
-        "also taking the vertex the erasure isolates. That is the calculus ledger's own "
-        "era-also-erases-the-vertex-it-isolates, met here on a production caller: when "
-        "Phase 3 item 2 makes ERA remove the edge only, retraction must name the vertex's "
-        "erasure as its own step or it will leave the individual standing.",
 }
 
 
@@ -138,18 +134,23 @@ def test_universal_instantiation_adds_an_edge_between_two_certificates(monkeypat
     assert len(merged_from.E) == len(iterated.E) + 1          # the identity edge, by no rule
 
 
-def test_retracting_an_atom_leans_on_era_taking_the_isolated_vertex(monkeypatch):
-    """KNOWN_DEPARTURES["retract-leans-on-era-erasing-the-vertex-it-isolates"]."""
+def test_retracting_an_atom_erases_the_edge_then_the_vertex_it_isolates(monkeypatch):
+    """Retired 2026-11-26 (Phase 3, item 2): the departure
+    ``retract-leans-on-era-erasing-the-vertex-it-isolates``. Retraction named an
+    atom's edge alone and leaned on ERA also taking the vertex the erasure
+    isolated, which the kernel rejected. ERA now removes the edge only, and the
+    vertex goes by its own rule; each certificate is accepted and each is issued
+    on the graph the one before vouched for."""
     resident, _scroll = world_scroll.wrap_m(parse_egif('(bird "Rex") (white "Tweety")'))
     recorder = _Recorder(monkeypatch)
     retracted, derivation = world_scroll.retract_from_m(
         resident, relation="white", labels=["Tweety"])
-    assert derivation == ["ERA"]
-    (cert, before, after), = recorder.seen
-    assert (cert.steps[0].rule, cert.status) == ("ERA", REJECTED)
-    assert "differs from the licensed change" in cert.why
-    assert len(cert.steps[0].selection) == 1                   # the edge alone was named
-    assert (len(before.V), len(after.V)) == (2, 1)             # and Tweety's vertex went with it
+    assert derivation == ["ERA", "CONSTANT_EXISTENCE"]
+    (era, before, between), (existence, issued_on, after) = recorder.seen
+    assert (era.steps[0].rule, era.status) == ("ERA", ACCEPTED)
+    assert (existence.steps[0].rule, existence.status) == ("CONSTANT_EXISTENCE", ACCEPTED)
+    assert (len(before.V), len(between.V), len(after.V)) == (2, 2, 1)
+    assert issued_on is between and _in_custody(recorder.seen, resident, retracted)
 
 
 def test_the_register_names_exactly_the_departures_reproduced_here():
