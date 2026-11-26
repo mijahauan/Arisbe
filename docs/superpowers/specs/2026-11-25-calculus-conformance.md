@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1 and 2 built 2026-11-26 (§3.3c, §3.3d); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a). **No ruling is open**
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1 and 2 built 2026-11-26 (§3.3c, §3.3d); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) ruled 2026-11-26. **No ruling is open**
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -524,7 +524,8 @@ moves) the engine reports success and inserts nothing; Dau inserts a copy. **Int
 `derived_rules.universal_instantiation` composes IT+ → `=` → merge on the assumption that IT+
 produces a fresh line; after this change that assumption becomes exactly true, and the
 implementing session must confirm UI does not now join twice (caution 4: read what the module says
-about itself).
+about itself). **Ruled 2026-11-26 (R11):** the same holds for a vertex the selection does not name
+but a named edge reaches in the selection's own context — conform, not annotate (§7).
 
 **`vertex-era-erases-a-line-with-its-edges`** (refusal, SEVERE, PROVISIONAL, 2,608) and its soundness
 half **`vertex-era-erases-a-line-not-an-equivalence`** (PROVISIONAL, 1,900). Dau Def 15.2 (p.166):
@@ -691,6 +692,7 @@ discipline the 2026-09-24 alphabet migration used). Ruling required (§7, R5).
 | R7 | CONSTANT_EXISTENCE implemented in this arc; the other four missing rules after it | Yes | **Ruled 2026-11-25: yes. Amended the same day, after the Phase 0 map (§3.3a, finding 2): CONSTANT_IDENTITY is implemented in this arc as well; the other three after it** |
 | R8 | The fused iterate-and-join survives as a named derived rule (or is retired in favour of UI) | Keep as derived | **Ruled 2026-11-25: named derived rule (e.g. ITERATE_AND_JOIN), expanding to copy, extend, merge** |
 | R10 | The six act names §3.4 did not class | REVISE_M(sibling) ampliative; EXHIBIT and chain.fix neutral; definition.fold/unfold extension; `compose.*` a sixth class | **Ruled 2026-11-25: as proposed, with composition a sixth class** (§3.4) |
+| R11 | IT+ where a named edge reaches a vertex the selection does not name, standing in the selection's own context. The kernel accepts two results as one IT+ step: that vertex reused by the copy, or copied with it. Of the default run's 2,190 applied IT+ moves (measured 2026-11-26, read-only, before item 3), 370 reuse such a vertex and are accepted (170 into a deeper context, 191 into the same one, 9 mixed), 283 copy every such vertex, 1,008 have nothing to choose, 514 match no licensed form and 15 are unjudged. Def 15.2's formal statement (p.166) copies every vertex of the subgraph. Conform the reused form, or annotate it as a second licensed form | — | **Ruled 2026-11-26: "Conform."** *The implementing session's reading of that word, to be corrected by the author where it is wrong:* (1) one IT+ step copies every vertex of the subgraph the selection generates — the named vertices and each vertex in the selection's context that a named edge reaches; the reused form is no longer accepted as one step. (2) The engine's IT+ copies them for a same-context and a deeper target alike, and an isolated vertex named alone is copied (today the engine reports success and inserts nothing). (3) Reuse becomes a derived rule with recorded steps (R8): into the same context, iterate with the copy linked to the original, then merge; into a deeper one, extend by the second iteration clause, iterate with the link, merge, merge (§7a). (4) The kernel gains two judgements: the second iteration clause, and iteration with a link to a vertex already in the target context (W_v). (5) An edge hooked to a vertex in an *enclosing* context is annotated, not conformed: joining a copy of that vertex back needs "adding a generic vertex to a ligature" (Def 24.10's LIGATURE_VERTEX), which is scheduled after this arc. **Not covered by the ruling as read:** the mirror case in IT−, which is brought to the author with measurements at item 7 |
 | R9 | Chain of custody: each certificate step is issued on the graph the previous one vouched for (§3.2) | Yes | **Ruled 2026-11-25: confirmed**, after Phase 2 found two changes made between accepted steps |
 
 ### 7a. R2 — what the printed text says (the reading aid the ruling was made on)

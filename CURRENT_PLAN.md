@@ -12,6 +12,24 @@ double join."** The specification is
 read §3.3c, §3.3d, §4.1's IT+ paragraph and §7a first. The directive supersedes the September
 block below — docket item 10 (the UoD alphabet) waits behind this arc.
 
+**Ruled for item 3 on 2026-11-26 (R11, specification §7): "Conform."** The question was the
+kernel's acceptance, as one IT+ step, of a copy that reuses a vertex the selection did not name
+(370 of the default run's 2,190 applied IT+ moves). The implementing session's reading, which the
+author may correct:
+1. One IT+ step copies every vertex of the subgraph the selection generates. The reused form is
+   no longer one step.
+2. The engine copies for same-context and deeper targets alike, and copies an isolated vertex
+   named alone (today a silent no-op).
+3. Reuse becomes a derived rule with recorded steps: same context — iterate with the copy linked
+   to the original, merge; deeper — extend by the second iteration clause, iterate with the link,
+   merge, merge.
+4. Two new kernel judgements: the second iteration clause, and iteration with a link to a vertex
+   already in the target context.
+5. An edge hooked to a vertex in an enclosing context is annotated, not conformed (needs
+   LIGATURE_VERTEX, after the arc).
+
+The IT− mirror case is not assumed covered; bring it to the author with measurements at item 7.
+
 **Gate for each family:** its extent key gone from the pinned diff; refusal, structure and
 soundness re-pinned together; **its `rejected` row in `tests/test_calculus_certify.py`'s
 `CERTIFIED_DEFAULT` at zero** (remaining: DC+ 2,542 · IT+ 514 · ERA 293); the correspondence
