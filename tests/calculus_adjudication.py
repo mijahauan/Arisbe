@@ -27,7 +27,6 @@ Figures, per entry ("moves" = candidate moves, "keys" = distinct instance keys):
   also_isolated_vertex   the engine also erased a vertex left isolated by the erasure
   same_as_own_context    DC+ result is same_graph to the engine's DC+ at the selection's area
   target_also_ignored    DC+ strand moves whose target was also not the selection's area
-  tops_only_applied      the same move named by its top elements alone is applied
   on_sheet / in_a_cut    where a refused same-context deiteration sits
 Also reported: failing keys whose moves land in more than one refusal cell (must be 0).
 """
@@ -85,56 +84,25 @@ REASONS = {
     # ERA erased the closed subgraph the selection generates. It refuses the
     # selection now and offers that closure as the selection to name instead
     # (the author's ruling R3; tests/test_edge_erasure.py).
-    "era-refuses-a-cut-named-with-its-contents": ("ERA", INCOMPLETE,
-        "Dau Def 12.10 (p.134): a subgraph that contains a cut contains that cut's whole area, so "
-        "naming a cut together with some of its contents names the same closed subgraph as the "
-        "cut alone, and Def 15.2 (p.164–165) lets it be erased from a positive context. The engine "
-        "requires every NAMED element to lie in one area and refuses ('All selected elements must "
-        "be in the same area'); measured on every move in this entry, the same move named by its "
-        "top elements alone is applied. An input-form restriction, not a missing rule."),
     # Retired 2026-11-26 (the conformance arc's Phase 3, item 2):
     # era-closure-drags-a-quoting-name. ERA takes an edge without its vertices
     # (Def 15.2, p.165), so the closure no longer adds a quoting name and the
     # quotation guard has nothing to refuse.
-    "it-plus-refuses-a-cut-named-with-its-contents": ("IT+", INCOMPLETE,
-        "Dau Def 12.10 (p.134) with Def 15.2 iteration (p.164, 166): naming a cut together with "
-        "some of its contents names the same subgraph as the cut alone, which may be iterated "
-        "into any c ≤ ctx(G0) outside it. The engine requires every NAMED element to lie in one "
-        "area ('All source elements must be in the same area'); measured on every move in this "
-        "entry, the same move named by its top elements alone is applied. An input-form "
-        "restriction, not a missing rule. Since 2026-11-26 the entry also holds the same "
-        "selection made with an identity link (Def 15.2, p.166), which goes in by the engine's "
-        "own way: there IterationRule takes as the source the area holding the most named "
-        "elements — the cut's interior — and refuses the target as lying outside it (4 of the "
-        "511 default keys, 386 of the 7,540 exhaustive ones)."),
-    "dc-plus-refuses-a-cut-named-with-its-contents": ("DC+", INCOMPLETE,
-        "Dau Def 12.10 (p.134) with Def 15.2 double cuts (p.164): naming a cut together with "
-        "some of its contents names the same subgraph as the cut alone, which a double cut may "
-        "be inserted around in its context. The engine requires every NAMED element to lie in "
-        "one area ('All selected elements must be in the same area'); measured on every move in "
-        "this entry, the same move named by its top elements alone is applied. An input-form "
-        "restriction, not a missing rule. Count 5827 -> 5824 on 2026-09-20: the three quotation "
-        "exemplars were regenerated (their M-supplying step now records act m_enlargement via "
-        "m_steps.admit_step), which shifts tier B's enumeration; the same three moves appear as "
-        "B:DC+:refused/legal -3 in the corpus-only extent diff. Not a change to DC+ or to this "
-        "departure."),
-    "it-minus-refuses-a-cut-named-with-its-contents": ("IT-", INCOMPLETE,
-        "Dau Def 12.10 (p.134) with Def 15.2 deiteration (p.164, 166): naming a cut together "
-        "with some of its contents names the same subgraph as the cut alone. The engine requires "
-        "every NAMED element to lie in one area ('All candidate elements must be in the same "
-        "area'). Measured by calculus_adjudication --exhaustive (the default mode reaches none): "
-        "22 moves in 18 keys — 8 tier A, 14 tier B. At tier A, unlike the ERA/IT+/DC+ entries of "
-        "this shape, the same move named by its top elements alone is ALSO refused (0 of the 8), "
-        "so there it is not shown to be an input-form restriction alone; at tier B the top-"
-        "elements move is applied on all 14 (tops_only_applied 14 of 22). Ledgered by count in "
-        "the exhaustive mode."),
+    # Retired 2026-11-27 (the conformance arc's Phase 3, item 6): the four
+    # entries <rule>-refuses-a-cut-named-with-its-contents (ERA, IT+, IT-, DC+).
+    # Every rule reads its selection through one normaliser, so a cut named
+    # with some of its contents is the cut (tests/test_cut_named_with_its_contents.py).
     "it-minus-strictly-enclosing-only": ("IT-", INCOMPLETE,
         "Dau Def 15.2 (p.164, 166): iteration copies into any c ≤ ctx(G0), c = ctx(G0) included, "
         "and deiteration erases whatever iteration could have inserted — so a copy whose source "
         "sits in the SAME context may be deiterated. The engine searches for the original only in "
         "strictly enclosing areas (ITMinusInteraction excludes the candidate's own area), so it "
         "refuses every same-context deiteration: on the sheet ('No enclosing areas found') and "
-        "inside a cut ('No isomorphic original found in enclosing areas')."),
+        "inside a cut ('No isomorphic original found in enclosing areas'). Since 2026-11-27 the "
+        "entry also holds eight tier-A moves (4 keys; 516 exhaustive keys, from 512) that "
+        "it-minus-refuses-a-cut-named-with-its-contents used to hold: one of two twin cuts on the "
+        "sheet, named together with its contents. The selection is read as the cut now (Def "
+        "12.10, p.134), and the refusal left is this one."),
     "dc-plus-strands-a-vertex": ("DC+", SEVERE,
         P + "Dau Def 15.2 double cuts (p.164) define DC+ as the inverse of erasing a double cut, "
         "and the graph it yields must be an EGI with dominating nodes (Def 12.5, p.125: "
@@ -207,10 +175,6 @@ def measure(rec, eid, c: Counter):
     if eid == "dc-plus-strands-a-vertex":
         c["non_egi"] += not dominating_nodes(out.result)
         c["target_also_ignored"] += any(g.get_context(x) != m.target for x in tops(g, expand(g, m.selection)))
-    elif eid.endswith("-cut-named-with-its-contents"):
-        t = tuple(tops(g, expand(g, m.selection)))
-        c["tops_only_applied"] += apply_move(
-            g, Move(m.rule, t, m.target, m.content, links=m.links)).applied
     elif eid == "it-minus-strictly-enclosing-only":
         c["on_sheet" if "No enclosing areas" in out.message else "in_a_cut"] += 1
 

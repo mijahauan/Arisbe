@@ -1561,3 +1561,29 @@ def test_dc_plus_with_no_argument_records_what_it_enclosed(client, isolated_tomo
     assert _dc(client, sid2, selected_elements=[p2])["success"] is True
     step2 = isolated_tomos["session_manager"].get_session(sid2).chain.steps[-1]
     assert "enclosed_elements" not in step2.parameters
+
+
+# -- a cut names everything in it (Phase 3 item 6) ----------------------------
+
+@pytest.mark.parametrize("rule", ["ERA", "DC+"])
+def test_a_cut_named_with_its_contents_is_taken_as_the_cut(client, isolated_tomos, rule):
+    """Until 2026-11-27 the workshop refused the selection ("All selected
+    elements must be in the same area"). A cut named with some of its contents
+    names the cut (Dau Def 12.10, p.134), and the move is the one the cut
+    alone gets."""
+    from eg_navigation import same_graph
+
+    results = []
+    for n, with_contents in enumerate((False, True)):
+        sid, egi, cut, _p, q = _dc_session(client, isolated_tomos, f"cut_named_{rule[:2]}_{n}")
+        selection = [cut, q] if with_contents else [cut]
+        check = client.post(f"/ergasterion/sessions/{sid}/rule-check", json={
+            "parameters": {"selected_elements": selection}}).json()
+        verdict = next(v for v in check["data"]["verdicts"] if v["rule"] == rule)
+        assert verdict["legal"] is True, verdict
+        applied = client.post(f"/ergasterion/sessions/{sid}/apply", json={
+            "rule": rule, "parameters": {"selected_elements": selection}}).json()
+        assert applied["success"] is True, applied.get("error")
+        results.append(isolated_tomos["session_manager"].get_session(sid).current_egi)
+    assert same_graph(*results)
+    assert len(results[0].Cut) == (0 if rule == "ERA" else 3)

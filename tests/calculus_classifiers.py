@@ -74,21 +74,6 @@ def join_deeper_than_its_vertices(g, sel) -> bool:
 
 # -- refusal ------------------------------------------------------------------
 
-def _named_apart(r) -> bool:
-    return not r.outcome.applied and "must be in the same area" in r.outcome.message
-
-
-def _missourced(r) -> bool:
-    """The same selection — a cut named with some of its contents — by the
-    engine's own way in, which a linked IT+ takes (the protocol has no place
-    for a link). There no step asks for one area; IterationRule takes as the
-    source the area holding the MOST named elements, which is the cut's
-    interior, and then finds the target outside it."""
-    return not r.outcome.applied and bool(r.move.links) and \
-        "destination to be enclosed by the source area" in r.outcome.message and \
-        len({r.g.get_context(x) for x in r.move.selection}) > 1
-
-
 def _rule(r, name) -> bool:
     return r.move.rule == name
 
@@ -115,16 +100,17 @@ REFUSAL: Dict[str, Pred] = {
     # context, an isolated vertex only.
     # Retired 2026-11-26 (Phase 3, item 4): era-auto-closes-a-vertex-selection.
     # ERA refuses a vertex named without all its edges and offers the closure.
-    "era-refuses-a-cut-named-with-its-contents":
-        lambda r, d: _rule(r, "ERA") and _named_apart(r),
+    # Retired 2026-11-27 (Phase 3, item 6): the four entries
+    # <rule>-refuses-a-cut-named-with-its-contents, for ERA, IT+, IT- and DC+.
+    # A cut names everything in it (Def 12.10, p.134), and every rule now
+    # reads a selection through subgraph_closure_validator.top_elements, so a
+    # cut named with some of its contents is the cut. The eight tier-A IT-
+    # moves that entry held are same-context deiterations and are now found
+    # by it-minus-strictly-enclosing-only, which is what they always were.
     # Retired 2026-11-26 (Phase 3, item 2), with the structure entry below:
     # era-closure-drags-a-quoting-name and era-also-erases-the-vertex-it-isolates.
     # Both described one closure — ERA of an edge adding each vertex the
     # erasure would isolate. ERA now takes the edge alone (Def 15.2, p.165).
-    "it-plus-refuses-a-cut-named-with-its-contents":
-        lambda r, d: _rule(r, "IT+") and (_named_apart(r) or _missourced(r)),
-    "it-minus-refuses-a-cut-named-with-its-contents":
-        lambda r, d: _rule(r, "IT-") and _named_apart(r),
     "move-branches-tries-one-direction-only":
         lambda r, d: _rule(r, "MOVE_BRANCHES") and not r.outcome.applied
         and not r.outcome.crashed
@@ -133,8 +119,6 @@ REFUSAL: Dict[str, Pred] = {
         lambda r, d: _rule(r, "IT-") and not r.outcome.applied and not r.outcome.crashed and (
             "No enclosing areas" in r.outcome.message
             or "No isomorphic original" in r.outcome.message),
-    "dc-plus-refuses-a-cut-named-with-its-contents":
-        lambda r, d: _rule(r, "DC+") and _named_apart(r),
     "dc-plus-strands-a-vertex":
         lambda r, d: _rule(r, "DC+") and r.outcome.applied and not dominating_nodes(r.outcome.result),
     # Retired 2026-11-27 (Phase 3, item 5): dc-plus-ignores-target. The

@@ -39,7 +39,7 @@ from formal_transformation_rules import (
     IterationRule,
     DeiterationRule,
 )
-from subgraph_closure_validator import SubgraphClosureValidator
+from subgraph_closure_validator import SubgraphClosureValidator, top_elements
 
 
 # ---------------------------------------------------------------------------
@@ -232,6 +232,15 @@ def _all_in_same_area(
     return None
 
 
+def _named(egi: RelationalGraphWithCuts, user_input) -> FrozenSet[ElementID]:
+    """The selection a step was given, read the way every rule reads one: a
+    cut names everything in it (Dau Def 12.10, p.134), so what a named cut
+    already brings is dropped before anything is asked of the rest. Until
+    2026-11-27 ERA, IT+, IT- and DC+ asked that every NAMED element stand in
+    one area and refused a cut named with some of its contents."""
+    return top_elements(egi, user_input) if user_input else frozenset()
+
+
 # ---------------------------------------------------------------------------
 # DC+ Interaction
 # ---------------------------------------------------------------------------
@@ -288,7 +297,7 @@ class DCPlusInteraction(RuleInteraction):
 
     def _validate_subject(self, user_input, state):
         egi = state.egi
-        selection: FrozenSet[ElementID] = frozenset(user_input) if user_input else frozenset()
+        selection = _named(egi, user_input)
 
         if not selection:
             # No subject yet — the area (if any) is decided by the spot step.
@@ -299,7 +308,7 @@ class DCPlusInteraction(RuleInteraction):
                 message="No elements selected — provide a spot for an empty double cut.",
             )
 
-        # All selected elements must be in the same area
+        # The selection's top elements must stand in one area
         area = _all_in_same_area(egi, selection)
         if area is None:
             return StepResult(
@@ -510,7 +519,7 @@ class ERAInteraction(RuleInteraction):
 
     def validate_step(self, step, user_input, state):
         egi = state.egi
-        selection: FrozenSet[ElementID] = frozenset(user_input) if user_input else frozenset()
+        selection = _named(egi, user_input)
 
         if not selection:
             return StepResult(
@@ -787,7 +796,7 @@ class ITPlusInteraction(RuleInteraction):
 
     def _validate_source(self, user_input, state):
         egi = state.egi
-        selection: FrozenSet[ElementID] = frozenset(user_input) if user_input else frozenset()
+        selection = _named(egi, user_input)
 
         if not selection:
             return StepResult(
@@ -917,7 +926,7 @@ class ITMinusInteraction(RuleInteraction):
 
     def validate_step(self, step, user_input, state):
         egi = state.egi
-        selection: FrozenSet[ElementID] = frozenset(user_input) if user_input else frozenset()
+        selection = _named(egi, user_input)
 
         if not selection:
             return StepResult(

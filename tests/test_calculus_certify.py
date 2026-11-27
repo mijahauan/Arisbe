@@ -223,7 +223,15 @@ CERTIFIED_DEFAULT = {
     # so they are no longer applied and DC+ has no rejected row. Its unjudged
     # row fell from 79 to 11: the 68 were the same move on quotation-bearing
     # graphs, where the kernel abstains.
-    "DC+:accepted": 2117, "DC+:unjudged": 11,
+    # Phase 3, item 6 (2026-11-27): a cut named with some of its contents is
+    # the cut. DC+ gains 325 accepted moves, ERA 306 and IT+ 514, every one
+    # refused until then for standing in more than one area. The unjudged rows
+    # of DC+ (+3) and ERA (+9) are moves on quotation-bearing graphs: a whole
+    # exhibit named with some of its quoted ink, and — ERA only — a whole
+    # exhibit, or a plain cut holding one, which the protocol used to refuse
+    # because it passes a cut with its contents and the quotation guard read
+    # them as a reach inside the oval.
+    "DC+:accepted": 2442, "DC+:unjudged": 14,
     "DC-:accepted": 29,
     # Phase 3, item 2 (2026-11-26): 285 of ERA's 578 rejections were an edge
     # erased together with the vertex it isolated; they are accepted now, and
@@ -232,7 +240,8 @@ CERTIFIED_DEFAULT = {
     # (era-auto-closes-a-vertex-selection). Phase 3, item 4 (the same day):
     # the engine refuses that selection and offers the closure, so the 293 are
     # no longer applied and ERA has no rejected row.
-    "ERA:accepted": 1432, "ERA:unjudged": 3,
+    # Item 6: see DC+ above.
+    "ERA:accepted": 1738, "ERA:unjudged": 12,
     "EXTEND_LIGATURE:accepted": 589, "EXTEND_LIGATURE:unjudged": 4,
     "INS:accepted": 1447,
     # Phase 3, item 3 (2026-11-26): 124 of IT+'s 514 rejections were a copy
@@ -246,7 +255,8 @@ CERTIFIED_DEFAULT = {
     # iterations on forcing_forces and swan_third_tense copied a quoting name
     # without its oval — the quotation guard looked at the selection, not at
     # what the copy would hold — and are refused now.
-    "IT+:accepted": 4586, "IT+:unjudged": 23,
+    # Item 6: see DC+ above.
+    "IT+:accepted": 5100, "IT+:unjudged": 23,
     "ITERATE_VERTEX:accepted": 465, "ITERATE_VERTEX:unjudged": 8,
     "IT-:accepted": 6,
     "MERGE_VERTICES:accepted": 33,
@@ -264,7 +274,7 @@ CERTIFIED_DEFAULT = {
 
 
 def test_the_certificate_counts_are_pinned():
-    """14,541 applied moves: 14,479 accepted, none rejected, 62 unjudged.
+    """15,698 applied moves: 15,624 accepted, none rejected, 74 unjudged.
     Before Phase 3's first family it was 13,257 / 9,273 / 3,869 / 115, with
     VERTEX_ERA and ERA carrying some too; before its second, 14,546 / 10,798 /
     3,634 / 114; before its third, 14,552 / 11,089 / 3,349 / 114 — the third
@@ -274,7 +284,10 @@ def test_the_certificate_counts_are_pinned():
     so no longer applied, 390 IT+ moves are accepted, and 12 unjudged IT+
     moves that copied a quoting name are refused; before its fifth, 17,151 /
     14,479 / 2,542 / 130 — the 2,542 were DC+ with a spot that was not the
-    subject's area, refused now with 68 unjudged moves of the same kind."""
+    subject's area, refused now with 68 unjudged moves of the same kind;
+    before its sixth, 14,541 / 14,479 / 0 / 62 — the sixth applies 1,157 moves
+    that were refused, a cut named with some of its contents: 1,145 accepted
+    and 12 on quotation-bearing graphs, which the kernel does not judge."""
     counted = Counter()
     for key, n in run("default").certified.items():
         _tier, rule, status = key.split(":")
@@ -283,7 +296,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 14479, UNJUDGED: 62}
+    assert by_status == {ACCEPTED: 15624, UNJUDGED: 74}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():

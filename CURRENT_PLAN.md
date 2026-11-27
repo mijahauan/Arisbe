@@ -1,39 +1,37 @@
 # Current Plan
 
 **Last Updated**: 2026-11-27 — **the calculus-conformance arc: Phases 0, 1 and 2 are done, and
-Phase 3's first five families (items 1 to 5) are built and measured.**
+Phase 3's first six families (items 1 to 6) are built and measured.**
 
-**▶ START HERE — Phase 3, item 6 of
+**▶ START HERE — Phase 3, item 7 of
 [the calculus-conformance directive](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md):
-"The named-with-contents normaliser for DC+, ERA, IT+, IT− — and the tier-A IT− residue
-investigated."** The specification is
+"IT− finds originals in the candidate's own context."** The specification is
 [2026-11-25-calculus-conformance.md](docs/superpowers/specs/2026-11-25-calculus-conformance.md);
-read §3.3g and §4.3 first. The directive supersedes the September block below — docket item 10
+read §3.3h and §4.3 first. The directive supersedes the September block below — docket item 10
 (the UoD alphabet) waits behind this arc.
 
-**Where item 6 starts.**
-- The four entries it retires: `dc-plus-`, `era-`, `it-plus-` and
-  `it-minus-refuses-a-cut-named-with-its-contents` (322, 303, 511 and 0 default instances;
-  5,824, 6,158, 7,540 and 18 exhaustive keys). All are `refused/legal`: no certificate row
-  moves to zero for this family, because none is rejected.
-- Dau Def 12.10 (p.134): a subgraph that contains a cut contains the cut's whole area. So a cut
-  named with some of its contents names the cut. The kernel already reads a selection this way
-  (`tops(expand(…))`); the protocol's four interactions and the engine's four rules do not.
-- **The tier-A IT− residue is answered** (investigated on 2026-11-27, on a scratch copy of the
-  tree): eight moves on four graphs, each a pair of twin cuts on the sheet (`~[ (p) ] ~[ (p) ]`
-  and three like it) with one twin named with its contents. Named by the cut alone the same
-  move is refused "No enclosing areas found" — item 7's same-context restriction. After a
-  normaliser they belong to `it-minus-strictly-enclosing-only` (512 → 516 exhaustive keys).
-- **The engine's own way has the same family and worse**, seen on the same scratch copy and to be
-  re-measured on the tree: `POST /api/transform/apply` deiterates a whole cut after matching
-  only the part of it that was named, and iterates the elements of one area while dropping
-  those named in another — both applied and kernel-rejected; neither is in the ledger, because
-  the calculus suite drives the protocol.
-- A normaliser also changes what the quotation guard sees. Today the protocol refuses to erase
-  a whole exhibit (oval, name, the edge on the name) that the engine's own way erases. That is
-  the author's extension: report what changes.
-- Expect: `refused/legal` → 0 for DC+, ERA and IT+ in every tier where it stands, `applied/legal`
-  up by the same; four ledger entries left.
+**Where item 7 starts.**
+- The entry it retires: `it-minus-strictly-enclosing-only` (35 default instances, 516 exhaustive
+  keys). It is `refused/legal`; no certificate row moves to zero, because none is rejected.
+- Dau Def 15.2 (p.164, 166): iteration copies into any c ≤ ctx(G0), c = ctx(G0) included, so a
+  copy may stand beside its original. `ITMinusInteraction` and `DeiterationRule` search only
+  the areas strictly enclosing the candidate.
+- **Pre-checked on a scratch copy of the tree while item 6's measurements ran; none of it is on
+  main, and each figure is to be re-measured there.** Searching the candidate's own area
+  retires all 35 default instances. The same search meets three more things: the protocol
+  closes an IT− selection and deiterates the closure (R3 — a line named without its edges, and
+  an edge whose line stands beside it); the protocol's step calls any structural match an
+  original and leaves the copy condition to the apply; and eight older tests named an edge
+  alone and passed because of that enlargement.
+- **Expect four ledger entries after item 7, not three.** At the exhaustive bounds 42 tier-A
+  moves stay refused though `legal()` allows them — on `*x *y (P x) (P x)`, the candidate
+  `{y, one (P x)}`: the kernel matches hook by hook and lets `y` stand for `x` while the
+  candidate's edge hooks `x` itself. No single iteration inserts that candidate. Neither the
+  kernel nor the engine is to be changed for it without the author; it is ledgered
+  provisionally.
+- **A question for the author, R13:** is a deiteration that shares a line with its original one
+  step of Dau's rule (as the kernel accepts) or a derived rule (as R11 made of the IT+ form)?
+  §3.3e promised the measurement at this item.
 
 **Gate for each family:** its extent key gone from the pinned diff; refusal, structure and
 soundness re-pinned together; **no `rejected` row in `tests/test_calculus_certify.py`'s
@@ -41,6 +39,38 @@ soundness re-pinned together; **no `rejected` row in `tests/test_calculus_certif
 new finding); the correspondence suite green on the affected rules. The author chose **one
 exhaustive run per family** (2026-11-26); raise `.core_modification_authorized` for the family
 and remove it after its commit.
+
+**What Phase 3 item 6 did (2026-11-27).** Full account in the specification's §3.3h. Built on
+§4.3's resolution.
+- **A cut names everything in it** (Dau Def 12.10, p.134). One normaliser,
+  `subgraph_closure_validator.top_elements`, and every rule that takes a subgraph reads its
+  selection through it: the protocol's DC+, ERA, IT+ and IT− interactions and the engine's four
+  rule classes. A cut named with some of its contents is the cut.
+- **Four ledger entries retired; 4 remain**, all in the refusal layer. The
+  `…-refuses-a-cut-named-with-its-contents` entries for DC+, ERA, IT+ and IT−: `refused/legal`
+  fell to zero for DC+, ERA and IT+ and `applied/legal` rose by the same (default 1,145 moves;
+  exhaustive 19,984, and 14 IT− moves in tier B).
+- **The tier-A IT− residue is answered.** Eight moves on four graphs, one of two twin cuts on
+  the sheet named with its contents; the refusal left is item 7's same-context restriction,
+  and `it-minus-strictly-enclosing-only` holds them now (516 exhaustive keys, from 512).
+- **Five things the engine's own way did**, none in the ledger, all closed by the normaliser:
+  IT− given a cut and part of its contents matched the part and erased the whole (applied,
+  kernel-rejected); IT− refused a cut named alone; IT+ of elements in two areas copied those of
+  one and dropped the rest (applied, kernel-rejected); DC+ refused a cut named with contents;
+  ERA admitted only an element directly inside a selected cut.
+- **Certificates, default run:** 15,698 applied — 15,624 accepted, none rejected, 74 unjudged.
+- **Measured on the frozen tree.** Full suite, 63 min: 1 failed (`test_memory_stability`, the
+  documented flake), 5,467 passed, 345 skipped, 1 xfailed, 10 deselected; census reconciles at
+  5,814 = 5,801 + 13. Exhaustive calculus: 10 passed, 3 h 18 min on a machine shared throughout.
+
+**Left by item 6, for the author or a later item:**
+1. **A change in the quotation extension (B-min), which the kernel does not judge.** The
+   protocol now erases a whole exhibit (oval, quoting name and the edge on it) and a plain cut
+   holding one, as the engine's own way always did; it refused both, because the guard read the
+   contents of the selected oval as a reach inside it. Twelve more unjudged moves are applied in
+   the default run, and 167 at the exhaustive bounds (§3.3h). Half an exhibit and quoted ink without its oval are refused as before.
+   Reported to the author; revert on their word.
+2. **The same-context IT− moves** item 6 uncovered are item 7's.
 
 **What Phase 3 item 5 did (2026-11-27).** Full account in the specification's §3.3g. Built on
 §4.2's resolution and R4.

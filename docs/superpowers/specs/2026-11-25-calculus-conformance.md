@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and item 5 2026-11-27 (§3.3g); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **No ruling is open**
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5 and 6 2026-11-27 (§3.3g, §3.3h); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **No ruling is open**
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -820,6 +820,97 @@ graph. The full suite took 61 min and the exhaustive pass 2 h 59 min, on a machi
 with each other for the first hour and with item 6's pre-checks after it; the exhaustive pass
 evaluates 15,281 fewer maps-bearing structure records.
 
+### 3.3h What Phase 3 item 6 built (2026-11-27)
+
+The directive's sixth family: a cut named together with what is in it. Four rules refused such a
+selection through the protocol — DC+, ERA, IT+ and IT− — though it names exactly what the cut
+alone names. Built on §4.3's resolution (normalise). Figures below are from
+`tests/calculus_extent.json`, `tests/test_calculus_certify.py`, one full-suite run with
+`ARISBE_CERTIFY_LOG` set and one exhaustive pass, both on the same frozen tree.
+
+**A cut names everything in it.** Dau Def 12.10 (p.134): a subgraph that contains a cut contains
+the whole area of that cut, and of every cut inside it. So `{c}` and `{c, x}` with `x` anywhere
+inside `c` are one subgraph named twice. `subgraph_closure_validator.top_elements` returns a
+selection without what its own cuts already bring, and every rule that takes a subgraph now reads
+its selection through it:
+- the protocol's `DCPlusInteraction`, `ERAInteraction`, `ITPlusInteraction` and
+  `ITMinusInteraction` (one helper, `rule_interaction._named`);
+- the engine's `DoubleCutInsertionRule`, `ErasureRule`, `IterationRule` and `DeiterationRule`.
+DC− takes a pair of cuts and not a subgraph, and is unchanged. An element inside a cut that is
+*not* named is still refused: a selection may be redundant, it may not reach into an area it does
+not take whole.
+
+**Four ledger entries are retired; four remain,** all in the refusal layer:
+`heavy-dot-negative-only`, `ins-edge-has-no-entry-point`, `it-minus-strictly-enclosing-only` and
+`move-branches-tries-one-direction-only`.
+- `dc-plus-refuses-a-cut-named-with-its-contents` (322 default instances, 5,824 exhaustive keys),
+- `era-refuses-a-cut-named-with-its-contents` (303; 6,158),
+- `it-plus-refuses-a-cut-named-with-its-contents` (511; 7,540),
+- `it-minus-refuses-a-cut-named-with-its-contents` (none at default bounds; 18).
+Proved by the extent keys: `refused/legal` fell to zero for DC+, ERA and IT+ in every tier where
+it stood, and `applied/legal` rose by the same figure — default DC+ A 151 · S 174, ERA A 147 · S 159, IT+ A 155 · S 359, which is 1,145 moves (tier B held none); exhaustive DC+ A 4,783 · B 1,018 · S 174, ERA A 4,629 · B 1,518 · S 159, IT+ A 5,217 · B 2,127 · S 359, which is 19,984 moves.
+Reproduced by hand, one case per rule, in `tests/test_cut_named_with_its_contents.py`.
+
+**The tier-A IT− residue, investigated.** The directive asked what the tier-A remainder of the
+IT− entry is. It is eight moves on four graphs, each a pair of twin cuts on the sheet —
+`~[ (p) ] ~[ (p) ]`, `~[ *x ] ~[ *y ]`, `~[ "a" ] ~[ "a" ]`, `~[ "b" ] ~[ "b" ]` — where one twin
+is named with its contents. Named by the cut alone the same deiteration is refused with "No
+enclosing areas found": the original stands in the candidate's own context, which is item 7's
+restriction and not a naming question. With the normaliser the two namings are one move, so those
+moves are now classified by `it-minus-strictly-enclosing-only` (516 exhaustive keys, from 512)
+and item 7 retires them with the rest. At the exhaustive bounds tier B's `IT-:refused/legal` fell 18 → 4 and its `applied/legal` rose 19 → 33: fourteen deiterations of a cut named with its contents whose original stands in an enclosing context are now performed. Tier A's cell is unchanged at 891, the twins among them.
+
+**What the engine's own way was doing,** found while reading its four rules against the same
+definition. `POST /api/transform/apply` reaches these directly; the calculus suite's protocol
+driver does not, which is why none was in the ledger. All are closed by the one normaliser.
+1. *IT− given a cut and part of its contents* matched the part against a source and then erased
+   the whole cut. Applied, and rejected by the kernel ("no source of which this is a copy"): a
+   deiteration of more than had a copy. It now judges the whole cut, and refuses unless all of it
+   has an original.
+2. *IT− given a cut alone* was refused; the engine wanted the contents listed. The reverse of the
+   protocol's refusal, and now neither refuses.
+3. *IT+ of elements standing in two areas* copied those in one area and silently dropped the
+   rest. Applied, and rejected by the kernel ("the selection spans several contexts"). Refused
+   now, citing Def 15.2 (p.166): the elements must stand in one area, a cut bringing its contents.
+4. *DC+ of a cut named with its contents* was refused.
+5. *ERA* admitted an element directly inside a selected cut and refused one any deeper.
+
+**A consequence for the quotation extension (B-min), which the kernel does not judge.** The
+protocol hands a rule its selection with the contents of its cuts. The quotation guard read those
+contents as a reach inside the oval, so the protocol refused to erase a whole exhibit (oval, name
+and the edge on the name) and refused to erase a plain cut holding one — both of which the
+engine's own way performed, and both of which the extension's own rule allows ("ERA takes the
+whole exhibit or nothing"). The guard now reads the selection through `top_elements`, and the two ways agree:
+twelve more unjudged moves are applied in the default run — nine erasures (`B:ERA:egi-only:maps`
+3 → 8, `S:ERA:egi-only:maps` 0 → 4) and three double cuts (`S:DC+:egi-only:maps` 1 → 4). Half an exhibit, and quoted ink without its oval, are refused as before. This is a
+change of behaviour in the author's extension and not in Dau's calculus; it is reported to the
+author and reverts on their word.
+
+**The pinned diff, read key by key.** Only DC+, ERA, IT+ and IT− keys moved, in either mode. *Refusal:* the figures above, and nothing else. *Structure and soundness* rose by the same moves and by the unjudged ones beside them, and each rule's `not:…:refused` count fell by the sum. Default: the 1,145, and the twelve unjudged moves on graphs that carry the quotation maps (`B:ERA:egi-only:maps` 3 → 8, `S:DC+:egi-only:maps` 1 → 4, `S:ERA:egi-only:maps` 0 → 4); maps-bearing records 9,374 → 10,115. Exhaustive: the 19,984, the fourteen IT− moves in tier B, and 167 unjudged moves on graphs that carry the quotation maps — tier B DC+ 59 (`egi-only:maps` 23 → 82), ERA 87 (3 → 90) and IT+ 14 (125 → 139), tier S DC+ 3 and ERA 4; eleven of tier B's new erasures leave a graph too large for the soundness check and are counted so (`B:not:ERA:too-large` 240 → 251); maps-bearing records 151,096 → 165,890. An iteration of a cut that encloses a quotation is still refused, by both ways in. No `failed`, `applied/illegal` or `not-an-EGI` cell appeared in either mode.
+
+**Certificates, default run.** The kernel accepts 15,624 of 15,698 applied moves and leaves 74
+unjudged (14,541 / 14,479 / 0 / 62 before): 1,145 more accepted, 12 more unjudged, and still none
+rejected. `CERTIFIED_DEFAULT` gained no row.
+
+**Tests.** `tests/test_cut_named_with_its_contents.py` (33 tests): the normaliser itself, held to
+the kernel's own `tops(expand(…))` on every selection of up to three elements; each of the four
+rules by the protocol and by both ways in, with the same result however the cut is named; the
+five engine-way findings above; the quotation cases; and the gate's correspondence clause — each
+rule's result laid out by ELK, attested and read back from the drawing. Route tests hold the same
+at `POST /api/transform/apply` (three) and in the workshop (two).
+
+**Not built, and the author's to weigh.**
+- Whether erasing a whole exhibit through the protocol should stand (above).
+- IT− still finds an original only in a strictly enclosing context: item 7.
+
+**Outside the calculus suite.** The full suite's non-accepted certificates number thirteen, from
+seven: the six new ones are this item's own quotation cases, unjudged, three by each way in.
+
+**Cost.** The kernel's checks took 402 s across 61,346 certificates in the full-suite run's main
+process; the slowest single check was 0.47 s, a CONSTANT_IDENTITY judgement on a 197-element
+graph. The full suite took 63 min and the exhaustive pass 3 h 18 min, on a machine shared
+throughout — with each other, and with item 7's pre-checks.
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -937,6 +1028,8 @@ cut named with some of its contents names the same subgraph as the cut alone. **
 shared normaliser (`tops`, already in the oracle) applied before the same-area check in all four
 interactions. **Open:** at tier A, IT− refuses the top-elements-only move too (0 of 8 applied), so
 for IT− the normaliser may not be the whole story; investigate before claiming it fixed.
+**Built 2026-11-27 (§3.3h); all four retired.** The tier-A IT− remainder is the next
+entry's restriction and not a naming question; it is counted there now.
 
 **`era-closure-drags-a-quoting-name`** (18) — resolved by the edge-only erasure of 4.1.
 **Built 2026-11-26 (§3.3d); retired.**
@@ -956,7 +1049,8 @@ already judges it.
 **`it-minus-strictly-enclosing-only`** (512) — iteration may copy into c = ctx(G0), so deiteration
 may remove a copy whose original sits in the same context. `ITMinusInteraction`
 (`rule_interaction.py:880–925`) searches strictly enclosing areas only. **Resolution: conform** —
-include the candidate's own area, with the original disjoint from the copy.
+include the candidate's own area, with the original disjoint from the copy. Since item 6
+the entry also holds the twin-cut moves named with their contents (516 keys; §3.3h).
 
 **`move-branches-tries-one-direction-only`** (36) — Lemma 16.1 with symmetric Θ licenses the move
 when some hook on either vertex qualifies; the engine fixes v_a by `_canonical_vertex_order`

@@ -584,6 +584,41 @@ class SubgraphClosureValidator:
             return False, message, selection
 
 
+def top_elements(egi: RelationalGraphWithCuts, selection) -> FrozenSet[ElementID]:
+    """``selection`` without what its own cuts already bring.
+
+    A subgraph that contains a cut contains the cut's whole area (Dau
+    Def 12.10, p.134), so a cut named together with some of its contents names
+    the same subgraph as the cut alone. This is the one reading of a selection
+    every rule that takes one starts from, by the protocol and by the engine's
+    own way alike: an element standing anywhere inside a named cut is dropped,
+    and what is left are the selection's outermost elements. Nothing is added,
+    and an element inside a cut that is NOT named is kept where it stands — so
+    a selection whose top elements stand in two areas still names no subgraph
+    of one context, and the rules still refuse it.
+
+    Until 2026-11-27 each rule read such a selection its own way: the protocol
+    refused it for all four rules, and the engine's own way took it for ERA,
+    refused it for DC+, and for IT+ and IT- performed moves other than the one
+    named (specification 2026-11-25, section 3.3h).
+    """
+    selection = frozenset(selection)
+    cuts = {x for x in selection if x in egi.area and x != egi.sheet}
+    if not cuts:
+        return selection
+    parent = {x: area for area, contents in egi.area.items() for x in contents}
+
+    def brought(x) -> bool:
+        area = parent.get(x)
+        while area is not None:
+            if area in cuts:
+                return True
+            area = parent.get(area)
+        return False
+
+    return frozenset(x for x in selection if not brought(x))
+
+
 def create_validator(egi: RelationalGraphWithCuts) -> SubgraphClosureValidator:
     """Factory function to create a closure validator."""
     return SubgraphClosureValidator(egi)

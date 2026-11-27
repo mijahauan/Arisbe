@@ -20,7 +20,7 @@ from egi_core_dau import (
     Vertex,
 )
 from graph_isomorphism_engine import IsomorphismValidator
-from subgraph_closure_validator import SubgraphClosureValidator
+from subgraph_closure_validator import SubgraphClosureValidator, top_elements
 
 
 # ---------------------------------------------------------------------------
@@ -327,8 +327,10 @@ class DoubleCutInsertionRule(FormalTransformationRule):
 
     Preconditions (Dau §14.3):
         - The target area must exist in the EGI.
-        - Every element of the selected subgraph must live directly in the
-          target area (not inside a nested cut within that area).
+        - The selection's top elements must live directly in the target
+          area. A cut names everything in it (Def 12.10, p.134), so an
+          element inside a selected cut may be named too and changes nothing;
+          an element inside a cut that is not selected is refused.
         - The result must be an EGI (Def 15.2, p.164), so dominating nodes
           (Def 12.5, p.125) must survive: a vertex may move inside the double
           cut only together with all of its edges, each one selected or
@@ -356,16 +358,20 @@ class DoubleCutInsertionRule(FormalTransformationRule):
         if context.target_area not in context.source_egi.area:
             return False, f"Target area {context.target_area} does not exist"
 
-        # Verify selected subgraph elements exist in the target area
+        # Verify the selection stands in the target area. A cut names
+        # everything in it (Def 12.10, p.134), so what a selected cut already
+        # brings is dropped first: until 2026-11-27 a cut named with some of
+        # its contents was refused here.
+        selected = top_elements(context.source_egi, context.selected_subgraph)
         area_contents = context.source_egi.area.get(context.target_area, frozenset())
-        if not context.selected_subgraph.issubset(area_contents):
+        if not selected.issubset(area_contents):
             return False, "Selected subgraph contains elements not in target area"
 
         # B-min: never inside a quotation area; a quotation unit encloses whole
         refusal = _refuse_quotation_boundary(
             context.source_egi,
             context.target_area,
-            context.selected_subgraph,
+            selected,
             allow_whole_unit=True,
         )
         if refusal:
@@ -377,7 +383,7 @@ class DoubleCutInsertionRule(FormalTransformationRule):
         # together with all of its edges: each one selected, or inside a
         # selected cut.
         egi = context.source_egi
-        moved, stack = set(), list(context.selected_subgraph)
+        moved, stack = set(), list(selected)
         while stack:
             x = stack.pop()
             if x not in moved:
@@ -436,7 +442,9 @@ class DoubleCutInsertionRule(FormalTransformationRule):
             #   3. Empty selection, no ``enclose_empty`` → the convenience
             #      default: enclose every element currently in the target area.
             if context.selected_subgraph:
-                elements_to_enclose = context.selected_subgraph
+                # The selection's top elements: a selected cut moves with
+                # everything in it, named or not.
+                elements_to_enclose = top_elements(egi, context.selected_subgraph)
             elif getattr(context, "enclose_empty", False):
                 elements_to_enclose = frozenset()
             else:
@@ -833,7 +841,9 @@ class ErasureRule(FormalTransformationRule):
           including the sheet of assertion at depth 0).
         - The subgraph to erase must be *closed* per Dau's definition: no
           edge in the subgraph has an endpoint outside the subgraph.
-        - All selected elements must reside directly in the target area.
+        - The selection's top elements must reside directly in the target
+          area; a selected cut may be named with any of its contents
+          (Def 12.10, p.134).
 
     Result: the selected closed subgraph (including any cuts and their
     recursive contents) is removed from the EGI.
@@ -858,28 +868,25 @@ class ErasureRule(FormalTransformationRule):
         if context.target_area not in context.source_egi.area:
             return False, f"Target area {context.target_area} does not exist"
 
-        # Verify the selected subgraph is rooted at the target area.  Each
-        # element must sit directly in ``target_area`` OR inside a cut that is
-        # itself selected — i.e. the selection is a union of whole subtrees
-        # rooted at this area's level.  This admits erasing a cut *as a unit*
-        # (its interior contents live in the cut's own area, not in
-        # ``target_area``) while still rejecting a selection that reaches into
-        # an unselected sibling cut.
+        # Verify the selected subgraph is rooted at the target area: its top
+        # elements — the selection without what its own cuts already bring
+        # (Def 12.10, p.134) — must sit directly in ``target_area``. This
+        # admits a cut named with any of its contents, at any depth, while
+        # still rejecting a selection that reaches into an unselected cut.
+        # (Until 2026-11-27 only an element DIRECTLY inside a selected cut was
+        # admitted; one deeper was refused.)
         egi = context.source_egi
-        parent_area = {
-            elem: a for a, contents in egi.area.items() for elem in contents
-        }
-        for elem in context.selected_subgraph:
-            p = parent_area.get(elem)
-            if p != context.target_area and p not in context.selected_subgraph:
-                return False, "Selected subgraph contains elements not in target area"
+        selected = top_elements(egi, context.selected_subgraph)
+        target_contents = egi.area.get(context.target_area, frozenset())
+        if not selected.issubset(target_contents):
+            return False, "Selected subgraph contains elements not in target area"
 
         # B-min: never inside a quotation area; the exhibit is erased whole
         # (flagged cut + quoting name together) or left alone
         refusal = _refuse_quotation_boundary(
             egi,
             context.target_area,
-            context.selected_subgraph,
+            selected,
             allow_whole_unit=True,
         )
         if refusal:
@@ -894,10 +901,10 @@ class ErasureRule(FormalTransformationRule):
         # edges_alone=True: a selected edge takes none of its vertices
         # (Def 15.2, p.165: V^(e) := V). A vertex the erasure isolates stays,
         # and is erased by its own rule — VERTEX_ERA or CONSTANT_EXISTENCE.
-        if context.selected_subgraph:
+        if selected:
             validator = SubgraphClosureValidator(context.source_egi)
             analysis = validator.analyze_closure(
-                context.selected_subgraph, allow_expansion=True,
+                selected, allow_expansion=True,
                 context_area=context.target_area,
                 for_erasure=True, edges_alone=True)
 
@@ -1040,8 +1047,12 @@ class IterationRule(FormalTransformationRule):
     Preconditions:
         - ``context.selected_subgraph`` must be non-empty.
         - ``context.target_area`` must exist in the EGI.
+        - The selection's top elements — what is left when the contents a
+          selected cut already brings are dropped (Def 12.10, p.134) — must
+          stand in ONE area, the source area. Elements standing in several
+          are refused: iteration copies a subgraph of one context.
         - The destination area must be enclosed by (or equal to) the source
-          area that directly contains the selected elements.
+          area.
 
     Result: the subgraph the selection generates is deep-copied with fresh
     UUID-based IDs and the copy is added to ``context.target_area``. That
@@ -1072,16 +1083,25 @@ class IterationRule(FormalTransformationRule):
 
     def _find_source_area(
         self, egi: RelationalGraphWithCuts, selected_subgraph: FrozenSet[ElementID]
-    ) -> ElementID:
-        """Return the area that directly contains the most selected elements."""
-        best_area = egi.sheet
-        best_count = 0
-        for area_id, contents in egi.area.items():
-            count = sum(1 for eid in selected_subgraph if eid in contents)
-            if count > best_count:
-                best_count = count
-                best_area = area_id
-        return best_area
+    ) -> Optional[ElementID]:
+        """The one area the selection's top elements stand in, or None when
+        they stand in several (or one of them is not in the graph).
+
+        Dau's iteration copies a subgraph of one context (Def 15.2, p.166).
+        Until 2026-11-27 this returned the area holding the MOST named
+        elements: for a cut named with enough of its contents that was the
+        cut's own interior, and for elements standing in two areas the rule
+        copied those in one of them and dropped the rest."""
+        parent = {x: a for a, contents in egi.area.items() for x in contents}
+        areas = {parent.get(x) for x in top_elements(egi, selected_subgraph)}
+        if len(areas) != 1 or None in areas:
+            return None
+        return next(iter(areas))
+
+    _SEVERAL_AREAS = (
+        "IT+ copies a subgraph of one context (Dau Def 15.2, p.166): the "
+        "selected elements must stand in one area, a cut bringing its contents."
+    )
 
     def _ancestry_chain(
         self, egi: RelationalGraphWithCuts, area_id: ElementID
@@ -1227,9 +1247,12 @@ class IterationRule(FormalTransformationRule):
         # Use explicitly provided source_area (from interaction protocol) when
         # available.  The protocol computes this from the *original* selection
         # before closure expansion, which is the correct semantic source area.
+        selected = top_elements(egi, context.selected_subgraph)
         source_area = getattr(context, 'source_area', None)
         if source_area is None:
-            source_area = self._find_source_area(egi, context.selected_subgraph)
+            source_area = self._find_source_area(egi, selected)
+            if source_area is None:
+                return False, self._SEVERAL_AREAS
         if not self._is_enclosed_by(egi, context.target_area, source_area):
             return False, (
                 f"IT+ requires the destination to be enclosed by the source area. "
@@ -1240,7 +1263,7 @@ class IterationRule(FormalTransformationRule):
         # c <= ctx(G0) *and* c ∉ Cut0 — a cut being copied may not receive the
         # copy. Without the second half, iterating the inner cut of ~[ ~[ ] ]
         # into itself gives ~[ ~[ ~[ ] ] ]: true becomes false.
-        expanded = set(context.selected_subgraph)
+        expanded = set(selected)
         stack = list(expanded)
         while stack:
             element = stack.pop()
@@ -1267,8 +1290,8 @@ class IterationRule(FormalTransformationRule):
         refusal = _refuse_quotation_boundary(
             egi,
             context.target_area,
-            frozenset(context.selected_subgraph)
-            | self._top_vertices(egi, context.selected_subgraph, source_area),
+            frozenset(selected)
+            | self._top_vertices(egi, selected, source_area),
             allow_whole_unit=False,
             deep=True,
         )
@@ -1279,7 +1302,7 @@ class IterationRule(FormalTransformationRule):
         if links:
             from ligature_manipulation_rules import _theta
 
-            top_vertices = self._top_vertices(egi, context.selected_subgraph, source_area)
+            top_vertices = self._top_vertices(egi, selected, source_area)
             if len(set(links)) != len(links):
                 return False, "IT+ names a link twice"
             for v, w in links:
@@ -1356,9 +1379,10 @@ class IterationRule(FormalTransformationRule):
 
         try:
             egi = context.source_egi
+            selected = top_elements(egi, context.selected_subgraph)
             source_area = getattr(context, 'source_area', None)
             if source_area is None:
-                source_area = self._find_source_area(egi, context.selected_subgraph)
+                source_area = self._find_source_area(egi, selected)
 
             new_vertices: Set = set(egi.V)
             new_edges: Set = set(egi.E)
@@ -1379,7 +1403,7 @@ class IterationRule(FormalTransformationRule):
             # ``element_mapping`` (Def 15.2, p.166: V′ := V×{1} ∪ V0×{2}).
             by_id = {v.id: v for v in egi.V}
             for elem_id in sorted(
-                self._top_vertices(egi, context.selected_subgraph, source_area)
+                self._top_vertices(egi, selected, source_area)
             ):
                 v_match = by_id[elem_id]
                 new_v_id = ElementID(f"v_{uuid.uuid4().hex[:8]}")
@@ -1393,7 +1417,7 @@ class IterationRule(FormalTransformationRule):
                 )
                 top_level_copies.add(new_v_id)
 
-            for elem_id in context.selected_subgraph & source_direct:
+            for elem_id in selected & source_direct:
                 if elem_id in by_id:
                     continue                      # copied above
 
@@ -1508,6 +1532,8 @@ class DeiterationRule(FormalTransformationRule):
         - A structurally isomorphic copy of the subgraph must exist in the
           target area or in an enclosing area (the "nest of cuts").
           Structural identity is checked via ``IsomorphismValidator``.
+          The subgraph is the selection with the WHOLE contents of every
+          cut in it (Def 12.10, p.134), however much of them is named.
 
     Result: the selected subgraph is erased, delegating to ``ErasureRule``
     with the polarity constraint overridden.
@@ -1572,7 +1598,13 @@ class DeiterationRule(FormalTransformationRule):
         with names, `(Q "a") (Q "b") ~[ (P "b") ] ~[ ~[ (P "a") ] ]`.
         """
         egi = context.source_egi
-        selected = context.selected_subgraph
+        # The candidate is the selection WITH the whole contents of every cut
+        # in it (Def 12.10, p.134): a cut is a copy only if everything in it
+        # is. Until 2026-11-27 the match ran over the elements named, so the
+        # engine's own way refused a cut named alone and, given a cut with
+        # part of its contents, matched the part and erased the whole.
+        selected = frozenset(
+            SubgraphClosureValidator(egi).named_by(context.selected_subgraph))
         nesting_hierarchy = self._get_nesting_hierarchy(egi, context.target_area)
         search_areas = [a for a in nesting_hierarchy if a != context.target_area]
 

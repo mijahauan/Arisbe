@@ -142,3 +142,64 @@ def test_era_of_a_line_with_its_edges_named_is_applied(client):
     body = _apply(client, sid, "ERA", selected_elements=[vertex, *edges])
     assert body["success"] is True, body.get("error")
     assert _current(sid) == '(S "a")'
+
+
+# -- a cut names everything in it (Phase 3 item 6) ----------------------------
+
+def _cut_holding(egi, rel):
+    return next(c.id for c in egi.Cut
+                if any(egi.rel.get(x) == rel for x in egi.area[c.id]))
+
+
+def test_dc_plus_of_a_cut_named_with_its_contents_is_the_cut(client):
+    """Until 2026-11-27 this route refused the selection ("contains elements
+    not in target area"): a cut named with some of its contents names the cut
+    (Dau Def 12.10, p.134)."""
+    sid, egi = _session('(P "a") ~[ (Q "b") ]')
+    cut = _cut_holding(egi, "Q")
+    inside = next(x for x in egi.area[cut] if egi.rel.get(x) == "Q")
+
+    body = _apply(client, sid, "DC+", selected_elements=[cut, inside],
+                  target_area=egi.sheet)
+
+    assert body["success"] is True, body.get("error")
+    assert _current(sid) == '(P "a") ~[ ~[ ~[ (Q "b") ] ] ]'
+
+
+def test_it_minus_of_a_cut_judges_everything_in_it(client):
+    """``~[ (Q "b") (T "e") ]`` is no copy of ``~[ (Q "b") ]``. Until
+    2026-11-27 this route, given the cut and its Q edge, matched those two
+    against the original and erased the cut with the T edge in it. And named
+    the cut alone, it refused a cut that IS a copy."""
+    sid, egi = _session('~[ (Q "b") ] ~[ (S "d") ~[ (Q "b") (T "e") ] ]')
+    outer = _cut_holding(egi, "S")
+    inner = next(x for x in egi.area[outer] if x in egi.area)
+    q = next(x for x in egi.area[inner] if egi.rel.get(x) == "Q")
+    before = _current(sid)
+    for selection in ([inner, q], [inner]):
+        body = _apply(client, sid, "IT-", selected_elements=selection, target_area=outer)
+        assert body["success"] is False
+        assert _current(sid) == before
+
+    sid, egi = _session('~[ (Q "b") ] ~[ (S "d") ~[ (Q "b") ] ]')
+    outer = _cut_holding(egi, "S")
+    inner = next(x for x in egi.area[outer] if x in egi.area)
+    body = _apply(client, sid, "IT-", selected_elements=[inner], target_area=outer)
+    assert body["success"] is True, body.get("error")
+    assert len(get_session_manager().get_session(sid).current_egi.Cut) == 2
+
+
+def test_it_plus_of_elements_in_two_areas_is_refused(client):
+    """Until 2026-11-27 this route copied the element standing in one of the
+    two areas and dropped the other."""
+    sid, egi = _session('(P "a") ~[ (Q "b") ] ~[ (S "d") ~[ (U "f") ] ]')
+    middle, target = _cut_holding(egi, "S"), _cut_holding(egi, "U")
+    p = next(x for x in egi.area[egi.sheet] if egi.rel.get(x) == "P")
+    s = next(x for x in egi.area[middle] if egi.rel.get(x) == "S")
+    before = _current(sid)
+
+    body = _apply(client, sid, "IT+", selected_elements=[p, s], target_area=target)
+
+    assert body["success"] is False
+    assert "one context" in body["error"]["message"]
+    assert _current(sid) == before
