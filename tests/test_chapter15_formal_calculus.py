@@ -244,12 +244,12 @@ class TestIterationRules:
 
 
 # --------------------------------------------------------------------------- #
-# HEAVY_DOT — an isolated line, negative contexts only                          #
+# HEAVY_DOT — an isolated line, in any context                                  #
 #                                                                              #
-# Dau licenses the isolated vertex in arbitrary contexts (Def 24.10, p.270-272);#
-# this engine restricts it to negative ones. That is *stricter* than Dau, so it #
-# is sound — it refuses some moves he allows. `derived_rules` relies on exactly  #
-# this restriction, and it is pinned here rather than left implicit.            #
+# Dau licenses the isolated vertex in arbitrary contexts (Def 15.2, p.164, 166; #
+# restated with constants in Def 24.10, p.270-272). Until 2026-11-27 this      #
+# engine restricted it to negative ones and this file pinned the restriction;   #
+# `derived_rules` asks for a negative context and never needed the refusal.     #
 # --------------------------------------------------------------------------- #
 
 class TestHeavyDotRule:
@@ -259,11 +259,12 @@ class TestHeavyDotRule:
         assert result.success, result.error_message
         assert len(result.result_egi.V) == len(egi.V) + 1
 
-    def test_heavy_dot_refuses_a_positive_area(self):
+    def test_heavy_dot_adds_an_isolated_line_in_a_positive_area(self):
         egi = parse_egif('~[ (P "a") ]')
         result = _apply("HEAVY_DOT", egi, egi.sheet)
-        assert result.success is False
-        assert "negatively-enclosed" in result.error_message
+        assert result.success, result.error_message
+        assert len(result.result_egi.V) == len(egi.V) + 1
+        assert len(result.result_egi.area[egi.sheet]) == len(egi.area[egi.sheet]) + 1
 
 
 # --------------------------------------------------------------------------- #

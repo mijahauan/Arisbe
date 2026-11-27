@@ -8,7 +8,7 @@ import pytest
 import calculus_ledger
 from calculus_ledger import Failure, check_ledger
 
-HEAVY = "heavy-dot-negative-only"          # any real refusal classifier id will do
+ENTRY = "dc-plus-strands-a-vertex"   # any real refusal classifier id will do
 INC = "INCOMPLETE refused but legal (any context); engine: no"
 SEV = "SEVERE applied but illegal — legal says: no"
 
@@ -20,12 +20,12 @@ def ledger(tmp_path, monkeypatch):
 
     def write(instances=None, counts=None):
         path.write_text(json.dumps({"entries": [{
-            "id": HEAVY, "layer": "refusal", "rule": "VERTEX_INS", "classifier": HEAVY,
+            "id": ENTRY, "layer": "refusal", "rule": "DC+", "classifier": ENTRY,
             "reason": "test", "instances": instances or {}, "counts": counts or {}}]}))
     return write
 
 
-def f(key, detail=INC, claims=(HEAVY,)):
+def f(key, detail=INC, claims=(ENTRY,)):
     return Failure("refusal", key, detail, claims)
 
 
@@ -55,7 +55,7 @@ def test_unclaimed_or_other_kind_is_new(ledger):
 
 def test_two_claims_are_reported(ledger):
     ledger(counts={"exhaustive": {"INCOMPLETE": 1}})
-    problems = check_ledger("refusal", set(), [f("k1", claims=(HEAVY, "other"))], "exhaustive")
+    problems = check_ledger("refusal", set(), [f("k1", claims=(ENTRY, "other"))], "exhaustive")
     assert any("claimed by two classifiers" in p for p in problems)
 
 

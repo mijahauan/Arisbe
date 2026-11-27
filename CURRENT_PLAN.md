@@ -1,43 +1,44 @@
 # Current Plan
 
 **Last Updated**: 2026-11-27 — **the calculus-conformance arc: Phases 0, 1 and 2 are done, and
-Phase 3's first seven families (items 1 to 7) are built and measured.**
+Phase 3's first eight families (items 1 to 8) are built and measured.**
 
-**▶ START HERE — Phase 3, item 8 of
+**▶ START HERE — Phase 3, item 9 of
 [the calculus-conformance directive](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md):
-"Vertex insertion in any context."** The specification is
+"INS_EDGE as its own entry point."** The specification is
 [2026-11-25-calculus-conformance.md](docs/superpowers/specs/2026-11-25-calculus-conformance.md);
-read §3.3i and §4.3 first. The directive supersedes the September block below — docket item 10
+read §3.3j and §4.3 first. The directive supersedes the September block below — docket item 10
 (the UoD alphabet) waits behind this arc. **One ruling is open, R13** (below, and §3.3i); it
-does not block items 8 to 10.
+does not block items 9 and 10.
 
-**Where item 8 starts.**
-- The entry it retires: `heavy-dot-negative-only`. It is `VERTEX_INS:refused/legal`; no
-  certificate row moves to zero, because none is rejected.
-- Dau Def 15.2 (p.164): "An isolated vertex may be inserted in arbitrary contexts"; the formal
-  clause (p.166) puts no condition on ctx(v). `HeavyDotInsertionRule` refuses a positive area.
-- **Pre-built and pre-checked on a scratch copy of the tree while item 7's measurements ran;
-  none of it is on main, and each figure is to be re-measured there.** Dropping the polarity
-  test retires every default instance (513 moves: A 221 · B 276 · S 16). The rule keeps its
-  refusal of an unknown area and of a quotation.
-- **A second defect in the same rule, not in the ledger.** It mints the fixed id
-  `"heavy_dot_vertex"`. Measured on the unchanged rule: a second insertion into the same area is
-  applied and the kernel rejects the result (nothing was added); into another area the core
-  refuses the build. `_fresh_id` is the repair, as item 1 noted.
-- Neither the workshop nor `POST /api/transform/apply` offers vertex insertion. The author's to
-  weigh; not this item's.
+**Where item 9 starts.**
+- The entry it retires: `ins-edge-has-no-entry-point` (8 instances, in both modes, all tier S).
+  It is `S:INS_EDGE:refused/legal`.
+- Dau Def 15.2 (p.165): erasing an edge keeps its vertices (V^(e) := V), and "G is derived from
+  G^(e) by inserting the edge e into the context c" — allowed when c is negative. Nothing
+  performs it: INS takes standalone EGIF, which cannot name a line of the host.
+- **Pre-built and pre-checked on a scratch copy of the tree; none of it is on main, and each
+  figure is to be re-measured there.** A new engine rule, `EdgeInsertionRule` (`INS_EDGE`),
+  takes the target area, the relation's bare name and the vertices by id in argument order. It
+  refuses a positive context, a vertex whose context does not enclose the target (Def 12.5), a
+  name at another arity (Def 12.6–12.7), no vertex at all, and a quotation target or a quoting
+  name.
+- **It changes the kernel in two places, and the author is to be told.** §4.3 says the kernel's
+  `_ins_edge` already judges this move. It judged legality for exactly one vertex and built no
+  result, so a performed insertion would have been certified unjudged. The pre-build makes
+  `_ins_edge` read one or more vertices in order with the two EGI conditions, and adds
+  `add_edge` as the licensed result.
+- **The suite's INS_EDGE enumerator changes format and extent.** It offered legal candidates
+  only, as EGIF on a bound label that only tier S carries. The pre-build offers, in every area,
+  every vertex once, every ordered pair and every unordered pair as an identity edge, legal or
+  not — tiers A and B meet the rule for the first time; tier B is a budgeted sample.
+- The workshop, the protocol, `ProofChain` and `POST /api/transform/apply` do not offer the
+  rule. The author's to weigh; not this item's.
 
-**Items 9 and 10 are pre-built the same way** (scratch copies; nothing on main).
-- *Item 9, INS_EDGE as its own entry point.* A new engine rule `EdgeInsertionRule` taking the
-  relation's name and the vertices in argument order. **It changes the kernel in two places, and
-  the author is to be told:** `_ins_edge` judged one vertex only and no licensed result was
-  built, so a performed insertion would have been certified unjudged. The suite's INS_EDGE
-  enumerator changes with it — tiers A and B meet the rule for the first time.
-- *Item 10, MOVE_BRANCHES tries both orientations.* The rule asks the canonical orientation
-  first and the other only where the first has no hook to move. No default instance; its key is
-  read from the exhaustive pass.
-- After item 10 the ledger holds one entry, the provisional
-  `it-minus-source-vertex-is-the-line-the-candidate-shares`, which is R13's.
+**Item 10 is pre-built the same way** (a scratch copy; nothing on main): MOVE_BRANCHES asks the
+canonical orientation first and the other only where the first has no hook to move. No default
+instance; its key is read from the exhaustive pass. After it the ledger holds one entry, the
+provisional `it-minus-source-vertex-is-the-line-the-candidate-shares`, which is R13's.
 
 **Gate for each family:** its extent key gone from the pinned diff; refusal, structure and
 soundness re-pinned together; **no `rejected` row in `tests/test_calculus_certify.py`'s
@@ -46,10 +47,27 @@ new finding); the correspondence suite green on the affected rules. The author c
 exhaustive run per family** (2026-11-26); raise `.core_modification_authorized` for the family
 and remove it after its commit.
 
-**To look at before Phase 4.** In item 7's full-suite run the slowest single kernel check took
-18.5 s — an INS judgement on an 89-element graph — where item 6's slowest was 0.47 s. The
-machine was running three other jobs and total kernel time rose only from 402 s to 524 s, so it
-may be a stall. Not reproduced and not explained.
+**The 18.5 s kernel check in item 7's run did not recur.** Item 8's full-suite run shared the
+machine with one other job, where item 7's shared it with three; its slowest check took 0.72 s
+and its kernel time was 402 s (524 s). Read as a stall; not reproduced.
+
+**What Phase 3 item 8 did (2026-11-27).** Full account in the specification's §3.3j. Built on
+§4.3's resolution.
+- **A vertex is inserted in any context** (Dau Def 15.2, p.164, 166). `HeavyDotInsertionRule`
+  refused every positive context, the sheet included; the polarity test is gone. It still
+  refuses an area the graph does not have and any area of a quotation.
+- **One ledger entry retired; 3 remain**, all in the refusal layer. `heavy-dot-negative-only`:
+  `VERTEX_INS:refused/legal` gone in every tier — default 513 moves (A 221 · B 276 · S 16);
+  exhaustive 3,144 (A 2,545 · B 583 · S 16).
+- **One move, one vertex.** Every vertex the rule inserted had the id `heavy_dot_vertex`, so a
+  second insertion into the same area reported success on an unchanged graph (kernel-rejected)
+  and one into another area was refused by the core. Not in the ledger. The id is minted from
+  the graph now (`_fresh_id`).
+- **Certificates, default run:** 16,281 applied — 16,201 accepted, none rejected, 80 unjudged.
+- **Measured on the frozen tree.** Full suite: 5,536 passed, 345 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented flake), 10 deselected, 64 min; the census reconciles at 5,883 = 5,870 + 13. Exhaustive calculus: 10 passed, 3 h 18 min.
+
+**Left by item 8, for the author:** neither the workshop nor `POST /api/transform/apply` offers
+vertex insertion; a lone line is scribed there only by INS, and so only in a negative context.
 
 **What Phase 3 item 7 did (2026-11-27).** Full account in the specification's §3.3i. Built on
 §4.3's resolution.

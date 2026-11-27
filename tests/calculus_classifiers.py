@@ -17,7 +17,6 @@ from __future__ import annotations
 
 from typing import Callable, Dict, Tuple
 
-from dau_kernel import positive
 from tarski import dominating_nodes
 
 Pred = Callable[[object, str], bool]
@@ -88,9 +87,8 @@ REFUSAL: Dict[str, Pred] = {
     "extend-ligature-wants-an-existing-ligature":
         lambda r, d: _rule(r, "EXTEND_LIGATURE") and not r.outcome.applied
         and "existing ligature" in (r.outcome.message or ""),
-    "heavy-dot-negative-only":
-        lambda r, d: _rule(r, "VERTEX_INS") and not r.outcome.applied
-        and positive(r.g, r.move.target),
+    # Retired 2026-11-27 (Phase 3, item 8): heavy-dot-negative-only. HEAVY_DOT
+    # inserts an isolated vertex in any context, as Def 15.2 (p.164, 166) says.
     # Retired 2026-11-26 (the conformance arc's Phase 3, item 1), with the
     # soundness half below: vertex-era-positive-only and
     # vertex-era-erases-a-line-with-its-edges. Both described an engine with no

@@ -53,11 +53,6 @@ SEVERE, INCOMPLETE = "applied/illegal", "refused/legal"
 
 # id -> (rule, cell, reason). Figures quoted are this script's, in the default mode.
 REASONS = {
-    "heavy-dot-negative-only": ("VERTEX_INS", INCOMPLETE,
-        "Dau Def 15.2 (p.164, 166): an isolated vertex may be inserted in ARBITRARY contexts. "
-        "The engine's only vertex-insertion entry point, HEAVY_DOT, refuses every positive context "
-        "(sheet included) with 'Heavy dot insertion only allowed in negatively-enclosed areas'. "
-        "Incompleteness, not unsoundness: half of an equivalence rule is missing."),
     "move-branches-tries-one-direction-only": ("MOVE_BRANCHES", INCOMPLETE,
         "Dau Lemma 16.1 (p.169-171) takes two vertices v_a, v_b with ctx(v_a) = ctx(v_b) and "
         "v_aΘv_b, and 'an edge e such that the hook (e, i) is attached to v_a'. Θ is symmetric "

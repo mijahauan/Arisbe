@@ -145,21 +145,10 @@ def test_a_core_refusal_of_a_non_egi_has_its_own_label():
     assert structure(plain, {})[0] == soundness(plain, {"_sem": None})[0] == "not:DC+:refused"
 
 
-def test_heavy_dot_classifier_requires_a_positive_context():
-    """The entry's reason is about positive contexts (Dau p.166 allows any), so
-    its classifier must not claim a refusal in a negative one."""
-    from calculus_apply import Outcome
-    from calculus_classifiers import REFUSAL
-    from dau_kernel import Move
-    from calculus_run import Record
-    from egif_parser_dau import parse_egif
-
-    g = parse_egif("~[ ]")
-    c = next(iter(g.Cut)).id
-    neg = Record("A", "hand", g, Move("VERTEX_INS", (), c), "k", Outcome(False, None, "no"), True, "any context")
-    pos = Record("A", "hand", g, Move("VERTEX_INS", (), g.sheet), "k", Outcome(False, None, "no"), True, "any context")
-    assert not REFUSAL["heavy-dot-negative-only"](neg, "d")
-    assert REFUSAL["heavy-dot-negative-only"](pos, "d")
+# The test that stood here held heavy-dot-negative-only's classifier to its
+# reason (a positive context only). The entry retired on 2026-11-27, when
+# HEAVY_DOT began inserting in any context; what it does now is held in
+# test_vertex_insertion_in_any_context.py.
 
 
 # The two tests that stood here held the classifiers of vertex-era-positive-only

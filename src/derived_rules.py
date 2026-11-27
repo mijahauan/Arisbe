@@ -261,9 +261,8 @@ def universal_generalization(
        ``~[ ~[ ] ]`` (double-cut rule, an equivalence in any context).
     2. Insert an isolated generic vertex ``[*x]`` on the *outer* (negative)
        cut — Dau's isolated-vertex rule (Def. 24.10), an **equivalence valid in
-       arbitrary contexts**; our ``HeavyDotInsertionRule`` permits exactly the
-       negative context this step needs.  ``x`` is now oddly enclosed =
-       universal, bound to nothing (``∀x⊤ ∧ A ≡ A``).
+       arbitrary contexts**; this step asks for a negative one.  ``x`` is
+       now oddly enclosed = universal, bound to nothing (``∀x⊤ ∧ A ≡ A``).
     3. ``IT+`` each of ``axioms`` (sheet subgraphs that do **not** mention
        ``x``) into the *inner* (positive, depth-2) cut — iteration, an
        equivalence.
@@ -296,8 +295,7 @@ def universal_generalization(
     inner = next(c for c in new_cuts if c != outer)
 
     # 2 — insert the isolated generic vertex [*x] on the negative outer cut
-    # (Dau Def. 24.10 — equivalence; HeavyDotInsertionRule's negative-context
-    # restriction is stricter than Dau's "arbitrary contexts", and sufficient).
+    # (Dau Def. 24.10 — an equivalence, in arbitrary contexts).
     verts_before = {v.id for v in g.V}
     result, _ = engine_apply("HEAVY_DOT", g, outer, frozenset())
     if not result.success:

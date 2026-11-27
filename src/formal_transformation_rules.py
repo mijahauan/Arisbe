@@ -1938,7 +1938,16 @@ class DeiterationRule(FormalTransformationRule):
 
 
 class HeavyDotInsertionRule(FormalTransformationRule):
-    """Heavy Dot Insertion Rule - Insert individual vertex in negative context"""
+    """Dau Def 15.2, inserting a vertex (p.164, 166): "An isolated vertex may
+    be inserted in arbitrary contexts." The vertex is generic, has no edge and
+    stands in the target area. An equivalence, and not an insertion in the
+    one-way sense of INS: a heavy dot alone says that something exists.
+
+    Until 2026-11-27 this refused every positive context, the sheet included
+    (the calculus suite's ``heavy-dot-negative-only``), and gave every vertex
+    it inserted the id ``heavy_dot_vertex``, so a second insertion into the
+    same area reported success and added nothing. Erasing the vertex is
+    ``VertexErasureRule``."""
 
     def get_rule_name(self) -> str:
         return "HEAVY_DOT (Heavy Dot Insertion)"
@@ -1946,15 +1955,7 @@ class HeavyDotInsertionRule(FormalTransformationRule):
     def check_preconditions(
         self, context: TransformationContext
     ) -> Tuple[bool, Optional[str]]:
-        """
-        Heavy dot insertion requires a negatively-enclosed area.
-        """
-        if context.area_polarity != AreaPolarity.NEGATIVE:
-            return (
-                False,
-                "Heavy dot insertion only allowed in negatively-enclosed areas (odd nesting depth)",
-            )
-
+        """Any context of the graph, by Dau; not a quotation area, by B-min."""
         # Verify target area exists
         if context.target_area not in context.source_egi.area:
             return False, f"Target area {context.target_area} does not exist"
@@ -1971,7 +1972,7 @@ class HeavyDotInsertionRule(FormalTransformationRule):
     def apply_transformation(
         self, context: TransformationContext
     ) -> TransformationResult:
-        """Apply heavy dot insertion by adding a single vertex to the negative area."""
+        """Add one fresh generic vertex to the target area."""
         precondition_ok, error_msg = self.check_preconditions(context)
         if not precondition_ok:
             return TransformationResult(False, None, error_msg, {})
@@ -1980,7 +1981,7 @@ class HeavyDotInsertionRule(FormalTransformationRule):
             egi = context.source_egi
 
             # Create a new vertex (heavy dot)
-            heavy_dot_id = ElementID("heavy_dot_vertex")
+            heavy_dot_id = _fresh_id(egi, "heavy_dot_vertex")
             heavy_dot_vertex = Vertex(heavy_dot_id)
 
             # Add vertex to EGI

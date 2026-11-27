@@ -274,12 +274,12 @@ CERTIFIED_DEFAULT = {
     # did not have. Its 98 accepted became 35 when the isolated constants went
     # to the rule Dau gives them, CONSTANT_EXISTENCE.
     "VERTEX_ERA:accepted": 35,
-    "VERTEX_INS:accepted": 302,
+    "VERTEX_INS:accepted": 815,
 }
 
 
 def test_the_certificate_counts_are_pinned():
-    """15,768 applied moves: 15,688 accepted, none rejected, 80 unjudged.
+    """16,281 applied moves: 16,201 accepted, none rejected, 80 unjudged.
     Before Phase 3's first family it was 13,257 / 9,273 / 3,869 / 115, with
     VERTEX_ERA and ERA carrying some too; before its second, 14,546 / 10,798 /
     3,634 / 114; before its third, 14,552 / 11,089 / 3,349 / 114 — the third
@@ -295,7 +295,9 @@ def test_the_certificate_counts_are_pinned():
     and 12 on quotation-bearing graphs, which the kernel does not judge;
     before its seventh, 15,698 / 15,624 / 0 / 74 — the seventh applies 70
     deiterations whose original stands in the candidate's own context: 64
-    accepted and 6 the kernel does not judge."""
+    accepted and 6 the kernel does not judge; before its eighth, 15,768 /
+    15,688 / 0 / 80 — the eighth applies 513 insertions of an isolated vertex
+    into a positive context, every one accepted."""
     counted = Counter()
     for key, n in run("default").certified.items():
         _tier, rule, status = key.split(":")
@@ -304,7 +306,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 15688, UNJUDGED: 80}
+    assert by_status == {ACCEPTED: 16201, UNJUDGED: 80}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():

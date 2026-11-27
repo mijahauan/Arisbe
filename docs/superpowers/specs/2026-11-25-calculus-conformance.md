@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6 and 7 2026-11-27 (§3.3g, §3.3h, §3.3i); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **One ruling is open: R13**, a deiteration that shares a line with its original (§3.3i, §7)
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6, 7 and 8 2026-11-27 (§3.3g, §3.3h, §3.3i, §3.3j); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **One ruling is open: R13**, a deiteration that shares a line with its original (§3.3i, §7)
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -1026,6 +1026,61 @@ with ELK, attests and reads back from the drawing what each newly performed deit
 
 **Cost.** The kernel's checks took 524 s across 61,465 certificates in the full-suite run's main process (402 s across 61,346 after item 6). The slowest single check took 18.5 s, an INS judgement on an 89-element graph, where item 6's slowest was 0.47 s; the machine was running three other jobs at the time. It was not reproduced and is not explained — recorded for Phase 4, where kernel time starts to matter. The full suite took 66 min and the exhaustive pass 3 h 21 min, on a machine shared throughout — with each other, and with the pre-checks of items 8 to 10.
 
+### 3.3j What Phase 3 item 8 built (2026-11-27)
+
+The directive's eighth family: vertex insertion in any context. Built on §4.3's resolution
+(conform). Figures below are from `tests/calculus_extent.json`,
+`tests/test_calculus_certify.py`, one full-suite run with `ARISBE_CERTIFY_LOG` set and one
+exhaustive pass, both on the same frozen tree.
+
+**A vertex is inserted wherever it is asked for.** Dau Def 15.2 (p.164): "An isolated vertex may
+be inserted in arbitrary contexts"; the formal clause (p.166) puts no condition on ctx(v).
+`HeavyDotInsertionRule` — the engine's `HEAVY_DOT`, the one way a vertex is inserted — refused
+every positive context, the sheet included. The polarity test is gone. What it still refuses is
+an area the graph does not have and, by the quotation extension, any area of a quotation, at any
+depth. The rule is an equivalence, unlike INS: a heavy dot alone says that something exists, and
+Dau's structures have non-empty universes.
+
+**One ledger entry is retired; three remain (`ins-edge-has-no-entry-point`, `move-branches-tries-one-direction-only` and the provisional `it-minus-source-vertex-is-the-line-the-candidate-shares`).** `heavy-dot-negative-only` (511 default
+instances, 3,140 exhaustive keys): `VERTEX_INS:refused/legal` is gone from the pinned diff in
+every tier and `applied/legal` rose by the same — default A 221 · B 276 · S 16, which is 513
+moves; exhaustive A 2,545 · B 583 · S 16, which is 3,144 moves. No `applied/illegal` cell appeared. Reproduced by hand in
+`tests/test_vertex_insertion_in_any_context.py`.
+
+**One move, one vertex.** Found while reading the rule. Every vertex it inserted had the id
+`heavy_dot_vertex`. A second insertion into the same area reported success and returned the
+graph it was given — applied, and rejected by the kernel ("the result differs from the licensed
+change"). A second insertion into another area was refused by the core ("Areas of … must be
+disjoint"), since it asked for one vertex in two areas. Neither was in the ledger: no graph the
+suite enumerates holds that id. The id is minted from the graph now (`_fresh_id`), as the
+constant rules of item 1 mint theirs, so the same move on the same graph still names the same
+vertex.
+
+**Who calls it.** `derived_rules.universal_generalization` inserts its vertex in a negative
+context and is unchanged. The rule is reached by `apply_rule` and the door's "engine" way.
+
+**Tests that held the restriction.** `test_chapter15_formal_calculus.py` pinned the refusal of a
+positive area and says so in its heading; that test is turned round.
+`test_calculus_refusal.py` held the retired entry's classifier to its reason and that test is
+removed with a note. `test_calculus_ledger.py` used the entry's id as its example of a real
+classifier and now uses another.
+
+**The pinned diff, read key by key.** Only VERTEX_INS keys moved, in either mode. *Refusal:* the figures above, and nothing else. What the rule still refuses is the quotation apparatus, which the kernel does not judge (default B 6 · S 1; exhaustive B 9 · S 1), unchanged. *Structure:* every newly applied move is `exact` — the result is the one the kernel licenses. Default: `A:VERTEX_INS:exact` 38 → 96 and `exact:maps` 62 → 225; tier B 131 → 288 and 60 → 179; tier S 9 → 22 and 2 → 5; maps-bearing records 10,165 → 10,450. Exhaustive: tier A 274 → 741 and 899 → 2,977; tier B 221 → 513 and 133 → 424; tier S as in the default run; maps-bearing records 166,586 → 168,958. *Soundness* holds each applied move to an equivalence. Default: tier A's 321 over every structure for 256 and by sample for 65; tier B's 467 over every structure for 121, by sample for 79, and 267 are too large to check (126 before); tier S's 27 over every structure. Exhaustive: tier A's 3,718, 2,342 and 1,376; tier B's 937, 381 and 383, with 173 too large (86 before); tier S's 27. `not:VERTEX_INS:refused` fell by the retired moves in both layers. No `failed`, `applied/illegal` or `not-an-EGI` cell appeared in either mode.
+
+**Certificates, default run.** The kernel accepts 16,201 of 16,281 applied moves and leaves 80
+unjudged (15,768 / 15,688 / 0 / 80 before): 513 more accepted, none rejected, none unjudged.
+
+**The gate's correspondence clause.** `tests/test_vertex_insertion_in_any_context.py` lays out
+with ELK, attests and reads back a heavy dot on the sheet beside other ink, in a negative cut,
+in a positive cut, two on the sheet, and one in an empty inner cut.
+
+**Not built, and the author's to weigh.** The workshop and the web route do not offer this
+rule. There a lone line is scribed only by INS, and so only in a negative context.
+
+**Outside the calculus suite.** The full suite's non-accepted certificates are those of item 7, row for row: 92 unjudged, 3 rejected and 1 crashed in the kernel, the last four deliberate test cases. Two accepted rows moved, and 61,910 certificates were accepted where 61,369 were after item 7. Accepted vertex insertions went 304 → 842: the default run's 513 and 25 outside it, 23 of them this item's worked cases. Accepted vertex erasures went 50 → 53, the three in the same file.
+
+**Cost.** The kernel's checks took 402 s across 62,006 certificates in the full-suite run's main process (524 s across 61,465 after item 7). The slowest single check took 0.72 s, a CONSTANT_IDENTITY judgement on a 195-element graph. Item 7's 18.5 s check did not recur: this run shared the machine with one other job, item 7's with three. It reads as a stall; it was not reproduced. The full suite took 64 min and the exhaustive pass 3 h 18 min, sharing the machine with each other.
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -1152,6 +1207,7 @@ entry's restriction and not a naming question; it is counted there now.
 **`heavy-dot-negative-only`** (3,140) — Dau Def 15.2 (pp.164, 166) inserts an isolated vertex in
 any context. `HEAVY_DOT` (`formal_transformation_rules.py:1809`) refuses positive contexts.
 **Resolution: conform.** (Sound because Dau's structures have non-empty universes.)
+**Built 2026-11-27 (§3.3j); retired.**
 
 **`vertex-era-positive-only`** (298) — resolved by the VERTEX_ERA entry point of 4.1.
 **Built 2026-11-26 (§3.3c); retired.**
