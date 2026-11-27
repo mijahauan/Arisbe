@@ -1478,3 +1478,86 @@ def test_the_closure_preview_offers_nothing_when_an_edge_is_named(
     ).json()["data"]
     assert preview["iterated_as_named"] is True
     assert preview["proposed_selection"] is None
+
+
+# --------------------------------------------------------------------------- #
+# DC+ goes where its subject is (Phase 3 item 5)                              #
+# --------------------------------------------------------------------------- #
+
+
+def _unchanged(isolated_tomos, sid, egi) -> bool:
+    from eg_navigation import same_graph
+    return same_graph(isolated_tomos["session_manager"].get_session(sid).current_egi, egi)
+
+
+def _dc_session(client, isolated_tomos, uod_id):
+    _seed_egif_uod(isolated_tomos, '(P "a") ~[ (Q "b") ]', uod_id)
+    data = _open_session(client, f"uod:{uod_id}")
+    sid = data["session_id"]
+    egi = isolated_tomos["session_manager"].get_session(sid).current_egi
+    cut = next(c.id for c in egi.Cut)
+    p = next(e for e in egi.nu if egi.rel[e] == "P")
+    q = next(e for e in egi.nu if egi.rel[e] == "Q")
+    return sid, egi, cut, p, q
+
+
+def _dc(client, sid, **parameters):
+    return client.post(f"/ergasterion/sessions/{sid}/apply",
+                       json={"rule": "DC+", "parameters": parameters}).json()
+
+
+def test_dc_plus_with_a_spot_that_is_not_the_subject_s_area_is_refused(
+        client, isolated_tomos):
+    """Dau Def 15.2 (p.164): the double cut goes in the context whose contents
+    it encloses. Until 2026-11-27 the workshop ignored the spot, applied the
+    move in the subject's own area and recorded the spot it had ignored."""
+    sid, egi, cut, p, _q = _dc_session(client, isolated_tomos, "dc_spot_1")
+    refused = _dc(client, sid, selected_elements=[p], target_area=cut)
+    assert refused["success"] is False
+    assert refused["error"]["code"] == "RULE_PRECONDITION_FAILED"
+    assert refused["error"]["step_id"] == "select_area"
+    assert "Def 15.2" in refused["error"]["message"]
+    assert _unchanged(isolated_tomos, sid, egi)
+
+    check = client.post(f"/ergasterion/sessions/{sid}/rule-check", json={
+        "parameters": {"selected_elements": [p], "target_area": cut}}).json()
+    verdict = next(v for v in check["data"]["verdicts"] if v["rule"] == "DC+")
+    assert verdict["legal"] is False and verdict["step_id"] == "select_area"
+
+    applied = _dc(client, sid, selected_elements=[p], target_area=egi.sheet)
+    assert applied["success"] is True, applied.get("error")
+
+
+@pytest.mark.parametrize("subject", ["two areas", "unknown element"])
+def test_dc_plus_with_an_invalid_subject_is_refused_and_nothing_else_is_done(
+        client, isolated_tomos, subject):
+    """Until 2026-11-27 the workshop dropped a subject it had found invalid
+    and wrapped the whole sheet instead."""
+    sid, egi, _cut, p, q = _dc_session(client, isolated_tomos, "dc_spot_2")
+    chosen = [p, q] if subject == "two areas" else ["no-such-element"]
+    refused = _dc(client, sid, selected_elements=chosen)
+    assert refused["success"] is False
+    assert refused["error"]["code"] == "RULE_PRECONDITION_FAILED"
+    assert refused["error"]["step_id"] == "select"
+    assert _unchanged(isolated_tomos, sid, egi)
+
+    check = client.post(f"/ergasterion/sessions/{sid}/rule-check", json={
+        "parameters": {"selected_elements": chosen}}).json()
+    verdict = next(v for v in check["data"]["verdicts"] if v["rule"] == "DC+")
+    assert verdict["legal"] is False
+
+
+def test_dc_plus_with_no_argument_records_what_it_enclosed(client, isolated_tomos):
+    """R4: the whole-sheet default is kept, and the recorded step names the
+    selection it enclosed. A step that names its subject records only that."""
+    sid, egi, _cut, p, _q = _dc_session(client, isolated_tomos, "dc_spot_3")
+    applied = _dc(client, sid, selected_elements=[])
+    assert applied["success"] is True, applied.get("error")
+    session = isolated_tomos["session_manager"].get_session(sid)
+    step = session.chain.steps[-1]
+    assert step.parameters["enclosed_elements"] == sorted(egi.area[egi.sheet])
+
+    sid2, _egi2, _cut2, p2, _q2 = _dc_session(client, isolated_tomos, "dc_spot_4")
+    assert _dc(client, sid2, selected_elements=[p2])["success"] is True
+    step2 = isolated_tomos["session_manager"].get_session(sid2).chain.steps[-1]
+    assert "enclosed_elements" not in step2.parameters

@@ -49,7 +49,6 @@ from calculus_ledger import refresh_reasons, update_ledger  # noqa: E402
 from dau_kernel import Move, expand, legal, tops  # noqa: E402
 from calculus_run import records  # noqa: E402
 from tarski import dominating_nodes, satisfies, universe, vocabulary
-import eg_navigation as nav
 
 P = "PROVISIONAL — for the author: "
 SEVERE, INCOMPLETE = "applied/illegal", "refused/legal"
@@ -151,16 +150,12 @@ REASONS = {
         "extra keys are DC+ moves on quotation-bearing tier-B graphs that touch the apparatus, "
         "which legal() does not judge (that entry's not_judged figure). The two must shrink "
         "together when the engine is fixed."),
-    "dc-plus-ignores-target": ("DC+", SEVERE,
-        P + "Dau Def 15.2 double cuts (p.164): the double cut is inserted in the context c0 whose "
-        "contents it encloses. Given a non-empty selection and a target area that is not the "
-        "selection's own area, the engine ignores the target (DCPlusInteraction.build_context: "
-        "'Subject given → enclose exactly those, in their common area') and inserts the double "
-        "cut in the selection's own area. Measured by calculus_adjudication on every move in this "
-        "entry: the result is same_graph to the engine's DC+ at the selection's own area, and "
-        "G ⊨ G′ ⊨ G at domain sizes 1–2 — a protocol convention (the spot is ignored when a "
-        "subject is given), not an unsound step; but the named move is not the one performed and "
-        "the engine does not refuse."),
+    # Retired 2026-11-27 (the conformance arc's Phase 3, item 5):
+    # dc-plus-ignores-target. Given a subject and a spot that was not the
+    # subject's own area, the protocol's DC+ ignored the spot and inserted the
+    # double cut in the subject's area. It refuses the spot now (Dau Def 15.2,
+    # p.164: the double cut goes in the context whose contents it encloses;
+    # tests/test_double_cut_spot.py).
     "ins-edge-has-no-entry-point": ("INS_EDGE", INCOMPLETE,
         "Dau Def 15.2 insertion (p.165): erasing an edge from ctx(e) keeps its vertices "
         "(V^(e) := V), and insertion is the inverse, so in a negative context an edge may be "
@@ -209,12 +204,7 @@ def _entail(g, h):
 
 def measure(rec, eid, c: Counter):
     g, m, out = rec.g, rec.move, rec.outcome
-    if eid == "dc-plus-ignores-target":
-        own = {g.get_context(x) for x in m.selection}
-        alt = apply_move(g, Move("DC+", m.selection, own.pop())) if len(own) == 1 else None
-        c["same_as_own_context"] += bool(alt and alt.applied and nav.same_graph(alt.result, out.result))
-        c["equivalent"] += all(_entail(g, out.result))
-    elif eid == "dc-plus-strands-a-vertex":
+    if eid == "dc-plus-strands-a-vertex":
         c["non_egi"] += not dominating_nodes(out.result)
         c["target_also_ignored"] += any(g.get_context(x) != m.target for x in tops(g, expand(g, m.selection)))
     elif eid.endswith("-cut-named-with-its-contents"):

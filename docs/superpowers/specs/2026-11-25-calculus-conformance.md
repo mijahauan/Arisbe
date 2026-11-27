@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **No ruling is open**
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and item 5 2026-11-27 (§3.3g); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **No ruling is open**
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -234,6 +234,8 @@ none is resolved here.
    blank sheet by both. Phase 2's gate — the kernel rejects exactly what the ledger describes and
    nothing else — is a statement about way 1. Ways 2 and 3 have never been measured, so rejections
    there are to be expected and are not, by themselves, the surprise that gate asks to be told about.
+   **Closed:** the ERA case by item 4 (§3.3f), where both ways now refuse the vertex named
+   alone, and the DC+ case by item 5 (§3.3g), where both refuse the mismatched spot.
 2. **DISCHARGE_TO_M does a fourth thing its derivation does not name.** Reproduced: discharging
    `(flies "Rex")` against a cell holding `(bird "Rex")` records `IT-, IT-, DC-`, and then
    `normalize_constants` turns two `Rex` vertices into one — the result is not `same_graph` to
@@ -711,6 +713,113 @@ process; the slowest single check was 4.63 s, a protocol INS on an 89-element gr
 suite took 62 min and the exhaustive pass 3 h 34 min, sharing the machine for the first hour; the
 exhaustive pass evaluates 9,055 fewer maps-bearing structure records (175,432 → 166,377).
 
+### 3.3g What Phase 3 item 5 built (2026-11-27)
+
+The directive's fifth family: DC+ and its spot. Given a subject and a spot that was not the
+subject's own area, the protocol ignored the spot and inserted the double cut in the subject's
+area. Built on §4.2's resolution (refuse) and the author's ruling R4 (the no-argument default is
+kept and recorded with what it enclosed). Figures below are from `tests/calculus_extent.json`,
+`tests/test_calculus_certify.py`, one full-suite run with `ARISBE_CERTIFY_LOG` set and one
+exhaustive pass, both on the same frozen tree.
+
+**A spot that is not the subject's area is refused.** Dau Def 15.2 (p.164) inserts a double cut in
+the context whose contents it encloses. `DCPlusInteraction`'s spot step now refuses a spot that
+differs from the area its subject stands in, and the refusal names both areas and says what to do
+instead ("Leave the spot out, or select …"). A spot equal to the subject's area changes nothing; a
+spot with no subject is still an empty double cut there. The workshop's apply route and its dry
+run answer `RULE_PRECONDITION_FAILED` with `step_id: select_area`. Checked in a browser on
+`sowa_cat_on_mat`: a DC+ applied, then a second with the new cut as its spot refused with the
+message and nothing changed.
+
+**A step that is given and found invalid refuses the move.** Found while building the refusal, and
+the same family: the move performed was not the move named. `DCPlusInteraction` is the only
+interaction with optional steps, and `RuleInteraction.apply` asked only whether the *required*
+steps were valid. So a DC+ subject the protocol had itself found invalid — standing in two areas,
+or naming an element that does not exist — was dropped, and the rule was applied to what was left:
+an empty double cut at the spot, or, with no spot, the whole sheet wrapped. An unknown spot was
+dropped the same way. The workshop route did this for a user; the calculus suite never saw it,
+because its driver asserts every step and reads an invalid one as a refusal. `apply` now refuses
+when any step that was given is invalid, and both workshop routes stop at the first invalid step,
+optional or not. No other interaction has an optional step, so nothing else changes behaviour.
+
+**R4: the default is kept, and the recorded step names what it enclosed.** With neither subject
+nor spot DC+ still wraps the whole sheet. The certificate already named the enclosed selection
+(`calculus_certify.name_move`); the recorded chain step did not. `dc_plus_default_enclosure` says
+what such a move encloses, and `ProofChain.apply` and the workshop's apply route add it to the
+step's parameters as `enclosed_elements` (the empty list on a blank sheet). A step that names its
+subject or its spot records those and nothing more. Replay ignores the key. The corpus's 16
+recorded DC+ steps are untouched: two of them are the default (`peirce_law`,
+`theorem_praeclarum`) and carry no `enclosed_elements`; all 16 replay to their recorded states and
+are accepted, as before. Phase 4 regenerates them, after asking.
+
+**One ledger entry is retired; eight remain,** all in the refusal layer.
+`dc-plus-ignores-target` (refusal, SEVERE; 2,478 default instances, 22,366 distinct exhaustive
+keys). Proved by its extent key: `DC+:applied/illegal` is gone from the pinned diff in every tier
+and both modes — default A 465 · B 1,906 · S 171, which is 2,542 moves; exhaustive A 8,149 · B 14,688 · S 171, which is 23,008 moves —
+and `DC+:refused/illegal` rose by exactly those figures. All 2,478 default instances were re-run
+and none fails. Reproduced by hand in `tests/test_double_cut_spot.py`, where the kernel judges the
+move illegal and the protocol refuses it. The eight that remain kept their instance lists and
+exhaustive counts unchanged.
+
+**The pinned diff, read key by key.** In both modes only DC+ keys moved, with their
+`not:DC+:refused` complements and the count of maps-bearing records. No `failed` cell appeared in
+the soundness layer, no `applied/illegal` cell in the refusal layer, and no `refused/legal` cell
+changed.
+- Default: the 2,542 moves left the soundness layer and the structure layer's `illegal` cells
+  (A 176 and 289 with maps; B 737 and 1,169; S 90 and 81).
+- Sixty-eight more went from applied to refused in the default run: DC+ with a mismatched spot on
+  a quotation-bearing graph, which the kernel does not judge (`B:DC+:egi-only:maps` 77 → 10,
+  `S:DC+:egi-only:maps` 2 → 1). They are the same move, refused for the same reason.
+- Exhaustive: the same shape at full extent. The 23,008 moves left the soundness layer and the
+  structure layer's `illegal` cells (A 1,940 and 6,209 with maps; B 5,890 and 8,798; S 90 and
+  81), and 193 unjudged moves on quotation-bearing graphs went from applied to refused with
+  them (`B:DC+:egi-only:maps` 215 → 23, `S:DC+:egi-only:maps` 2 → 1). Of the 23,201 records
+  that left the soundness layer, 11,819 had been checked over every structure, 10,084 sampled
+  and 1,298 were too large to evaluate.
+
+**The kernel rejects nothing in the default run.** It accepts 14,479 of 14,541 applied moves and
+leaves 62 unjudged (17,151 / 14,479 / 2,542 / 130 before): the 2,542 rejected moves and the 68
+unjudged ones are refused and no longer applied. `CERTIFIED_DEFAULT` has no `rejected` row. That
+left Phase 2's gate comparing two empty sets on every run, so its bite is now held separately:
+`test_the_gate_bites_on_a_departure_built_by_hand` rebuilds the retired departure by hand, shows
+that the kernel rejects it and the refusal layer scores it SEVERE, and that the gate's comparison
+is quiet only when both say so.
+
+**The two web routes agree.** §3.3a's first finding was that the workshop route applied a DC+ with
+a mismatched spot and `POST /api/transform/apply` refused it. Both refuse it now, and
+`tests/test_certify_paths.py` holds the agreement where it held the disagreement. (The same
+finding's ERA case was closed by item 4.) One difference remains and is not a departure: named a
+target and no subject, the engine's own way wraps the whole contents of the target, where the
+protocol inserts an empty double cut there. Each is a double-cut insertion, and the certificate
+names the selection actually enclosed and is accepted.
+
+**Tests that leaned on the defect.** `test_the_two_web_routes_disagree_and_the_certificates_say_so`
+recorded the defect and is replaced by the agreement. Three in `test_calculus_certify.py` assumed
+the default run holds rejections (a non-empty comparison, a `rejected` status among the tallies,
+and the pinned rows) and were reworked as above. One route test's dry run had been producing a
+rejected certificate unnoticed — a DC+ naming an unknown element, dropped and applied as a
+whole-sheet wrap — and now produces a refusal.
+
+**Not built, and the author's to weigh.**
+- The engine way's convention above (a target with no subject wraps the target's contents).
+- The stored default steps without `enclosed_elements`, until Phase 4.
+- The refusal of an invalid given step is the base class's, so it holds for any interaction that
+  later gains an optional step.
+
+**The gate's correspondence clause.** `tests/test_double_cut_spot.py` lays out with ELK, attests
+and reads back from the drawing each form DC+ still performs: a subject on the sheet, a subject in
+a cut with its own area as the spot, an empty double cut in a cut and on the sheet, and the
+whole-sheet default.
+
+**Outside the calculus suite** the full suite's non-accepted certificates number seven, from nine:
+the two that are gone were DC+ rejections, the dry run above and the test of the two routes.
+
+**Cost.** The kernel's checks took 387 s across 59,949 certificates in the full-suite run's main
+process; the slowest single check was 1.39 s, a CONSTANT_IDENTITY judgement on a 190-element
+graph. The full suite took 61 min and the exhaustive pass 2 h 59 min, on a machine shared throughout —
+with each other for the first hour and with item 6's pre-checks after it; the exhaustive pass
+evaluates 15,281 fewer maps-bearing structure records.
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -818,6 +927,7 @@ a double cut in the context whose contents it encloses. Given a subject and a di
 refuse** when a spot is given that is not the subject's own area. Related, and to be decided at the
 same time: with neither subject nor spot the protocol wraps the whole sheet (`:336–339`) — Dau-legal,
 but a move nobody named; the recorded step must name the selection it actually enclosed.
+**Built 2026-11-27 (§3.3g; R4); retired.**
 
 ### 4.3 Refusals — complete where cheap, otherwise annotate
 

@@ -1,37 +1,82 @@
 # Current Plan
 
 **Last Updated**: 2026-11-27 — **the calculus-conformance arc: Phases 0, 1 and 2 are done, and
-Phase 3's first four families (items 1, 2, 3 and 4) are built and measured.**
+Phase 3's first five families (items 1 to 5) are built and measured.**
 
-**▶ START HERE — Phase 3, item 5 of
+**▶ START HERE — Phase 3, item 6 of
 [the calculus-conformance directive](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md):
-"DC+ refuses a spot that is not the subject's area; the no-argument default per R4."** The
-specification is
+"The named-with-contents normaliser for DC+, ERA, IT+, IT− — and the tier-A IT− residue
+investigated."** The specification is
 [2026-11-25-calculus-conformance.md](docs/superpowers/specs/2026-11-25-calculus-conformance.md);
-read §3.3f, §4.2's `dc-plus-ignores-target` and R4 in §7 first. The directive supersedes the
-September block below — docket item 10 (the UoD alphabet) waits behind this arc.
+read §3.3g and §4.3 first. The directive supersedes the September block below — docket item 10
+(the UoD alphabet) waits behind this arc.
 
-**Where item 5 starts.**
-- The entry it retires is `dc-plus-ignores-target` (refusal, SEVERE; 2,478 default instances,
-  22,366 exhaustive). It is the **only `rejected` row left** in `CERTIFIED_DEFAULT`: DC+ 2,542.
-- Given a subject and a spot that is not the subject's area, `DCPlusInteraction.build_context`
-  (`src/rule_interaction.py`, the class starts at line 226) ignores the spot. Item 5 refuses.
-- R4, ruled 2026-11-25: with neither subject nor spot the protocol keeps wrapping the whole
-  sheet, and the recorded step names what it enclosed. `calculus_certify.name_move` already
-  records a spotless DC+ with what it enclosed; check that the protocol's own step record does.
-- The two web routes disagree on one DC+ move, and
-  `tests/test_certify_paths.py::test_the_two_web_routes_disagree_and_the_certificates_say_so`
-  holds that. It will move when item 5 lands; ask whether it passed because of the defect.
-- `tests/test_calculus_certify.py`'s examples of a rejection no longer lean on an engine defect
-  (a DC+ misnamed as an ERA), so they survive item 5.
-- Expect, as with ERA: `DC+:applied/illegal` gone from the pinned diff and `refused/illegal` up
-  by the same figures in every tier and both modes.
+**Where item 6 starts.**
+- The four entries it retires: `dc-plus-`, `era-`, `it-plus-` and
+  `it-minus-refuses-a-cut-named-with-its-contents` (322, 303, 511 and 0 default instances;
+  5,824, 6,158, 7,540 and 18 exhaustive keys). All are `refused/legal`: no certificate row
+  moves to zero for this family, because none is rejected.
+- Dau Def 12.10 (p.134): a subgraph that contains a cut contains the cut's whole area. So a cut
+  named with some of its contents names the cut. The kernel already reads a selection this way
+  (`tops(expand(…))`); the protocol's four interactions and the engine's four rules do not.
+- **The tier-A IT− residue is answered** (investigated on 2026-11-27, on a scratch copy of the
+  tree): eight moves on four graphs, each a pair of twin cuts on the sheet (`~[ (p) ] ~[ (p) ]`
+  and three like it) with one twin named with its contents. Named by the cut alone the same
+  move is refused "No enclosing areas found" — item 7's same-context restriction. After a
+  normaliser they belong to `it-minus-strictly-enclosing-only` (512 → 516 exhaustive keys).
+- **The engine's own way has the same family and worse**, seen on the same scratch copy and to be
+  re-measured on the tree: `POST /api/transform/apply` deiterates a whole cut after matching
+  only the part of it that was named, and iterates the elements of one area while dropping
+  those named in another — both applied and kernel-rejected; neither is in the ledger, because
+  the calculus suite drives the protocol.
+- A normaliser also changes what the quotation guard sees. Today the protocol refuses to erase
+  a whole exhibit (oval, name, the edge on the name) that the engine's own way erases. That is
+  the author's extension: report what changes.
+- Expect: `refused/legal` → 0 for DC+, ERA and IT+ in every tier where it stands, `applied/legal`
+  up by the same; four ledger entries left.
 
 **Gate for each family:** its extent key gone from the pinned diff; refusal, structure and
-soundness re-pinned together; **its `rejected` row in `tests/test_calculus_certify.py`'s
-`CERTIFIED_DEFAULT` at zero** (remaining: DC+ 2,542); the correspondence suite green on the
-affected rules. The author chose **one exhaustive run per family** (2026-11-26); raise
-`.core_modification_authorized` for the family and remove it after its commit.
+soundness re-pinned together; **no `rejected` row in `tests/test_calculus_certify.py`'s
+`CERTIFIED_DEFAULT`** (there has been none since item 5 — a rejection in the default run is a
+new finding); the correspondence suite green on the affected rules. The author chose **one
+exhaustive run per family** (2026-11-26); raise `.core_modification_authorized` for the family
+and remove it after its commit.
+
+**What Phase 3 item 5 did (2026-11-27).** Full account in the specification's §3.3g. Built on
+§4.2's resolution and R4.
+- **DC+ refuses a spot that is not its subject's area** (Def 15.2, p.164), in the protocol and
+  both workshop routes; the refusal names both areas and says what to select. Checked in a
+  browser.
+- **A step that is given and invalid refuses the move.** `RuleInteraction.apply` used to check
+  the required steps only, and DC+'s two steps are optional: a subject in two areas, or one
+  naming an unknown element, was dropped and the move became an empty double cut at the spot or
+  a whole-sheet wrap. The workshop route did this for a user. Refused now.
+- **R4: the no-argument default still wraps the sheet, and the recorded step says what it
+  enclosed** — `enclosed_elements` in the step's parameters, from `ProofChain.apply` and the
+  workshop route (`rule_interaction.dc_plus_default_enclosure`). Replay ignores the key.
+- **One ledger entry retired; 8 remain**, all in the refusal layer. `dc-plus-ignores-target`:
+  `DC+:applied/illegal` gone in every tier and both modes (default A 465 · B 1,906 · S 171;
+  exhaustive A 8,149 · B 14,688 · S 171, which is 23,008 moves), `refused/illegal` up by the same.
+- **Pinned diff, both modes:** only DC+ keys moved; no `failed` cell, no `applied/illegal` cell,
+  no `refused/legal` cell changed.
+- **Certificates, default run:** 14,541 applied — 14,479 accepted, none rejected, 62 unjudged.
+  `CERTIFIED_DEFAULT` has no `rejected` row left, so the gate's bite is held by a departure
+  rebuilt by hand (`test_the_gate_bites_on_a_departure_built_by_hand`).
+- **Measured on the frozen tree.** Full suite, 61 min: 1 failed (`test_memory_stability`, the
+  documented flake), 5,429 passed, 345 skipped, 1 xfailed, 10 deselected; census reconciles at
+  5,776 = 5,763 + 13. Exhaustive calculus: 10 passed, 2 h 59 min, on a machine shared throughout.
+
+**Left by item 5, for the author or a later item:**
+1. **Two things in item 5 go beyond the directive's wording**, both reported to the author when
+   they were built: the refusal of an invalid given step, and `enclosed_elements` on the recorded
+   step. Revert either on the author's word.
+2. **The engine's own way reads "a target and no subject" as "wrap the target's contents"**,
+   where the protocol inserts an empty double cut there. Both are double-cut insertions and the
+   certificate names what was enclosed. Left as is.
+3. **The corpus's two stored default DC+ steps** (`peirce_law`, `theorem_praeclarum`) carry no
+   `enclosed_elements`. Phase 4 regenerates them, after asking.
+4. **The kernel rejects nothing in the default run.** A rejection there is now a new finding,
+   not a known family.
 
 **What Phase 3 item 4 did (2026-11-26, committed 2026-11-27).** Full account in the
 specification's §3.3f. Built on R3 and on R12, which the author ruled on 2026-11-26 ("A").

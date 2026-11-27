@@ -158,16 +158,18 @@ def test_an_empty_double_cut_request_means_two_things_by_two_ways_in():
     assert not calculus_certify.dau_kernel.same_graph(by_protocol, result.result_egi)
 
 
-def test_the_two_web_routes_disagree_and_the_certificates_say_so():
-    """Finding 1 of the map, now measured through the door. On
-    ``(P *x) ~[ (Q *y) ]``, DC+ of the P edge with the cut as its spot: the
-    protocol applies it (ignoring the spot) and the kernel rejects the result;
-    the engine called directly refuses it."""
+def test_the_two_web_routes_agree_on_a_double_cut_with_a_mismatched_spot():
+    """Finding 1 of the map, closed by Phase 3 item 5. On
+    ``(P *x) ~[ (Q *y) ]``, DC+ of the P edge with the cut as its spot: until
+    2026-11-27 the protocol applied it (ignoring the spot) and the kernel
+    rejected the result, while the engine called directly refused it. Both
+    refuse it now, so there is no certificate to disagree."""
     g = parse_egif("(P *x) ~[ (Q *y) ]")
     p_edge = next(e for e in g.nu if g.rel[e] == "P")
     cut = next(c.id for c in g.Cut)
-    _h, cert = calculus_certify.certify(g, calculus_certify.Act("protocol", "DC+", (p_edge,), cut))
-    assert cert.status == REJECTED
+    with pytest.raises(AssertionError) as refusal:
+        calculus_certify.certify(g, calculus_certify.Act("protocol", "DC+", (p_edge,), cut))
+    assert "not the area of the selected elements" in str(refusal.value)
     result, cert = calculus_certify.engine_apply("DC+", g, cut, frozenset({p_edge}))
     assert not result.success and cert is None
 

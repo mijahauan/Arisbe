@@ -141,6 +141,19 @@ class RuleInteraction:
         are already in ``state.completed_steps``.  Call ``validate_step``
         for each step first.
         """
+        # A step that was given and found invalid refuses the move, optional
+        # or not. Until 2026-11-27 an invalid optional step was dropped and the
+        # rule applied to what was left, which for DC+ was a different move
+        # from the one named (specification 2026-11-25, section 3.3g).
+        for step in self.steps():
+            sr = state.completed_steps.get(step.step_id)
+            if sr is not None and not sr.valid:
+                return ApplyResult(
+                    success=False,
+                    rule_name=self.rule_name,
+                    message=f"Step '{step.step_id}' invalid: {sr.message}",
+                )
+
         # Ensure all required steps are completed
         required = [s for s in self.steps() if not s.optional]
         for step in required:
@@ -236,7 +249,14 @@ class DCPlusInteraction(RuleInteraction):
       area (``enclose_empty``).
 
     With neither step provided, DC+ falls back to the convenience default:
-    enclose every element currently on the sheet.
+    enclose every element currently on the sheet (the author's ruling R4:
+    kept, and the recorded step names what it enclosed — see
+    ``dc_plus_default_enclosure``).
+
+    A Subject and a Spot together must agree: Dau Def 15.2 (p.164) inserts the
+    double cut in the context whose contents it encloses, so a Spot that is
+    not the Subject's own area names no move and is refused. Until 2026-11-27
+    the Spot was ignored and the double cut went in the Subject's area.
     """
 
     rule_name = "DC+"
@@ -253,7 +273,8 @@ class DCPlusInteraction(RuleInteraction):
                 step_id="select_area",
                 kind=StepKind.SELECT_AREA,
                 prompt="Select the spot (area) for the double cut. With no elements selected, "
-                       "this inserts an empty double cut around nothing there.",
+                       "this inserts an empty double cut around nothing there. With elements "
+                       "selected, the spot must be the area they stand in.",
                 optional=True,
             ),
         ]
@@ -313,6 +334,21 @@ class DCPlusInteraction(RuleInteraction):
                 message=f"Area '{area_id}' does not exist in the current graph.",
             )
 
+        subject = state.completed_steps.get("select")
+        if subject is not None and subject.valid and subject.data.get("selection"):
+            subject_area = subject.data.get("area")
+            if area_id != subject_area:
+                return StepResult(
+                    step_id="select_area",
+                    valid=False,
+                    message=(
+                        f"Spot {area_id} is not the area of the selected elements "
+                        f"({subject_area}): a double cut is inserted in the context "
+                        f"whose contents it encloses (Dau Def 15.2, p.164). Leave the "
+                        f"spot out, or select {subject_area}."
+                    ),
+                )
+
         return StepResult(
             step_id="select_area",
             valid=True,
@@ -356,6 +392,19 @@ class DCPlusInteraction(RuleInteraction):
 
     def _get_rule(self):
         return DoubleCutInsertionRule()
+
+
+def dc_plus_default_enclosure(
+    egi: RelationalGraphWithCuts, selection, target
+) -> Optional[List[ElementID]]:
+    """What a DC+ given neither subject nor spot encloses: everything on the
+    sheet. ``None`` when either was given, since the move then names its own
+    subject or spot. A recorder adds this to the step it records, so that the
+    one move nobody named is recorded with what it did (the author's ruling
+    R4, 2026-11-25)."""
+    if selection or target is not None:
+        return None
+    return sorted(egi.area.get(egi.sheet, frozenset()))
 
 
 # ---------------------------------------------------------------------------

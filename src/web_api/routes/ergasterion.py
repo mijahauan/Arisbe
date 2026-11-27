@@ -120,6 +120,7 @@ from rule_interaction import (
     StepKind,
     advance_interaction,
     begin_interaction,
+    dc_plus_default_enclosure,
     get_interaction,
 )
 from tomos_service import TomosService
@@ -1453,7 +1454,10 @@ async def apply_rule(session_id: str, request: ErgasterionApplyRequest):
         for step in interaction.steps():
             step_input = _step_input_from_parameters(step.kind, parameters)
             step_result = advance_interaction(state, step_input)
-            if not step_result.valid and not step.optional:
+            # An optional step that was given and is invalid refuses the move
+            # too: dropping it would apply a different move from the one named
+            # (an optional step given nothing validates as valid).
+            if not step_result.valid:
                 error = {
                     "code": "RULE_PRECONDITION_FAILED",
                     "message": step_result.message,
@@ -1489,6 +1493,15 @@ async def apply_rule(session_id: str, request: ErgasterionApplyRequest):
         new_dto, svg = generate_layout(
             new_egi, previous_layout=previous_layout, style_name=session.style_name
         )
+
+        if rule == "DC+":
+            # R4: a DC+ given neither subject nor spot wraps the whole sheet,
+            # and the recorded step names what it enclosed.
+            enclosed = dc_plus_default_enclosure(
+                from_egi, parameters.get("selected_elements"),
+                parameters.get("target_area"))
+            if enclosed is not None:
+                parameters = {**parameters, "enclosed_elements": enclosed}
 
         manager.add_step(
             session_id,
@@ -1593,7 +1606,7 @@ async def rule_check(session_id: str, request: ErgasterionRuleCheckRequest):
                 for step in interaction.steps():
                     step_input = _step_input_from_parameters(step.kind, parameters)
                     step_result = advance_interaction(state, step_input)
-                    if not step_result.valid and not step.optional:
+                    if not step_result.valid:
                         legal, reason, step_id = False, step_result.message, step.step_id
                         break
                 if legal:

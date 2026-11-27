@@ -34,6 +34,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 from calculus_certify import Act, certify
 from egif_parser_dau import parse_egif
 from egi_core_dau import RelationalGraphWithCuts
+from rule_interaction import dc_plus_default_enclosure
 from tomos_service import ChainStep, TransformationChain
 from universe_of_discourse import (
     UniverseOfDiscourse,
@@ -220,6 +221,10 @@ class ProofChain:
             params["egif_content"] = insert
         if target is not None:
             params["target_area"] = target
+        if rule == "DC+":
+            enclosed = dc_plus_default_enclosure(self._current, selection, target)
+            if enclosed is not None:      # R4: the default names what it enclosed
+                params["enclosed_elements"] = enclosed
 
         annotation = f"{label}: {note}" if (label and note) else note
         self._steps.append(ChainStep(

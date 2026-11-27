@@ -9,6 +9,12 @@ What that sentence covers and what it does not: the suite drives the protocol
 for the six rules (and the other ways in for the rules only they serve), so the
 gate is a statement about those paths. The engine called directly and the game
 engine's way in are measured by ``tests/test_certify_paths.py`` instead.
+
+Since Phase 3 item 5 (2026-11-27) the kernel rejects nothing in the default
+run: every family whose moves it rejected has been conformed. Both sides of the
+gate are then empty, and an empty comparison shows nothing by its silence, so
+its bite is held by a departure built by hand
+(``test_the_gate_bites_on_a_departure_built_by_hand``).
 """
 from collections import Counter
 
@@ -17,8 +23,10 @@ import pytest
 import calculus_certify
 import dau_kernel
 from calculus_certify import Act, CalculusViolation, certify, name_move
+from calculus_apply import Outcome
 from calculus_classifiers import failure_kind
-from calculus_run import run
+from calculus_layers import LAYERS
+from calculus_run import Record, run
 from dau_kernel import ACCEPTED, REJECTED, UNJUDGED, Move
 from egif_parser_dau import parse_egif
 
@@ -41,7 +49,7 @@ def test_every_applied_move_is_certified_and_the_kernel_never_crashes(observed):
     verdicts, _kinds, _moves = observed
     statuses = Counter(s for ss in verdicts.values() for s in ss)
     assert set(statuses) <= {ACCEPTED, REJECTED, UNJUDGED}, statuses
-    assert statuses[ACCEPTED] and statuses[REJECTED] and statuses[UNJUDGED]
+    assert statuses[ACCEPTED] and statuses[UNJUDGED]
 
 
 def test_one_instance_key_gets_one_verdict(observed):
@@ -54,19 +62,51 @@ def test_one_instance_key_gets_one_verdict(observed):
 GATE_KINDS = {"SEVERE", "DIFFERS", "NOT AN EQUIVALENCE"}
 
 
+def _gate(verdicts, kinds, moves):
+    """The gate's comparison: the moves the kernel alone rejects, and the moves
+    a layer alone describes with one of the three kinds, each counted by rule."""
+    rejected = {k for k, v in verdicts.items() if v == {REJECTED}}
+    described = {k for k, ks in kinds.items() if ks & GATE_KINDS and k in verdicts}
+    return (Counter(moves[k] for k in rejected - described),
+            Counter(moves[k] for k in described - rejected))
+
+
 def test_the_kernel_rejects_exactly_what_the_ledger_describes(observed):
     """The gate. Left side: the instances the kernel rejected. Right side: the
     instances on which a layer recorded a failure of one of the three kinds —
-    all of them ledgered, since the suite is green."""
-    verdicts, kinds, moves = observed
-    rejected = {k for k, v in verdicts.items() if v == {REJECTED}}
-    described = {k for k, ks in kinds.items() if ks & GATE_KINDS and k in verdicts}
-    only_kernel = Counter(moves[k] for k in rejected - described)
-    only_ledger = Counter(moves[k] for k in described - rejected)
+    all of them ledgered, since the suite is green. Both are empty since Phase
+    3 item 5; the test below shows the comparison would not be quiet about a
+    departure."""
+    only_kernel, only_ledger = _gate(*observed)
     assert (only_kernel, only_ledger) == (Counter(), Counter()), (
         f"rejected by the kernel and described by no such entry: {dict(only_kernel)}; "
         f"described by an entry and not rejected: {dict(only_ledger)}")
-    assert rejected, "the kernel rejected nothing: the comparison is empty"
+
+
+def test_the_gate_bites_on_a_departure_built_by_hand():
+    """The last departure the default run held, rebuilt by hand: named a
+    subject on the sheet and a cut as its spot, the protocol used to insert the
+    double cut in the subject's own area (``dc-plus-ignores-target``, retired
+    2026-11-27). Both instruments see it — the kernel rejects that graph as the
+    move named, and the refusal layer scores an engine that applies the move
+    SEVERE — and the comparison is quiet only when both do."""
+    g = parse_egif('(P "a") ~[ (Q "b") ]')
+    p = next(e for e in g.nu if g.rel[e] == "P")
+    cut = next(c.id for c in g.Cut)
+    named = Move("DC+", (p,), cut)
+    old_result, _ = certify(g, Act("protocol", "DC+", (p,)))      # in the subject's own area
+    assert dau_kernel.check_step(g, named, old_result).status == REJECTED
+
+    verdict, why = dau_kernel.legal(g, named)
+    record = Record("A", "by-hand", g, named, "A|by-hand|DC+|spot", Outcome(True, old_result, ""),
+                    verdict, why)
+    _label, detail = LAYERS["refusal"](record, {})
+    assert failure_kind("refusal", detail) == "SEVERE"
+
+    key, moves = record.key, {record.key: "DC+"}
+    assert _gate({key: {REJECTED}}, {key: {"SEVERE"}}, moves) == (Counter(), Counter())
+    assert _gate({key: {REJECTED}}, {}, moves) == (Counter({"DC+": 1}), Counter())
+    assert _gate({key: {ACCEPTED}}, {key: {"SEVERE"}}, moves) == (Counter(), Counter({"DC+": 1}))
 
 
 def test_the_failure_kinds_are_the_ones_the_gate_names(observed):
@@ -177,7 +217,13 @@ def test_a_kernel_crash_is_counted_and_never_reaches_the_caller(monkeypatch):
 CERTIFIED_DEFAULT = {
     "CONSTANT_EXISTENCE:accepted": 1554,
     "CONSTANT_IDENTITY:accepted": 30,
-    "DC+:accepted": 2117, "DC+:rejected": 2542, "DC+:unjudged": 79,
+    # Phase 3, item 5 (2026-11-27): DC+'s 2,542 rejections were a subject with
+    # a spot that was not its own area, applied in the subject's area with the
+    # spot ignored (dc-plus-ignores-target). The protocol refuses the spot now,
+    # so they are no longer applied and DC+ has no rejected row. Its unjudged
+    # row fell from 79 to 11: the 68 were the same move on quotation-bearing
+    # graphs, where the kernel abstains.
+    "DC+:accepted": 2117, "DC+:unjudged": 11,
     "DC-:accepted": 29,
     # Phase 3, item 2 (2026-11-26): 285 of ERA's 578 rejections were an edge
     # erased together with the vertex it isolated; they are accepted now, and
@@ -218,9 +264,7 @@ CERTIFIED_DEFAULT = {
 
 
 def test_the_certificate_counts_are_pinned():
-    """17,151 applied moves: 14,479 accepted, 2,542 rejected, 130 unjudged. The
-    rejections are the refusal layer's 2,542 SEVERE, move for move, and one
-    rule carries all of them (DC+); the structure layer has none.
+    """14,541 applied moves: 14,479 accepted, none rejected, 62 unjudged.
     Before Phase 3's first family it was 13,257 / 9,273 / 3,869 / 115, with
     VERTEX_ERA and ERA carrying some too; before its second, 14,546 / 10,798 /
     3,634 / 114; before its third, 14,552 / 11,089 / 3,349 / 114 — the third
@@ -228,7 +272,9 @@ def test_the_certificate_counts_are_pinned():
     the second iteration clause), none of them rejected; before its fourth,
     17,456 / 14,089 / 3,225 / 142 — of which 293 ERA moves are refused now and
     so no longer applied, 390 IT+ moves are accepted, and 12 unjudged IT+
-    moves that copied a quoting name are refused."""
+    moves that copied a quoting name are refused; before its fifth, 17,151 /
+    14,479 / 2,542 / 130 — the 2,542 were DC+ with a spot that was not the
+    subject's area, refused now with 68 unjudged moves of the same kind."""
     counted = Counter()
     for key, n in run("default").certified.items():
         _tier, rule, status = key.split(":")
@@ -237,7 +283,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 14479, REJECTED: 2542, UNJUDGED: 130}
+    assert by_status == {ACCEPTED: 14479, UNJUDGED: 62}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():

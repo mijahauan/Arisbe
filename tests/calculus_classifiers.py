@@ -137,9 +137,8 @@ REFUSAL: Dict[str, Pred] = {
         lambda r, d: _rule(r, "DC+") and _named_apart(r),
     "dc-plus-strands-a-vertex":
         lambda r, d: _rule(r, "DC+") and r.outcome.applied and not dominating_nodes(r.outcome.result),
-    "dc-plus-ignores-target":
-        lambda r, d: _rule(r, "DC+") and r.outcome.applied and dominating_nodes(r.outcome.result)
-        and "not directly in the target" in r.why,
+    # Retired 2026-11-27 (Phase 3, item 5): dc-plus-ignores-target. The
+    # protocol's DC+ refuses a spot that is not the subject's own area.
     "ins-edge-has-no-entry-point":
         lambda r, d: _rule(r, "INS_EDGE") and not r.outcome.applied and not r.outcome.crashed,
 }
