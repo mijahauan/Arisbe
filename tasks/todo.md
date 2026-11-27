@@ -1084,3 +1084,118 @@ disagree about which steps are theorematic.
 - Still unchecked: the 1970 wording, the 1973 text itself, and how each design treats constants.
 
 Rationale: the vault note "Depth Information and the Scandal of Deduction".
+
+## Item 12 — THREE ADDITIVE ENHANCEMENTS, ASSESSMENT FIRST (queued 2026-11-27)
+
+Put by the author on 2026-11-27 as a prompt to be judged for appropriateness and recorded for
+later consideration. **Judged appropriate as a proposal, with corrections; recorded here corrected.
+Nothing is assessed or built yet. Not to start before the conformance arc closes** (Phases 3–4 of
+`docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md`) — the same sequencing as
+items 10 and 11. The author's word is wanted on the order when it starts.
+
+**Why it is appropriate.** It asks for an assessment before any change, all three ideas are
+additive, and it already names the two things that must not move: the calculus and the
+correspondence check (§3.3 of LINEAR_GRAPHICAL_CORRESPONDENCE). It also carries the measure's
+own guards for the first idea (an instrument, never a target; no scalar ladder).
+
+**What was corrected, checked against the tree on 2026-11-27.**
+1. *Where the classes live.* `ProofChain` is in `src/proof_authoring.py`; `ChainStep` and
+   `TransformationChain` are in `src/tomos_service.py`; `TransformationStep` is in
+   `src/egi_transformation_history.py`.
+2. *"Protected core modules" is no longer the term.* Since 2026-09-21 the fourteen modules are
+   the **calculus map**, attested by `tests/test_calculus_map.py`, and what guards them is the
+   **pause** — confirm with the author first. Five of the modules the prompt touches are on the
+   map: `egi_transformation_history`, `hierarchical_index`, `rule_interaction`,
+   `formal_transformation_rules`, `correspondence_attestation`.
+3. *`ProofChain.converge_last_into` extracts nothing.* It redirects the last step onto an
+   existing state it reproduces, and refuses unless the two are the same graph. A breadth-first
+   shortest path between states does exist, in `egi_transformation_history.py`.
+4. *The first idea overlaps item 11 above* (a depth measure over certified histories — queued,
+   the measure itself unruled) and the two readers that already class a step:
+   `src/proof_character.py` (corollarial or theorematic) and `src/act_classes.py` (§3.4 of the
+   conformance specification). The assessment has to say how Δτ relates to each. It also needs
+   what item 11 needs first: certified, discrete steps, which the corpus has only after Phase 4.
+5. *The weighting is asserted, not measured.* "Weighted by elements, depth and macro-hood" names
+   three components and a formula nobody has. The assessment should report the components as a
+   vector and say what any combining weight would rest on; and it should label what kind of
+   question Δτ answers (existence, attribution or magnitude — the standing rules for the
+   experimental arms), since `west_measure.py` belongs to a series that closed.
+6. *For the second idea, three things already exist and bound the design.* Every rule a
+   suggestion leads to must be performed through `src/calculus_certify.py`
+   (`tests/test_certify_paths.py` fails otherwise). The workshop already has a per-rule verdict
+   route (`/rule-check`) and an offer that is shown and never applied
+   (`StepResult.proposed_selection`, rulings R3 and R12) — a suggestion should be the same kind
+   of thing. And whether the workshop offers ITERATE_AND_JOIN, ITERATE_VERTEX or linked IT+ at
+   all is an open question of the author's.
+7. *For the third idea, most of the data already exists.* `IterationRule` returns the source→copy
+   map in `changes_made["element_mapping"]`; the IT− step carries its `original_matches`, and the
+   workshop serves them at `/deiteration-original`. The renderer writes `data-element-id` in
+   three places — cut groups, vertex groups, predicate groups — and on no ligature path. Two
+   constraints to design to: keep the hint out of `LayoutDTO`, which is the attested object
+   (carry it beside the drawing in the route's response), and derive it when a step is replayed
+   rather than storing it in corpus chains (Phase 4 asks before the corpus is regenerated; a
+   recorded key that replay ignores has a precedent in `enclosed_elements`, R4).
+8. *The calculus has moved under the third idea.* Since R11 one IT+ copies every vertex, and
+   `iterate_and_join` is several certified steps in which the copied line is then merged into
+   its original — so "the copy" an animation follows may not survive the derived rule. And how
+   an IT− candidate is read is partly open (the shared-line question raised at Phase 3 item 7).
+
+**The prompt, corrected.**
+
+> Evaluate the design, feasibility and exact integration points for three additive enhancements
+> to Arisbe. This is an architectural assessment first. Change no module on the calculus map
+> (`tools/core_protection_system.py --report`; the pause applies — confirm with the author) and
+> leave the correspondence check (§3.3 of LINEAR_GRAPHICAL_CORRESPONDENCE) and
+> `correspondence_attestation.py` untouched. Every rule application any of the three leads to
+> goes through `src/calculus_certify.py`.
+>
+> **1. Intrinsic semiotic time (Δτ) on transformation chains.**
+> - *Context.* `src/proof_authoring.py` (`ProofChain`), `src/tomos_service.py` (`ChainStep`,
+>   `TransformationChain`) and `src/egi_transformation_history.py` (`EGITransformationHistory`,
+>   `TransformationStep`) record branching and converging histories of rule applications.
+>   `src/west_measure.py` measures materialization and peel cost per round. `src/proof_character.py`
+>   and `src/act_classes.py` already class each step, and docket item 11 queues a depth measure
+>   over certified histories.
+> - *Ask.* Evaluate a per-step measure of representational work: which components it would read
+>   (elements changed, nesting depth from the hierarchical index, whether the step is a
+>   `derived_rules` or `definitions` macro and what its recorded expansion costs), reported as a
+>   vector. Say what, if anything, would justify combining them into one number.
+> - *Check.* How it relates to item 11's measure, to `proof_character`'s verdict and to the act
+>   classes; how it behaves across a convergence made by `ProofChain.converge_last_into` and
+>   along the shortest path `egi_transformation_history` can find; how `derivation-dag-lens.js`
+>   could show it; whether it is an existence, attribution or magnitude question; and how it
+>   keeps the guards of `docs/THE_MEASURE_OF_KNOWLEDGE.md` — an instrument, never a target; a
+>   vector, never a scalar ladder. Say what it needs from Phase 4 before it can run on the corpus.
+>
+> **2. Suggestions of definitions and derived rules in Ergasterion.**
+> - *Context.* `src/definitions.py` (`DefinitionRegistry`, `definition_from_selection`,
+>   `fold_selection`) and `src/derived_rules.py` (`universal_instantiation`,
+>   `instantiate_to_lines`, `existential_generalization`, `universal_generalization`,
+>   `iterate_and_join`, `join_constant_lines`). The workshop already answers "which rules are
+>   legal here" (`/rule-check`) and already offers a selection without applying it
+>   (`StepResult.proposed_selection`).
+> - *Ask.* Assess an index-backed suggester that reads an area's polarity, the lines of identity
+>   in scope there (Def 12.5, dominating nodes) and the relation signatures present, and
+>   proposes (a) `fold_selection` candidates against a `DefinitionRegistry` and (b) applicable
+>   derived rules. A suggestion is an offer: shown, never applied unasked.
+> - *Check.* What index (relation multiset, arity, cut pattern) avoids a combinatorial search on
+>   large graphs; how proposals are ranked and filtered under `docs/UI_TRANSPARENCY_CHARTER.md`;
+>   where it sits beside `rule_interaction.py` and `web_api/routes/ergasterion.py`; and which
+>   derived rules the workshop should offer at all, which is the author's to say.
+>
+> **3. Clone-origin hints for IT+ and IT− in `DiagramTransition`.**
+> - *Context.* `src/web_viewer/js/diagram-transition.js` animates by `data-element-id`:
+>   surviving elements glide, new ones fade in. `IterationRule` already returns the source→copy
+>   map (`changes_made["element_mapping"]`), and the IT− step its `original_matches`.
+> - *Ask.* Evaluate carrying a small hint (`new_id → source_id`; for IT−, `erased_id →
+>   original_id`) to the client so a copy grows out of its source and a deiterated copy retracts
+>   toward its original. Carry it beside the drawing, not inside `LayoutDTO`; prefer deriving it
+>   when a step is replayed to storing it in recorded chains.
+> - *Check.* That `simple_svg_renderer.py` tags cut, vertex and predicate groups and no ligature
+>   path, and what that means for animating a line; what a hint means for `iterate_and_join`,
+>   whose copied line is merged into its original within the same derived rule; and the cases
+>   of a ligature that crosses several cuts or is rerouted between the two drawings.
+>
+> **Deliverable, for each of the three:** the exact files, classes and functions involved; a
+> concrete data shape or API sketch (Python or JS) and a test plan; the trade-offs and the
+> doctrinal or correspondence risks; and a recommendation — build, defer or re-scope.
