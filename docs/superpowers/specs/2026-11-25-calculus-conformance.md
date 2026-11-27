@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5 and 6 2026-11-27 (§3.3g, §3.3h); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **No ruling is open**
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6 and 7 2026-11-27 (§3.3g, §3.3h, §3.3i); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **One ruling is open: R13**, a deiteration that shares a line with its original (§3.3i, §7)
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -911,6 +911,121 @@ process; the slowest single check was 0.47 s, a CONSTANT_IDENTITY judgement on a
 graph. The full suite took 63 min and the exhaustive pass 3 h 18 min, on a machine shared
 throughout — with each other, and with item 7's pre-checks.
 
+### 3.3i What Phase 3 item 7 built (2026-11-27)
+
+The directive's seventh family: IT− finds originals in the candidate's own context. Built on §4.3's
+resolution (conform). Figures below are from `tests/calculus_extent.json`,
+`tests/test_calculus_certify.py`, one full-suite run with `ARISBE_CERTIFY_LOG` set and one
+exhaustive pass, both on the same frozen tree.
+
+**The candidate's own area is searched.** Iteration copies a subgraph into any context
+c ≤ ctx(G0), c = ctx(G0) included (Dau Def 15.2, p.164, 166), so a copy may stand beside its
+original, and deiteration erases what iteration could have inserted. `ITMinusInteraction` and
+`DeiterationRule` looked for the original in strictly enclosing areas only; both now search the
+candidate's own area first and then each area enclosing it. An original in the candidate's own
+area is a different subgraph — it shares no element with the candidate — since every subgraph is
+isomorphic to itself. Nothing is its own original: `(Rain)` alone is refused, and so are both of
+two twins named together.
+
+**One ledger entry is retired and one provisional entry takes its residue; four remain,** all in
+the refusal layer: `heavy-dot-negative-only`, `ins-edge-has-no-entry-point`,
+`move-branches-tries-one-direction-only` and the new one below.
+`it-minus-strictly-enclosing-only` (35 default instances, 516 exhaustive keys): in the default
+run `IT-:refused/legal` is gone from the pinned diff (A 60 · B 4) and `applied/legal` rose by the
+same. At the exhaustive bounds `A:IT-:refused/legal` fell from 891 to 42 and `B:IT-:refused/legal` (4) is gone, `applied/legal` rising by the same 849 and 4 (A 76 → 925, B 33 → 37); the 42 left are the entry below. No `applied/illegal` cell appeared. Reproduced by hand in
+`tests/test_deiteration_in_its_own_context.py`, on the sheet and inside a cut. With it the
+tier-A residue item 6 handed on is closed: a twin cut on the sheet is deiterated however it is
+named.
+
+**The residue is a question about the kernel, not about the engine.**
+`it-minus-source-vertex-is-the-line-the-candidate-shares` (refusal, INCOMPLETE, PROVISIONAL; no
+default instance, 33 exhaustive keys, 42 moves, all in tier A). On `*x *y (P x) (P x)` take the
+candidate `{y, one (P x)}`. `legal()` finds it a source, `{x, the other (P x)}`: it matches
+element by element and lets each hook of a candidate edge reach either the copy of the source's
+vertex or the very same vertex, so `y` may stand for `x` while the candidate's edge hooks `x`
+itself. No single iteration inserts that candidate — a copy of `{x, (P x)}` hooks its own vertex
+— and the engine, which wants the candidate isomorphic to its original, refuses it. The same
+graph is reached in two accepted steps: erase the isolated vertex, deiterate the edge. Until
+this item the moves were refused for the other reason and sat in the retired entry. The kernel
+was not changed, and the engine was not made to perform the move: which of the two is right is
+part of R13, below. The gate's first clause is therefore met in the default run and short by
+these 42 moves at the exhaustive bounds, and says so here.
+
+**IT− takes its candidate as named (R3).** Found because the same search now meets it. The
+protocol closed an IT− selection and deiterated the closure, a larger erasure than the one named
+and one the kernel rejects as the move named. The suite had never met it — the pinned extent held no
+`IT-:applied/illegal` cell in either mode — because with only enclosing areas searched the
+smallest instance has five elements (a cut, two lines, two edges), one more than tier A
+enumerates. Beside its original the instance has four. Two forms, both through the workshop:
+- *A line named without its edges.* On `*y (P y) ~[ *x (P x) ]`, `x` named alone, the protocol
+  erased `x` and `(P x)`. Refused now with the closure offered, as ERA refuses it.
+- *An edge named alone whose line stands beside it.* On `(P *a) ~[ (P *b) ~[ (Q *c) ] ]`, the
+  inner `(P b)` named alone, the protocol added `b` and erased both. Iteration of `(P a)`
+  inserts the edge with a line of its own, and that pair is the copy; the edge alone is a copy
+  only of an edge on the very same line. Refused now, and when the edge with the lines beside it
+  is a copy of an original found, that selection is offered (`proposed_selection`). An edge
+  takes none of its vertices, as in ERA (Def 15.2, p.165).
+The engine's own way already took the selection as named in both.
+
+**The step answers what the rule will do.** The protocol's step called any structural match an
+original and left the copy condition (each edge reaching the same lines, p.166) to the rule at
+apply, so a step could answer "ready" and the apply refuse, and the workshop highlight an
+original that was none. With the candidate's own area searched such neighbours are common. The
+step now applies the rule's own condition, and the workshop's closure preview asks the
+interaction, as it does for IT+.
+
+**The engine's own way wants the candidate in the area named for it.** `DeiterationRule`
+searched from the area it was handed. With that area itself searched, a wrong one would find a
+wrong original; the rule refuses a candidate that does not stand there.
+
+**Tests that leaned on the defect.** Eight tests named an edge alone and passed because the
+protocol added its line unasked: three in `test_beta_proof_exercises.py` and five in
+`test_epg_exemplar_scripts.py` (six calls). Each now names the closed copy — the edge with the
+lines standing in its own area. The corpus's eight recorded IT− steps did not lean on it: all
+replay to their recorded states and are accepted. Item 6's
+`test_a_twin_on_the_sheet_is_still_refused_for_another_reason` held the refusal this item
+removes and is turned round.
+
+**The pinned diff, read key by key.** Only IT− keys moved, in either mode. *Refusal:* the figures above, and nothing else — `IT-:refused/illegal` is the same in every tier, so no move the kernel calls illegal was newly performed. *Structure and soundness* rose by the same moves and by the unjudged ones beside them, and `not:IT-:refused` fell by the sum. Default: the 64 (A 60 · B 4), and six moves in tier A the kernel does not judge (`A:IT-:egi-only` 0 → 2, `egi-only:maps` 0 → 4); `A:IT-:exact` 1 → 19, `exact:maps` 2 → 44, `B:IT-:exact:maps` 0 → 4; the soundness layer checks tier A's 66 over every structure for 58 and by sample for 8, and tier B's four over every structure; maps-bearing records 10,115 → 10,165. Exhaustive: the 853 (A 849 · B 4), and 93 more moves in tier A the kernel does not judge (`egi-only` 1 → 24, `egi-only:maps` 2 → 72; 96 in all); `A:IT-:exact` 28 → 255, `exact:maps` 48 → 670, `B:IT-:exact:maps` 8 → 12; the soundness layer checks tier A's 942 over every structure for 714 and by sample for 228, and tier B's four two and two; maps-bearing records 165,890 → 166,586. The 96 unjudged moves were classified one by one: each candidate is a single identity edge that reaches a vertex outside itself — 78 loops on one vertex and 18 edges between two — and the kernel gives the same reason for all of them, Def 15.2's Θ clause. Every one passes the soundness layer. No `failed`, `applied/illegal` or `not-an-EGI` cell appeared in either mode.
+
+**Certificates, default run.** The kernel accepts 15,688 of 15,768 applied moves and leaves 80
+unjudged (15,698 / 15,624 / 0 / 74 before): 64 more accepted and 6 more unjudged, none rejected.
+The six unjudged are one shape, `*x (= x x) (= x x)` and the same on a name: one of two identity
+loops on one vertex. The candidate is an identity edge reaching outside itself, which is where
+the kernel does not model Def 15.2's Θ clause; the soundness layer checks all six and finds each
+an equivalence.
+
+**The IT− mirror, measured — a question for the author (R13).** §3.3e left this for item 7. A
+deiteration whose candidate *shares a line* with its original: the candidate's edge hooks a
+vertex outside the candidate, and the original hooks that same vertex. The kernel accepts it as
+one IT− step. For IT+ the author ruled the matching form conformed (R11): a copy that reuses a
+vertex standing in the subgraph's own context is not one step of the rule but a derived rule.
+Item 7 does in the candidate's own context what the engine already did in a deeper one, and
+changes neither. Measured:
+- Default run, 76 applied IT− moves: 56 erase a closed copy (52 beside the original, 4 deeper);
+  20 share a line whose vertex stands in the original's own context (18 beside it, the six
+  unjudged loops among them, and 2 deeper); none shares only a line from a context enclosing the
+  original's.
+- The corpus's eight recorded IT− steps: 3 closed (`crowded_modus_ponens`,
+  `hypothetical_syllogism`, `theorem_praeclarum`), 4 share a line in the original's own context
+  (`beta_converse_mp`, `beta_modus_ponens`, `group_identity` twice), 1 shares only an enclosing
+  line (`barbara`).
+Conforming would make the shared-line form a derived rule and needs the kernel to judge IT− with
+the Θ clause — the identity edges erased with the copy — which it leaves unjudged today. It
+would also settle how an edge named alone is read: as the edge (the kernel's reading, and now
+the protocol's) or as the subgraph the edge generates (how IT+ reads its source).
+
+**Not built, and the author's to weigh.**
+- R13, above.
+- The engine route's refusal carries the wording and not a structured proposal, as for ERA.
+
+**The gate's correspondence clause.** `tests/test_deiteration_in_its_own_context.py` lays out
+with ELK, attests and reads back from the drawing what each newly performed deiteration leaves.
+
+**Outside the calculus suite.** The full suite's non-accepted certificates outside the calculus suite number thirteen, as after item 6, and are the same thirteen: one deliberate rejection, six unjudged erasures in item 6's quotation cases, two unjudged iterations, and four on the world-scroll's road. Across the whole run 61,369 certificates were accepted (61,256 after item 6), 92 unjudged (86), 3 rejected and 1 crashed in the kernel — the last four deliberate test cases, unchanged.
+
+**Cost.** The kernel's checks took 524 s across 61,465 certificates in the full-suite run's main process (402 s across 61,346 after item 6). The slowest single check took 18.5 s, an INS judgement on an 89-element graph, where item 6's slowest was 0.47 s; the machine was running three other jobs at the time. It was not reproduced and is not explained — recorded for Phase 4, where kernel time starts to matter. The full suite took 66 min and the exhaustive pass 3 h 21 min, on a machine shared throughout — with each other, and with the pre-checks of items 8 to 10.
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -1051,6 +1166,9 @@ may remove a copy whose original sits in the same context. `ITMinusInteraction`
 (`rule_interaction.py:880–925`) searches strictly enclosing areas only. **Resolution: conform** —
 include the candidate's own area, with the original disjoint from the copy. Since item 6
 the entry also holds the twin-cut moves named with their contents (516 keys; §3.3h).
+**Built 2026-11-27 (§3.3i); retired.** At the exhaustive bounds 42 tier-A moves stay
+refused though the kernel allows them, for another reason: they are ledgered provisionally
+as `it-minus-source-vertex-is-the-line-the-candidate-shares` and are part of R13.
 
 **`move-branches-tries-one-direction-only`** (36) — Lemma 16.1 with symmetric Θ licenses the move
 when some hook on either vertex qualifies; the engine fixes v_a by `_canonical_vertex_order`
@@ -1157,6 +1275,7 @@ discipline the 2026-09-24 alphabet migration used). Ruling required (§7, R5).
 | R11 | IT+ where a named edge reaches a vertex the selection does not name, standing in the selection's own context. The kernel accepts two results as one IT+ step: that vertex reused by the copy, or copied with it. Of the default run's 2,190 applied IT+ moves (measured 2026-11-26, read-only, before item 3), 370 reuse such a vertex and are accepted (170 into a deeper context, 191 into the same one, 9 mixed), 283 copy every such vertex, 1,008 have nothing to choose, 514 match no licensed form and 15 are unjudged. Def 15.2's formal statement (p.166) copies every vertex of the subgraph. Conform the reused form, or annotate it as a second licensed form | — | **Ruled 2026-11-26: "Conform."** *The implementing session's reading of that word, to be corrected by the author where it is wrong:* (1) one IT+ step copies every vertex of the subgraph the selection generates — the named vertices and each vertex in the selection's context that a named edge reaches; the reused form is no longer accepted as one step. (2) The engine's IT+ copies them for a same-context and a deeper target alike, and an isolated vertex named alone is copied (today the engine reports success and inserts nothing). (3) Reuse becomes a derived rule with recorded steps (R8): into the same context, iterate with the copy linked to the original, then merge; into a deeper one, extend by the second iteration clause, iterate with the link, merge, merge (§7a). (4) The kernel gains two judgements: the second iteration clause, and iteration with a link to a vertex already in the target context (W_v). (5) An edge hooked to a vertex in an *enclosing* context is annotated, not conformed: joining a copy of that vertex back needs "adding a generic vertex to a ligature" (Def 24.10's LIGATURE_VERTEX), which is scheduled after this arc. **Not covered by the ruling as read:** the mirror case in IT−, which is brought to the author with measurements at item 7 |
 | R9 | Chain of custody: each certificate step is issued on the graph the previous one vouched for (§3.2) | Yes | **Ruled 2026-11-25: confirmed**, after Phase 2 found two changes made between accepted steps |
 | R12 | IT+ of a selection its closure would enlarge (a vertex named without its edges). The directive's item 4 and the R3 row say such selections are "refused, with the closure offered"; §4.2 says IT+ conforms by iterating exactly the subgraph named. They disagree, and for IT+ the difference is real: erasing a vertex without its edges is illegal in Dau, iterating one is legal (Def 15.2 copies a subgraph that need not be closed, Def 12.10). Put to the author on 2026-11-26 as A (iterate what is named; the closure offered as an alternative) or B (refuse and offer; a Dau-legal move refused, to be annotated), with A recommended | A | **Ruled 2026-11-26: A.** IT+ iterates the selection as named and offers the closure. R3's "refuse" stands for ERA, where the named selection is not a legal move |
+| R13 | A deiteration whose candidate shares a line with its original: the candidate's edge hooks a vertex outside the candidate, and the original hooks that same vertex. The kernel accepts it as one IT− step. For IT+ the matching form was conformed (R11) and became a derived rule. Measured after item 7 (§3.3i): of the default run's 76 applied IT− moves, 20 share a line whose vertex stands in the original's own context; of the corpus's eight recorded IT− steps, four do, and one more shares only an enclosing line. Two things ride with it. (a) How an edge named alone is read: as the edge (the kernel, and since item 7 the protocol) or as the subgraph the edge generates (how IT+ reads its source). (b) The kernel matches a candidate to its source hook by hook, and so finds legal 42 tier-A moves at the exhaustive bounds that no single iteration inserts (ledger entry `it-minus-source-vertex-is-the-line-the-candidate-shares`, provisional). Conform — the shared-line form a derived rule, the kernel judging IT− with the Θ clause — or annotate | — | **Open — put to the author 2026-11-27** |
 
 ### 7a. R2 — what the printed text says (the reading aid the ruling was made on)
 

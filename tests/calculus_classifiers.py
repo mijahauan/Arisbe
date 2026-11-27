@@ -115,10 +115,15 @@ REFUSAL: Dict[str, Pred] = {
         lambda r, d: _rule(r, "MOVE_BRANCHES") and not r.outcome.applied
         and not r.outcome.crashed
         and "sits on an identity edge that witnesses the link itself" in r.outcome.message,
-    "it-minus-strictly-enclosing-only":
-        lambda r, d: _rule(r, "IT-") and not r.outcome.applied and not r.outcome.crashed and (
-            "No enclosing areas" in r.outcome.message
-            or "No isomorphic original" in r.outcome.message),
+    # Retired 2026-11-27 (Phase 3, item 7): it-minus-strictly-enclosing-only.
+    # IT- looks for the original in the candidate's own area as well as in
+    # those enclosing it (Def 15.2, p.164, 166), the two sharing no element.
+    # What that entry leaves at the exhaustive bounds is not the engine's
+    # incompleteness but a question about legal()'s reading, held here until
+    # the author rules on it (R13).
+    "it-minus-source-vertex-is-the-line-the-candidate-shares":
+        lambda r, d: _rule(r, "IT-") and not r.outcome.applied and not r.outcome.crashed
+        and "No isomorphic original found in the candidate's area" in r.outcome.message,
     "dc-plus-strands-a-vertex":
         lambda r, d: _rule(r, "DC+") and r.outcome.applied and not dominating_nodes(r.outcome.result),
     # Retired 2026-11-27 (Phase 3, item 5): dc-plus-ignores-target. The

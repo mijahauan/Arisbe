@@ -27,7 +27,6 @@ Figures, per entry ("moves" = candidate moves, "keys" = distinct instance keys):
   also_isolated_vertex   the engine also erased a vertex left isolated by the erasure
   same_as_own_context    DC+ result is same_graph to the engine's DC+ at the selection's area
   target_also_ignored    DC+ strand moves whose target was also not the selection's area
-  on_sheet / in_a_cut    where a refused same-context deiteration sits
 Also reported: failing keys whose moves land in more than one refusal cell (must be 0).
 """
 from __future__ import annotations
@@ -92,17 +91,25 @@ REASONS = {
     # entries <rule>-refuses-a-cut-named-with-its-contents (ERA, IT+, IT-, DC+).
     # Every rule reads its selection through one normaliser, so a cut named
     # with some of its contents is the cut (tests/test_cut_named_with_its_contents.py).
-    "it-minus-strictly-enclosing-only": ("IT-", INCOMPLETE,
-        "Dau Def 15.2 (p.164, 166): iteration copies into any c ≤ ctx(G0), c = ctx(G0) included, "
-        "and deiteration erases whatever iteration could have inserted — so a copy whose source "
-        "sits in the SAME context may be deiterated. The engine searches for the original only in "
-        "strictly enclosing areas (ITMinusInteraction excludes the candidate's own area), so it "
-        "refuses every same-context deiteration: on the sheet ('No enclosing areas found') and "
-        "inside a cut ('No isomorphic original found in enclosing areas'). Since 2026-11-27 the "
-        "entry also holds eight tier-A moves (4 keys; 516 exhaustive keys, from 512) that "
-        "it-minus-refuses-a-cut-named-with-its-contents used to hold: one of two twin cuts on the "
-        "sheet, named together with its contents. The selection is read as the cut now (Def "
-        "12.10, p.134), and the refusal left is this one."),
+    # Retired 2026-11-27 (the conformance arc's Phase 3, item 7):
+    # it-minus-strictly-enclosing-only. IT- finds an original standing in the
+    # candidate's own context (tests/test_deiteration_in_its_own_context.py).
+    "it-minus-source-vertex-is-the-line-the-candidate-shares": ("IT-", INCOMPLETE,
+        P + "(ruling R13.) Dau Def 15.2 (p.166): the copy holds a copy of every vertex of G0 "
+        "(V0 × {2}), and a copied edge hooks those copies. legal() finds a source for a candidate "
+        "element by element, and lets each hook of a candidate edge reach either the copy of the "
+        "source's vertex or the very same vertex — hook by hook. So it finds a source for a "
+        "candidate whose vertex stands for a line that the candidate's own edge also hooks "
+        "directly: on `*x *y (P x) (P x)` the candidate {y, one (P x)} has the source "
+        "{x, the other (P x)}. No single iteration inserts that candidate — a copy of "
+        "{x, (P x)} hooks its own vertex — and the engine, which wants the candidate isomorphic "
+        "to its original, refuses it ('No isomorphic original found in the candidate's area or "
+        "the areas enclosing it'). The same graph is reached in two accepted steps: erase the "
+        "isolated vertex, deiterate the edge. Until 2026-11-27 it-minus-strictly-enclosing-only "
+        "held these moves, refused then for not searching the candidate's own context. What is "
+        "left is a question about legal()'s reading and not the engine's incompleteness: the "
+        "same question R13 asks of a deiteration that shares a line with its original. Met only "
+        "at the exhaustive bounds: the smallest instance has four elements."),
     "dc-plus-strands-a-vertex": ("DC+", SEVERE,
         P + "Dau Def 15.2 double cuts (p.164) define DC+ as the inverse of erasing a double cut, "
         "and the graph it yields must be an EGI with dominating nodes (Def 12.5, p.125: "
@@ -175,8 +182,6 @@ def measure(rec, eid, c: Counter):
     if eid == "dc-plus-strands-a-vertex":
         c["non_egi"] += not dominating_nodes(out.result)
         c["target_also_ignored"] += any(g.get_context(x) != m.target for x in tops(g, expand(g, m.selection)))
-    elif eid == "it-minus-strictly-enclosing-only":
-        c["on_sheet" if "No enclosing areas" in out.message else "in_a_cut"] += 1
 
 
 # Also held, as collected tests, by tests/test_calculus_it_minus_controls.py: since

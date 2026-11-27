@@ -2120,6 +2120,28 @@ async def preview_closure(session_id: str, request: ErgasterionClosureRequest):
         # The client sets for_erasure for ERA alone, and ERA takes an edge
         # without its vertices (Def 15.2, p.165) — so the preview must too,
         # or it would show a vertex going that the rule leaves standing.
+        if request.rule == "IT-" and selection:
+            # IT- takes its candidate as named (since 2026-11-27) and offers
+            # a closure in two cases: a line named without its edges, and an
+            # edge that is a copy only together with the lines beside it. The
+            # interaction says which, so the preview and the apply agree.
+            step = advance_interaction(
+                begin_interaction("IT-", session.current_egi), sorted(selection))
+            named = validator.named_by(selection)
+            proposed = None if step.valid else getattr(step, "proposed_selection", None)
+            offered = sorted(validator.named_by(proposed) - named) if proposed else []
+            return ApiResponse(
+                success=True,
+                data={
+                    "selection": sorted(selection),
+                    "closed_subgraph": sorted(named),
+                    "added_elements": offered,
+                    "is_closed": True,
+                    "enlargement": offered,
+                    "refused_as_named": bool(proposed),
+                    "proposed_selection": sorted(proposed) if proposed else None,
+                },
+            )
         analysis = validator.analyze_closure(
             selection, allow_expansion=True, for_erasure=request.for_erasure,
             edges_alone=request.for_erasure,

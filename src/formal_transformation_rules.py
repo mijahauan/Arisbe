@@ -1522,7 +1522,10 @@ class DeiterationRule(FormalTransformationRule):
     The inverse of Iteration: a subgraph may be erased from an area if an
     isomorphic copy of it exists in the same area or in any enclosing area
     (i.e., the subgraph could have been placed there by IT+).  Logically this
-    removes a redundant repeated assertion, preserving truth.
+    removes a redundant repeated assertion, preserving truth.  The same area
+    is searched since 2026-11-27 (Dau Def 15.2, p.164, 166: iteration copies
+    into any c <= ctx(G0), c = ctx(G0) included); the original shares no
+    element with the candidate.
 
     Polarity: IT- may be applied in any polarity area (unlike ERA, which is
     positive-only).
@@ -1605,11 +1608,23 @@ class DeiterationRule(FormalTransformationRule):
         # part of its contents, matched the part and erased the whole.
         selected = frozenset(
             SubgraphClosureValidator(egi).named_by(context.selected_subgraph))
-        nesting_hierarchy = self._get_nesting_hierarchy(egi, context.target_area)
-        search_areas = [a for a in nesting_hierarchy if a != context.target_area]
+        here = egi.area.get(context.target_area, frozenset())
+        if any(x not in here
+               for x in top_elements(egi, context.selected_subgraph)):
+            return False, (
+                "IT- erases a subgraph of one context (Dau Def 15.2, p.166): the "
+                "candidate does not stand in the area named for it.")
+        # The candidate's own area, then each area enclosing it. An original
+        # in the same area is a different subgraph: it shares no element with
+        # the candidate (a subgraph is trivially isomorphic to itself).
+        search_areas = self._get_nesting_hierarchy(egi, context.target_area)
 
         validator = IsomorphismValidator()
-        matches = validator.engine.find_isomorphic_subgraphs(egi, selected, search_areas)
+        matches = [
+            match for match in validator.engine.find_isomorphic_subgraphs(
+                egi, selected, search_areas)
+            if match[1].isdisjoint(selected)
+        ]
         if not matches:
             return False, "No structurally identical subgraph found in nest of cuts"
 

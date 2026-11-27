@@ -911,7 +911,19 @@ class ITPlusInteraction(RuleInteraction):
 # ---------------------------------------------------------------------------
 
 class ITMinusInteraction(RuleInteraction):
-    """IT- (Deiteration): select candidate copy; engine verifies isomorphism."""
+    """IT- (Deiteration): select candidate copy; engine verifies isomorphism.
+
+    The original is looked for in the candidate's own area and in every area
+    enclosing it (Dau Def 15.2, p.164, 166: iteration copies into any context
+    c <= ctx(G0), c = ctx(G0) included, so a copy may stand beside its
+    original), and it shares no element with the candidate. Until 2026-11-27
+    only strictly enclosing areas were searched.
+
+    The candidate is taken as named (the author's ruling R3): an edge goes
+    without its vertices, and a vertex named without all its edges is refused
+    with its closure offered, as ERA refuses it. Until 2026-11-27 the closure
+    was deiterated in its place — a larger erasure than the one named.
+    """
 
     rule_name = "IT-"
 
@@ -947,12 +959,13 @@ class ITMinusInteraction(RuleInteraction):
         # Must be closed.
         # Beta: vertices in ancestor areas of the candidate area are free.
         # for_erasure=True: IT- removes the candidate, so a selected vertex
-        # must pull in every referencing edge to avoid dangling references
-        # after removal (same reasoning as ERA — see issue #9).
+        # needs every edge on it, or the erasure would leave one dangling.
+        # edges_alone=True: a selected edge takes none of its vertices, as in
+        # ERA (Def 15.2, p.165: V^(e) := V).
         validator = SubgraphClosureValidator(egi)
         analysis = validator.analyze_closure(
             selection, allow_expansion=True, context_area=area,
-            for_erasure=True)
+            for_erasure=True, edges_alone=True)
         if not analysis.is_closed:
             violations = "; ".join(v.description for v in analysis.violations[:3])
             return StepResult(
@@ -961,19 +974,27 @@ class ITMinusInteraction(RuleInteraction):
                 message=f"Candidate must be a closed subgraph: {violations}",
             )
 
+        # A vertex named without all its edges: its closure is a larger
+        # erasure than the one named. Refuse it and offer the closure (R3).
+        if analysis.enlargement:
+            return StepResult(
+                step_id=step.step_id,
+                valid=False,
+                message=validator.describe_enlargement(analysis, "deiterate"),
+                proposed_selection=validator.proposed_selection(analysis),
+            )
+
         expanded = analysis.closed_subgraph
 
-        # Verify isomorphism: an isomorphic copy must exist in an enclosing area
+        # Verify isomorphism: an original must stand in the candidate's own
+        # area or in one enclosing it, sharing no element with the candidate.
         from graph_isomorphism_engine import GraphIsomorphismEngine
         iso_engine = GraphIsomorphismEngine()
 
-        # Collect enclosing areas (ancestors of the candidate's area)
-        enclosing_areas = []
+        search_areas = [area]
         if egi.hierarchical_index:
-            ancestors = egi.hierarchical_index.get_ancestors(area)
-            # Exclude the candidate's own area — the original must be in a
-            # strictly enclosing area
-            enclosing_areas = [a for a in ancestors if a != area]
+            search_areas += [
+                a for a in egi.hierarchical_index.get_ancestors(area) if a != area]
         else:
             # Fallback: walk up
             current = area
@@ -981,28 +1002,71 @@ class ITMinusInteraction(RuleInteraction):
                 parent = _find_element_area(egi, current)
                 if parent is None:
                     break
-                enclosing_areas.append(parent)
+                search_areas.append(parent)
                 current = parent
 
-        if not enclosing_areas:
-            return StepResult(
-                step_id=step.step_id,
-                valid=False,
-                message=f"No enclosing areas found — the candidate is on the sheet "
-                        f"and cannot be a deiterable copy.",
-            )
+        rule = self._get_rule()
 
-        # Search for isomorphic original in enclosing areas
-        matches = iso_engine.find_isomorphic_subgraphs(
-            egi, expanded, enclosing_areas
-        )
+        def structural(subgraph):
+            return [
+                match for match in iso_engine.find_isomorphic_subgraphs(
+                    egi, subgraph, search_areas)
+                if match[1].isdisjoint(subgraph)
+            ]
+
+        def originals(subgraph, found):
+            # A structural match is an original only if the candidate is a
+            # COPY of it: each edge reaching the same lines (Def 15.2, p.166).
+            # The rule asks this at apply; asking it here keeps the step's
+            # answer, and the original the workshop highlights, the ones the
+            # rule will act on.
+            return [m for m in found if rule._match_is_a_copy(egi, subgraph, m[2])]
+
+        found = structural(expanded)
+        matches = originals(expanded, found)
 
         if not matches:
+            # An edge named alone is a copy only of an edge on the very same
+            # lines. With the lines that stand beside it, it may be a copy of
+            # an edge on other lines — the subgraph iteration would have
+            # inserted. That is a larger erasure than the one named: it is
+            # offered, not taken (R3). Until 2026-11-27 it was taken.
+            generated = validator.analyze_closure(
+                selection, allow_expansion=True, context_area=area,
+                for_erasure=True)
+            proposal = None
+            if (generated.is_closed and generated.closed_subgraph != expanded
+                    and originals(generated.closed_subgraph,
+                                  structural(generated.closed_subgraph))):
+                proposal = validator.proposed_selection(generated)
+            if proposal is not None:
+                added = sorted(generated.closed_subgraph - expanded)
+                return StepResult(
+                    step_id=step.step_id,
+                    valid=False,
+                    message=(
+                        "The candidate as named is not an iterated copy: its "
+                        "edges hook lines that stand beside it, and no original "
+                        "hooks those same lines (Dau Def 15.2, p.166). With "
+                        "those lines it is a copy of an original found. To "
+                        f"deiterate that, name it: add {', '.join(added)} to "
+                        "the selection."),
+                    proposed_selection=proposal,
+                )
+            if not found:
+                return StepResult(
+                    step_id=step.step_id,
+                    valid=False,
+                    message=f"No isomorphic original found in the candidate's area or "
+                            f"the areas enclosing it {search_areas}. The candidate is "
+                            f"not an iterated copy.",
+                )
             return StepResult(
                 step_id=step.step_id,
                 valid=False,
-                message=f"No isomorphic original found in enclosing areas "
-                        f"{enclosing_areas}. The candidate is not an iterated copy.",
+                message="No isomorphic original found whose edges reach the same "
+                        "lines: a copy hooks an outside vertex only along that "
+                        "same line (Dau Def 15.2, p.166)",
             )
 
         return StepResult(
@@ -1013,7 +1077,7 @@ class ITMinusInteraction(RuleInteraction):
                 "area": area,
                 "original_matches": matches,
             },
-            message=f"Isomorphic original found in {len(matches)} enclosing area(s). "
+            message=f"{len(matches)} isomorphic original(s) found. "
                     f"Ready to deiterate.",
             expanded_selection=expanded if expanded != selection else None,
         )

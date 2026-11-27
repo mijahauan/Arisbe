@@ -231,22 +231,23 @@ def test_what_no_named_cut_brings_must_still_stand_in_one_area(way):
         _refused(g, way, rule, selection, g.sheet if way == "engine" else None)
 
 
-# -- the tier-A deiterations the normaliser does not reach ----------------------
+# -- the tier-A deiterations the normaliser did not reach -----------------------
 
-def test_a_twin_on_the_sheet_is_still_refused_for_another_reason():
+def test_a_twin_on_the_sheet_is_deiterated_however_it_is_named():
     """The eight tier-A moves the IT- entry held are deiterations of one of two
     twin cuts standing in the SAME context. Named by the cut alone they were
     refused too, which is why the specification asked for them to be looked at
-    (section 4.3). They are not this family: with the normaliser the refusal is
-    the one ``it-minus-strictly-enclosing-only`` records — the engine looks for
-    the original in strictly enclosing areas only — and that is item 7's. When
-    item 7 lands this test is the one to turn round."""
+    (section 4.3): the refusal was not this family's but
+    ``it-minus-strictly-enclosing-only``'s — the engine looked for the original
+    in strictly enclosing areas only. Item 7 searches the candidate's own
+    context, and this test, which held the refusal until then, holds the move
+    (``tests/test_deiteration_in_its_own_context.py`` has the rest)."""
     g = parse_egif('~[ *x ] ~[ *y ]')
     cut = sorted(c.id for c in g.Cut)[0]
     selection = [cut] + _inside(g, cut)
     assert legal(g, Move("IT-", tuple(selection)))[0] is True
-    assert "No enclosing areas" in _refused(g, "protocol", "IT-", selection)
-    assert "No enclosing areas" in _refused(g, "protocol", "IT-", [cut])
+    for named in (selection, [cut]):
+        assert same_graph(_accepted(g, "protocol", "IT-", named), parse_egif('~[ *x ]'))
 
 
 # -- a consequence in the quotation extension (B-min), which the kernel does not judge --

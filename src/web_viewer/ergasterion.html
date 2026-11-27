@@ -1427,13 +1427,19 @@
             noteEl.appendChild(offer);
           };
           if (body.data.refused_as_named) {
-            // ERA: a line named without its edges is refused.
+            // ERA: a line named without its edges is refused. IT−: so is
+            // that, and an edge that is a copy only with the line beside it.
             const missing = (body.data.enlargement || []).length;
-            noteEl.textContent = '— not a closed sub-graph: ' + missing +
-              ' element(s) on the selected line are not named · ';
+            noteEl.textContent = (currentRule === 'IT-'
+              ? '— not a copy as named: ' + missing +
+                ' element(s) belong with it · '
+              : '— not a closed sub-graph: ' + missing +
+                ' element(s) on the selected line are not named · ');
             if (proposed && proposed.length) {
-              offerClosure('Erasure takes an edge, an isolated vertex or a ' +
-                'closed sub-graph.');
+              offerClosure(currentRule === 'IT-'
+                ? 'Deiteration erases exactly what is selected.'
+                : 'Erasure takes an edge, an isolated vertex or a ' +
+                  'closed sub-graph.');
             } else {
               noteEl.appendChild(document.createTextNode(
                 'its closure reaches into a cut, so erase the edges first'));

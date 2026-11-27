@@ -1587,3 +1587,59 @@ def test_a_cut_named_with_its_contents_is_taken_as_the_cut(client, isolated_tomo
         results.append(isolated_tomos["session_manager"].get_session(sid).current_egi)
     assert same_graph(*results)
     assert len(results[0].Cut) == (0 if rule == "ERA" else 3)
+
+
+# -- IT- finds an original in the candidate's own context (Phase 3 item 7) ----
+
+def test_a_copy_beside_its_original_is_deiterated_and_the_original_shown(
+        client, isolated_tomos):
+    """Until 2026-11-27 the workshop refused to deiterate a copy standing
+    beside its original ("No enclosing areas found"). Iteration copies into
+    the subgraph's own context too (Dau Def 15.2, p.164, 166). The original
+    the workshop highlights is the twin, never the candidate itself."""
+    _seed_egif_uod(isolated_tomos, '(P "a") ~[ (Rain) ] ~[ (Rain) ]', "it_minus_beside")
+    sid = _open_session(client, "uod:it_minus_beside")["session_id"]
+    egi = isolated_tomos["session_manager"].get_session(sid).current_egi
+    cut, twin = sorted(c.id for c in egi.Cut)
+
+    shown = client.post(f"/ergasterion/sessions/{sid}/deiteration-original",
+                        json={"selected_elements": [cut]}).json()["data"]
+    assert shown["valid"] is True and shown["found"] is True
+    assert set(shown["original_elements"]) == {twin} | set(egi.area[twin])
+
+    applied = client.post(f"/ergasterion/sessions/{sid}/apply", json={
+        "rule": "IT-", "parameters": {"selected_elements": [cut]}}).json()
+    assert applied["success"] is True, applied.get("error")
+    after = isolated_tomos["session_manager"].get_session(sid).current_egi
+    assert {c.id for c in after.Cut} == {twin}
+
+
+def test_it_minus_of_a_line_without_its_edge_is_refused_and_the_closure_offered(
+        client, isolated_tomos):
+    """IT- takes its candidate as named, as ERA does (R3). Until 2026-11-27
+    the workshop deiterated the closure of a line named alone — the line and
+    its edge, where only the line was named."""
+    _seed_egif_uod(isolated_tomos, "(P *x) (P *y)", "it_minus_offer")
+    sid = _open_session(client, "uod:it_minus_offer")["session_id"]
+    egi = isolated_tomos["session_manager"].get_session(sid).current_egi
+    vertex = sorted(v.id for v in egi.V)[0]
+    edge = next(e for e, vs in egi.nu.items() if vertex in vs)
+
+    preview = client.post(f"/ergasterion/sessions/{sid}/closure", json={
+        "selected_elements": [vertex], "rule": "IT-"}).json()["data"]
+    assert preview["refused_as_named"] is True
+    assert preview["proposed_selection"] == sorted([vertex, edge])
+
+    refused = client.post(f"/ergasterion/sessions/{sid}/apply", json={
+        "rule": "IT-", "parameters": {"selected_elements": [vertex]}}).json()
+    assert refused["success"] is False
+    assert refused["error"]["code"] == "RULE_PRECONDITION_FAILED"
+    assert refused["error"]["proposed_selection"] == preview["proposed_selection"]
+    assert _unchanged(isolated_tomos, sid, egi)
+
+    applied = client.post(f"/ergasterion/sessions/{sid}/apply", json={
+        "rule": "IT-",
+        "parameters": {"selected_elements": preview["proposed_selection"]}}).json()
+    assert applied["success"] is True, applied.get("error")
+    after = isolated_tomos["session_manager"].get_session(sid).current_egi
+    assert len(after.V) == 1 and len(after.nu) == 1

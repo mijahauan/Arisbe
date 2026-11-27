@@ -67,6 +67,17 @@ def _find_edge_by_rel(egi, area_id, rel_name):
     return None
 
 
+def _copy_with_its_lines(egi, edge_id):
+    """An edge together with the lines standing in its own area: the subgraph
+    iteration inserts when it copies that edge (Dau Def 15.2, p.166), and so
+    the candidate a deiteration names to take it back. Named alone the edge
+    is a copy only of an edge on the very same lines; until 2026-11-27 the
+    protocol added the lines unasked, a larger erasure than the one named."""
+    area = egi.get_context(edge_id)
+    return [edge_id] + sorted(
+        {v for v in egi.nu[edge_id] if egi.get_context(v) == area})
+
+
 def _find_edges_by_rel(egi, area_id, rel_name):
     """Find all edge IDs with given relation name in a specific area."""
     info = _elements_in_area(egi, area_id)
@@ -304,7 +315,7 @@ class TestBetaITMinus(unittest.TestCase):
         p_copy = _find_edge_by_rel(egi2, inner_cut, "P")
         self.assertIsNotNone(p_copy, "P copy should be in inner area")
 
-        egi3 = _apply_rule("IT-", egi2, selection=[p_copy])
+        egi3 = _apply_rule("IT-", egi2, selection=_copy_with_its_lines(egi2, p_copy))
 
         # Back to original structure
         self.assertEqual(len(egi3.E), 2, "Two edges remain: P and Q")
@@ -324,7 +335,7 @@ class TestBetaITMinus(unittest.TestCase):
         # IT+ then IT-
         egi2 = _apply_rule("IT+", egi, selection=[p_edge], target_area=inner_cut)
         p_copy = _find_edge_by_rel(egi2, inner_cut, "P")
-        egi3 = _apply_rule("IT-", egi2, selection=[p_copy])
+        egi3 = _apply_rule("IT-", egi2, selection=_copy_with_its_lines(egi2, p_copy))
 
         # Same counts
         self.assertEqual(len(egi3.V), len(egi.V))
@@ -460,7 +471,7 @@ class TestBetaContrapositive(unittest.TestCase):
         # IT+ then IT-
         egi2 = _apply_rule("IT+", egi, selection=[p_edge], target_area=inner_cut)
         p_copy = _find_edge_by_rel(egi2, inner_cut, "P")
-        egi3 = _apply_rule("IT-", egi2, selection=[p_copy])
+        egi3 = _apply_rule("IT-", egi2, selection=_copy_with_its_lines(egi2, p_copy))
 
         # The EGIF should represent the same ∀x(P(x) → Q(x))
         egif_result = generate_egif(egi3)

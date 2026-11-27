@@ -203,3 +203,23 @@ def test_it_plus_of_elements_in_two_areas_is_refused(client):
     assert body["success"] is False
     assert "one context" in body["error"]["message"]
     assert _current(sid) == before
+
+
+# -- IT- finds an original in the candidate's own context (Phase 3 item 7) ----
+
+def test_it_minus_of_a_copy_beside_its_original(client):
+    """Until 2026-11-27 this route refused to deiterate a copy standing beside
+    its original ("No structurally identical subgraph found in nest of cuts"):
+    it searched the areas enclosing the candidate and not the candidate's own
+    (Dau Def 15.2, p.164, 166). A subgraph is still not its own original."""
+    sid, egi = _session('~[ (Rain) ] ~[ (Rain) ]')
+    cut = sorted(c.id for c in egi.Cut)[0]
+    body = _apply(client, sid, "IT-", selected_elements=[cut], target_area=egi.sheet)
+    assert body["success"] is True, body.get("error")
+    assert _current(sid) == '~[ (Rain) ]'
+
+    sid, egi = _session('~[ (Rain) ]')
+    cut = next(c.id for c in egi.Cut)
+    body = _apply(client, sid, "IT-", selected_elements=[cut], target_area=egi.sheet)
+    assert body["success"] is False
+    assert _current(sid) == '~[ (Rain) ]'

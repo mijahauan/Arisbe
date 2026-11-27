@@ -552,53 +552,15 @@
    }
   },
   {
-   "id": "it-minus-strictly-enclosing-only",
+   "id": "it-minus-source-vertex-is-the-line-the-candidate-shares",
    "layer": "refusal",
    "rule": "IT-",
-   "classifier": "it-minus-strictly-enclosing-only",
-   "reason": "Dau Def 15.2 (p.164, 166): iteration copies into any c ≤ ctx(G0), c = ctx(G0) included, and deiteration erases whatever iteration could have inserted — so a copy whose source sits in the SAME context may be deiterated. The engine searches for the original only in strictly enclosing areas (ITMinusInteraction excludes the candidate's own area), so it refuses every same-context deiteration: on the sheet ('No enclosing areas found') and inside a cut ('No isomorphic original found in enclosing areas'). Since 2026-11-27 the entry also holds eight tier-A moves (4 keys; 516 exhaustive keys, from 512) that it-minus-refuses-a-cut-named-with-its-contents used to hold: one of two twin cuts on the sheet, named together with its contents. The selection is read as the cut now (Def 12.10, p.134), and the refusal left is this one.",
-   "instances": {
-    "INCOMPLETE": [
-     "A|0581c3d4e30ce564#2|IT-|00fd33d9a278",
-     "A|0581c3d4e30ce564#4|IT-|00fd33d9a278",
-     "A|064759120afb1545#0|IT-|00fd33d9a278",
-     "A|064759120afb1545#1|IT-|00fd33d9a278",
-     "A|1ba3c91a8465a432#0|IT-|d7c111b223b5",
-     "A|1ba3c91a8465a432#1|IT-|d7c111b223b5",
-     "A|1ba3c91a8465a432#2|IT-|d7c111b223b5",
-     "A|33d7b4886ce35194#0|IT-|30ba91c280c2",
-     "A|33e354a6222f80ce#0|IT-|00fd33d9a278",
-     "A|33e354a6222f80ce#1|IT-|00fd33d9a278",
-     "A|47518a5afd29f7ef#2|IT-|00fd33d9a278",
-     "A|47518a5afd29f7ef#4|IT-|00fd33d9a278",
-     "A|76fd48eadaf6d12e#0|IT-|30ba91c280c2",
-     "A|7a097a688f8c9d03#0|IT-|00fd33d9a278",
-     "A|7a097a688f8c9d03#1|IT-|00fd33d9a278",
-     "A|81f40dc2d531f908#0|IT-|5aa8755f5e53",
-     "A|88682463669046b7#0|IT-|b4e4aaf55c00",
-     "A|88682463669046b7#1|IT-|b4e4aaf55c00",
-     "A|88682463669046b7#2|IT-|b4e4aaf55c00",
-     "A|94366c56b8acf026#0|IT-|77a23cde6dd2",
-     "A|aa4dc7ac6f5f3e3e#0|IT-|77a23cde6dd2",
-     "A|adc68c1fcd1bbe11#0|IT-|77a23cde6dd2",
-     "A|adc68c1fcd1bbe11#1|IT-|77a23cde6dd2",
-     "A|adc68c1fcd1bbe11#2|IT-|77a23cde6dd2",
-     "A|b342c0f9b04e23ae#0|IT-|00fd33d9a278",
-     "A|b342c0f9b04e23ae#1|IT-|00fd33d9a278",
-     "A|bf9b5b32593d44de#0|IT-|30ba91c280c2",
-     "A|bf9b5b32593d44de#1|IT-|30ba91c280c2",
-     "A|bf9b5b32593d44de#2|IT-|30ba91c280c2",
-     "A|eb06744b9a8dfcfb#0|IT-|00fd33d9a278",
-     "A|eb06744b9a8dfcfb#1|IT-|00fd33d9a278",
-     "A|f7e648ccfe999f5d#2|IT-|00fd33d9a278",
-     "A|f7e648ccfe999f5d#4|IT-|00fd33d9a278",
-     "B|agon_evolution_swan:current|IT-|30ba91c280c2",
-     "B|dialogue_swan_revision:current|IT-|30ba91c280c2"
-    ]
-   },
+   "classifier": "it-minus-source-vertex-is-the-line-the-candidate-shares",
+   "reason": "PROVISIONAL — for the author: (ruling R13.) Dau Def 15.2 (p.166): the copy holds a copy of every vertex of G0 (V0 × {2}), and a copied edge hooks those copies. legal() finds a source for a candidate element by element, and lets each hook of a candidate edge reach either the copy of the source's vertex or the very same vertex — hook by hook. So it finds a source for a candidate whose vertex stands for a line that the candidate's own edge also hooks directly: on `*x *y (P x) (P x)` the candidate {y, one (P x)} has the source {x, the other (P x)}. No single iteration inserts that candidate — a copy of {x, (P x)} hooks its own vertex — and the engine, which wants the candidate isomorphic to its original, refuses it ('No isomorphic original found in the candidate's area or the areas enclosing it'). The same graph is reached in two accepted steps: erase the isolated vertex, deiterate the edge. Until 2026-11-27 it-minus-strictly-enclosing-only held these moves, refused then for not searching the candidate's own context. What is left is a question about legal()'s reading and not the engine's incompleteness: the same question R13 asks of a deiteration that shares a line with its original. Met only at the exhaustive bounds: the smallest instance has four elements.",
+   "instances": {},
    "counts": {
     "exhaustive": {
-     "INCOMPLETE": 516
+     "INCOMPLETE": 33
     }
    }
   },

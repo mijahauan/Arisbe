@@ -1,37 +1,43 @@
 # Current Plan
 
 **Last Updated**: 2026-11-27 — **the calculus-conformance arc: Phases 0, 1 and 2 are done, and
-Phase 3's first six families (items 1 to 6) are built and measured.**
+Phase 3's first seven families (items 1 to 7) are built and measured.**
 
-**▶ START HERE — Phase 3, item 7 of
+**▶ START HERE — Phase 3, item 8 of
 [the calculus-conformance directive](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md):
-"IT− finds originals in the candidate's own context."** The specification is
+"Vertex insertion in any context."** The specification is
 [2026-11-25-calculus-conformance.md](docs/superpowers/specs/2026-11-25-calculus-conformance.md);
-read §3.3h and §4.3 first. The directive supersedes the September block below — docket item 10
-(the UoD alphabet) waits behind this arc.
+read §3.3i and §4.3 first. The directive supersedes the September block below — docket item 10
+(the UoD alphabet) waits behind this arc. **One ruling is open, R13** (below, and §3.3i); it
+does not block items 8 to 10.
 
-**Where item 7 starts.**
-- The entry it retires: `it-minus-strictly-enclosing-only` (35 default instances, 516 exhaustive
-  keys). It is `refused/legal`; no certificate row moves to zero, because none is rejected.
-- Dau Def 15.2 (p.164, 166): iteration copies into any c ≤ ctx(G0), c = ctx(G0) included, so a
-  copy may stand beside its original. `ITMinusInteraction` and `DeiterationRule` search only
-  the areas strictly enclosing the candidate.
-- **Pre-checked on a scratch copy of the tree while item 6's measurements ran; none of it is on
-  main, and each figure is to be re-measured there.** Searching the candidate's own area
-  retires all 35 default instances. The same search meets three more things: the protocol
-  closes an IT− selection and deiterates the closure (R3 — a line named without its edges, and
-  an edge whose line stands beside it); the protocol's step calls any structural match an
-  original and leaves the copy condition to the apply; and eight older tests named an edge
-  alone and passed because of that enlargement.
-- **Expect four ledger entries after item 7, not three.** At the exhaustive bounds 42 tier-A
-  moves stay refused though `legal()` allows them — on `*x *y (P x) (P x)`, the candidate
-  `{y, one (P x)}`: the kernel matches hook by hook and lets `y` stand for `x` while the
-  candidate's edge hooks `x` itself. No single iteration inserts that candidate. Neither the
-  kernel nor the engine is to be changed for it without the author; it is ledgered
-  provisionally.
-- **A question for the author, R13:** is a deiteration that shares a line with its original one
-  step of Dau's rule (as the kernel accepts) or a derived rule (as R11 made of the IT+ form)?
-  §3.3e promised the measurement at this item.
+**Where item 8 starts.**
+- The entry it retires: `heavy-dot-negative-only`. It is `VERTEX_INS:refused/legal`; no
+  certificate row moves to zero, because none is rejected.
+- Dau Def 15.2 (p.164): "An isolated vertex may be inserted in arbitrary contexts"; the formal
+  clause (p.166) puts no condition on ctx(v). `HeavyDotInsertionRule` refuses a positive area.
+- **Pre-built and pre-checked on a scratch copy of the tree while item 7's measurements ran;
+  none of it is on main, and each figure is to be re-measured there.** Dropping the polarity
+  test retires every default instance (513 moves: A 221 · B 276 · S 16). The rule keeps its
+  refusal of an unknown area and of a quotation.
+- **A second defect in the same rule, not in the ledger.** It mints the fixed id
+  `"heavy_dot_vertex"`. Measured on the unchanged rule: a second insertion into the same area is
+  applied and the kernel rejects the result (nothing was added); into another area the core
+  refuses the build. `_fresh_id` is the repair, as item 1 noted.
+- Neither the workshop nor `POST /api/transform/apply` offers vertex insertion. The author's to
+  weigh; not this item's.
+
+**Items 9 and 10 are pre-built the same way** (scratch copies; nothing on main).
+- *Item 9, INS_EDGE as its own entry point.* A new engine rule `EdgeInsertionRule` taking the
+  relation's name and the vertices in argument order. **It changes the kernel in two places, and
+  the author is to be told:** `_ins_edge` judged one vertex only and no licensed result was
+  built, so a performed insertion would have been certified unjudged. The suite's INS_EDGE
+  enumerator changes with it — tiers A and B meet the rule for the first time.
+- *Item 10, MOVE_BRANCHES tries both orientations.* The rule asks the canonical orientation
+  first and the other only where the first has no hook to move. No default instance; its key is
+  read from the exhaustive pass.
+- After item 10 the ledger holds one entry, the provisional
+  `it-minus-source-vertex-is-the-line-the-candidate-shares`, which is R13's.
 
 **Gate for each family:** its extent key gone from the pinned diff; refusal, structure and
 soundness re-pinned together; **no `rejected` row in `tests/test_calculus_certify.py`'s
@@ -39,6 +45,43 @@ soundness re-pinned together; **no `rejected` row in `tests/test_calculus_certif
 new finding); the correspondence suite green on the affected rules. The author chose **one
 exhaustive run per family** (2026-11-26); raise `.core_modification_authorized` for the family
 and remove it after its commit.
+
+**To look at before Phase 4.** In item 7's full-suite run the slowest single kernel check took
+18.5 s — an INS judgement on an 89-element graph — where item 6's slowest was 0.47 s. The
+machine was running three other jobs and total kernel time rose only from 402 s to 524 s, so it
+may be a stall. Not reproduced and not explained.
+
+**What Phase 3 item 7 did (2026-11-27).** Full account in the specification's §3.3i. Built on
+§4.3's resolution.
+- **IT− searches the candidate's own area** as well as those enclosing it (Dau Def 15.2, p.164,
+  166: c ≤ ctx(G0), c = ctx(G0) included), in `ITMinusInteraction` and `DeiterationRule`. An
+  original shares no element with the candidate.
+- **One ledger entry retired, one provisional entry added; 4 remain.**
+  `it-minus-strictly-enclosing-only`: `IT-:refused/legal` gone in the default run (A 60 · B 4);
+  exhaustive `A:IT-:refused/legal` 891 → 42 and tier B's 4 gone, `applied/legal` up by the same 853. The new entry,
+  `it-minus-source-vertex-is-the-line-the-candidate-shares`, holds 42 tier-A moves at the
+  exhaustive bounds that the kernel allows and no single iteration inserts. Neither the kernel
+  nor the engine was changed for them.
+- **IT− takes its candidate as named (R3).** The protocol closed an IT− selection and
+  deiterated the closure. A line named without its edges is refused with the closure offered;
+  an edge goes without its vertices, and an edge that is a copy only with the lines beside it
+  is refused with that selection offered. Checked in a browser.
+- **The step answers what the rule will do:** only originals that satisfy the rule's copy
+  condition are called originals, so the step, the workshop's highlight and the apply agree.
+- **Eight older tests named an edge alone** and passed because the protocol added its line
+  unasked (three in `test_beta_proof_exercises.py`, five in `test_epg_exemplar_scripts.py`);
+  each names the closed copy now. The corpus's eight recorded IT− steps still replay accepted.
+- **Certificates, default run:** 15,768 applied — 15,688 accepted, none rejected, 80 unjudged.
+- **Measured on the frozen tree.** Full suite: 5,522 passed, 345 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented flake), 10 deselected, 66 min; the census reconciles at 5,869 = 5,856 + 13. Exhaustive calculus: 10 passed, 3 h 21 min.
+
+**Left by item 7, for the author:**
+1. **R13 — open.** Is a deiteration that shares a line with its original one step of Dau's rule
+   (the kernel accepts it) or a derived rule (as R11 made of the IT+ form)? Measured: 20 of the
+   default run's 76 applied IT− moves, and 4 of the corpus's 8 recorded IT− steps, share a line
+   standing in the original's own context. It carries two more questions: how an edge named
+   alone is read, and the 42 moves of the provisional entry. Specification §3.3i and §7.
+2. **In the workshop,** deiterating an edge whose line stands beside it now asks for the line
+   too and offers it with one click.
 
 **What Phase 3 item 6 did (2026-11-27).** Full account in the specification's §3.3h. Built on
 §4.3's resolution.

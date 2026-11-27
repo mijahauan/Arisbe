@@ -94,6 +94,17 @@ def _find_edge_by_rel(egi, area_id, rel_name):
     return None
 
 
+def _copy_with_its_lines(egi, edge_id):
+    """An edge together with the lines standing in its own area: the subgraph
+    iteration inserts when it copies that edge (Dau Def 15.2, p.166), and so
+    the candidate a deiteration names to take it back. Named alone the edge
+    is a copy only of an edge on the very same lines; until 2026-11-27 the
+    protocol added the lines unasked, a larger erasure than the one named."""
+    area = egi.get_context(edge_id)
+    return [edge_id] + sorted(
+        {v for v in egi.nu[edge_id] if egi.get_context(v) == area})
+
+
 def _find_edges_by_rel(egi, area_id, rel_name):
     """Find all edge IDs with given relation name in a specific area."""
     info = _elements_in_area(egi, area_id)
@@ -214,7 +225,8 @@ class TestScriptA_Theorem(unittest.TestCase):
         p_in_cut = _find_edge_by_rel(egi_start, outer_cut, "P")
         self.assertIsNotNone(p_in_cut, "Should find P edge in outer cut")
 
-        egi2 = _apply_rule("IT-", egi_start, selection=[p_in_cut])
+        egi2 = _apply_rule(
+            "IT-", egi_start, selection=_copy_with_its_lines(egi_start, p_in_cut))
 
         # After IT-: the P edge is removed from the outer cut,
         # leaving ~[ ~[ (Q *c) ] ] and (P *a) on the sheet
@@ -360,7 +372,7 @@ class TestScriptC_Reductio(unittest.TestCase):
         p_in_cut = _find_edge_by_rel(egi, cut_id, "P")
         self.assertIsNotNone(p_in_cut)
 
-        egi2 = _apply_rule("IT-", egi, selection=[p_in_cut])
+        egi2 = _apply_rule("IT-", egi, selection=_copy_with_its_lines(egi, p_in_cut))
         _dump(egi2, "After IT- on P in cut")
 
         # The cut should now be empty (or contain only a vertex)
@@ -467,7 +479,7 @@ class TestScriptG_Tautology(unittest.TestCase):
         p_inner = _find_edge_by_rel(egi, inner_cut, "P")
         self.assertIsNotNone(p_inner)
 
-        egi2 = _apply_rule("IT-", egi, selection=[p_inner])
+        egi2 = _apply_rule("IT-", egi, selection=_copy_with_its_lines(egi, p_inner))
         _dump(egi2, "After IT-")
 
         # After IT-: the inner P is gone.
@@ -522,7 +534,7 @@ class TestScriptH_SelfContradictory(unittest.TestCase):
         p_in_cut = _find_edge_by_rel(g, cut_id, "P")
         self.assertIsNotNone(p_in_cut)
 
-        g2 = _apply_rule("IT-", g, selection=[p_in_cut])
+        g2 = _apply_rule("IT-", g, selection=_copy_with_its_lines(g, p_in_cut))
         _dump(g2, "After IT-: empty cut = contradiction")
 
         # The cut is now empty — no P edge inside
@@ -988,7 +1000,7 @@ class TestScriptO_FullGameSetup(unittest.TestCase):
         p_in_impl = _find_edge_by_rel(egi, impl_cut, "P")
         self.assertIsNotNone(p_in_impl, "P(*b) should be in implication cut")
 
-        egi = _apply_rule("IT-", egi, selection=[p_in_impl])
+        egi = _apply_rule("IT-", egi, selection=_copy_with_its_lines(egi, p_in_impl))
         _dump(egi, "After IT- on P: 'P maps to M'")
 
         # P is gone from the implication cut
@@ -1018,7 +1030,7 @@ class TestScriptO_FullGameSetup(unittest.TestCase):
         q_in_goal = _find_edge_by_rel(egi, goal_cut, "Q")
         self.assertIsNotNone(q_in_goal, "Q(*z) should still be in goal cut")
 
-        egi = _apply_rule("IT-", egi, selection=[q_in_goal])
+        egi = _apply_rule("IT-", egi, selection=_copy_with_its_lines(egi, q_in_goal))
         _dump(egi, "After IT- on Q in goal: goal negation is empty")
 
         # The goal cut should now be empty — ⊥
