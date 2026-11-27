@@ -19,7 +19,7 @@ least-number principle in action.
 
 import eg_navigation as nav
 from calculus_certify import Act, certify
-from derived_rules import existential_generalization, instantiate_to_lines
+from derived_rules import existential_generalization, instantiate_to_lines, iterate_and_join
 from eg_navigation import same_graph
 from eg_splice import graft
 from egif_generator_dau import generate_egif
@@ -438,10 +438,17 @@ def test_totality_step_lemma_existential():
     def cin(egi):
         return nav.child_cuts(egi, _cout(egi))[0]
 
-    chain.apply("IT+", select=lambda egi: _by_rel(egi, _cout(egi), "plus")[0],
-                into=cin, label="2it", note="Copy plus(x,n,z) into the proof cut.")
-    chain.apply("IT+", select=lambda egi: _by_rel(egi, _cout(egi), "succ")[0],
-                into=cin, label="2it", note="Copy succ(n,sn) into the proof cut.")
+    # Iteration copies every vertex (Dau Def 15.2, p.166), so the copy of
+    # plus(x,n,z) would stand on lines of its own; the proof needs it on x, n
+    # and z, which is the derived rule ITERATE_AND_JOIN.
+    def _copy_onto_its_lines(relation):
+        return lambda egi: iterate_and_join(
+            egi, [_by_rel(egi, _cout(egi), relation)[0]], cin(egi))[0]
+
+    chain.apply_derived("ITERATE_AND_JOIN", _copy_onto_its_lines("plus"), label="2it",
+                        note="Copy plus(x,n,z) into the proof cut, on the same lines.")
+    chain.apply_derived("ITERATE_AND_JOIN", _copy_onto_its_lines("succ"), label="2it",
+                        note="Copy succ(n,sn) into the proof cut, on the same lines.")
 
     # 5 — iterate the plus_step + succ_total axioms into the inner cut.
     chain.apply("IT+", select=_plus_step_cut, into=cin, label="2it",
@@ -725,8 +732,8 @@ def _derive_totality_body(g, ci, x):
     def cin(egi):
         return nav.child_cuts(egi, cout(egi))[0]
 
-    g = apply_rule("IT+", g, selection=[_by_rel(g, cout(g), "plus")[0]], target=cin(g))
-    g = apply_rule("IT+", g, selection=[_by_rel(g, cout(g), "succ")[0]], target=cin(g))
+    g, _ = iterate_and_join(g, [_by_rel(g, cout(g), "plus")[0]], cin(g))
+    g, _ = iterate_and_join(g, [_by_rel(g, cout(g), "succ")[0]], cin(g))
     g = apply_rule("IT+", g, selection=[_plus_step_copy(g, ci)], target=cin(g))
     g = apply_rule("IT+", g, selection=[_succ_total_copy(g, ci)], target=cin(g))
 

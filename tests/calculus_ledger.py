@@ -152,6 +152,10 @@ def instance_key(tier: str, gname: str, g, m, sigs) -> str:
     parts = (m.rule, _selection(g, m.selection, sigs, ordered=m.rule in LIGATURE_RULES),
              _target(g, m, sigs), m.content,
              sorted((_sig(g, e, sigs), i) for e, i in m.hooks))
+    if m.links:
+        # Appended only when present, so every key minted before IT+ had links
+        # (2026-11-26) is the key it always was.
+        parts += (sorted((_sig(g, v, sigs), _sig(g, w, sigs)) for v, w in m.links),)
     return f"{tier}|{gname}|{m.rule}|{hashlib.sha256(repr(parts).encode()).hexdigest()[:12]}"
 
 

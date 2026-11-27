@@ -25,8 +25,8 @@ Figures, per entry ("moves" = candidate moves, "keys" = distinct instance keys):
   equivalent_to_dau    G′ (engine) ≡ G′ (Dau's result) at those sizes
   same_context/deeper  where the IT+ target sits relative to the selection's context
   pulls_vertex/pulls_edge  what the engine's closure (analyze_closure, as ITPlusInteraction calls it) added
-  explained            the engine's result = the suite's iteration of the engine's closed subgraph
-                       (same context), or of it with its top-level vertices reused (deeper context)
+  explained            the engine's result = the suite's iteration of the engine's closed subgraph,
+                       every vertex of it copied (since 2026-11-26, whatever the target)
   noop                 the engine's result is the source graph unchanged
 Core dominating nodes: tier-A graphs, those with a line reaching into a cut, the
 disagreements, and a hand-built non-EGI the core accepts.
@@ -49,7 +49,7 @@ from calculus_adjudication import P, _entail  # noqa: E402
 from calculus_classifiers import classify as _classify, closed as _closed  # noqa: E402
 from calculus_classifiers import failure_kind  # noqa: E402
 from calculus_enum import DEFAULT_BOUNDS, dominating_violations, tier_a, tier_b_sources  # noqa: E402
-from dau_kernel import _g, iterate  # noqa: E402
+from dau_kernel import _g, completed, iterate  # noqa: E402
 from calculus_layers import structure  # noqa: E402
 from calculus_ledger import LEDGER, refresh_reasons, update_ledger  # noqa: E402
 from dau_kernel import expand, tops  # noqa: E402
@@ -100,28 +100,17 @@ REASONS = {
         "ITPlusInteraction closes the selection first (analyze_closure(allow_expansion=True)), "
         "adding the vertex's same-area edges — and with them any vertices those edges reach in the "
         "context — and IterationRule copies the whole. Measured by calculus_adjudication_structure "
-        "on every move in this entry (261 moves: 252 in the selection's own context, 9 deeper): "
-        "the result is exactly the suite's iteration of the engine's closed subgraph (with its "
-        "top-level vertices reused when the target is deeper), and G ≡ G′ at domain sizes 1–2. "
+        "on every move in this entry (390 moves in 381 keys: 325 in the selection's own context, "
+        "65 deeper): the result is exactly the suite's iteration of the engine's closed subgraph, "
+        "every vertex of it copied, and G ≡ G′ at domain sizes 1–2. "
         "Sound (iteration is an equivalence), but a larger move than the one named — the IT+ "
         "counterpart of refusal entry era-auto-closes-a-vertex-selection. "
-        "In the exhaustive mode: 11,244 moves in 10,673 keys (10,451 in the selection's own context, 793 deeper), every one explained and G ≡ G′."),
-    "it-plus-reuses-a-selected-vertex-in-a-deeper-context": ("structure", "IT+",
-        P + "Dau Def 15.2 iteration (p.166) copies every vertex of the subgraph: V′ := V×{1} ∪ "
-        "V0×{2}. Iterating into a context deeper than the source, IterationRule maps each selected "
-        "top-level vertex to ITSELF ('Beta: do NOT copy vertices from the source area when "
-        "iterating into a deeper area'), extending the line instead of copying it — Dau's copy "
-        "plus a ligature extension (Def 15.2 second clause, p.164) and a merge (Def 16.6 / Lemma "
-        "16.7, p.175–178). Measured by calculus_adjudication_structure on every move in this entry "
-        "(78 moves in 70 keys in the default mode: 74 tier A, 4 tier B): the result is exactly the "
-        "suite's iteration with those vertices reused, and G ≡ G′ at domain sizes 1–2. Where the "
-        "selection is an isolated vertex (56 of the 78) the "
-        "engine reports success and inserts NOTHING — the result is the source graph — where Dau "
-        "inserts a copy of the vertex (the two are equivalent by the vertex rule, p.166). "
-        "In the exhaustive mode (1,979 moves) the same mechanism appears where the selection "
-        "names an edge together with some OTHER vertex — {(P x), y} in *x *y (P x) ~[ ] — and "
-        "the engine's closure pulls in the edge's own vertex: it reuses both instead of copying "
-        "y (pulls_vertex, 144 of the 1,979; every one explained and G ≡ G′)."),
+        "In the exhaustive mode: 11,373 moves in 10,802 keys (10,524 in the selection's own context, "
+        "849 deeper), every one explained and G ≡ G′."),
+    # Retired 2026-11-26 (the conformance arc's Phase 3, item 3):
+    # it-plus-reuses-a-selected-vertex-in-a-deeper-context. IterationRule
+    # copies every vertex of the subgraph (Def 15.2, p.166), whatever the
+    # target; the join it performed is derived_rules.iterate_and_join.
 }
 
 
@@ -131,11 +120,9 @@ def classify(rec, detail):
 
 
 def _engine_iteration(g, m, closed, c0):
-    if m.target == c0:
-        return iterate(g, tuple(closed), m.target)
-    vs = {v.id for v in g.V}
-    rest = closed - {x for x in closed if x in vs and g.get_context(x) == c0}
-    return iterate(g, tuple(rest), m.target) if rest else g
+    """What IterationRule makes of the protocol's closed selection: the copy of
+    the subgraph it generates, every vertex included, whatever the target."""
+    return iterate(g, tuple(completed(g, tuple(closed))), m.target)
 
 
 def measure(rec, eid, c: Counter, refusal_keys):

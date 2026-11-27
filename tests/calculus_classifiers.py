@@ -86,6 +86,17 @@ def _named_apart(r) -> bool:
     return not r.outcome.applied and "must be in the same area" in r.outcome.message
 
 
+def _missourced(r) -> bool:
+    """The same selection — a cut named with some of its contents — by the
+    engine's own way in, which a linked IT+ takes (the protocol has no place
+    for a link). There no step asks for one area; IterationRule takes as the
+    source the area holding the MOST named elements, which is the cut's
+    interior, and then finds the target outside it."""
+    return not r.outcome.applied and bool(r.move.links) and \
+        "destination to be enclosed by the source area" in r.outcome.message and \
+        len({r.g.get_context(x) for x in r.move.selection}) > 1
+
+
 def _rule(r, name) -> bool:
     return r.move.rule == name
 
@@ -119,7 +130,7 @@ REFUSAL: Dict[str, Pred] = {
     # Both described one closure — ERA of an edge adding each vertex the
     # erasure would isolate. ERA now takes the edge alone (Def 15.2, p.165).
     "it-plus-refuses-a-cut-named-with-its-contents":
-        lambda r, d: _rule(r, "IT+") and _named_apart(r),
+        lambda r, d: _rule(r, "IT+") and (_named_apart(r) or _missourced(r)),
     "it-minus-refuses-a-cut-named-with-its-contents":
         lambda r, d: _rule(r, "IT-") and _named_apart(r),
     "move-branches-tries-one-direction-only":
@@ -157,25 +168,16 @@ def _it_plus_auto_closes(r, d) -> bool:
     return any(a in r.g.nu for a in added)
 
 
-def _it_plus_reuses(r, d) -> bool:
-    """Deeper target, and the engine's closure added no EDGE (that is
-    it-plus-auto-closes); it may add a vertex — the edge's own vertex when
-    the selection names an edge with some other vertex (Task 10, exhaustive:
-    {(P x), y} in *x *y (P x) ~[ ]) — and the engine reuses a vertex of the
-    closed set that sits in the source context instead of copying it."""
-    if not (_rule(r, "IT+") and r.verdict):
-        return False
-    X, c0, added = _it_plus_added(r)
-    vs = {v.id for v in r.g.V}
-    return not any(a in r.g.nu for a in added) and r.move.target != c0 and \
-        any(x in vs and r.g.get_context(x) == c0 for x in X | added)
+# Retired 2026-11-26 (the conformance arc's Phase 3, item 3):
+# it-plus-reuses-a-selected-vertex-in-a-deeper-context. IterationRule copies
+# every vertex of the subgraph now (Def 15.2, p.166), whatever the target; the
+# reuse it performed is derived_rules.iterate_and_join, a recorded sequence.
 
 
 STRUCTURE: Dict[str, Pred] = {
     "dc-plus-result-not-an-egi":
         lambda r, d: _rule(r, "DC+") and not dominating_nodes(r.outcome.result),
     "it-plus-auto-closes-a-vertex-selection": _it_plus_auto_closes,
-    "it-plus-reuses-a-selected-vertex-in-a-deeper-context": _it_plus_reuses,
 }
 
 

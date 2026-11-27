@@ -36,6 +36,13 @@ functionality axiom's four lines instantiate to two constants in a single move
 caller discharges the result (a double cut for a single-line universal, the
 instantiated scroll for an implication) with the primitive rules.
 
+**`iterate_and_join`** — the fused move the engine's IT+ performed until
+2026-11-26, now a recorded sequence of Dau's rules (R8; R11): iteration copies
+every vertex of the subgraph (Def 15.2, p.166), and a copy is joined back to
+its original by iteration's own identity links and Def 16.6's merge — after
+the second iteration clause (p.164) has carried the line into the cut, where
+the target is deeper.
+
 **`join_constant_lines`** — several vertices carrying one constant become one
 line, as a recorded sequence of Dau's own rules (Def 24.10, p.271, and Def
 16.6, p.176): the Existence of Constants rule where no vertex yet stands at
@@ -80,7 +87,9 @@ def universal_instantiation(
     is a later extension).
     """
     before = {v.id for v in egi.V}
-    g = apply_rule("IT+", egi, selection=[universal_cut], target=target_area)
+    # A line standing beside the universal that its ink reaches (a constant on
+    # the sheet, say) stays one line: copied by iteration, then joined back.
+    g, _ = iterate_and_join(egi, [universal_cut], target_area)
     fresh = [vid for vid in ({v.id for v in g.V} - before)]
     if len(fresh) != 1:
         raise ValueError(
@@ -306,18 +315,123 @@ def universal_generalization(
         sel = spec(g) if callable(spec) else spec
         if isinstance(sel, str):
             sel = [sel]
-        g = apply_rule("IT+", g, selection=sel, target=inner)
+        g, _ = iterate_and_join(g, sel, inner)
 
     # 4 — re-derive the body G(x) in the inner (positive) area.
     return derive_body(g, inner, x)
 
 
 __all__ = [
+    "iterate_and_join",
     "universal_instantiation",
     "instantiate_to_lines",
     "existential_generalization",
     "universal_generalization",
 ]
+
+
+# The rules ``iterate_and_join`` applies, for a record that must say what a
+# derivation may hold in place of the single "IT+" it used to.
+ITERATE_AND_JOIN_RULES = frozenset({"ITERATE_VERTEX", "IT+", "MERGE_VERTICES"})
+
+
+def iterate_and_join(
+    egi: RelationalGraphWithCuts,
+    selection: Sequence[ElementID],
+    target: ElementID,
+    *,
+    joins: Optional[Iterable[ElementID]] = None,
+) -> Tuple[RelationalGraphWithCuts, List[str]]:
+    """Iterate ``selection`` into ``target`` and join each copied line back to
+    its original — ITERATE_AND_JOIN, a derived rule (the author's rulings R8
+    and R11; calculus-conformance specification §4.1, §7a).
+
+    Dau's iteration copies every vertex of the subgraph (Def 15.2, p.166), so
+    the copy of ``(P x)`` is ``(P x′)`` on a line of its own. This rule makes
+    it ``(P x)`` again, by rules that each say what they do. For each vertex v
+    of the subgraph standing in the selection's own area (``joins`` narrows
+    which; default all of them):
+
+    * target deeper than that area —
+      1. **ITERATE_VERTEX** (the second iteration clause, p.164): a new vertex
+         w in the target, joined to v;
+      2. **IT+** with the copy v′ linked to w, which is in the target and
+         Θ-related to v (p.166: the sets W_v);
+      3. **MERGE_VERTICES** (Def 16.6, p.176): w into v′;
+      4. **MERGE_VERTICES**: v′ into v, along the edge step 1 scribed.
+    * target the same area — **IT+** with v′ linked to v itself (Θ is
+      reflexive), then one **MERGE_VERTICES**, v′ into v.
+
+    The two merges run in the order that works for a constant too: w, which
+    is generic, is merged into the copy, and the copy into its namesake, so no
+    name is ever erased (Def 24.10, p.270). The order reproduced by hand in
+    ``tests/test_conformance_expansions.py`` — v′ into w, then w into v —
+    reaches the same graph for a generic line.
+
+    With no such vertex this is one IT+ and nothing else. Every step goes
+    through the door and is certified. Returns the graph and the rules applied
+    in order. A vertex standing in an area that ENCLOSES the selection's is
+    not copied by IT+ at all (see ``IterationRule``) and is none of this
+    rule's business."""
+    selection = list(dict.fromkeys(selection))
+    if not selection:
+        raise ValueError("iterate_and_join needs a selection")
+    areas = {egi.get_context(x) for x in selection}
+    if len(areas) != 1:
+        raise ValueError("iterate_and_join takes a selection standing in one area")
+    (source,) = areas
+    vertex_ids = {v.id for v in egi.V}
+    inside, stack = set(selection), list(selection)
+    while stack:
+        for nested in egi.area.get(stack.pop(), ()):
+            if nested not in inside:
+                inside.add(nested)
+                stack.append(nested)
+    top = sorted(
+        {x for x in selection if x in vertex_ids}
+        | {v for e in inside if e in egi.nu for v in egi.nu[e]
+           if egi.get_context(v) == source})
+    if joins is None:
+        joined = top
+    else:
+        joined = sorted(set(joins))
+        if not set(joined) <= set(top):
+            raise ValueError(
+                "iterate_and_join can join only a vertex of the iterated subgraph "
+                "standing in the selection's own area")
+
+    g, derivation = egi, []
+    anchor, extension = {}, {}
+    for v in joined:
+        if target == source:
+            anchor[v] = v
+            continue
+        vertices, edges = {x.id for x in g.V}, set(g.nu)
+        g, _ = certify(g, Act("engine", "ITERATE_VERTEX", (v,), target))
+        (anchor[v],) = {x.id for x in g.V} - vertices
+        (extension[v],) = set(g.nu) - edges
+        derivation.append("ITERATE_VERTEX")
+
+    vertices, edges = {x.id for x in g.V}, set(g.nu)
+    g, _ = certify(g, Act("engine", "IT+", tuple(selection), target,
+                          links=tuple((v, anchor[v]) for v in joined)))
+    derivation.append("IT+")
+    fresh_edges = set(g.nu) - edges
+    link_of = {}
+    for v in joined:
+        (link_of[v],) = [e for e in fresh_edges if g.rel[e] == "="
+                         and g.nu[e][0] == anchor[v] and g.nu[e][1] not in vertices]
+    for v in joined:
+        link = link_of[v]
+        copy = g.nu[link][1]
+        if anchor[v] == v:
+            g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, copy, link)))
+            derivation.append("MERGE_VERTICES")
+            continue
+        g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (copy, anchor[v], link)))
+        g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, copy, extension[v])))
+        derivation += ["MERGE_VERTICES", "MERGE_VERTICES"]
+    return g, derivation
 
 
 # The rules ``join_constant_lines`` applies, for a record that must say what a

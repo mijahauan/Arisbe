@@ -9,7 +9,9 @@ level, going beyond the Alpha-graph (propositional) exercises.
 Key Beta semantics tested:
 
   - ERA on an edge whose vertex lives in an ancestor area (free vertex)
-  - IT+ extending a line of identity into a deeper area (no vertex copy)
+  - IT+ copying every vertex of what it copies (Dau Def 15.2, p.166), and
+    the derived rule ITERATE_AND_JOIN extending a line of identity into a
+    deeper area by recorded steps (until 2026-11-26 IT+ did that in one)
   - IT- deiterating an edge whose isomorphic original shares the same
     free vertex in an enclosing area
   - DC+/DC- preserving bound references across structural changes
@@ -109,6 +111,16 @@ def _apply_rule(rule_name, egi, selection=None, egif_text=None, target_area=None
     return result.result_egi
 
 
+def _iterate_and_join(egi, selection, target_area):
+    """The derived rule: iterate, then join each copied line to its original
+    (``derived_rules.iterate_and_join`` — the second iteration clause, IT+
+    with a link, and two merges, each certified)."""
+    from derived_rules import iterate_and_join
+
+    result, _derivation = iterate_and_join(egi, list(selection), target_area)
+    return result
+
+
 def _dump(egi, label=""):
     """Debug helper: print EGI structure."""
     if label:
@@ -188,17 +200,24 @@ class TestBetaERA(unittest.TestCase):
 
 
 class TestBetaITPlus(unittest.TestCase):
-    """IT+ on Beta graphs: extend lines of identity, don't copy vertices."""
+    """IT+ on Beta graphs copies every vertex of the subgraph (Dau Def 15.2,
+    p.166: V′ := V×{1} ∪ V0×{2}); extending the line instead is the derived
+    rule ITERATE_AND_JOIN.
 
-    def test_iterate_edge_extends_line_of_identity(self):
+    Until 2026-11-26 these tests held the engine to the fused move: the copy
+    of (P x) hung on x itself, "no new vertex created". That was the calculus
+    ledger's ``it-plus-reuses-a-selected-vertex-in-a-deeper-context``, retired
+    by the conformance arc's Phase 3, item 3."""
+
+    def test_iterate_edge_copies_its_vertex(self):
         """
         ∀x(P(x) → Q(x)):  ~[ (P *x) ~[ (Q x) ] ]
 
         IT+: copy (P x) from outer cut into inner cut.
-        Result: ~[ (P *x) ~[ (P x) (Q x) ] ]
+        Result: ~[ (P *x) ~[ (P *y) (Q x) ] ]
 
-        The copied edge references the SAME vertex — the line of identity
-        extends into the inner area.  No new vertex is created.
+        The subgraph an edge generates holds the edge's vertex (Def 12.10,
+        p.134), and the copy holds a copy of it.
         """
         egi = parse_egif("~[ (P *x) ~[ (Q x) ] ]")
         outer_cut = _elements_in_area(egi, egi.sheet)["cuts"][0]
@@ -207,28 +226,20 @@ class TestBetaITPlus(unittest.TestCase):
         v_id = list(egi.V)[0].id
         p_edge = _find_edge_by_rel(egi, outer_cut, "P")
 
-        # IT+ copies (P x) into inner cut — select edge only, vertex is free
         egi2 = _apply_rule("IT+", egi, selection=[p_edge], target_area=inner_cut)
 
-        # Still one vertex — line of identity extended, not duplicated
-        self.assertEqual(len(egi2.V), 1, "No new vertex created")
+        self.assertEqual(len(egi2.V), 2, "The vertex is copied with its edge")
         self.assertEqual(len(egi2.E), 3, "Three edges: original P, copy of P, original Q")
 
-        # Inner cut now has both P and Q
         p_copy = _find_edge_by_rel(egi2, inner_cut, "P")
         q_edge = _find_edge_by_rel(egi2, inner_cut, "Q")
-        self.assertIsNotNone(p_copy)
-        self.assertIsNotNone(q_edge)
-
-        # Both reference the SAME vertex
-        self.assertEqual(_vertex_for_edge(egi2, p_copy), v_id)
+        copy_vertex = _vertex_for_edge(egi2, p_copy)
+        self.assertNotEqual(copy_vertex, v_id)
+        self.assertEqual(egi2.get_context(copy_vertex), inner_cut)
         self.assertEqual(_vertex_for_edge(egi2, q_edge), v_id)
 
-    def test_iterate_edge_with_vertex_in_same_area(self):
-        """
-        When iterating from outer cut where both edge AND vertex reside,
-        the edge is copied but the vertex is reused (Beta semantics).
-        """
+    def test_iterate_edge_with_vertex_named_copies_it_too(self):
+        """Naming the vertex with its edge names the same subgraph."""
         egi = parse_egif("~[ (P *x) ~[ (Q x) ] ]")
         outer_cut = _elements_in_area(egi, egi.sheet)["cuts"][0]
         inner_cut = _elements_in_area(egi, outer_cut)["cuts"][0]
@@ -236,12 +247,34 @@ class TestBetaITPlus(unittest.TestCase):
         v_id = list(egi.V)[0].id
         p_edge = _find_edge_by_rel(egi, outer_cut, "P")
 
-        # Select both edge and vertex — vertex should still be reused
         egi2 = _apply_rule("IT+", egi,
                            selection=[p_edge, v_id],
                            target_area=inner_cut)
 
-        self.assertEqual(len(egi2.V), 1, "Vertex reused, not copied")
+        self.assertEqual(len(egi2.V), 2, "Vertex copied, not reused")
+
+    def test_iterate_and_join_extends_line_of_identity(self):
+        """
+        The derived rule: ~[ (P *x) ~[ (Q x) ] ]  becomes
+        ~[ (P *x) ~[ (P x) (Q x) ] ] — the copied edge on the SAME vertex,
+        the line of identity extended into the inner area, no vertex left
+        over.
+        """
+        egi = parse_egif("~[ (P *x) ~[ (Q x) ] ]")
+        outer_cut = _elements_in_area(egi, egi.sheet)["cuts"][0]
+        inner_cut = _elements_in_area(egi, outer_cut)["cuts"][0]
+
+        v_id = list(egi.V)[0].id
+        p_edge = _find_edge_by_rel(egi, outer_cut, "P")
+
+        egi2 = _iterate_and_join(egi, [p_edge], inner_cut)
+
+        self.assertEqual(len(egi2.V), 1, "No vertex left over")
+        self.assertEqual(len(egi2.E), 3, "Three edges: original P, copy of P, original Q")
+        p_copy = _find_edge_by_rel(egi2, inner_cut, "P")
+        q_edge = _find_edge_by_rel(egi2, inner_cut, "Q")
+        self.assertEqual(_vertex_for_edge(egi2, p_copy), v_id)
+        self.assertEqual(_vertex_for_edge(egi2, q_edge), v_id)
 
 
 class TestBetaITMinus(unittest.TestCase):
@@ -359,7 +392,9 @@ class TestBetaUniversalStrengthening(unittest.TestCase):
     Starting from:  ~[ (P *x) ~[ (Q x) ] ]
 
     Proof:
-        1. IT+  iterate (P x) from outer cut into inner cut
+        1. ITERATE_AND_JOIN  iterate (P x) from outer cut into inner cut and
+           join the copy's line to x (the derived rule; IT+ alone would leave
+           the copy on a line of its own)
            Result: ~[ (P *x) ~[ (P x) (Q x) ] ]
 
     The conclusion ~[ (P *x) ~[ (P x) (Q x) ] ] reads:
@@ -372,9 +407,9 @@ class TestBetaUniversalStrengthening(unittest.TestCase):
         inner_cut = _elements_in_area(egi, outer_cut)["cuts"][0]
         v_id = list(egi.V)[0].id
 
-        # IT+: iterate P from outer into inner
+        # Iterate P from outer into inner, joined to x
         p_edge = _find_edge_by_rel(egi, outer_cut, "P")
-        egi2 = _apply_rule("IT+", egi, selection=[p_edge], target_area=inner_cut)
+        egi2 = _iterate_and_join(egi, [p_edge], inner_cut)
 
         # Verify: ∀x(P(x) → P(x) ∧ Q(x))
         self.assertEqual(len(egi2.V), 1, "Still one shared vertex")
@@ -450,8 +485,8 @@ class TestBetaErasureWeakening(unittest.TestCase):
         inner_cut = _elements_in_area(egi, outer_cut)["cuts"][0]
         p_edge = _find_edge_by_rel(egi, outer_cut, "P")
 
-        # First build ∀x(P(x) → P(x) ∧ Q(x)) via IT+
-        egi2 = _apply_rule("IT+", egi, selection=[p_edge], target_area=inner_cut)
+        # First build ∀x(P(x) → P(x) ∧ Q(x)) by iterating P and joining it to x
+        egi2 = _iterate_and_join(egi, [p_edge], inner_cut)
 
         # Now ERA Q from inner area (positive, depth 2)
         q_edge = _find_edge_by_rel(egi2, inner_cut, "Q")
@@ -496,15 +531,15 @@ class TestBetaMultiplePredicates(unittest.TestCase):
         self.assertIsNotNone(_find_edge_by_rel(egi2, inner_cut, "Q"))
 
     def test_iterate_into_area_with_existing_bound_refs(self):
-        """IT+ a new edge into an area that already has bound references."""
+        """Iterate-and-join a new edge into an area that already has bound references."""
         egi = parse_egif("~[ (P *x) ~[ (Q x) (R x) ] ]")
         outer_cut = _elements_in_area(egi, egi.sheet)["cuts"][0]
         inner_cut = _elements_in_area(egi, outer_cut)["cuts"][0]
         v_id = list(egi.V)[0].id
 
-        # IT+ P into inner area
+        # Iterate P into inner area, joined to x
         p_edge = _find_edge_by_rel(egi, outer_cut, "P")
-        egi2 = _apply_rule("IT+", egi, selection=[p_edge], target_area=inner_cut)
+        egi2 = _iterate_and_join(egi, [p_edge], inner_cut)
 
         # Inner area now has P, Q, R — all sharing one vertex
         inner_info = _elements_in_area(egi2, inner_cut)

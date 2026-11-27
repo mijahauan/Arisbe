@@ -5,7 +5,7 @@
    "layer": "refusal",
    "rule": "DC+",
    "classifier": "dc-plus-ignores-target",
-   "reason": "PROVISIONAL \u2014 for the author: Dau Def 15.2 double cuts (p.164): the double cut is inserted in the context c0 whose contents it encloses. Given a non-empty selection and a target area that is not the selection's own area, the engine ignores the target (DCPlusInteraction.build_context: 'Subject given \u2192 enclose exactly those, in their common area') and inserts the double cut in the selection's own area. Measured by calculus_adjudication on every move in this entry: the result is same_graph to the engine's DC+ at the selection's own area, and G \u22a8 G\u2032 \u22a8 G at domain sizes 1\u20132 \u2014 a protocol convention (the spot is ignored when a subject is given), not an unsound step; but the named move is not the one performed and the engine does not refuse.",
+   "reason": "PROVISIONAL — for the author: Dau Def 15.2 double cuts (p.164): the double cut is inserted in the context c0 whose contents it encloses. Given a non-empty selection and a target area that is not the selection's own area, the engine ignores the target (DCPlusInteraction.build_context: 'Subject given → enclose exactly those, in their common area') and inserts the double cut in the selection's own area. Measured by calculus_adjudication on every move in this entry: the result is same_graph to the engine's DC+ at the selection's own area, and G ⊨ G′ ⊨ G at domain sizes 1–2 — a protocol convention (the spot is ignored when a subject is given), not an unsound step; but the named move is not the one performed and the engine does not refuse.",
    "instances": {
     "SEVERE": [
      "A|17f38bf2ae8785d2#0|DC+|acfc365dce1c",
@@ -1373,7 +1373,6 @@
      "B|forcing_forces:current|DC+|3b03a5c99390",
      "B|forcing_forces:current|DC+|3d363ad56e10",
      "B|forcing_forces:current|DC+|57712eb493f4",
-     "B|forcing_forces:current|DC+|5c5a57ff3f51",
      "B|forcing_forces:current|DC+|77f94bce5bd4",
      "B|forcing_forces:current|DC+|8a62955ab36d",
      "B|forcing_forces:current|DC+|95a9802ec49a",
@@ -2838,7 +2837,7 @@
    "layer": "refusal",
    "rule": "ERA",
    "classifier": "era-auto-closes-a-vertex-selection",
-   "reason": "PROVISIONAL \u2014 for the author: Dau Def 15.2 (p.164\u2013165): erasure takes an edge, an isolated vertex, or a CLOSED subgraph (Def 12.10, p.134: E_v \u2286 E\u2032 for every selected vertex). Named a vertex without all its edges, the engine auto-expands the selection to the closed subgraph it generates (ERAInteraction: analyze_closure(allow_expansion=True, for_erasure=True)) and erases that. (Until 2026-11-26 it also erased an edge's other vertex where that was left isolated; ERA now takes an edge without its vertices. That change raised this entry's exhaustive count from 9,891 to 9,911: on forcing_forces and swan_third_tense, twenty moves naming a vertex whose edge reaches a quoting name were refused before, because the old closure added the quoting name and the quotation guard refused the whole move — a correct refusal for an unrelated reason. With the name no longer added they are auto-closed and applied like every other move here.) Measured by calculus_adjudication on every move in this entry: the removed set is legal as an ERA and G \u22a8 G\u2032 at domain sizes 1\u20132 \u2014 a protocol convention, not an unsound step; but the engine performs a larger move than the one named instead of refusing it.",
+   "reason": "PROVISIONAL — for the author: Dau Def 15.2 (p.164–165): erasure takes an edge, an isolated vertex, or a CLOSED subgraph (Def 12.10, p.134: E_v ⊆ E′ for every selected vertex). Named a vertex without all its edges, the engine auto-expands the selection to the closed subgraph it generates (ERAInteraction: analyze_closure(allow_expansion=True, for_erasure=True)) and erases that. (Until 2026-11-26 it also erased an edge's other vertex where that was left isolated; ERA now takes an edge without its vertices. That change raised this entry's exhaustive count from 9,891 to 9,911: on forcing_forces and swan_third_tense, twenty moves naming a vertex whose edge reaches a quoting name were refused before, because the old closure added the quoting name and the quotation guard refused the whole move — a correct refusal for an unrelated reason. With the name no longer added they are auto-closed and applied like every other move here.) Measured by calculus_adjudication on every move in this entry: the removed set is legal as an ERA and G ⊨ G′ at domain sizes 1–2 — a protocol convention, not an unsound step; but the engine performs a larger move than the one named instead of refusing it.",
    "instances": {
     "SEVERE": [
      "A|0581c3d4e30ce564#0|ERA|a77585c9f886",
@@ -3138,7 +3137,7 @@
    "layer": "refusal",
    "rule": "ERA",
    "classifier": "era-refuses-a-cut-named-with-its-contents",
-   "reason": "Dau Def 12.10 (p.134): a subgraph that contains a cut contains that cut's whole area, so naming a cut together with some of its contents names the same closed subgraph as the cut alone, and Def 15.2 (p.164\u2013165) lets it be erased from a positive context. The engine requires every NAMED element to lie in one area and refuses ('All selected elements must be in the same area'); measured on every move in this entry, the same move named by its top elements alone is applied. An input-form restriction, not a missing rule.",
+   "reason": "Dau Def 12.10 (p.134): a subgraph that contains a cut contains that cut's whole area, so naming a cut together with some of its contents names the same closed subgraph as the cut alone, and Def 15.2 (p.164–165) lets it be erased from a positive context. The engine requires every NAMED element to lie in one area and refuses ('All selected elements must be in the same area'); measured on every move in this entry, the same move named by its top elements alone is applied. An input-form restriction, not a missing rule.",
    "instances": {
     "INCOMPLETE": [
      "A|17f38bf2ae8785d2#0|ERA|88c3beefb2fb",
@@ -3984,7 +3983,7 @@
    "layer": "refusal",
    "rule": "INS_EDGE",
    "classifier": "ins-edge-has-no-entry-point",
-   "reason": "Dau Def 15.2 insertion (p.165): erasing an edge from ctx(e) keeps its vertices (V^(e) := V), and insertion is the inverse, so in a negative context an edge may be inserted onto vertices already present there \u2014 *x ~[ ] becomes *x ~[ (P x) ]. The engine has no separate entry point for this; INS_EDGE reaches the same protocol INS does, which takes only standalone EGIF, so the content names a line by its bound label ('x') the protocol cannot see and refuses every candidate ('Undefined variable x'). Task 3 of the fix arc enumerates INS_EDGE's candidate moves (calculus_rules.moves) so this gap is counted as INCOMPLETE on every run rather than only named in the rule table; the engine fix itself is out of scope here.",
+   "reason": "Dau Def 15.2 insertion (p.165): erasing an edge from ctx(e) keeps its vertices (V^(e) := V), and insertion is the inverse, so in a negative context an edge may be inserted onto vertices already present there — *x ~[ ] becomes *x ~[ (P x) ]. The engine has no separate entry point for this; INS_EDGE reaches the same protocol INS does, which takes only standalone EGIF, so the content names a line by its bound label ('x') the protocol cannot see and refuses every candidate ('Undefined variable x'). Task 3 of the fix arc enumerates INS_EDGE's candidate moves (calculus_rules.moves) so this gap is counted as INCOMPLETE on every run rather than only named in the rule table; the engine fix itself is out of scope here.",
    "instances": {
     "INCOMPLETE": [
      "S|arguments-swapped|INS_EDGE|2be8713614ec",
@@ -4008,7 +4007,7 @@
    "layer": "refusal",
    "rule": "IT-",
    "classifier": "it-minus-refuses-a-cut-named-with-its-contents",
-   "reason": "Dau Def 12.10 (p.134) with Def 15.2 deiteration (p.164, 166): naming a cut together with some of its contents names the same subgraph as the cut alone. The engine requires every NAMED element to lie in one area ('All candidate elements must be in the same area'). Measured by calculus_adjudication --exhaustive (the default mode reaches none): 22 moves in 18 keys \u2014 8 tier A, 14 tier B. At tier A, unlike the ERA/IT+/DC+ entries of this shape, the same move named by its top elements alone is ALSO refused (0 of the 8), so there it is not shown to be an input-form restriction alone; at tier B the top-elements move is applied on all 14 (tops_only_applied 14 of 22). Ledgered by count in the exhaustive mode.",
+   "reason": "Dau Def 12.10 (p.134) with Def 15.2 deiteration (p.164, 166): naming a cut together with some of its contents names the same subgraph as the cut alone. The engine requires every NAMED element to lie in one area ('All candidate elements must be in the same area'). Measured by calculus_adjudication --exhaustive (the default mode reaches none): 22 moves in 18 keys — 8 tier A, 14 tier B. At tier A, unlike the ERA/IT+/DC+ entries of this shape, the same move named by its top elements alone is ALSO refused (0 of the 8), so there it is not shown to be an input-form restriction alone; at tier B the top-elements move is applied on all 14 (tops_only_applied 14 of 22). Ledgered by count in the exhaustive mode.",
    "instances": {},
    "counts": {
     "exhaustive": {
@@ -4021,7 +4020,7 @@
    "layer": "refusal",
    "rule": "IT-",
    "classifier": "it-minus-strictly-enclosing-only",
-   "reason": "Dau Def 15.2 (p.164, 166): iteration copies into any c \u2264 ctx(G0), c = ctx(G0) included, and deiteration erases whatever iteration could have inserted \u2014 so a copy whose source sits in the SAME context may be deiterated. The engine searches for the original only in strictly enclosing areas (ITMinusInteraction excludes the candidate's own area), so it refuses every same-context deiteration: on the sheet ('No enclosing areas found') and inside a cut ('No isomorphic original found in enclosing areas').",
+   "reason": "Dau Def 15.2 (p.164, 166): iteration copies into any c ≤ ctx(G0), c = ctx(G0) included, and deiteration erases whatever iteration could have inserted — so a copy whose source sits in the SAME context may be deiterated. The engine searches for the original only in strictly enclosing areas (ITMinusInteraction excludes the candidate's own area), so it refuses every same-context deiteration: on the sheet ('No enclosing areas found') and inside a cut ('No isomorphic original found in enclosing areas').",
    "instances": {
     "INCOMPLETE": [
      "A|0581c3d4e30ce564#2|IT-|00fd33d9a278",
@@ -4072,7 +4071,7 @@
    "layer": "refusal",
    "rule": "IT+",
    "classifier": "it-plus-refuses-a-cut-named-with-its-contents",
-   "reason": "Dau Def 12.10 (p.134) with Def 15.2 iteration (p.164, 166): naming a cut together with some of its contents names the same subgraph as the cut alone, which may be iterated into any c \u2264 ctx(G0) outside it. The engine requires every NAMED element to lie in one area ('All source elements must be in the same area'); measured on every move in this entry, the same move named by its top elements alone is applied. An input-form restriction, not a missing rule.",
+   "reason": "Dau Def 12.10 (p.134) with Def 15.2 iteration (p.164, 166): naming a cut together with some of its contents names the same subgraph as the cut alone, which may be iterated into any c ≤ ctx(G0) outside it. The engine requires every NAMED element to lie in one area ('All source elements must be in the same area'); measured on every move in this entry, the same move named by its top elements alone is applied. An input-form restriction, not a missing rule. Since 2026-11-26 the entry also holds the same selection made with an identity link (Def 15.2, p.166), which goes in by the engine's own way: there IterationRule takes as the source the area holding the most named elements — the cut's interior — and refuses the target as lying outside it (4 of the 511 default keys, 386 of the 7,540 exhaustive ones).",
    "instances": {
     "INCOMPLETE": [
      "A|17f38bf2ae8785d2#0|IT+|6e4f10c1bdbd",
@@ -4551,16 +4550,19 @@
      "S|scroll-with-a-line|IT+|739c12060e87",
      "S|scroll-with-a-line|IT+|7a747286ea4f",
      "S|scroll-with-a-line|IT+|85658e330cc6",
+     "S|scroll-with-a-line|IT+|8dfd2df4fd89",
      "S|scroll-with-a-line|IT+|ac1c5d02fbc7",
      "S|scroll-with-a-line|IT+|b43c6041d460",
      "S|scroll-with-a-line|IT+|b8038235823c",
      "S|scroll-with-a-line|IT+|cce0c7bb2b20",
      "S|scroll-with-a-line|IT+|df5a559ec1d7",
+     "S|scroll-with-a-line|IT+|eaa6336c866e",
      "S|scroll-with-a-line|IT+|f68646b6b8a6",
      "S|scroll-with-a-line|IT+|f996be248a48",
      "S|theta-linked-copy|IT+|033ed052df8c",
      "S|theta-linked-copy|IT+|09a8447c6524",
      "S|theta-linked-copy|IT+|0c1e05de3a83",
+     "S|theta-linked-copy|IT+|10ab71ad55d8",
      "S|theta-linked-copy|IT+|2a1c2e9a8993",
      "S|theta-linked-copy|IT+|2f3a09cf36b9",
      "S|theta-linked-copy|IT+|34800d831b05",
@@ -4573,6 +4575,7 @@
      "S|theta-linked-copy|IT+|a6cb79c09dc7",
      "S|theta-linked-copy|IT+|a6df683ce330",
      "S|theta-linked-copy|IT+|ad56b6f63e9d",
+     "S|theta-linked-copy|IT+|bff436f3b206",
      "S|theta-linked-copy|IT+|cc43becbcca1",
      "S|theta-linked-copy|IT+|d2691aaae597",
      "S|theta-linked-copy|IT+|d56ac3b27c01",
@@ -4586,7 +4589,7 @@
    },
    "counts": {
     "exhaustive": {
-     "INCOMPLETE": 7154
+     "INCOMPLETE": 7540
     }
    }
   },
@@ -4595,7 +4598,7 @@
    "layer": "refusal",
    "rule": "MOVE_BRANCHES",
    "classifier": "move-branches-tries-one-direction-only",
-   "reason": "Dau Lemma 16.1 (p.169-171) takes two vertices v_a, v_b with ctx(v_a) = ctx(v_b) and v_a\u0398v_b, and 'an edge e such that the hook (e, i) is attached to v_a'. \u0398 is symmetric (Def 15.1, p.163) and the move's parameters name an unordered pair, so the lemma licenses the move whenever SOME hook on EITHER vertex qualifies \u2014 which is how legal() reads it. The engine fixes v_a as _canonical_vertex_order(selection)[0] and asks only whether THAT vertex carries a hook the lemma licenses moving; when v_a's every hook sits on the join's only witness it refuses, although the other direction is available. The shape is always the same: the selection is a pair joined by one identity edge, one of them carries nothing else, and the other carries the relation hook that could lawfully move \u2014 e.g. *x (= x \"a\") (P x), where the engine picks the constant as v_a and finds only the = edge on it, while (P x)'s hook could move from x to \"a\" with the = edge surviving to witness \u0398. 0 moves in the default mode (the shape needs 4 elements); 36 at exhaustive bounds, all tier A, each a distinct graph. Never unsound: refusing more than the lemma licenses cannot make a step that changes meaning. It became visible only when MOVE_BRANCHES gained an oracle (07025c2) \u2014 before that legal() abstained and these moves counted as not judged. Before 85d316c the engine APPLIED them, moving the identity edge's own hook: *x (= x \"a\") (P x) became *x \"a\" (= x x) (P x), which erases the assertion x = \"a\". So the refusal is the right answer to the wrong question, and the fix is to try the other direction, not to relax the side condition.",
+   "reason": "Dau Lemma 16.1 (p.169-171) takes two vertices v_a, v_b with ctx(v_a) = ctx(v_b) and v_aΘv_b, and 'an edge e such that the hook (e, i) is attached to v_a'. Θ is symmetric (Def 15.1, p.163) and the move's parameters name an unordered pair, so the lemma licenses the move whenever SOME hook on EITHER vertex qualifies — which is how legal() reads it. The engine fixes v_a as _canonical_vertex_order(selection)[0] and asks only whether THAT vertex carries a hook the lemma licenses moving; when v_a's every hook sits on the join's only witness it refuses, although the other direction is available. The shape is always the same: the selection is a pair joined by one identity edge, one of them carries nothing else, and the other carries the relation hook that could lawfully move — e.g. *x (= x \"a\") (P x), where the engine picks the constant as v_a and finds only the = edge on it, while (P x)'s hook could move from x to \"a\" with the = edge surviving to witness Θ. 0 moves in the default mode (the shape needs 4 elements); 36 at exhaustive bounds, all tier A, each a distinct graph. Never unsound: refusing more than the lemma licenses cannot make a step that changes meaning. It became visible only when MOVE_BRANCHES gained an oracle (07025c2) — before that legal() abstained and these moves counted as not judged. Before 85d316c the engine APPLIED them, moving the identity edge's own hook: *x (= x \"a\") (P x) became *x \"a\" (= x x) (P x), which erases the assertion x = \"a\". So the refusal is the right answer to the wrong question, and the fix is to try the other direction, not to relax the side condition.",
    "instances": {},
    "counts": {
     "exhaustive": {
@@ -4608,7 +4611,7 @@
    "layer": "structure",
    "rule": "IT+",
    "classifier": "it-plus-auto-closes-a-vertex-selection",
-   "reason": "PROVISIONAL \u2014 for the author: Dau Def 15.2 iteration (p.164, 166) copies a NOT NECESSARILY CLOSED subgraph (Def 12.10, p.134), so a vertex named without its edges is iterated as a vertex. ITPlusInteraction closes the selection first (analyze_closure(allow_expansion=True)), adding the vertex's same-area edges \u2014 and with them any vertices those edges reach in the context \u2014 and IterationRule copies the whole. Measured by calculus_adjudication_structure on every move in this entry (261 moves: 252 in the selection's own context, 9 deeper): the result is exactly the suite's iteration of the engine's closed subgraph (with its top-level vertices reused when the target is deeper), and G \u2261 G\u2032 at domain sizes 1\u20132. Sound (iteration is an equivalence), but a larger move than the one named \u2014 the IT+ counterpart of refusal entry era-auto-closes-a-vertex-selection. In the exhaustive mode: 11,244 moves in 10,673 keys (10,451 in the selection's own context, 793 deeper), every one explained and G \u2261 G\u2032.",
+   "reason": "PROVISIONAL — for the author: Dau Def 15.2 iteration (p.164, 166) copies a NOT NECESSARILY CLOSED subgraph (Def 12.10, p.134), so a vertex named without its edges is iterated as a vertex. ITPlusInteraction closes the selection first (analyze_closure(allow_expansion=True)), adding the vertex's same-area edges — and with them any vertices those edges reach in the context — and IterationRule copies the whole. Measured by calculus_adjudication_structure on every move in this entry (390 moves in 381 keys: 325 in the selection's own context, 65 deeper): the result is exactly the suite's iteration of the engine's closed subgraph, every vertex of it copied, and G ≡ G′ at domain sizes 1–2. Sound (iteration is an equivalence), but a larger move than the one named — the IT+ counterpart of refusal entry era-auto-closes-a-vertex-selection. In the exhaustive mode: 11,373 moves in 10,802 keys (10,524 in the selection's own context, 849 deeper), every one explained and G ≡ G′.",
    "instances": {
     "DIFFERS": [
      "A|0581c3d4e30ce564#0|IT+|5224e8237c3d",
@@ -4997,138 +5000,6 @@
    "counts": {
     "exhaustive": {
      "DIFFERS": 10802
-    }
-   }
-  },
-  {
-   "id": "it-plus-reuses-a-selected-vertex-in-a-deeper-context",
-   "layer": "structure",
-   "rule": "IT+",
-   "classifier": "it-plus-reuses-a-selected-vertex-in-a-deeper-context",
-   "reason": "PROVISIONAL \u2014 for the author: Dau Def 15.2 iteration (p.166) copies every vertex of the subgraph: V\u2032 := V\u00d7{1} \u222a V0\u00d7{2}. Iterating into a context deeper than the source, IterationRule maps each selected top-level vertex to ITSELF ('Beta: do NOT copy vertices from the source area when iterating into a deeper area'), extending the line instead of copying it \u2014 Dau's copy plus a ligature extension (Def 15.2 second clause, p.164) and a merge (Def 16.6 / Lemma 16.7, p.175\u2013178). Measured by calculus_adjudication_structure on every move in this entry (78 moves in 70 keys in the default mode: 74 tier A, 4 tier B): the result is exactly the suite's iteration with those vertices reused, and G \u2261 G\u2032 at domain sizes 1\u20132. Where the selection is an isolated vertex (56 of the 78) the engine reports success and inserts NOTHING \u2014 the result is the source graph \u2014 where Dau inserts a copy of the vertex (the two are equivalent by the vertex rule, p.166). In the exhaustive mode (1,979 moves) the same mechanism appears where the selection names an edge together with some OTHER vertex \u2014 {(P x), y} in *x *y (P x) ~[ ] \u2014 and the engine's closure pulls in the edge's own vertex: it reuses both instead of copying y (pulls_vertex, 144 of the 1,979; every one explained and G \u2261 G\u2032).",
-   "instances": {
-    "DIFFERS": [
-     "A|23f05f729db4373f#0|IT+|51b8aa71c12e",
-     "A|23f05f729db4373f#1|IT+|51b8aa71c12e",
-     "A|23f05f729db4373f#2|IT+|51b8aa71c12e",
-     "A|34e1f29433335785#0|IT+|0f628bd306f3",
-     "A|34e1f29433335785#0|IT+|240bbc1b053a",
-     "A|34e1f29433335785#1|IT+|0f628bd306f3",
-     "A|34e1f29433335785#1|IT+|240bbc1b053a",
-     "A|34e1f29433335785#2|IT+|0f628bd306f3",
-     "A|34e1f29433335785#2|IT+|240bbc1b053a",
-     "A|4c5fdcdd389254d9#0|IT+|957331476f80",
-     "A|4c5fdcdd389254d9#1|IT+|957331476f80",
-     "A|4c5fdcdd389254d9#2|IT+|957331476f80",
-     "A|7277ddca45c922e9#0|IT+|b1ad57c664ab",
-     "A|7277ddca45c922e9#1|IT+|b1ad57c664ab",
-     "A|7ebd550fee89830a#0|IT+|2548e2efc88b",
-     "A|7ebd550fee89830a#1|IT+|2548e2efc88b",
-     "A|7ebd550fee89830a#2|IT+|2548e2efc88b",
-     "A|7ebd550fee89830a#3|IT+|2548e2efc88b",
-     "A|7ebd550fee89830a#4|IT+|2548e2efc88b",
-     "A|7ebd550fee89830a#5|IT+|2548e2efc88b",
-     "A|878985a54f9b047e#0|IT+|0f6ef0b8a490",
-     "A|878985a54f9b047e#1|IT+|0f6ef0b8a490",
-     "A|878985a54f9b047e#2|IT+|0f6ef0b8a490",
-     "A|9fda456559551e06#0|IT+|51b8aa71c12e",
-     "A|9fda456559551e06#0|IT+|f366292ffa07",
-     "A|9fda456559551e06#1|IT+|51b8aa71c12e",
-     "A|9fda456559551e06#1|IT+|f366292ffa07",
-     "A|9fda456559551e06#2|IT+|51b8aa71c12e",
-     "A|9fda456559551e06#2|IT+|f366292ffa07",
-     "A|a1626e56cfaf9968#0|IT+|b378eea8f9d5",
-     "A|a1626e56cfaf9968#1|IT+|b378eea8f9d5",
-     "A|a1626e56cfaf9968#2|IT+|b378eea8f9d5",
-     "A|a4016cad47c735ef#0|IT+|51b8aa71c12e",
-     "A|a4016cad47c735ef#1|IT+|51b8aa71c12e",
-     "A|a4016cad47c735ef#2|IT+|51b8aa71c12e",
-     "A|bf9b5b32593d44de#0|IT+|51b8aa71c12e",
-     "A|bf9b5b32593d44de#0|IT+|f7875e809975",
-     "A|bf9b5b32593d44de#1|IT+|51b8aa71c12e",
-     "A|bf9b5b32593d44de#1|IT+|f7875e809975",
-     "A|bf9b5b32593d44de#2|IT+|51b8aa71c12e",
-     "A|bf9b5b32593d44de#2|IT+|f7875e809975",
-     "A|d5c45c43e62886db#0|IT+|5f34833559c8",
-     "A|d5c45c43e62886db#1|IT+|5f34833559c8",
-     "A|d5c45c43e62886db#2|IT+|5f34833559c8",
-     "A|eb06744b9a8dfcfb#0|IT+|51b8aa71c12e",
-     "A|eb06744b9a8dfcfb#0|IT+|a80693c6a964",
-     "A|eb06744b9a8dfcfb#1|IT+|51b8aa71c12e",
-     "A|eb06744b9a8dfcfb#1|IT+|a80693c6a964",
-     "A|efc8f4bbc5b7a5b4#0|IT+|3f643cd9c99d",
-     "A|efc8f4bbc5b7a5b4#0|IT+|51b8aa71c12e",
-     "A|efc8f4bbc5b7a5b4#0|IT+|b8b96139937e",
-     "A|efc8f4bbc5b7a5b4#1|IT+|3f643cd9c99d",
-     "A|efc8f4bbc5b7a5b4#1|IT+|51b8aa71c12e",
-     "A|efc8f4bbc5b7a5b4#1|IT+|b8b96139937e",
-     "A|efc8f4bbc5b7a5b4#2|IT+|3f643cd9c99d",
-     "A|efc8f4bbc5b7a5b4#2|IT+|51b8aa71c12e",
-     "A|efc8f4bbc5b7a5b4#2|IT+|b8b96139937e",
-     "A|f015d6f85c8f4dc0#0|IT+|6f7c2e907d7d",
-     "A|f015d6f85c8f4dc0#1|IT+|6f7c2e907d7d",
-     "A|f015d6f85c8f4dc0#2|IT+|6f7c2e907d7d",
-     "A|f22209bf34f78e4f#0|IT+|4aa1af89d442",
-     "A|f22209bf34f78e4f#1|IT+|4aa1af89d442",
-     "A|f22209bf34f78e4f#2|IT+|4aa1af89d442",
-     "A|f6690b687ee5a573#0|IT+|96459dfeff9d",
-     "A|f6690b687ee5a573#1|IT+|96459dfeff9d",
-     "A|f6690b687ee5a573#2|IT+|96459dfeff9d",
-     "B|dau_theorem_proving:current|IT+|5b3a1d01d9fe",
-     "B|episode_discharge:current|IT+|6faa7968daae",
-     "B|episode_discharge:current|IT+|b1d0adca5b51",
-     "B|mixed_quantifier_complex:current|IT+|48aeceb3c5eb",
-     "S|arguments-swapped|IT+|6700b1588fee",
-     "S|arguments-swapped|IT+|8a18c5452d11",
-     "S|arguments-swapped|IT+|dd9cbd775669",
-     "S|deiteration-across-two-cuts|IT+|23d9dc646f09",
-     "S|deiteration-across-two-cuts|IT+|b6b632e3c98f",
-     "S|edge-insertion-target|IT+|220c9b9834b1",
-     "S|edge-insertion-target|IT+|40a8a7493db3",
-     "S|edge-insertion-target|IT+|6f7c2e907d7d",
-     "S|edge-insertion-target|IT+|98c312a2ec9f",
-     "S|edge-insertion-target|IT+|d86a221aa8d1",
-     "S|name-against-name|IT+|01ec6e694634",
-     "S|name-against-name|IT+|032dc9ab1256",
-     "S|name-against-name|IT+|07b9f0a5151c",
-     "S|name-against-name|IT+|26e2f0197842",
-     "S|name-against-name|IT+|2be0ffa17b4e",
-     "S|name-against-name|IT+|30ab9b7e588d",
-     "S|name-against-name|IT+|323605c611fc",
-     "S|name-against-name|IT+|45bbebf5e655",
-     "S|name-against-name|IT+|48411f31ac0b",
-     "S|name-against-name|IT+|49df8eafdafe",
-     "S|name-against-name|IT+|572a1c34c50c",
-     "S|name-against-name|IT+|58217ce1ff75",
-     "S|name-against-name|IT+|61a31cf8b9b0",
-     "S|name-against-name|IT+|675d6f7a19b8",
-     "S|name-against-name|IT+|74f4f59d45d1",
-     "S|name-against-name|IT+|7956bd2969e1",
-     "S|name-against-name|IT+|89efef632847",
-     "S|name-against-name|IT+|8de246937662",
-     "S|name-against-name|IT+|9efe33ba1902",
-     "S|name-against-name|IT+|b0c2de177cb6",
-     "S|name-against-name|IT+|b408d7cbefcb",
-     "S|name-against-name|IT+|b7f62b4f9b82",
-     "S|name-against-name|IT+|ba4303d95f4b",
-     "S|name-against-name|IT+|bca3fa1b2e0e",
-     "S|name-against-name|IT+|c01a69201f43",
-     "S|name-against-name|IT+|ca6d05d55956",
-     "S|name-against-name|IT+|ce994b947816",
-     "S|name-against-name|IT+|d9153f7e09b9",
-     "S|name-against-name|IT+|dab94fe483cf",
-     "S|name-against-name|IT+|f508cd2adcdf",
-     "S|scroll-with-a-line|IT+|0ea73576a964",
-     "S|scroll-with-a-line|IT+|387b4767103e",
-     "S|theta-linked-copy|IT+|0e08cf0535ab",
-     "S|theta-linked-copy|IT+|2f6232123479",
-     "S|theta-linked-copy|IT+|9737d7aabf44",
-     "S|theta-linked-copy|IT+|a83ee9d8ecc2"
-    ]
-   },
-   "counts": {
-    "exhaustive": {
-     "DIFFERS": 1903
     }
    }
   }

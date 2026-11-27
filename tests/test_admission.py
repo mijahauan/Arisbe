@@ -228,7 +228,7 @@ def test_every_ledgered_test_is_still_collected_and_the_split_is_derived():
 
 
 def test_the_core_gates_figures_are_derived_not_narrated():
-    """CLAUDE.md's "166 core tests, 1 of which cannot fail" — generated here.
+    """CLAUDE.md's "167 core tests, 1 of which cannot fail" — generated here.
 
     Standing rule 4: *a narrated number is generated or asserted; a figure that
     lives only in prose is a figure nobody is keeping.* Both figures were prose
@@ -245,6 +245,11 @@ def test_the_core_gates_figures_are_derived_not_narrated():
 
     Both numbers are pinned exactly and never floored, in this project's idiom:
     a moved figure is read, understood, and re-pinned deliberately.
+
+    Re-pinned 166 → 167 on 2026-11-26 (the conformance arc's Phase 3 item 3):
+    ``test_beta_proof_exercises.py`` went from 20 tests to 21, when its two IT+
+    tests that held the engine to the reused line became two that hold the copy
+    and a third that holds the join as the derived rule.
     """
     import subprocess
 
@@ -263,9 +268,9 @@ def test_the_core_gates_figures_are_derived_not_narrated():
     inadmissible = sorted(f.test_id for f in scan_suite()
                           if f.path.split("/")[-1] in core_paths)
 
-    assert (passed, len(inadmissible)) == (166, 1), (
+    assert (passed, len(inadmissible)) == (167, 1), (
         f"the core gate's figures moved: {passed} tests pass and {len(inadmissible)} "
-        f"cannot fail ({inadmissible}). CLAUDE.md quotes 166 and 1 — read why this "
+        f"cannot fail ({inadmissible}). CLAUDE.md quotes 167 and 1 — read why this "
         f"moved, then re-pin both here and there. A test that cannot fail entering "
         f"the core gate is the defect this whole gate exists to catch."
     )

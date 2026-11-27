@@ -1,6 +1,6 @@
 # Arisbe Core API Reference
 
-**Last Generated**: 2026-11-26T09:15:45-06:00  
+**Last Generated**: 2026-11-26T13:26:35-06:00  
 **Source of truth**: `tools/core_protection_system.py` (`protected_modules`)  
 **Module count**: 14
 
@@ -790,7 +790,7 @@ Engine for applying formal EG transformation rules.
 
 - `__init__(self)`
   Initialize self.  See help(type(self)) for accurate signature.
-- `apply_rule(self, rule_name: str, source_egi: egi_core_dau.RelationalGraphWithCuts, target_area: str, selected_subgraph: FrozenSet[str], insertion_egif: Optional[str] = None) -> formal_transformation_rules.TransformationResult`
+- `apply_rule(self, rule_name: str, source_egi: egi_core_dau.RelationalGraphWithCuts, target_area: str, selected_subgraph: FrozenSet[str], insertion_egif: Optional[str] = None, links: Tuple[Tuple[str, str], ...] = ()) -> formal_transformation_rules.TransformationResult`
   Apply a transformation rule to an EGI.
 - `describe_rule(self, rule_name: str) -> str`
   Get description of a transformation rule.
@@ -862,22 +862,37 @@ is added to the negative target area.
 
 #### `IterationRule`
 
-IT+ (Dau §14.4): Iteration Rule.
+IT+ (Dau Def 15.2, p.164, 166): Iteration Rule.
 
 A subgraph in area A may be copied into any area B that is enclosed by A
 (i.e., B is a descendant of A in the cut hierarchy, or B == A).
 Logically this is conjunction introduction — adding a repeated assertion
 deeper in the graph — which is truth-preserving.
 
-Preconditions (Dau §14.4):
+Preconditions:
     - ``context.selected_subgraph`` must be non-empty.
     - ``context.target_area`` must exist in the EGI.
     - The destination area must be enclosed by (or equal to) the source
       area that directly contains the selected elements.
 
-Result: all selected elements (vertices, edges, cuts and their recursive
-interiors) are deep-copied with fresh UUID-based IDs and the copies are
-added to ``context.target_area``.
+Result: the subgraph the selection generates is deep-copied with fresh
+UUID-based IDs and the copy is added to ``context.target_area``. That
+subgraph holds every selected element, the whole interior of each selected
+cut, and each vertex of the source area that a copied edge reaches (Def
+12.10, p.134: an edge's vertices belong to its subgraph). **Every vertex
+of it is copied** — V′ := V×{1} ∪ V0×{2} (p.166) — whether the destination
+is the source area or deeper. Until 2026-11-26 a source-area vertex was
+reused when the destination was deeper, and a vertex the selection left
+out was reused always; that join is now ``derived_rules.iterate_and_join``,
+a recorded sequence of rules.
+
+``context.links`` joins the copy of a source-area vertex v to a vertex w
+already in the destination, by a fresh identity edge there (the W_v and F
+of p.166). w must be Θ-related to v.
+
+Not Dau's: an edge whose vertex stands in an area that ENCLOSES the source
+area is copied hooked to that same vertex. Def 12.10 puts such an edge in
+no subgraph of the source area; the form is kept and named.
 
 **Methods**:
 
@@ -898,7 +913,7 @@ Context information for applying a transformation.
 
 **Methods**:
 
-- `__init__(self, source_egi: egi_core_dau.RelationalGraphWithCuts, target_area: str, selected_subgraph: FrozenSet[str], area_polarity: egi_core_dau.AreaPolarity, nesting_depth: int, enclose_empty: bool = False, insertion_egif: Optional[str] = None) -> None`
+- `__init__(self, source_egi: egi_core_dau.RelationalGraphWithCuts, target_area: str, selected_subgraph: FrozenSet[str], area_polarity: egi_core_dau.AreaPolarity, nesting_depth: int, enclose_empty: bool = False, insertion_egif: Optional[str] = None, links: Tuple[Tuple[str, str], ...] = ()) -> None`
   Initialize self.  See help(type(self)) for accurate signature.
 - `__repr__(self)`
   Return repr(self).
@@ -926,6 +941,32 @@ refusal says which edges stand in the way: erasing them is ERA's business
 (a positive context) and is a separate step. A constant vertex is refused
 too and sent to CONSTANT_EXISTENCE, the rule Def 24.10 (p.271) gives for
 a vertex "with ρ(v) = C".
+
+**Methods**:
+
+- `apply_transformation(self, context: formal_transformation_rules.TransformationContext) -> formal_transformation_rules.TransformationResult`
+  Apply the transformation rule to create a new EGI.
+- `calculate_area_polarity(self, egi: egi_core_dau.RelationalGraphWithCuts, area_id: str) -> Tuple[egi_core_dau.AreaPolarity, int]`
+  Calculate the polarity and nesting depth of an area.
+- `check_preconditions(self, context: formal_transformation_rules.TransformationContext) -> Tuple[bool, Optional[str]]`
+  Check if the rule can be applied in the given context.
+- `get_rule_name(self) -> str`
+  Get the name of this transformation rule.
+- `is_closed_subgraph(self, egi: egi_core_dau.RelationalGraphWithCuts, subgraph: FrozenSet[str]) -> bool`
+  Check if subgraph is closed per Dau's Definition (no external connections).
+
+#### `VertexIterationRule`
+
+Dau Def 15.2, iteration, second clause (p.164): "If v ∈ V is a vertex,
+and if c ≤ ctx(v) is a cut, then a new vertex w and an identity edge
+between v and w may be inserted into c." An equivalence in any context;
+the author ruled it a rule in its own right on 2026-11-25 (R2, option A).
+
+One selected vertex and ``target_area`` (the cut c). The new vertex is
+generic, and the identity edge runs from v to it. This is the only rule
+that carries a line standing above a cut into that cut, and so the first
+step of ``derived_rules.iterate_and_join`` into a deeper area. Its inverse
+is a merge of w into v (Def 16.6, p.176).
 
 **Methods**:
 

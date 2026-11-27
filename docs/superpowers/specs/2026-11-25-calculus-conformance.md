@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1 and 2 built 2026-11-26 (§3.3c, §3.3d); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) ruled 2026-11-26. **No ruling is open**
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2 and 3 built 2026-11-26 (§3.3c, §3.3d, §3.3e); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) ruled 2026-11-26. **No ruling is open**
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -460,6 +460,132 @@ process; the slowest single check was 3.10 s, a CONSTANT_IDENTITY judgement on a
 graph, on a machine shared with the exhaustive pass. The exhaustive pass took 2 h 58 min, sharing
 the machine with the full suite for its first hour.
 
+### 3.3e What Phase 3 item 3 built (2026-11-26)
+
+The directive's third family: IT+ copies every vertex, and the join back to the original is a
+derived rule with recorded steps. Built on the author's rulings R2 (option A), R8 and R11. Figures
+below are from `tests/calculus_extent.json`, `tests/test_calculus_certify.py`, one full-suite run
+with `ARISBE_CERTIFY_LOG` set and one exhaustive pass, both on the same frozen tree.
+
+**One IT+ step has one licensed result.** The kernel's `expected` for IT+ is the copy of the
+subgraph the selection generates, every vertex of it included (Def 15.2, p.166:
+V′ := V×{1} ∪ V0×{2}). The form in which the copy reused a vertex of the selection's own context
+is no longer accepted as one step, and the kernel's enumeration of per-vertex choices is gone.
+
+**Two kernel judgements are new.**
+- `ITERATE_VERTEX`, the second iteration clause (p.164): for a vertex v and a cut c with
+  c ≤ ctx(v), a new vertex w in c and an identity edge between v and w. It is an equivalence, and
+  the kernel accepts the edge scribed either way round. The sheet is not a target.
+- IT+ with links. `Move.links` carries pairs (v, w): v a vertex of the subgraph standing in the
+  selection's context, w a vertex already in the target with wΘv (p.166, the sets W_v). Each link
+  adds an identity edge ν = (w, copy of v) in the target. Θ is reflexive (Def 15.1), so for a
+  same-context target w may be v itself.
+
+**The engine performs both.** `IterationRule` copies every vertex of the subgraph that stands in
+the source area: the vertices named, and each vertex there that a copied edge reaches, edges inside
+a copied cut included. It does so for a same-context and a deeper target alike. An isolated vertex
+named alone is copied; before this the engine reported success and inserted nothing.
+`TransformationContext.links` and `apply_rule(..., links=)` carry the links.
+`VertexIterationRule` is the engine's `ITERATE_VERTEX`, reached by `apply_rule` only:
+`POST /api/transform/apply` answers `UNKNOWN_RULE` for the name (tried 2026-11-26), the
+`RuleInteraction` protocol has no such interaction, and neither web route passes links.
+
+**The fused move survives as a derived rule.** `derived_rules.iterate_and_join` performs, through
+the door, for each vertex v to be joined: into a deeper context, ITERATE_VERTEX (giving w), IT+
+with the copy linked to w, MERGE of w into the copy, MERGE of the copy into v; into the same
+context, IT+ with the copy linked to v and one MERGE. That is the four-step expansion of §7a,
+with the two merges in the order that also works for a constant (the generic w is merged into the
+named copy, never the reverse). The hand-built expansion in `tests/test_conformance_expansions.py`
+merges in the other order and reaches the same graph for a generic line; the test holds both.
+`act_classes` knows `ITERATE_AND_JOIN` as a derived inference.
+
+**Four callers leaned on the reuse and now call the derived rule.**
+`derived_rules.universal_instantiation` and `universal_generalization`,
+`world_scroll.entertain_episode` and `contest_context.carry_in`. An episode's derivation is
+longer by the recorded steps and reaches the graph it reached before; the corpus polarity gate
+and the replay of the corpus's primitive steps pass unchanged.
+
+**Universal instantiation, checked for a double join.** It does not join twice. The risk ran the
+other way: with IT+ copying every vertex, a constant on the sheet that the universal's body
+mentions would have been copied with the cut, leaving one name on two lines. Starting from
+`iterate_and_join` joins each such copy back. A test holds the case
+(`(K "a") (M "s") ~[ (M *x) ~[ (R x "a") ] ] ~[ ]`: the instance keeps `"a"` on one line).
+
+**One ledger entry is retired; eleven remain.**
+`it-plus-reuses-a-selected-vertex-in-a-deeper-context` (structure, DIFFERS; 116 default
+instances, 1,903 exhaustive). A structure DIFFERS failure has no extent key of its own, so it is
+proved by its instances: all 116 default-mode keys were re-run and none fails, and the default
+and exhaustive structure layers pass against a ledger without the entry, where a surviving
+failure would be reported as new. One instance is reproduced by hand in
+`tests/test_iteration_copies_every_vertex.py`.
+
+**The pinned diff, read key by key.** In both modes only IT+ and ITERATE_VERTEX keys moved. No
+`failed` cell appeared in the soundness layer and no `applied/illegal` cell in the refusal layer.
+- ITERATE_VERTEX, exhaustive: applied and legal A 1,893 · B 897 · S 16; refused and illegal
+  A 4,398 · B 4,215 · S 12; no cell in which the engine and the kernel disagree. Every judged
+  result is `exact`.
+- IT+ grew because the suite now also generates linked iterations (`IT+:linked`: 82,536 tier-A
+  moves, 18,746 tier-B, 1,392 tier-S in exhaustive mode, with 202,505 tier-B candidates skipped
+  by budget). `applied/legal`, exhaustive:
+  A 29,550 → 75,814 · B 5,124 → 8,114 · S 318 → 1,076.
+- `IT+:refused/legal` rose: A 5,037 → 5,217 · B 1,925 → 2,127 · S 355 → 359, 386 in all. See
+  the next paragraph.
+
+**One pinned count rose, and it is an existing entry's.**
+`it-plus-refuses-a-cut-named-with-its-contents` went from 507 to 511 default keys and from 7,154
+to 7,540 exhaustive ones. The 386 are linked iterations of a cut named together with its
+contents, refused by the engine's own way in: `IterationRule._find_source_area` takes the area
+holding the most named elements, which for such a selection is the cut's interior. It is the
+input-form restriction the entry already describes, met on a road the suite did not take before.
+Item 6 (the named-with-contents normaliser) removes it. It was classified, not fixed.
+
+**IT+'s rejected row does not reach zero in this family.** In the default run the kernel accepts
+14,089 of 17,456 applied moves, rejects 3,225 and leaves 142 unjudged. IT+'s rejected row went
+from 514 to 390. The 390 are `it-plus-auto-closes-a-vertex-selection`, which is item 4's. The
+total grew by 2,904 applied moves (linked iteration and the second clause); none of them is
+rejected.
+
+**One stale listing went with the regeneration.** `dc-plus-ignores-target` lists 2,478 default
+instances, not 2,479. The adjudication script regenerates the list, and one key
+(`B|forcing_forces:current|DC+|5c5a57ff3f51`) was no longer produced. It was not being evaluated
+at HEAD, at item 1's commit or before Phase 3 began, and a listed default instance that is never
+evaluated does not fail the check. A listing dropped, not a failure repaired.
+
+**Annotated, not conformed: a vertex in an enclosing context.** An edge of the subgraph hooked to
+a vertex that stands *outside* the selection's context, in one enclosing it, is copied onto that
+same vertex. By Def 12.10 (p.134) such an edge belongs to no subgraph of its own context (V_e ⊆ V0
+fails), so Dau's iteration does not speak of it; joining a fresh copy of the outer vertex back
+would need LIGATURE_VERTEX, which nothing implements. The kernel and `IterationRule` name this as
+Arisbe's reading in their docstrings. Point 5 of the implementing session's reading of R11 (§7).
+
+**Not built, and the author's to weigh.**
+- The workshop's IT+ now copies the line. The join is reachable from code only; no UI affordance
+  and no web route for ITERATE_AND_JOIN, ITERATE_VERTEX or a linked IT+ was built.
+- `proof_character` does not know the two new names and reads them as opaque (it rides with Q3,
+  the depth measure).
+- The last production departure, `ui-scribes-its-identity-edge-by-no-rule`, stands until item 9
+  gives INS_EDGE an entry point. Item 3 did not bring that forward.
+- The IT− mirror (a deiteration whose candidate shares a line with its original) is untouched
+  and goes to the author with measurements at item 7.
+- Stored corpus derivations keep the short `DC+ · IT+ · INS` for an entertained episode. They
+  replay to their recorded states; Phase 4 regenerates them, after asking.
+
+**The gate's correspondence clause.** `tests/test_iteration_copies_every_vertex.py` lays out with
+ELK, attests and reads back from the drawing the states the new steps produce: a copied line, a
+line extended by the second clause, a linked copy, and the joined result.
+
+**Outside the calculus suite** the full suite's non-accepted certificates number nine, from
+seven: the hand reproduction of the reused IT+ is no longer one (the test now holds the engine's
+copy accepted and builds the fused graph by hand), two are the held test item 2 added after its
+measurement, and one is an unjudged ITERATE_VERTEX of `entertain_episode` on a quotation-bearing
+graph, beside the unjudged IT+ already there.
+
+**Cost.** The kernel's checks took 460 s across 62,837 certificates in the full-suite run's main
+process; the slowest single check was 2.80 s, a CONSTANT_IDENTITY judgement on a 157-element
+graph. The full suite took 63 min and the exhaustive pass 3 h 46 min, sharing the machine for the
+first hour; the exhaustive pass is longer than item 2's 2 h 58 min, and it evaluates 45,369
+more maps-bearing structure records (130,063 → 175,432).
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -526,6 +652,11 @@ produces a fresh line; after this change that assumption becomes exactly true, a
 implementing session must confirm UI does not now join twice (caution 4: read what the module says
 about itself). **Ruled 2026-11-26 (R11):** the same holds for a vertex the selection does not name
 but a named edge reaches in the selection's own context — conform, not annotate (§7).
+**Built 2026-11-26 (§3.3e); retired.** The expansion was reproduced by hand first and is four
+steps into a deeper context, two into the same one. The kernel judges the second clause
+(`ITERATE_VERTEX`) and iteration with a link. The isolated vertex is copied. Universal
+instantiation does not join twice; it starts from the derived rule so that a sheet constant its
+body mentions stays on one line.
 
 **`vertex-era-erases-a-line-with-its-edges`** (refusal, SEVERE, PROVISIONAL, 2,608) and its soundness
 half **`vertex-era-erases-a-line-not-an-equivalence`** (PROVISIONAL, 1,900). Dau Def 15.2 (p.166):
@@ -564,7 +695,7 @@ but a move nobody named; the recorded step must name the selection it actually e
 ### 4.3 Refusals — complete where cheap, otherwise annotate
 
 **Named-with-contents normalisation** — `dc-plus-refuses-a-cut-named-with-its-contents` (5,824),
-`era-refuses-…` (6,158), `it-plus-refuses-…` (7,154), `it-minus-refuses-…` (18). By Def 12.10 a
+`era-refuses-…` (6,158), `it-plus-refuses-…` (7,540 — 7,154 until item 3's linked iterations met the same restriction, §3.3e), `it-minus-refuses-…` (18). By Def 12.10 a
 cut named with some of its contents names the same subgraph as the cut alone. **Resolution:** one
 shared normaliser (`tops`, already in the oracle) applied before the same-area check in all four
 interactions. **Open:** at tier A, IT− refuses the top-elements-only move too (0 of 8 applied), so

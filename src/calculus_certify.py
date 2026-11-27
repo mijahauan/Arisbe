@@ -89,6 +89,7 @@ class Act:
     content: Optional[str] = None
     hooks: Tuple[Tuple[str, int], ...] = ()
     dau_rule: Optional[str] = None    # the Dau rule the caller means; None = named here
+    links: Tuple[Tuple[str, str], ...] = ()   # IT+ by the engine way: (v, w) pairs
 
 
 @dataclass(frozen=True)
@@ -172,7 +173,7 @@ _NO_TARGET = frozenset({"ERA", "DC-", "IT-", "VERTEX_ERA", "MERGE_VERTICES"})
 
 def name_move(g: G, rule: str, selection=(), target: Optional[str] = None,
               content: Optional[str] = None, hooks=(), *,
-              empty_means_whole_area: bool = False) -> Move:
+              empty_means_whole_area: bool = False, links=()) -> Move:
     """The Dau move a request amounts to, read from the request alone.
 
     ``empty_means_whole_area`` is the convention of the ways in that take no
@@ -203,7 +204,7 @@ def name_move(g: G, rule: str, selection=(), target: Optional[str] = None,
             target = next(iter(contexts)) if len(contexts) == 1 else None
     if rule in _NO_TARGET:
         target = None
-    return Move(rule, sel, target, content, hooks)
+    return Move(rule, sel, target, content, hooks, tuple(tuple(x) for x in (links or ())))
 
 
 # -- the check ---------------------------------------------------------------
@@ -229,8 +230,10 @@ def _observe(way: str, rule: str, g: G, h: G, move: Move, may_raise: bool = True
 
 def _move_for(g: G, act: Act) -> Move:
     if act.dau_rule is not None:
-        return Move(act.dau_rule, tuple(act.selection), act.target, act.content, tuple(act.hooks))
-    return name_move(g, act.rule, act.selection, act.target, act.content, act.hooks)
+        return Move(act.dau_rule, tuple(act.selection), act.target, act.content, tuple(act.hooks),
+                    tuple(act.links))
+    return name_move(g, act.rule, act.selection, act.target, act.content, act.hooks,
+                     links=act.links)
 
 
 # -- the doors ---------------------------------------------------------------
@@ -251,7 +254,8 @@ def _perform(g: G, act: Act) -> G:
         return _drive_protocol(act.rule, g, sel, act.content, act.target)
     if act.way == "engine":
         return _unwrap(FormalTransformationEngine().apply_rule(
-            act.rule, g, act.target, frozenset(sel), insertion_egif=act.content))
+            act.rule, g, act.target, frozenset(sel), insertion_egif=act.content,
+            links=tuple(act.links)))
     if act.way == "ligature":
         # A plain frozenset: the engine's choice of vertex within the selection
         # is a function of the graph (its canonical signature), not of an order.

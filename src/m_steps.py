@@ -283,7 +283,8 @@ def entertain_step(
 ) -> ProofChain:
     """Entertain "if M then P" as ink — the episode exhibit built inside the
     agreed context by licensed moves (``world_scroll.entertain_episode``:
-    DC+ · IT+×k · INS, the vacuity rider keeping it forceless) — recorded as an
+    DC+ · each element iterated and its lines joined back to M's · INS, the
+    vacuity rider keeping it forceless) — recorded as an
     explicit ``ENTERTAIN`` step. Registered as a *known insertion* in
     ``proof_character``: scribing the candidate is Peirce's auxiliary line, so
     a discharged chain reads theorematic."""

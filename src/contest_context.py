@@ -144,8 +144,12 @@ def carry_in(egi: RelationalGraphWithCuts, arena: "Arena",
     This is the transport the author foresaw — and note where it is needed and where
     it is not (see :func:`deliberate`)."""
     g = egi
+    # Iteration copies every vertex (Dau Def 15.2, p.166); the working copy
+    # keeps M's own lines, so each is joined back by the derived rule.
+    from derived_rules import iterate_and_join
+
     for eid in element_ids:
-        g = apply_rule("IT+", g, selection=[eid], target=arena.arena)
+        g, _ = iterate_and_join(g, [eid], arena.arena)
     return g
 
 

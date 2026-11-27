@@ -665,14 +665,19 @@ def entertain_episode(
         ~[  M′  ~[ P ]  ~[ ]  ]
 
     by three licensed moves — **DC+** (the arena, odd, + the empty inner cut),
-    **IT+** of the host cell's content into the arena (inward — the premise is
-    M's own ink, identity-preserved), **INS** of ``~[ P ]`` into the negative
-    arena. The empty inner cut is the **vacuity rider**: it keeps the pending
+    **iteration** of the host cell's content into the arena (inward — the
+    premise is M's own ink, identity-preserved), **INS** of ``~[ P ]`` into the
+    negative arena. Identity-preserved means each copied line is joined back
+    to M's own, and since 2026-11-26 that join is recorded: Dau's IT+ copies
+    every vertex (Def 15.2, p.166), so each element goes in by
+    ``derived_rules.iterate_and_join`` — the second iteration clause, IT+ with
+    the link, two merges — and an element with no line of its own by one IT+. The empty inner cut is the **vacuity rider**: it keeps the pending
     exhibit vacuously true, so the contingent conditional is *entertained*,
     drawn and contestable, while the standing structure asserts nothing.
 
-    Returns the new graph and the executed derivation
-    ``["DC+", "IT+"×k, "INS"]``. ``cell`` picks the host (default: the first
+    Returns the new graph and the executed derivation: ``"DC+"``, then each
+    element's iteration steps (``"IT+"`` alone, or ``"ITERATE_VERTEX"``,
+    ``"IT+"``, ``"MERGE_VERTICES"`` ×2 per line joined), then ``"INS"``. ``cell`` picks the host (default: the first
     cell); under per-admission cells the iterated premise is the *host cell's*
     content — the episode names which agreed batch it draws on."""
     scroll = find_world_scroll(egi)
@@ -684,6 +689,8 @@ def entertain_episode(
     if host not in scroll.cell_ids:
         raise ValueError(f"{host!r} is not a cell of the residence")
 
+    from derived_rules import iterate_and_join
+
     g, outer, _inner = _fresh_double_cut(egi, host)
     derivation = ["DC+"]
     # Iterate the host cell's top-level edges and cuts into the arena (vertices
@@ -694,8 +701,8 @@ def entertain_episode(
     for eid in sorted(set(g.get_area(host)) - {outer}):
         if eid in vertex_ids and eid in used:
             continue
-        g = apply_rule("IT+", g, selection=[eid], target=outer)
-        derivation.append("IT+")
+        g, steps = iterate_and_join(g, [eid], outer)
+        derivation += steps
     g = apply_rule("INS", g, egif=f"~[ {proposal_egif.strip()} ]", target=outer)
     derivation.append("INS")
     assert find_world_scroll(g) is not None

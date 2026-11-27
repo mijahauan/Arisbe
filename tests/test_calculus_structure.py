@@ -39,35 +39,52 @@ def test_the_instrument_catches_a_line_moved_inward():
     assert detail
 
 
-def test_iterate_reuses_outer_lines():
+def test_the_iterate_helper_keeps_a_vertex_outside_the_copy():
+    """The helper copies exactly what it is handed; the licensed IT+ hands it
+    the completion (next test), so this form is no longer a licensed result."""
     g = parse_egif("(P *x) ~[ ]")
     p = next(iter(g.nu))
     h = iterate(g, (p,), next(iter(g.Cut)).id)
     assert nav.same_graph(h, parse_egif("(P *x) ~[ (P x) ]"))
+    assert nav.same_graph(expected(g, Move("IT+", (p,), next(iter(g.Cut)).id)),
+                          parse_egif("(P *x) ~[ (P *y) ]"))
 
 
-def test_iteration_within_its_context_accepts_both_licensed_forms():
-    """Task 7 review: {e1} is not a Def 12.10 subgraph (p.134: V_e ⊆ V′); its
-    completion {e1, v1} iterated with W_v = ∅ (Def 15.2, p.166) is the fresh
-    copy, and the reuse form is W_v = {v1} followed by a merge (Def 16.6,
-    p.175). Both are licensed; anything else is not."""
+def test_iteration_within_its_context_has_one_licensed_form():
+    """{e1} is not a Def 12.10 subgraph (p.134: V_e ⊆ V′); its completion
+    {e1, v1} is, and iteration copies every vertex of it (Def 15.2, p.166:
+    V′ := V×{1} ∪ V0×{2}). Until 2026-11-26 the reuse form — W_v = {v1}
+    followed by a merge (Def 16.6, p.175) — was accepted as the same step;
+    the author ruled it conformed (R11). It is two steps now."""
     g = parse_egif("*x (P x)")
     m = Move("IT+", (next(iter(g.nu)),), g.sheet)
     assert structure(_rec(g, m, parse_egif("*x *y (P x) (P y)")), {})[1] is None
-    assert structure(_rec(g, m, parse_egif("*x (P x) (P x)")), {})[1] is None
+    assert structure(_rec(g, m, parse_egif("*x (P x) (P x)")), {})[1]
     assert structure(_rec(g, m, parse_egif("*x *y (P x) (P y) (P y)")), {})[1]
 
 
-def test_iteration_chooses_reuse_or_fresh_per_vertex():
-    """Task 10 (foaf_core): Def 15.2 chooses W_v PER VERTEX (p.166), so
-    iterating (R x y) may reuse x's line and copy y fresh, or the reverse.
-    Task 7 accepted only all-reused or all-fresh."""
+def test_iteration_copies_every_vertex_not_some():
+    """Task 10 (foaf_core) found the engine reusing one line of (R x y) and
+    copying the other, and the suite then accepted every per-vertex mix. Only
+    the copy of both is one IT+ now (R11)."""
     g = parse_egif("*x *y (R x y)")
     m = Move("IT+", (next(iter(g.nu)),), g.sheet)
+    assert structure(_rec(g, m, parse_egif("*x *y *z *w (R x y) (R z w)")), {})[1] is None
     for text in ("*x *y (R x y) (R x y)", "*x *y *z (R x y) (R z y)",
-                 "*x *y *z (R x y) (R x z)", "*x *y *z *w (R x y) (R z w)"):
-        assert structure(_rec(g, m, parse_egif(text)), {})[1] is None, text
-    assert structure(_rec(g, m, parse_egif("*x *y (R x y) (R y x)")), {})[1]
+                 "*x *y *z (R x y) (R x z)", "*x *y (R x y) (R y x)"):
+        assert structure(_rec(g, m, parse_egif(text)), {})[1], text
+
+
+def test_iteration_with_a_link_has_the_link_in_its_licensed_form():
+    """Def 15.2 (p.166): for w ∈ W_v a fresh identity edge ((w, 1), (v, 2)) in
+    the target. Without the edge, or hung the wrong way round, it differs."""
+    g = parse_egif("*x (P x) (Q x)")           # Q tells the original from its copy
+    (x,) = (v.id for v in g.V)
+    p = next(e for e in g.nu if g.rel[e] == "P")
+    m = Move("IT+", (p,), g.sheet, links=((x, x),))
+    assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y) (= x y)")), {})[1] is None
+    assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y)")), {})[1]
+    assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y) (= y x)")), {})[1]
 
 
 def test_expected_results_carry_the_maps():

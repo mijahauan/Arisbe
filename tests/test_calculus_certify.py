@@ -179,7 +179,13 @@ CERTIFIED_DEFAULT = {
     "ERA:accepted": 1432, "ERA:rejected": 293, "ERA:unjudged": 3,
     "EXTEND_LIGATURE:accepted": 589, "EXTEND_LIGATURE:unjudged": 4,
     "INS:accepted": 1447,
-    "IT+:accepted": 1661, "IT+:rejected": 514, "IT+:unjudged": 15,
+    # Phase 3, item 3 (2026-11-26): 124 of IT+'s 514 rejections were a copy
+    # that reused a vertex of the source area in a deeper target; the engine
+    # copies it now. The 390 left are a vertex selection closed over its edges
+    # (it-plus-auto-closes-a-vertex-selection), which is item 4's. The accepted
+    # row grew by the moves a link adds to the enumeration (Def 15.2, p.166).
+    "IT+:accepted": 4196, "IT+:rejected": 390, "IT+:unjudged": 35,
+    "ITERATE_VERTEX:accepted": 465, "ITERATE_VERTEX:unjudged": 8,
     "IT-:accepted": 6,
     "MERGE_VERTICES:accepted": 33,
     "MOVE_BRANCHES:accepted": 1,
@@ -196,11 +202,14 @@ CERTIFIED_DEFAULT = {
 
 
 def test_the_certificate_counts_are_pinned():
-    """14,552 applied moves: 11,089 accepted, 3,349 rejected, 114 unjudged. The
+    """17,456 applied moves: 14,089 accepted, 3,225 rejected, 142 unjudged. The
     rejections are the refusal layer's 2,835 SEVERE and the structure layer's
-    514 DIFFERS, move for move; three rules carry all of them (DC+, ERA, IT+).
+    390 DIFFERS, move for move; three rules carry all of them (DC+, ERA, IT+).
     Before Phase 3's first family it was 13,257 / 9,273 / 3,869 / 115, with
-    VERTEX_ERA the fourth; before its second, 14,546 / 10,798 / 3,634 / 114."""
+    VERTEX_ERA the fourth; before its second, 14,546 / 10,798 / 3,634 / 114;
+    before its third, 14,552 / 11,089 / 3,349 / 114 — the third also added
+    2,904 applied moves to the enumeration (IT+ with a link, and the second
+    iteration clause), none of them rejected."""
     counted = Counter()
     for key, n in run("default").certified.items():
         _tier, rule, status = key.split(":")
@@ -209,7 +218,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 11089, REJECTED: 3349, UNJUDGED: 114}
+    assert by_status == {ACCEPTED: 14089, REJECTED: 3225, UNJUDGED: 142}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():

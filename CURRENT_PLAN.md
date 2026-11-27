@@ -1,40 +1,99 @@
 # Current Plan
 
 **Last Updated**: 2026-11-26 — **the calculus-conformance arc: Phases 0, 1 and 2 are done, and
-Phase 3's first two families (items 1 and 2) are built and measured.**
+Phase 3's first three families (items 1, 2 and 3) are built and measured.**
 
-**▶ START HERE — Phase 3, item 3 of
+**▶ START HERE — Phase 3, item 4 of
 [the calculus-conformance directive](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md):
-"IT+ copies every vertex; the deeper-context join becomes copy, extend, merge as discrete steps
-… the isolated-vertex defect is fixed; `derived_rules.universal_instantiation` is checked for a
-double join."** The specification is
+"Enlarged selections (ERA, IT+) refused, with the closure offered per R3."** The specification is
 [2026-11-25-calculus-conformance.md](docs/superpowers/specs/2026-11-25-calculus-conformance.md);
-read §3.3c, §3.3d, §4.1's IT+ paragraph and §7a first. The directive supersedes the September
-block below — docket item 10 (the UoD alphabet) waits behind this arc.
+read §3.3e, §4.2 and R3 in §7 first. The directive supersedes the September block below — docket
+item 10 (the UoD alphabet) waits behind this arc.
 
-**Ruled for item 3 on 2026-11-26 (R11, specification §7): "Conform."** The question was the
-kernel's acceptance, as one IT+ step, of a copy that reuses a vertex the selection did not name
-(370 of the default run's 2,190 applied IT+ moves). The implementing session's reading, which the
-author may correct:
-1. One IT+ step copies every vertex of the subgraph the selection generates. The reused form is
-   no longer one step.
-2. The engine copies for same-context and deeper targets alike, and copies an isolated vertex
-   named alone (today a silent no-op).
-3. Reuse becomes a derived rule with recorded steps: same context — iterate with the copy linked
-   to the original, merge; deeper — extend by the second iteration clause, iterate with the link,
-   merge, merge.
-4. Two new kernel judgements: the second iteration clause, and iteration with a link to a vertex
-   already in the target context.
-5. An edge hooked to a vertex in an enclosing context is annotated, not conformed (needs
-   LIGATURE_VERTEX, after the arc).
-
-The IT− mirror case is not assumed covered; bring it to the author with measurements at item 7.
+**Where item 4 starts.**
+- The two entries it retires are `era-auto-closes-a-vertex-selection` (refusal, SEVERE; ERA's
+  rejected row, 293) and `it-plus-auto-closes-a-vertex-selection` (structure, DIFFERS; IT+'s
+  rejected row, 390).
+- The closure is taken at `ERAInteraction.validate_step` and `ITPlusInteraction._validate_source`
+  (`src/rule_interaction.py`), at `ErasureRule` (`src/formal_transformation_rules.py`) and in the
+  two web routes (`src/web_api/routes/transformations.py`). `StepResult.expanded_selection`
+  already carries the enlarged selection and **nothing in `src/web_api` or `src/web_viewer` reads
+  it**; the workshop has a read-only closure preview route in `routes/ergasterion.py`.
+- **A reading to put to the author before the IT+ half is built.** The directive says both
+  selections are "refused". The specification's §4.2 says ERA refuses the named selection, and
+  IT+ *conforms*: it iterates exactly the subgraph named, because Dau's iteration copies a
+  subgraph that need not be closed, so a vertex named without its edges is a legal IT+ and a
+  refusal of it would be a new `refused/legal` cell. Read together: what is refused is the
+  enlargement. If the author means IT+ to refuse too, that is a different build.
+- `tests/test_edge_erasure.py` holds one test written to fail when item 4 lands
+  (`test_a_vertex_named_beside_a_quoting_name_is_auto_closed_and_the_kernel_says_so`); replace it
+  with the refusal.
+- `retract_from_m`, `existential_generalization` and the induction proofs were moved off the
+  closure by item 2. Look for other callers that name a vertex and expect its edges to go.
 
 **Gate for each family:** its extent key gone from the pinned diff; refusal, structure and
 soundness re-pinned together; **its `rejected` row in `tests/test_calculus_certify.py`'s
-`CERTIFIED_DEFAULT` at zero** (remaining: DC+ 2,542 · IT+ 514 · ERA 293); the correspondence
+`CERTIFIED_DEFAULT` at zero** (remaining: DC+ 2,542 · IT+ 390 · ERA 293); the correspondence
 suite green on the affected rules. The author chose **one exhaustive run per family**
 (2026-11-26); raise `.core_modification_authorized` for the family and remove it after its commit.
+
+**What Phase 3 item 3 did (2026-11-26).** Full account in the specification's §3.3e. Built on
+R2 (option A), R8 and R11 ("Conform").
+- **One IT+ step copies every vertex.** The kernel has one licensed result for IT+, and rejects
+  the reused form as one step. `IterationRule` copies each source-area vertex of the subgraph
+  (named, or reached by a copied edge) for a same-context and a deeper target alike. An isolated
+  vertex named alone is copied; it was a silent no-op.
+- **Two new judgements, both performed by the engine.** `ITERATE_VERTEX` (Def 15.2's second
+  iteration clause, p.164; `VertexIterationRule`) and IT+ with links (`Move.links`,
+  `TransformationContext.links`; the sets W_v, p.166).
+- **The fused move is a derived rule**, `derived_rules.iterate_and_join`: deeper —
+  ITERATE_VERTEX · IT+ with the link · MERGE · MERGE; same context — IT+ with the link · MERGE.
+  Used by `universal_instantiation`, `universal_generalization`, `entertain_episode` and
+  `contest_context.carry_in`. Universal instantiation does not join twice.
+- **One ledger entry retired; 11 remain.** `it-plus-reuses-a-selected-vertex-in-a-deeper-context`
+  (all 116 default instances re-run, none fails; the default and exhaustive structure layers pass
+  without the entry).
+- **Pinned diff, both modes:** only IT+ and ITERATE_VERTEX keys moved; no `failed` cell and no
+  `applied/illegal` cell. ITERATE_VERTEX has no cell in which engine and kernel disagree.
+- **Certificates, default run:** 17,456 applied — 14,089 accepted, 3,225 rejected, 142 unjudged.
+  IT+'s rejected row went from 514 to 390, and the 390 are item 4's. The suite generates 2,904
+  more applied moves (linked iteration, the second clause); none is rejected.
+- **Measured on the frozen tree.** Full suite, 63 min: 2 failed, 5,368 passed, 344 skipped,
+  1 xfailed, 10 deselected; census reconciles at 5,715 = 5,702 + 13. The failures were
+  `test_memory_stability` (the documented flake) and the admission gate's pinned core-gate count,
+  which the tree had moved from 166 to 167 (one new Beta proof test). It was re-pinned afterwards
+  and `tests/test_admission.py` re-run alone. Exhaustive calculus: 10 passed, 3 h 46 min, the
+  first hour shared.
+
+**Left by item 3, for the author or a later item:**
+1. **The workshop's IT+ now copies the line, and no UI offers the join.** ITERATE_AND_JOIN,
+   ITERATE_VERTEX and a linked IT+ are reachable from code only: `POST /api/transform/apply`
+   answers `UNKNOWN_RULE` for ITERATE_VERTEX and neither web route passes links. Whether the
+   workshop offers them is the author's.
+2. **`proof_character` does not know the two new names** and reads them as opaque. Rides with
+   Q3 (the depth measure).
+3. **`it-plus-refuses-a-cut-named-with-its-contents` grew** (507 → 511 default keys, 7,154 →
+   7,540 exhaustive): linked iterations of a cut named with its contents, refused by the engine
+   way because `IterationRule._find_source_area` takes the cut's interior as the source.
+   Classified under the existing entry (`calculus_classifiers._missourced`), not fixed. Item 6's.
+4. **One stale `dc-plus-ignores-target` default instance was dropped** when the adjudication
+   regenerated the list (2,479 → 2,478). It was not being evaluated before Phase 3 began.
+5. **An edge hooked to a vertex in an enclosing context is copied onto that same vertex.**
+   Annotated in the kernel's and the engine's docstrings as Arisbe's reading (point 5 of the
+   reading of R11). Conforming it needs LIGATURE_VERTEX, after the arc.
+6. **The IT− mirror** — a deiteration whose candidate shares a line with its original — is
+   untouched. Bring it to the author with measurements at item 7.
+7. **Universal instantiation's identity edge** is still the one production departure
+   (`ui-scribes-its-identity-edge-by-no-rule`). Item 3 did not bring INS_EDGE forward; it stands
+   until item 9.
+8. **Stored corpus chains keep `DC+ · IT+ · INS`** for an entertained episode. They replay to
+   their recorded states; Phase 4 regenerates them, after asking.
+9. **`CLAUDE.md`'s entry for `test_calculus_it_minus_controls.py` still describes three strict
+   xfails** that were fixed long ago. Not item 3's; noted.
+10. **The exhaustive pass is now 3 h 46 min** (2 h 58 min at item 2), by the added moves.
+
+**Ruled for item 3 on 2026-11-26 (R11, specification §7): "Conform."** The implementing
+session's five-point reading is recorded there and was built as read; the author may correct it.
 
 **What Phase 3 item 2 did (2026-11-26).** Full account in the specification's §3.3d.
 - **ERA of an edge removes the edge only.** `analyze_closure(..., edges_alone=True)` asks nothing
@@ -69,13 +128,12 @@ suite green on the affected rules. The author chose **one exhaustive run per fam
   (358 s): no ledger problem in either, and the refusal extent equals its pin. **The whole
   exhaustive pass was not re-run after the re-pin**; the soundness layer does not read that count.
 
-**Left by item 2, for item 3 or the author:**
+**Left by item 2:**
 1. **Stored corpus chains keep `["ERA"]` for a retraction that would now record a vertex erasure
    too.** They replay to their recorded states; Phase 4 regenerates them, after asking.
 2. **Universal instantiation's identity edge** is the last production departure. It is an edge
    inserted onto existing vertices in a negative context (INS_EDGE, which the kernel judges and
-   the engine cannot perform until item 9). Item 3 either brings that entry point forward or
-   leaves the departure standing until item 9; say which.
+   the engine cannot perform until item 9). *Item 3 left it standing until item 9.*
 
 **What Phase 3 item 1 did (2026-11-26).** Full account in the specification's §3.3c.
 - **Three rules gained an entry point and two a kernel judgement.** `VERTEX_ERA`,

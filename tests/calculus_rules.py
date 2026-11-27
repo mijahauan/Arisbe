@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Iterator, List, Optional, Tuple
 
 from calculus_enum import all_areas, ancestors, edges_on
-from dau_kernel import RULE_TABLE, Move, elements, positive
+from dau_kernel import RULE_TABLE, Move, completed, elements, expand, positive, tops
 from egi_core_dau import RelationalGraphWithCuts
 
 G = RelationalGraphWithCuts
@@ -35,6 +35,7 @@ ENGINE = {
     "INS": "protocol:INS",
     "INS_EDGE": "protocol:INS",
     "IT+": "protocol:IT+",
+    "ITERATE_VERTEX": "engine:ITERATE_VERTEX",
     "IT-": "protocol:IT-",
     "DC+": "protocol:DC+",
     "DC-": "protocol:DC-",
@@ -57,6 +58,13 @@ RULES = {r.name: r for r in DAU_RULES}
 IMPLEMENTED = tuple(r for r in DAU_RULES if r.engine)
 UNIMPLEMENTED = frozenset(r.name for r in DAU_RULES if r.engine is None)
 LIGATURE_RULES = ("MOVE_BRANCHES", "EXTEND_LIGATURE", "RETRACT_LIGATURE", "REARRANGE_LIGATURE")
+
+# What a run enumerates: one generator per implemented rule, and one more for
+# IT+ with an identity link (Def 15.2, p.166: the sets W_v). The linked moves
+# are IT+ moves — judged, applied and counted as IT+ — but they multiply its
+# candidates, so they have a generator, and in tier B a budget, of their own.
+LINKED_IT_PLUS = "IT+:linked"
+GENERATORS: Tuple[str, ...] = tuple(r.name for r in IMPLEMENTED) + (LINKED_IT_PLUS,)
 
 # Standalone EGIF. EGIF cannot write a 0-ary relation or an isolated constant,
 # so INS never offers them (spec §1a.6).
@@ -117,6 +125,28 @@ def moves(rule: str, g: G, tier: str, units_only: bool = False) -> Iterator[Move
         for s in sels(1):
             for a in areas:
                 yield Move(rule, s, a)
+    elif rule == LINKED_IT_PLUS:
+        # One link per move: the copy of a vertex of the generated subgraph
+        # standing in the selection's own context, joined to a vertex in the
+        # target — Θ-related to it or not, so the refusals are tried too.
+        vertices = {v.id for v in g.V}
+        for s in sels(1):
+            X = expand(g, s)
+            contexts = {g.get_context(x) for x in tops(g, X)}
+            if len(contexts) != 1:
+                continue
+            (c0,) = contexts
+            own = sorted(x for x in completed(g, s) if x in vertices and g.get_context(x) == c0)
+            for a in areas:
+                for v in own:
+                    for w in sorted(x for x in g.area.get(a, ()) if x in vertices):
+                        yield Move("IT+", s, a, links=((v, w),))
+    elif rule == "ITERATE_VERTEX":
+        # The second iteration clause (p.164): every vertex, into every
+        # context — the sheet included, which is no cut and must be refused.
+        for x in sorted(v.id for v in g.V):
+            for a in areas:
+                yield Move(rule, (x,), a)
     elif rule == "INS":
         for a in areas:
             for c in INS_CATALOGUE:

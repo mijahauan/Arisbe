@@ -15,7 +15,7 @@ from calculus_enum import (
 )
 from calculus_layers import LAYERS
 from calculus_ledger import Failure, instance_key, ledgered
-from calculus_rules import IMPLEMENTED, moves
+from calculus_rules import GENERATORS, moves
 from dau_kernel import Move, expand, legal
 from canonical_signature import compute_canonical_signatures
 
@@ -145,19 +145,19 @@ def records(mode_name: str, tally: Optional["Run"] = None) -> Iterator[Tuple[Rec
                 tally.graphs[tier] += 1
             sigs = compute_canonical_signatures(g)
             cache: dict = {"_sem": mode.sem}
-            for rule in IMPLEMENTED:
-                gen = moves(rule.name, g, tier, units_only=units_only)
-                ceiling = ENGINE_PATTERN_CEILING.get(rule.name)
+            for name in GENERATORS:
+                gen = moves(name, g, tier, units_only=units_only)
+                ceiling = ENGINE_PATTERN_CEILING.get(name)
                 taken = list(gen) if budget is None else list(itertools.islice(gen, budget))
                 if budget is not None and tally is not None:
-                    tally.skipped[f"{tier}:{rule.name}"] += sum(1 for _ in gen)
+                    tally.skipped[f"{tier}:{name}"] += sum(1 for _ in gen)
                 for m in taken:
                     if ceiling is not None and len(expand(g, m.selection)) > ceiling:
                         if tally is not None:
-                            tally.skipped[f"{tier}:{rule.name}:engine-does-not-finish"] += 1
+                            tally.skipped[f"{tier}:{name}:engine-does-not-finish"] += 1
                         continue
                     if tally is not None:
-                        tally.moves[f"{tier}:{rule.name}"] += 1
+                        tally.moves[f"{tier}:{name}"] += 1
                     verdict, why = legal(g, m)
                     yield Record(tier, gname, g, m, instance_key(tier, gname, g, m, sigs),
                                  apply_move(g, m), verdict, why), cache

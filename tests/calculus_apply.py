@@ -64,7 +64,12 @@ def _act(m: Move) -> Act:
             else ("merge-checked", "MERGE_VERTICES")
     else:
         way, rule = engine.split(":", 1)
-    return Act(way, rule, tuple(m.selection), m.target, m.content, tuple(m.hooks), dau_rule=m.rule)
+    if m.links:
+        # The protocol's steps take a selection and an area and have no place
+        # for a link, so a linked IT+ goes in by the engine's own way.
+        way = "engine"
+    return Act(way, rule, tuple(m.selection), m.target, m.content, tuple(m.hooks), dau_rule=m.rule,
+               links=tuple(m.links))
 
 
 def _apply_move(g: G, m: Move) -> Outcome:

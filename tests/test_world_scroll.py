@@ -376,7 +376,14 @@ class TestEpisode:
     def test_entertain_builds_the_vacuous_exhibit(self):
         g, derivation = self._entertained()
         assert derivation[0] == "DC+" and derivation[-1] == "INS"
-        assert all(d == "IT+" for d in derivation[1:-1]) and len(derivation) >= 3
+        # Each element of the cell is iterated and its lines joined back to
+        # M's own — the derived rule's recorded steps (Rex's line here: the
+        # second iteration clause, IT+ with the link, two merges).
+        from derived_rules import ITERATE_AND_JOIN_RULES
+        middle = derivation[1:-1]
+        assert set(middle) <= ITERATE_AND_JOIN_RULES and middle.count("IT+") == 2
+        assert middle == ["ITERATE_VERTEX", "IT+", "MERGE_VERTICES", "MERGE_VERTICES", "IT+"] \
+            or middle == ["IT+", "ITERATE_VERTEX", "IT+", "MERGE_VERTICES", "MERGE_VERTICES"]
         scroll = find_world_scroll(g)
         assert scroll is not None and is_ligature_closed(g, scroll)
 

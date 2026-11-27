@@ -32,7 +32,10 @@ EXTENSION = "extension"                           # outside Dau's Beta; its own 
 COMPOSITION = "composition"                       # drafting, before the graph is fixed
 
 _PRIMITIVE = {r.name for r in RULE_TABLE} | {"HEAVY_DOT"}     # HEAVY_DOT: the engine's VERTEX_INS
-_DERIVED = {"UI", "DISCHARGE_TO_M", "ABANDON_EPISODE", "ENTERTAIN"}
+_DERIVED = {"UI", "DISCHARGE_TO_M", "ABANDON_EPISODE", "ENTERTAIN",
+            # derived_rules.iterate_and_join (R8, R11): iteration, then each
+            # copied line joined back to its original by recorded steps.
+            "ITERATE_AND_JOIN"}
 _AMPLIATIVE = {"REVISE_M", "ADMIT_FACT", "SCRIBE_AXIOM", "SCRIBE_LAW", "FOLD_NUMERAL",
                "ADMIT_TO_M", "RETRACT_FROM_M", "DECAY", "BANK_TO_M", "PROPOSE",
                "REVISE_M(sibling)"}

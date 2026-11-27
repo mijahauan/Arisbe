@@ -30,7 +30,6 @@ kernel names Dau's rules, never the code that performs them.
 """
 from __future__ import annotations
 
-import itertools
 from dataclasses import dataclass
 from typing import List, Optional, Tuple
 
@@ -94,6 +93,11 @@ RULE_TABLE: Tuple[Rule, ...] = (
     Rule("INS", "Def 15.2 insertion of a closed subgraph, p.164-165: negative contexts", "one-way", True),
     Rule("INS_EDGE", "Def 15.2 insertion of an edge onto existing vertices, p.165: negative contexts", "one-way", True),
     Rule("IT+", "Def 15.2 iteration, p.164, 166: no polarity condition", "equivalence", True),
+    # The second clause of the iteration rule (p.164), a rule in its own right
+    # by the author's ruling of 2026-11-25 (R2, option A): the only place the
+    # text links a vertex above a cut to one inside it.
+    Rule("ITERATE_VERTEX", "Def 15.2 iteration, second clause, p.164: a new vertex w and an "
+         "identity edge between v and w, into a cut c <= ctx(v)", "equivalence", True),
     Rule("IT-", "Def 15.2 deiteration, p.164, 166", "equivalence", True),
     Rule("DC+", "Def 15.2 double cuts, p.164: any context", "equivalence", True),
     Rule("DC-", "Def 15.2 double cuts, p.164: any context", "equivalence", True),
@@ -121,6 +125,9 @@ class Move:
     target: Optional[str] = None
     content: Optional[str] = None
     hooks: Tuple[Tuple[str, int], ...] = ()   # SPLIT_VERTEX: (edge id, 0-based position)
+    # IT+: (v, w) — the copy of v is linked to w, a vertex already in the target
+    # context with wΘv (Def 15.2, p.166: the sets W_v and the fresh edges F).
+    links: Tuple[Tuple[str, str], ...] = ()
 
 
 def elements(g: G) -> List[str]:
@@ -198,7 +205,7 @@ def legal(g: G, m: Move) -> Verdict:
         return False, "the selection names an unknown element"
     if m.target is not None and m.target not in all_areas(g):
         return False, "the target is not a context"
-    if m.rule in ("IT+", "IT-") and (g.quotation or g.sort):
+    if m.rule in ("IT+", "IT-", "ITERATE_VERTEX") and (g.quotation or g.sort):
         # Iteration/deiteration compare structure across two contexts (Def
         # 15.2, p.164, 166); a quotation-bearing graph makes that comparison
         # cross the B-min opacity boundary (Arisbe's, not Dau's) no matter
@@ -295,12 +302,23 @@ def _it_plus(g: G, m: Move) -> Verdict:
     context c0 may be copied into any context c <= c0, c not inside it; no
     polarity condition, and c = c0 is allowed.
 
-    Shared-vertex reading: an unselected vertex of a selected edge is the
-    Θ-linked vertex of Def 15.2's second clause, reused by pointing at it
-    rather than joined by an identity edge — for c = c0, equivalent by
-    Lemma 16.3 (p.173) (retracting the identity edge back to a single line);
-    for c < c0, equivalent by merging the copy vertex into the source vertex
-    along its identity edge, Def 16.6 / Lemma 16.7 (p.175-178)."""
+    The subgraph is the one the selection generates (Def 12.10, p.134: each
+    edge's vertices belong to it), and the copy holds a copy of every one of
+    its vertices: V′ := V×{1} ∪ V0×{2} (p.166). Until 2026-11-26 a vertex the
+    selection left out was also accepted reused — the copied edge hooked onto
+    the original — as one step; the author ruled that form conformed (R11).
+    Reuse is now iteration with a link, then a merge (Def 16.6).
+
+    ``links``: for a vertex v of the subgraph standing directly in c0, the copy
+    of v may be joined by a fresh identity edge to a vertex w with wΘv and
+    w ∈ area(c) — Dau's W_v and F (p.166).
+
+    Arisbe's reading, not Dau's: a selected edge may hook a vertex standing in
+    a context that ENCLOSES c0. By Def 12.10 such an edge is in no subgraph of
+    c0 (its vertex would have to be, and ctx(x) ∈ Cut0 ∪ {c0} forbids it). The
+    copy hooks the same outer vertex. Joining a copy of that vertex back would
+    take "adding a generic vertex to a ligature" (Def 24.10), which nothing
+    implements yet; the form is left as it was and is named here."""
     if not m.selection:
         return False, "empty selection"
     X = expand(g, m.selection)
@@ -311,7 +329,33 @@ def _it_plus(g: G, m: Move) -> Verdict:
         return False, "the target is not within the source context"
     if m.target in X:
         return False, "the target lies inside the selection"
+    if m.links:
+        vertices = {v.id for v in g.V}
+        W0 = {x for x in completed(g, m.selection) if x in vertices and g.get_context(x) == c0}
+        if len(set(m.links)) != len(m.links):
+            return False, "a link is named twice"
+        for v, w in m.links:
+            if v not in W0:
+                return False, "a link starts from no vertex of the subgraph in its own context"
+            if w not in vertices or g.get_context(w) != m.target:
+                return False, "a link ends at no vertex in the target context"
+            if not theta(g, w, v):
+                return False, "a link joins two vertices that are not Θ-related (Def 15.1, p.163)"
+        return True, "target within the source context; each link reaches a Θ-related vertex there"
     return True, "target within the source context"
+
+
+def _iterate_vertex(g: G, m: Move) -> Verdict:
+    """Def 15.2 iteration, second clause (p.164): "If v ∈ V is a vertex, and
+    if c ≤ ctx(v) is a cut, then a new vertex w and an identity edge between
+    v and w may be inserted into c." No polarity condition."""
+    if len(m.selection) != 1 or m.selection[0] not in {v.id for v in g.V}:
+        return False, "the second iteration clause names one vertex"
+    if m.target is None or m.target == g.sheet:
+        return False, "the target must be a cut (p.164: c is a cut)"
+    if g.get_context(m.selection[0]) not in ancestors(g, m.target):
+        return False, "the target is not within the vertex's context"
+    return True, "a cut within the vertex's context"
 
 
 def _it_minus(g: G, m: Move) -> Verdict:
@@ -785,6 +829,7 @@ def _merge_vertices(g: G, m: Move) -> Verdict:
 
 
 _LEGAL = {"ERA": _era, "INS": _ins, "DC+": _dc_plus, "DC-": _dc_minus, "IT+": _it_plus,
+          "ITERATE_VERTEX": _iterate_vertex,
           "IT-": _it_minus, "VERTEX_INS": _vertex_ins, "VERTEX_ERA": _vertex_era,
           "INS_EDGE": _ins_edge, "MOVE_BRANCHES": _move_branches,
           "CONSTANT_EXISTENCE": _constant_existence, "CONSTANT_IDENTITY": _constant_identity,
@@ -873,8 +918,10 @@ def add_identity_link(g: G, v: str, w: str, target: str) -> G:
               area=area, rel={**g.rel, "ci:new": "="})
 
 
-def iterate(g: G, S, target: str) -> G:
-    """Copy expand(S) into target; a vertex outside the copy is reused."""
+def iterate(g: G, S, target: str, links=()) -> G:
+    """Copy expand(S) into target; an edge of the copy whose vertex is outside
+    it keeps that vertex. Each link (v, w) adds an identity edge from w to the
+    copy of v, in target: ν(e_v,w) = ((w, 1), (v, 2)) (Def 15.2, p.166)."""
     X = expand(g, S)
     p = "it:{}".format
     vmap = {v.id: v for v in g.V}
@@ -886,13 +933,26 @@ def iterate(g: G, S, target: str) -> G:
     for x in X:
         parent = g.get_context(x)
         area.setdefault(target if parent not in X else p(parent), set()).add(p(x))
+    fresh = {f"it:link:{i}": (w, p(v)) for i, (v, w) in enumerate(links)}
+    area.setdefault(target, set()).update(fresh)
     return _g(g, V=[*g.V, *(Vertex(p(x), label=vmap[x].label, is_generic=vmap[x].is_generic)
                          for x in X if x in vmap)],
-              E=[*g.E, *(Edge(p(x)) for x in X if x in g.nu)],
+              E=[*g.E, *(Edge(p(x)) for x in X if x in g.nu), *(Edge(e) for e in fresh)],
               nu={**g.nu, **{p(x): tuple(p(v) if v in X else v for v in g.nu[x])
-                             for x in X if x in g.nu}},
+                             for x in X if x in g.nu}, **fresh},
               Cut=[*g.Cut, *(CutEl(p(x)) for x in X if x in cuts)], area=area,
-              rel={**g.rel, **{p(x): g.rel[x] for x in X if x in g.nu}})
+              rel={**g.rel, **{p(x): g.rel[x] for x in X if x in g.nu},
+                   **{e: "=" for e in fresh}})
+
+
+def iterate_vertex(g: G, v: str, target: str, outward: bool = True) -> G:
+    """A fresh generic vertex in ``target`` and an identity edge joining it to
+    ``v``, also in ``target`` (Def 15.2, second iteration clause, p.164)."""
+    area = {k: set(x) for k, x in g.area.items()}
+    area.setdefault(target, set()).update({"iv:new", "iv:id"})
+    return _g(g, V=[*g.V, Vertex("iv:new")], E=[*g.E, Edge("iv:id")],
+              nu={**g.nu, "iv:id": (v, "iv:new") if outward else ("iv:new", v)},
+              Cut=g.Cut, area=area, rel={**g.rel, "iv:id": "="})
 
 
 def expected(g: G, m: Move) -> Optional[G]:
@@ -914,7 +974,9 @@ def expected(g: G, m: Move) -> Optional[G]:
     if m.rule == "VERTEX_INS":
         return add_vertex(g, m.target)
     if m.rule == "IT+":
-        return iterate(g, m.selection, m.target)
+        return iterate(g, completed(g, m.selection), m.target, m.links)
+    if m.rule == "ITERATE_VERTEX":
+        return iterate_vertex(g, m.selection[0], m.target)
     return None
 
 
@@ -926,35 +988,25 @@ def completed(g: G, S) -> set:
     return set(S) | {v for e in X if e in g.nu for v in g.nu[e] if g.get_context(v) == c0}
 
 
-# More completion vertices than this and the per-vertex forms are not enumerated.
-MAX_REUSE_CHOICES = 12
-
-
 def acceptable(g: G, m: Move) -> Optional[List[G]]:
     """Every licensed result, or None where it is not built (then the structure
-    layer checks EGI-hood and maps only). IT+ chooses W_v PER VERTEX (Def 15.2, p.166: "for each vertex v ∈ W_0 let
-    W_v ⊆ V be a (possibly empty) set"): each vertex of the Def 12.10
-    completion that the selection itself leaves out is either copied fresh
-    (W_v = ∅) or reused — iterated with W_v = {v} and the copy merged into v
-    (Def 16.6 merging, p.175; Lemma 16.7). Task 10 found the engine reusing
-    one line and copying the other (foaf_core); the two all-or-nothing forms
-    Task 7 accepted are the extremes of this set."""
+    layer checks EGI-hood and maps only).
+
+    IT+ has ONE licensed result since 2026-11-26: the copy of the whole
+    subgraph the selection generates, every vertex of it included (Def 15.2,
+    p.166). Until then each vertex the selection left out could also be reused
+    by the copy, per vertex; the author ruled that form conformed (R11)."""
     exp = expected(g, m)
     if exp is None:
         return None
-    if m.rule == "IT+":
-        extra = sorted(completed(g, m.selection) - set(expand(g, m.selection)))
-        if len(extra) > MAX_REUSE_CHOICES:
-            # Intended: a loud abort (a crash of the run), never a silent skip —
-            # no graph in either mode reaches it, and one that does must be seen.
-            raise ValueError(f"{len(extra)} completion vertices: too many per-vertex forms")
-        return [iterate(g, tuple(m.selection) + fresh, m.target)
-                for k in range(len(extra) + 1) for fresh in itertools.combinations(extra, k)]
     if m.rule == "CONSTANT_IDENTITY" and len(set(m.selection)) == 2:
         # The rule's hypothesis is symmetric in v and w, so the link may be
         # scribed either way round.
         v, w = dict.fromkeys(m.selection)
         return [exp, add_identity_link(g, w, v, m.target)]
+    if m.rule == "ITERATE_VERTEX":
+        # "an identity edge between v and w" (p.164) names no orientation.
+        return [exp, iterate_vertex(g, m.selection[0], m.target, outward=False)]
     return [exp]
 
 

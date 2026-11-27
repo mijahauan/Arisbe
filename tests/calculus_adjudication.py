@@ -88,7 +88,12 @@ REASONS = {
         "all its edges, the engine auto-expands the selection to the closed subgraph it generates "
         "(ERAInteraction: analyze_closure(allow_expansion=True, for_erasure=True)) and erases that. "
         "(Until 2026-11-26 it also erased an edge's other vertex where that was left isolated; ERA "
-        "now takes an edge without its vertices.) Measured by "
+        "now takes an edge without its vertices. That change raised this entry's exhaustive count "
+        "from 9,891 to 9,911: on forcing_forces and swan_third_tense, twenty moves naming a vertex "
+        "whose edge reaches a quoting name were refused before, because the old closure added the "
+        "quoting name and the quotation guard refused the whole move — a correct refusal for an "
+        "unrelated reason. With the name no longer added they are auto-closed and applied like "
+        "every other move here.) Measured by "
         "calculus_adjudication on every move in this entry: the removed set is legal as an ERA "
         "and G ⊨ G′ at domain sizes 1–2 — a protocol convention, not an unsound step; but the "
         "engine performs a larger move than the one named instead of refusing it."),
@@ -109,14 +114,22 @@ REASONS = {
         "into any c ≤ ctx(G0) outside it. The engine requires every NAMED element to lie in one "
         "area ('All source elements must be in the same area'); measured on every move in this "
         "entry, the same move named by its top elements alone is applied. An input-form "
-        "restriction, not a missing rule."),
+        "restriction, not a missing rule. Since 2026-11-26 the entry also holds the same "
+        "selection made with an identity link (Def 15.2, p.166), which goes in by the engine's "
+        "own way: there IterationRule takes as the source the area holding the most named "
+        "elements — the cut's interior — and refuses the target as lying outside it (4 of the "
+        "511 default keys, 386 of the 7,540 exhaustive ones)."),
     "dc-plus-refuses-a-cut-named-with-its-contents": ("DC+", INCOMPLETE,
         "Dau Def 12.10 (p.134) with Def 15.2 double cuts (p.164): naming a cut together with "
         "some of its contents names the same subgraph as the cut alone, which a double cut may "
         "be inserted around in its context. The engine requires every NAMED element to lie in "
         "one area ('All selected elements must be in the same area'); measured on every move in "
         "this entry, the same move named by its top elements alone is applied. An input-form "
-        "restriction, not a missing rule."),
+        "restriction, not a missing rule. Count 5827 -> 5824 on 2026-09-20: the three quotation "
+        "exemplars were regenerated (their M-supplying step now records act m_enlargement via "
+        "m_steps.admit_step), which shifts tier B's enumeration; the same three moves appear as "
+        "B:DC+:refused/legal -3 in the corpus-only extent diff. Not a change to DC+ or to this "
+        "departure."),
     "it-minus-refuses-a-cut-named-with-its-contents": ("IT-", INCOMPLETE,
         "Dau Def 12.10 (p.134) with Def 15.2 deiteration (p.164, 166): naming a cut together "
         "with some of its contents names the same subgraph as the cut alone. The engine requires "
@@ -225,7 +238,8 @@ def measure(rec, eid, c: Counter):
         c["target_also_ignored"] += any(g.get_context(x) != m.target for x in tops(g, expand(g, m.selection)))
     elif eid.endswith("-cut-named-with-its-contents"):
         t = tuple(tops(g, expand(g, m.selection)))
-        c["tops_only_applied"] += apply_move(g, Move(m.rule, t, m.target, m.content)).applied
+        c["tops_only_applied"] += apply_move(
+            g, Move(m.rule, t, m.target, m.content, links=m.links)).applied
     elif eid == "it-minus-strictly-enclosing-only":
         c["on_sheet" if "No enclosing areas" in out.message else "in_a_cut"] += 1
 

@@ -14,6 +14,7 @@ import tarski
 from dau_kernel import Move
 from egi_core_dau import Edge, Vertex
 from egif_parser_dau import parse_egif
+from derived_rules import iterate_and_join
 from proof_authoring import apply_rule
 from vertex_scope import normalize_constants
 from vertex_splitting_merging_rules import VertexMergingRule
@@ -126,16 +127,24 @@ def test_the_engine_reaches_both_normalisations_by_the_rules_reproduced_above():
 
 
 def test_iterating_with_a_reused_vertex_is_four_of_dau_s_steps():
-    """R2, option A. The engine iterates ``(P x)`` into a deeper cut and hangs
-    the copy on x itself. Dau copies every vertex (p.166). The engine's graph
-    is reached by: the second iteration clause (p.164) — a new vertex w in the
-    cut, joined to x; iteration proper, the copy x′ linked to w, which is in the
-    target and Θ-related to x; then two merges (Def 16.6)."""
+    """R2, option A. Until 2026-11-26 the engine iterated ``(P x)`` into a
+    deeper cut and hung the copy on x itself. Dau copies every vertex (p.166).
+    That graph is reached by: the second iteration clause (p.164) — a new
+    vertex w in the cut, joined to x; iteration proper, the copy x′ linked to
+    w, which is in the target and Θ-related to x; then two merges (Def 16.6).
+
+    Written before the expansion was built, against the engine's fused move.
+    Since Phase 3 item 3 the engine's IT+ copies x, and the fused graph is what
+    ``derived_rules.iterate_and_join`` produces by these rules — held here
+    against the same hand-built steps."""
     g = parse_egif("(P *x) ~[ (Q *y) ]")
     cut = next(iter(g.Cut)).id
     p = next(e for e in g.nu if g.rel[e] == "P")
     x = g.nu[p][0]
-    engine = apply_rule("IT+", g, selection=[p, x], target=cut)
+    fused = parse_egif("(P *x) ~[ (Q *y) (P x) ]")
+    engine, derivation = iterate_and_join(g, [p, x], cut)
+    assert derivation == ["ITERATE_VERTEX", "IT+", "MERGE_VERTICES", "MERGE_VERTICES"]
+    assert dau_kernel.same_graph(engine, fused)
 
     extended = g.with_vertex_in_context(Vertex("w"), cut).with_edge(Edge("xw"), (x, "w"), "=", cut)
     assert dau_kernel.theta(extended, "w", x)
@@ -149,5 +158,9 @@ def test_iterating_with_a_reused_vertex_is_four_of_dau_s_steps():
 
     assert dau_kernel.same_graph(twice, engine)
     assert _every_step_is_an_equivalence([g, extended, iterated, once, twice])
-    # And the kernel rejects the fused move today, which is the ledger's entry.
-    assert dau_kernel.check_step(g, Move("IT+", (p, x), cut), engine).status == dau_kernel.REJECTED
+    # And the kernel rejects the fused graph as a single IT+, which was the
+    # ledger's entry while the engine performed it as one.
+    assert dau_kernel.check_step(g, Move("IT+", (p, x), cut), fused).status == dau_kernel.REJECTED
+    assert dau_kernel.check_step(
+        g, Move("IT+", (p, x), cut), apply_rule("IT+", g, selection=[p, x], target=cut)
+    ).status == dau_kernel.ACCEPTED

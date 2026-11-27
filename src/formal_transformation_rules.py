@@ -252,6 +252,11 @@ class TransformationContext:
     # attribute dynamically; declaring it makes the engine path (and the web
     # route behind it) able to say what to insert at all.
     insertion_egif: Optional[str] = None
+    # IT+ only: pairs (v, w). The copy of v — a vertex of the iterated subgraph
+    # standing directly in its context — is joined by a fresh identity edge to
+    # w, a vertex already in the target context with wΘv (Dau Def 15.2, p.166:
+    # the sets W_v and the edges F).
+    links: Tuple[Tuple[ElementID, ElementID], ...] = ()
 
 
 @dataclass
@@ -1016,22 +1021,37 @@ class ErasureRule(FormalTransformationRule):
 
 
 class IterationRule(FormalTransformationRule):
-    """IT+ (Dau §14.4): Iteration Rule.
+    """IT+ (Dau Def 15.2, p.164, 166): Iteration Rule.
 
     A subgraph in area A may be copied into any area B that is enclosed by A
     (i.e., B is a descendant of A in the cut hierarchy, or B == A).
     Logically this is conjunction introduction — adding a repeated assertion
     deeper in the graph — which is truth-preserving.
 
-    Preconditions (Dau §14.4):
+    Preconditions:
         - ``context.selected_subgraph`` must be non-empty.
         - ``context.target_area`` must exist in the EGI.
         - The destination area must be enclosed by (or equal to) the source
           area that directly contains the selected elements.
 
-    Result: all selected elements (vertices, edges, cuts and their recursive
-    interiors) are deep-copied with fresh UUID-based IDs and the copies are
-    added to ``context.target_area``.
+    Result: the subgraph the selection generates is deep-copied with fresh
+    UUID-based IDs and the copy is added to ``context.target_area``. That
+    subgraph holds every selected element, the whole interior of each selected
+    cut, and each vertex of the source area that a copied edge reaches (Def
+    12.10, p.134: an edge's vertices belong to its subgraph). **Every vertex
+    of it is copied** — V′ := V×{1} ∪ V0×{2} (p.166) — whether the destination
+    is the source area or deeper. Until 2026-11-26 a source-area vertex was
+    reused when the destination was deeper, and a vertex the selection left
+    out was reused always; that join is now ``derived_rules.iterate_and_join``,
+    a recorded sequence of rules.
+
+    ``context.links`` joins the copy of a source-area vertex v to a vertex w
+    already in the destination, by a fresh identity edge there (the W_v and F
+    of p.166). w must be Θ-related to v.
+
+    Not Dau's: an edge whose vertex stands in an area that ENCLOSES the source
+    area is copied hooked to that same vertex. Def 12.10 puts such an edge in
+    no subgraph of the source area; the form is kept and named.
     """
 
     def get_rule_name(self) -> str:
@@ -1239,7 +1259,58 @@ class IterationRule(FormalTransformationRule):
         if refusal:
             return False, refusal
 
+        links = tuple(getattr(context, "links", ()) or ())
+        if links:
+            from ligature_manipulation_rules import _theta
+
+            top_vertices = self._top_vertices(egi, context.selected_subgraph, source_area)
+            if len(set(links)) != len(links):
+                return False, "IT+ names a link twice"
+            for v, w in links:
+                if v not in top_vertices:
+                    return False, (
+                        f"IT+ can link only the copy of a vertex of the iterated "
+                        f"subgraph in its own area; {v} is not one "
+                        f"(Dau Def 15.2, p.166: v ∈ W0)"
+                    )
+                if w not in egi.area.get(context.target_area, frozenset()) or not any(
+                    x.id == w for x in egi.V
+                ):
+                    return False, (
+                        f"IT+ can link a copy only to a vertex in the destination "
+                        f"area; {w} is not one (Dau Def 15.2, p.166: w ∈ area(c))"
+                    )
+                if not _theta(egi, w, v):
+                    return False, (
+                        f"IT+ can link a copy only to a vertex Θ-related to its "
+                        f"original; {w} and {v} are not "
+                        f"(Dau Def 15.1, p.163; Def 15.2, p.166)"
+                    )
+
         return True, None
+
+    def _top_vertices(
+        self,
+        egi: RelationalGraphWithCuts,
+        selected_subgraph: FrozenSet[ElementID],
+        source_area: ElementID,
+    ) -> Set[ElementID]:
+        """The vertices of the generated subgraph that stand directly in the
+        source area: those selected, and those a copied edge reaches (Def
+        12.10, p.134: V_e ⊆ V′ for every edge of a subgraph)."""
+        source_direct = egi.area.get(source_area, frozenset())
+        vertex_ids = {v.id for v in egi.V}
+        copied = set(selected_subgraph & source_direct)
+        stack = list(copied)
+        while stack:
+            for nested in egi.area.get(stack.pop(), frozenset()):
+                if nested not in copied:
+                    copied.add(nested)
+                    stack.append(nested)
+        reached = {
+            v for e in copied if e in egi.nu for v in egi.nu[e] if v in source_direct
+        }
+        return {x for x in copied & source_direct if x in vertex_ids} | reached
 
     def apply_transformation(
         self, context: TransformationContext
@@ -1286,32 +1357,29 @@ class IterationRule(FormalTransformationRule):
             source_direct = egi.area.get(source_area, frozenset())
             top_level_copies: Set[ElementID] = set()
 
-            for elem_id in context.selected_subgraph & source_direct:
-                # Vertex?
-                v_match = next((v for v in egi.V if v.id == elem_id), None)
-                if v_match is not None:
-                    # Beta: do NOT copy vertices from the source area when
-                    # iterating into a deeper area.  Copied edges will
-                    # reference the original vertex, extending the line of
-                    # identity into the destination.  Vertices inside
-                    # recursively-copied cuts ARE still duplicated because
-                    # they are self-contained within the cut.
-                    if source_area != context.target_area:
-                        # Destination is deeper — reuse original vertex
-                        element_mapping[elem_id] = elem_id  # identity mapping
-                        continue
-                    # Same-area copy (unusual) — create fresh vertex
-                    new_v_id = ElementID(f"v_{uuid.uuid4().hex[:8]}")
-                    element_mapping[elem_id] = new_v_id
-                    new_vertices.add(
-                        Vertex(
-                            id=new_v_id,
-                            label=v_match.label,
-                            is_generic=v_match.is_generic,
-                        )
+            # Every vertex of the generated subgraph that stands in the source
+            # area is copied, and copied first, so each copied edge — at the
+            # top or inside a copied cut — finds its vertex's copy in
+            # ``element_mapping`` (Def 15.2, p.166: V′ := V×{1} ∪ V0×{2}).
+            by_id = {v.id: v for v in egi.V}
+            for elem_id in sorted(
+                self._top_vertices(egi, context.selected_subgraph, source_area)
+            ):
+                v_match = by_id[elem_id]
+                new_v_id = ElementID(f"v_{uuid.uuid4().hex[:8]}")
+                element_mapping[elem_id] = new_v_id
+                new_vertices.add(
+                    Vertex(
+                        id=new_v_id,
+                        label=v_match.label,
+                        is_generic=v_match.is_generic,
                     )
-                    top_level_copies.add(new_v_id)
-                    continue
+                )
+                top_level_copies.add(new_v_id)
+
+            for elem_id in context.selected_subgraph & source_direct:
+                if elem_id in by_id:
+                    continue                      # copied above
 
                 # Edge?
                 e_match = next((e for e in egi.E if e.id == elem_id), None)
@@ -1353,6 +1421,17 @@ class IterationRule(FormalTransformationRule):
                         element_mapping.get(vid, vid) for vid in egi.nu[orig_e_id]
                     )
 
+            # Dau's F (p.166): a fresh identity edge from w to the copy of v,
+            # in the destination.
+            link_ids = []
+            for n, (v, w) in enumerate(getattr(context, "links", ()) or ()):
+                link_id = ElementID(f"e_{uuid.uuid4().hex[:8]}")
+                new_edges.add(Edge(link_id))
+                new_nu[link_id] = (w, element_mapping[v])
+                new_rel[link_id] = "="
+                top_level_copies.add(link_id)
+                link_ids.append(link_id)
+
             # Add top-level copies to the destination area
             dest_contents = new_area_mapping.get(context.target_area, frozenset())
             new_area_mapping[context.target_area] = (
@@ -1389,6 +1468,7 @@ class IterationRule(FormalTransformationRule):
                     "element_mapping": {
                         str(k): str(v) for k, v in element_mapping.items()
                     },
+                    "links": [str(x) for x in link_ids],
                 },
             )
 
@@ -2185,6 +2265,84 @@ class ConstantIdentityRule(FormalTransformationRule):
             return TransformationResult(False, None, str(e), {})
 
 
+class VertexIterationRule(FormalTransformationRule):
+    """Dau Def 15.2, iteration, second clause (p.164): "If v ∈ V is a vertex,
+    and if c ≤ ctx(v) is a cut, then a new vertex w and an identity edge
+    between v and w may be inserted into c." An equivalence in any context;
+    the author ruled it a rule in its own right on 2026-11-25 (R2, option A).
+
+    One selected vertex and ``target_area`` (the cut c). The new vertex is
+    generic, and the identity edge runs from v to it. This is the only rule
+    that carries a line standing above a cut into that cut, and so the first
+    step of ``derived_rules.iterate_and_join`` into a deeper area. Its inverse
+    is a merge of w into v (Def 16.6, p.176)."""
+
+    def get_rule_name(self) -> str:
+        return "ITERATE_VERTEX (Iteration, second clause)"
+
+    def check_preconditions(
+        self, context: TransformationContext
+    ) -> Tuple[bool, Optional[str]]:
+        egi = context.source_egi
+        vertex = _selected_vertex(egi, context.selected_subgraph)
+        if vertex is None:
+            return False, "The second iteration clause names exactly one vertex"
+        if context.target_area not in {c.id for c in egi.Cut}:
+            return False, (
+                f"Target area {context.target_area} is not a cut "
+                f"(Dau Def 15.2, p.164: c is a cut)"
+            )
+        if not ConstantIdentityRule._encloses(
+            egi, egi.get_context(vertex.id), context.target_area
+        ):
+            return False, (
+                f"Target area {context.target_area} is not enclosed by the "
+                f"context of {vertex.id} (Dau Def 15.2, p.164: c ≤ ctx(v))"
+            )
+        refusal = _refuse_quotation_boundary(
+            egi, context.target_area, context.selected_subgraph,
+            allow_whole_unit=False, deep=True,
+        )
+        if refusal:
+            return False, refusal
+        return True, None
+
+    def apply_transformation(
+        self, context: TransformationContext
+    ) -> TransformationResult:
+        ok, error_msg = self.check_preconditions(context)
+        if not ok:
+            return TransformationResult(False, None, error_msg, {})
+        try:
+            egi = context.source_egi
+            (v,) = context.selected_subgraph
+            w = _fresh_id(egi, "iterated_vertex")
+            link = _fresh_id(egi, "iterated_identity")
+            area = dict(egi.area)
+            area[context.target_area] = area.get(
+                context.target_area, frozenset()
+            ) | frozenset([w, link])
+            result = _rebuild_graph(
+                egi,
+                V=egi.V | {Vertex(w)},
+                E=egi.E | {Edge(link)},
+                nu=frozendict({**egi.nu, link: (v, w)}),
+                rel=frozendict({**egi.rel, link: "="}),
+                area=frozendict(area),
+            )
+            return TransformationResult(
+                True, result, None,
+                {
+                    "rule": "ITERATE_VERTEX",
+                    "new_vertex": str(w),
+                    "identity_edge": str(link),
+                    "target_area": str(context.target_area),
+                },
+            )
+        except Exception as e:
+            return TransformationResult(False, None, str(e), {})
+
+
 class FormalTransformationEngine:
     """Engine for applying formal EG transformation rules."""
 
@@ -2200,6 +2358,7 @@ class FormalTransformationEngine:
             "VERTEX_ERA": VertexErasureRule(),
             "CONSTANT_EXISTENCE": ConstantExistenceRule(),
             "CONSTANT_IDENTITY": ConstantIdentityRule(),
+            "ITERATE_VERTEX": VertexIterationRule(),
         }
 
     def apply_rule(
@@ -2209,8 +2368,12 @@ class FormalTransformationEngine:
         target_area: ElementID,
         selected_subgraph: FrozenSet[ElementID],
         insertion_egif: Optional[str] = None,
+        links: Tuple[Tuple[ElementID, ElementID], ...] = (),
     ) -> TransformationResult:
         """Apply a transformation rule to an EGI.
+
+        ``links`` is IT+'s alone: pairs (v, w) joining the copy of v to a
+        vertex w already in the target area (see ``IterationRule``).
 
         ``insertion_egif`` is INS's content — what to insert. INS adds *new*
         ink, so it cannot be named by ``selected_subgraph``, which holds ids of
@@ -2243,6 +2406,7 @@ class FormalTransformationEngine:
             area_polarity=polarity,
             nesting_depth=nesting_depth,
             insertion_egif=insertion_egif,
+            links=tuple(links or ()),
         )
 
         # Apply the rule
