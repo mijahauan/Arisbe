@@ -249,16 +249,19 @@ class ErgasterionAdjustRequest(BaseModel):
 class ErgasterionClosureRequest(BaseModel):
     """Preview the closed sub-graph a selection expands to (read-only).
 
-    A selection is acted on as a *closed* sub-graph: selecting a cut pulls in
-    all its contents, selecting an edge pulls in the vertices it would leave
-    isolated, etc.  This lets the workshop show what a selection really covers
-    before applying a rule.  ``for_erasure`` is the closure ERA acts on: a
-    selected vertex requires every edge referencing it, and a selected edge
-    takes none of its vertices (Dau Def 15.2, p.165 — the vertex stays).
+    Selecting a cut names all its contents.  Beyond that a rule acts on what
+    is named: this lets the workshop show what a selection covers, and what
+    its closure would add, before applying a rule.  ``for_erasure`` is the
+    closure ERA is held to: a selected vertex requires every edge referencing
+    it, and a selected edge takes none of its vertices (Dau Def 15.2, p.165 —
+    the vertex stays).  ``rule`` says which rule the preview is for: ERA
+    refuses a selection its closure enlarges, IT+ iterates it as named, and
+    both are offered the closure (the author's rulings R3 and R12).
     """
 
     selected_elements: List[str]
     for_erasure: bool = False
+    rule: Optional[str] = None
 
 
 class ExportRequest(BaseModel):

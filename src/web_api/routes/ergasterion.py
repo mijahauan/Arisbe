@@ -1454,15 +1454,19 @@ async def apply_rule(session_id: str, request: ErgasterionApplyRequest):
             step_input = _step_input_from_parameters(step.kind, parameters)
             step_result = advance_interaction(state, step_input)
             if not step_result.valid and not step.optional:
-                return ApiResponse(
-                    success=False,
-                    error={
-                        "code": "RULE_PRECONDITION_FAILED",
-                        "message": step_result.message,
-                        "step_id": step.step_id,
-                        "rule": rule,
-                    },
-                )
+                error = {
+                    "code": "RULE_PRECONDITION_FAILED",
+                    "message": step_result.message,
+                    "step_id": step.step_id,
+                    "rule": rule,
+                }
+                # A selection refused because its closure is larger than
+                # what it names comes back with that closure, offered as the
+                # selection to name instead (the author's ruling R3).
+                proposed = getattr(step_result, "proposed_selection", None)
+                if proposed:
+                    error["proposed_selection"] = sorted(proposed)
+                return ApiResponse(success=False, error=error)
 
         apply_result, _ = protocol_apply(
             state,
@@ -2052,7 +2056,9 @@ async def preview_closure(session_id: str, request: ErgasterionClosureRequest):
     """Preview the closed sub-graph a Subject selection expands to.
 
     A rule acts on a *closed* sub-graph: selecting a cut pulls in **all its
-    contents**, selecting an edge pulls in its incident vertices, etc.  This
+    contents**.  A vertex does not pull in its edges: for ERA such a selection
+    is refused, and this endpoint reports the closure as a *proposal* the user
+    may accept (``refused_as_named`` / ``proposed_selection``).  This
     read-only endpoint runs ``SubgraphClosureValidator.analyze_closure`` on the
     session's current state and returns the closure plus the elements it added,
     so the workshop can show what the selection really covers *before* applying
@@ -2075,6 +2081,29 @@ async def preview_closure(session_id: str, request: ErgasterionClosureRequest):
             )
         selection = frozenset(request.selected_elements or [])
         validator = SubgraphClosureValidator(session.current_egi)
+        if request.rule == "IT+" and selection:
+            # IT+ iterates the selection as named (Dau's iteration copies a
+            # subgraph that need not be closed). The interaction itself says
+            # what closure it has to offer, so the preview and the apply
+            # cannot disagree.
+            step = advance_interaction(
+                begin_interaction("IT+", session.current_egi), sorted(selection))
+            named = validator.named_by(selection)
+            proposed = getattr(step, "proposed_selection", None) if step.valid else None
+            offered = sorted(set(proposed) - named) if proposed else []
+            return ApiResponse(
+                success=True,
+                data={
+                    "selection": sorted(selection),
+                    "closed_subgraph": sorted(named),
+                    "added_elements": offered,
+                    "is_closed": True,
+                    "enlargement": offered,
+                    "refused_as_named": False,
+                    "iterated_as_named": True,
+                    "proposed_selection": sorted(proposed) if proposed else None,
+                },
+            )
         # The client sets for_erasure for ERA alone, and ERA takes an edge
         # without its vertices (Def 15.2, p.165) — so the preview must too,
         # or it would show a vertex going that the rule leaves standing.
@@ -2082,6 +2111,14 @@ async def preview_closure(session_id: str, request: ErgasterionClosureRequest):
             selection, allow_expansion=True, for_erasure=request.for_erasure,
             edges_alone=request.for_erasure,
         )
+        # ERA refuses a selection whose closure is larger than what it names
+        # (a vertex named without all its edges) and offers the closure
+        # instead — the author's ruling R3. The preview says so before the
+        # apply does: ``enlargement`` is what the selection leaves unnamed,
+        # ``proposed_selection`` the closure in a form that can be named, or
+        # null where no single erasure takes it.
+        refused = bool(request.for_erasure and analysis.enlargement)
+        proposed = validator.proposed_selection(analysis) if refused else None
         return ApiResponse(
             success=True,
             data={
@@ -2089,6 +2126,9 @@ async def preview_closure(session_id: str, request: ErgasterionClosureRequest):
                 "closed_subgraph": sorted(analysis.closed_subgraph),
                 "added_elements": sorted(analysis.added_elements),
                 "is_closed": analysis.is_closed,
+                "enlargement": sorted(analysis.enlargement),
+                "refused_as_named": refused,
+                "proposed_selection": sorted(proposed) if proposed else None,
             },
         )
     except Exception as exc:

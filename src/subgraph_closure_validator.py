@@ -42,6 +42,11 @@ class ClosureAnalysis:
     closed_subgraph: FrozenSet[ElementID]  # Expanded to closure
     violations: List[ClosureViolation]
     added_elements: Set[ElementID]  # Elements added to achieve closure
+    # The part of ``added_elements`` that the selection does not name: what is
+    # left once the contents of each selected cut are set aside. A cut names
+    # everything in it; a vertex does not name its edges. Non-empty means the
+    # closure is a LARGER move than the one named (the author's ruling R3).
+    enlargement: FrozenSet[ElementID] = frozenset()
     
     def get_summary(self) -> str:
         """Get human-readable summary of closure analysis."""
@@ -223,8 +228,76 @@ class SubgraphClosureValidator:
             original_selection=selection,
             closed_subgraph=frozenset(current_subgraph),
             violations=violations if not is_closed else [],
-            added_elements=total_added
+            added_elements=total_added,
+            enlargement=frozenset(current_subgraph - self.named_by(selection)),
         )
+
+    def named_by(self, selection) -> Set[ElementID]:
+        """``selection`` with the whole contents of every cut in it — what the
+        selection names. A cut is named with everything it encloses (Dau
+        Def 12.10, p.134: the subgraph's cuts bring their areas); nothing else
+        brings anything."""
+        out, stack = set(), list(selection)
+        while stack:
+            x = stack.pop()
+            if x not in out:
+                out.add(x)
+                if x in self._cut_ids:
+                    stack.extend(self.egi.area.get(x, ()))
+        return out
+
+    def proposed_selection(self, analysis: ClosureAnalysis
+                           ) -> Optional[FrozenSet[ElementID]]:
+        """The closure of an enlarged selection, in the form a caller can name
+        — or None when naming it would not help.
+
+        The form is the closure's outermost elements: a cut stands for its
+        contents, so the contents are left out. None when those elements do
+        not stand in one area, because every rule that takes a selection wants
+        it in one context: the closure of a line with a hook inside a cut
+        reaches into that cut, and no single move erases or copies it."""
+        if not analysis.is_closed or not analysis.enlargement:
+            return None
+        closed = analysis.closed_subgraph
+        tops = frozenset(x for x in closed
+                         if self._elem_area.get(x) not in closed)
+        if len({self._elem_area.get(x) for x in tops}) != 1:
+            return None
+        return tops
+
+    def describe_enlargement(self, analysis: ClosureAnalysis,
+                             verb: str = "erase") -> str:
+        """The refusal a rule gives a selection whose closure is larger than
+        what it names, with the closure offered where it can be named (R3)."""
+        lines = []
+        for vertex_id in sorted(analysis.original_selection):
+            if vertex_id not in self._vertex_ids:
+                continue
+            left = sorted(
+                e.id for e in self.egi.E
+                if vertex_id in self.egi.nu.get(e.id, ())
+                and e.id in analysis.enlargement)
+            if left:
+                names = ", ".join(
+                    f"{self.egi.rel.get(e, '?')} ({e})" for e in left[:4])
+                more = f" and {len(left) - 4} more" if len(left) > 4 else ""
+                lines.append(
+                    f"vertex {vertex_id} is named without {len(left)} edge(s) "
+                    f"on it: {names}{more}")
+        what = "; ".join(lines) or (
+            f"the selection does not name {len(analysis.enlargement)} "
+            f"element(s) its closure needs")
+        proposal = self.proposed_selection(analysis)
+        if proposal is None:
+            offer = (f"Its closure reaches into another context, so no single "
+                     f"move can {verb} it: {verb} the edges first, each where "
+                     f"its own rule allows.")
+        else:
+            offer = (f"To {verb} the closed subgraph this selection generates "
+                     f"({len(analysis.closed_subgraph)} elements), name it: add "
+                     f"{', '.join(sorted(analysis.enlargement))} to the selection.")
+        return (f"The selection is not a closed subgraph (Dau Def 12.10, p.134): "
+                f"{what}. {offer}")
     
     def _vertex_has_external_connections(
         self, vertex_id: ElementID, edge_id: ElementID,
@@ -471,7 +544,10 @@ class SubgraphClosureValidator:
                 areas are treated as free.
             
         Returns:
-            (is_valid, message, expanded_selection)
+            (is_valid, message, expanded_selection). For ERA a selection whose
+            closure is larger than what it names is invalid, and the third
+            item is then the closure offered in its place (the selection
+            itself where no closure can be named in one context).
         """
         if rule_name not in ["INS", "ERA"]:
             return True, "Not an INS/ERA rule", selection
@@ -487,6 +563,12 @@ class SubgraphClosureValidator:
                                         for_erasure=(rule_name == "ERA"),
                                         edges_alone=(rule_name == "ERA"))
         
+        # ERA takes what is named: a closure larger than that is refused, and
+        # handed back as the selection to name instead (the author's ruling R3).
+        if analysis.is_closed and rule_name == "ERA" and analysis.enlargement:
+            return (False, self.describe_enlargement(analysis, "erase"),
+                    self.proposed_selection(analysis) or selection)
+
         if analysis.is_closed:
             if analysis.added_elements:
                 count = len(analysis.added_elements)

@@ -497,3 +497,67 @@ def test_suite():
 
 if __name__ == "__main__":
     test_suite()
+
+
+# -- what a selection names, and what its closure adds beyond that -------------
+# Phase 3 item 4 of the calculus-conformance arc (2026-11-26; the author's
+# ruling R3). A cut names its contents; a vertex does not name its edges.
+
+def _closure(text, pick, **kwargs):
+    from egif_parser_dau import parse_egif
+    egi = parse_egif(text)
+    validator = SubgraphClosureValidator(egi)
+    selection = frozenset(pick(egi))
+    return egi, validator, validator.analyze_closure(
+        selection, allow_expansion=True, for_erasure=True, edges_alone=True, **kwargs)
+
+
+def test_a_vertex_s_edges_are_an_enlargement_and_a_cut_s_contents_are_not():
+    egi, validator, analysis = _closure(
+        '(P *x) ~[ (Q *y) ~[ (S y) ] ]',
+        lambda g: [next(c.id for c in g.Cut if g.get_context(c.id) == g.sheet)])
+    assert analysis.is_closed and analysis.added_elements      # the contents came along
+    assert analysis.enlargement == frozenset()                 # and all of them were named
+    assert validator.proposed_selection(analysis) is None      # so nothing is offered
+
+    egi, validator, analysis = _closure(
+        '(P *x) (Q x)', lambda g: [next(iter(g.V)).id])
+    assert analysis.enlargement == frozenset(egi.nu)
+    assert validator.proposed_selection(analysis) == analysis.closed_subgraph
+
+
+def test_the_proposal_names_a_cut_without_its_contents():
+    """A proposal is a selection to name, so a cut stands for what it holds."""
+    egi, validator, analysis = _closure(
+        '(P *x) ~[ (Q *y) ]',
+        lambda g: [next(v.id for v in g.V if g.get_context(v.id) == g.sheet),
+                   next(iter(g.Cut)).id])
+    cut = next(iter(egi.Cut)).id
+    p_edge = next(e for e in egi.nu if egi.rel[e] == "P")
+    assert analysis.enlargement == frozenset({p_edge})
+    proposal = validator.proposed_selection(analysis)
+    assert cut in proposal and p_edge in proposal
+    assert not (set(egi.area[cut]) & proposal)
+
+
+def test_no_proposal_when_the_closure_spans_two_contexts():
+    egi, validator, analysis = _closure(
+        '(P *x) ~[ (Q x) ]', lambda g: [next(iter(g.V)).id])
+    assert {egi.rel[e] for e in analysis.enlargement} == {"P", "Q"}
+    assert validator.proposed_selection(analysis) is None
+    assert "reaches into another context" in validator.describe_enlargement(analysis)
+
+
+def test_validate_for_transformation_refuses_an_enlarged_erasure_and_offers_the_closure():
+    from egif_parser_dau import parse_egif
+    egi = parse_egif('(P *x) (Q x)')
+    validator = SubgraphClosureValidator(egi)
+    vertex = next(iter(egi.V)).id
+    ok, message, offered = validator.validate_for_transformation(frozenset({vertex}), "ERA")
+    assert not ok and "not a closed subgraph" in message
+    assert offered == frozenset({vertex, *egi.nu})
+    ok, _message, _same = validator.validate_for_transformation(offered, "ERA")
+    assert ok
+    # INS is not ERA: its closure is still taken, as before.
+    ok, _message, expanded = validator.validate_for_transformation(frozenset({vertex}), "INS")
+    assert ok and expanded == offered

@@ -126,6 +126,10 @@ async def validate_transform(request: TransformValidateRequest):
                 if not analysis.is_closed:
                     missing = list(analysis.added_elements)
                     errors.append(f"Selection is not a closed subgraph; missing: {missing}")
+                elif analysis.enlargement:
+                    # A vertex named without all its edges: refused, with the
+                    # closure offered in the message (the author's ruling R3).
+                    errors.append(validator.describe_enlargement(analysis, "erase"))
 
         elif rule == "INS":
             egif_content = params.get("egif_content", "")

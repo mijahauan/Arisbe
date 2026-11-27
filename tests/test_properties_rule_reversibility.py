@@ -280,13 +280,17 @@ def _era_target(draw):
         draw(st.sets(st.sampled_from(contents), min_size=1))
     )
 
-    # Match ERA's actual closure semantics (issue #9): for_erasure=True.
+    # Match ERA's actual closure semantics (issue #9): for_erasure=True, and
+    # edges_alone=True since 2026-11-26. Since Phase 3 item 4 (the same day)
+    # ERA refuses a selection whose closure is larger than what it names — a
+    # vertex named without all its edges — so only selections ERA takes as
+    # named are drawn.
     validator = SubgraphClosureValidator(egi)
     analysis = validator.analyze_closure(
         selection, allow_expansion=True, context_area=area_id,
-        for_erasure=True,
+        for_erasure=True, edges_alone=True,
     )
-    assume(analysis.is_closed)
+    assume(analysis.is_closed and not analysis.enlargement)
     return egi, area_id, selection
 
 
@@ -550,23 +554,20 @@ class TestIterationReversibility:
 # --------------------------------------------------------------------------- #
 
 
-def test_era_drags_descendant_area_edges_into_closure():
-    """Regression for issue #9.
+def test_era_of_a_line_with_a_hook_inside_a_cut_is_refused():
+    """Issue #9's graph, as it stands since Phase 3 item 4 (2026-11-26).
 
-    Setup: EGIF ``(P *x) ~[ (Q x) ]`` —
-      - vertex x and edge P live on the sheet (positive)
-      - edge Q lives inside a cut (negative), referencing x
+    ``(P *x) ~[ (Q x) ]`` — x and P on the sheet, Q inside a cut on the same
+    line. Naming x alone names no closed subgraph (Dau Def 12.10, p.134).
 
-    Pre-fix: the Beta-aware closure expanded {x} to {x, P} only — Q was
-    skipped as descendant-area, leading ERA to construct an EGI without
-    x but with Q still referencing it. RelationalGraphWithCuts.
-    __post_init__ then rejected the construction.
-
-    Post-fix: ERA passes ``for_erasure=True`` to ``analyze_closure``,
-    which pulls in every edge referencing the vertex regardless of area.
-    Either ERA succeeds with the cut+Q also erased, or the closure
-    expansion drags Q (and possibly the cut, if Q was the only thing in
-    it) in and ERA proceeds correctly.
+    History, because both earlier behaviours were defects. Before issue #9 the
+    closure took {x, P} and left Q referring to a vertex that was gone, which
+    the core refused to build. The fix for #9 made the closure take Q as well,
+    from inside the cut — and the result was ``~[ ]``: a satisfiable graph
+    erased to a contradiction, by the engine's way in and by
+    ``POST /api/transform/apply``. Erasing Q there is an erasure in a negative
+    context, which no rule licenses. The engine refuses the selection now and
+    offers no closure, since none can be named in one context.
     """
     egi = parse_egif("(P *x) ~[ (Q x) ]")
     sheet_contents = egi.area[egi.sheet]
@@ -582,14 +583,16 @@ def test_era_drags_descendant_area_edges_into_closure():
         nesting_depth=depth,
     )
     result = ErasureRule().apply_transformation(ctx)
-    assert result.success, f"ERA failed: {result.error_message}"
+    assert not result.success
+    assert "not a closed subgraph" in result.error_message
+    assert "reaches into another context" in result.error_message
 
-    # The vertex x must be gone, and so must Q (it referenced x).
-    g = result.result_egi
-    assert not any(v.id == sheet_vertex for v in g.V)
-    assert all(g.rel.get(e.id) != "Q" for e in g.E), (
-        f"Q edge survived erasure of its referent: {dict(g.rel)}"
-    )
+    validator = SubgraphClosureValidator(egi)
+    analysis = validator.analyze_closure(
+        frozenset([sheet_vertex]), allow_expansion=True,
+        context_area=egi.sheet, for_erasure=True, edges_alone=True)
+    assert {egi.rel[e] for e in analysis.enlargement} == {"P", "Q"}
+    assert validator.proposed_selection(analysis) is None
 
 
 def test_suite():

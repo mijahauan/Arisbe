@@ -111,6 +111,77 @@ def test_an_isolated_vertex_named_alone_is_copied(way):
 
 
 @pytest.mark.parametrize("way", WAYS)
+@pytest.mark.parametrize("deeper", [True, False])
+@pytest.mark.parametrize("text", ['(P *x) ~[ ]', '(P *x) (R x *y) ~[ ]',
+                                  '(P *x) ~[ ] ~[ (S x) ]'])
+def test_a_vertex_named_without_its_edges_is_copied_as_a_vertex(way, deeper, text):
+    """Dau's iteration copies a subgraph that need not be closed (Def 15.2,
+    p.164-166; Def 12.10, p.134), so a vertex named alone is iterated as a
+    vertex. Until 2026-11-26 the protocol closed the selection over the
+    vertex's edges first and copied the closure — the ledger's
+    ``it-plus-auto-closes-a-vertex-selection``, of which this is the hand
+    reproduction. The engine's own way already copied the vertex alone; the
+    two ways agree now (the author's ruling R12)."""
+    g = parse_egif(text)
+    x = g.nu[_edge(g, "P")][0]
+    target = next(c.id for c in g.Cut if not g.area[c.id]) if deeper else g.sheet
+    h, _ = _apply(g, way, "IT+", [x], target)
+    (copy,), edges = _fresh(g, h)
+    assert not edges and h.get_context(copy) == target
+    assert len(h.nu) == len(g.nu)                    # no edge came with it
+
+
+@pytest.mark.parametrize("way", WAYS)
+def test_an_edge_on_a_quoting_name_is_not_iterated_and_its_neighbour_is(way):
+    """The quotation guard judges what will be COPIED. An edge brings the
+    vertices it reaches, so an edge on a quoting name, named alone, would copy
+    the name — a second proposition-sorted vertex with no oval. From Phase 3
+    item 3 until this was found (2026-11-26, in item 4) the engine's own way
+    did that; the protocol refused only because it widened the selection to
+    the name first. Both refuse now. The plain vertex beside the name is no
+    part of the apparatus and is copied alone."""
+    from egi_core_dau import Edge, Vertex
+    from quotation_overlay import scribe_quotation
+
+    g, _mark, oval = scribe_quotation(parse_egif(""), "claim", parse_egif("(bird *x)"))
+    name = g.quotation[oval]
+    g = g.with_vertex_in_context(Vertex("speaker"), g.sheet)
+    g = g.with_edge(Edge("says"), ("speaker", name), "asserted", g.sheet)
+
+    with pytest.raises(AssertionError) as refusal:
+        certify(g, Act(way, "IT+", ("says",), g.sheet))
+    assert "Quoting name" in str(refusal.value)
+
+    h, certificate = certify(g, Act(way, "IT+", ("speaker",), g.sheet))
+    (copy,), edges = _fresh(g, h)
+    assert not edges and h.sort == g.sort and h.quotation == g.quotation
+    assert certificate.status == dau_kernel.UNJUDGED      # the kernel abstains here
+
+
+def test_the_closure_of_an_iterated_vertex_is_offered_not_taken():
+    """R3 for IT+: the closed subgraph the selection generates is a proposal
+    on a VALID step, an alternative to the move named. Naming it copies it."""
+    from rule_interaction import advance_interaction, begin_interaction
+
+    g = parse_egif('(P *x) (R x *y) ~[ ]')
+    x = g.nu[_edge(g, "P")][0]
+    step = advance_interaction(begin_interaction("IT+", g), [x])
+    assert step.valid and step.data["selection"] == frozenset({x})
+    assert step.expanded_selection is None
+    assert step.proposed_selection == frozenset({x, *g.nu}) | {g.nu[_edge(g, "R")][1]}
+
+    for way in WAYS:
+        h, _ = _apply(g, way, "IT+", sorted(step.proposed_selection), _cut(g))
+        vertices, edges = _fresh(g, h)
+        assert len(vertices) == 2 and len(edges) == 2
+
+    # An edge brings its vertices into the copy named or not, so there is
+    # nothing to offer when the edges are what is named.
+    step = advance_interaction(begin_interaction("IT+", g), sorted(g.nu))
+    assert step.valid and step.proposed_selection is None
+
+
+@pytest.mark.parametrize("way", WAYS)
 def test_a_line_a_copied_cut_reaches_is_copied_with_the_cut(way):
     """The cut's edge is in the subgraph (Def 12.10: area′(c′) = area(c′)), so
     its vertex beside the cut is too."""

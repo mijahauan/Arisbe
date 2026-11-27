@@ -12,6 +12,12 @@ by both ways in that perform an erasure (the protocol and the engine).
 The first test is also the hand reproduction of the ledger entry the change
 retired, ``era-also-erases-the-vertex-it-isolates``; the quotation test is that
 of ``era-closure-drags-a-quoting-name``.
+
+Since Phase 3 item 4 (the same day) the file also holds the other half of what
+a selection may be: a vertex named without all its edges is refused, and the
+closed subgraph it generates is offered as the move to name instead (the
+author's ruling R3). Those tests are the hand reproduction of
+``era-auto-closes-a-vertex-selection``.
 """
 import pytest
 
@@ -117,29 +123,92 @@ def test_an_edge_on_a_quoting_name_is_erased_and_the_quotation_stands(way):
     assert h.quotation == g.quotation and name in {v.id for v in h.V}
 
 
-@pytest.mark.parametrize("way", WAYS)
-def test_a_vertex_named_beside_a_quoting_name_is_auto_closed_and_the_kernel_says_so(way):
-    """What this change uncovered, held until Phase 3 item 4 removes it.
+# -- a vertex named without its edges: refused, the closure offered (item 4) ---
 
-    Naming a vertex that still has an edge is not a closed subgraph (Def 12.10,
-    p.134), and the engine expands the selection to one instead of refusing —
-    the ledger's ``era-auto-closes-a-vertex-selection``. Where that edge
-    reached a quoting name, the old closure added the name too and the
-    quotation guard refused the whole move: a correct refusal for an unrelated
-    reason. Twenty such moves on ``forcing_forces`` and ``swan_third_tense``
-    are applied now; this is one of that shape. When item 4 makes the engine
-    refuse the selection, this test fails and is replaced by the refusal.
-    """
-    from dau_kernel import REJECTED
+@pytest.mark.parametrize("way", WAYS)
+@pytest.mark.parametrize("text", ['(P *x)', '(P *x) (Q x)', '(R *x "a")'])
+def test_a_vertex_named_without_its_edges_is_refused(way, text):
+    """Def 15.2 (p.164-165) erases an edge, an isolated vertex or a closed
+    subgraph; a vertex with an edge the selection leaves out is none of them
+    (Def 12.10, p.134). Until 2026-11-26 the engine erased the closure instead
+    — a larger move than the one named (the author's ruling R3)."""
+    g = parse_egif(text)
+    vertex = next(v.id for v in g.V if v.is_generic)
+    with pytest.raises(AssertionError) as refusal:
+        certify(g, Act(way, "ERA", (vertex,), g.sheet))
+    assert "not a closed subgraph" in str(refusal.value)
+    for edge in (e for e, vs in g.nu.items() if vertex in vs):
+        assert edge in str(refusal.value)          # the refusal names what is missing
+
+
+@pytest.mark.parametrize("text", ['(P *x)', '(P *x) (Q x)', '(R *x "a")',
+                                  '(P *x) ~[ (S *y) ]'])
+def test_the_closure_is_offered_and_naming_it_is_the_move(text):
+    """R3: refuse, and offer the closure as an explicit proposal. The proposal
+    is a selection a caller can name; named, it is accepted by the kernel."""
+    from rule_interaction import advance_interaction, begin_interaction
+
+    g = parse_egif(text)
+    vertex = next(v.id for v in g.V if v.is_generic and g.get_context(v.id) == g.sheet
+                  and any(v.id in vs for vs in g.nu.values()))
+    step = advance_interaction(begin_interaction("ERA", g), [vertex])
+    assert not step.valid
+    edges = {e for e, vs in g.nu.items() if vertex in vs}
+    assert step.proposed_selection == frozenset({vertex} | edges)
+    for way in WAYS:
+        h, _ = _apply(g, way, "ERA", sorted(step.proposed_selection), g.sheet)
+        assert _ids(g) - _ids(h) == step.proposed_selection
+
+
+@pytest.mark.parametrize("way", WAYS)
+def test_a_closure_that_reaches_into_a_cut_is_refused_and_not_offered(way):
+    """``(P *x) ~[ (Q x) ]``, x named alone. Its closure holds Q, inside the
+    cut, so no single erasure takes it. The engine's way erased all three
+    until 2026-11-26 and returned ``~[ ]`` — a satisfiable graph made a
+    contradiction; the protocol refused it for another reason."""
+    from rule_interaction import advance_interaction, begin_interaction
+
+    g = parse_egif('(P *x) ~[ (Q x) ]')
+    vertex = next(iter(g.V)).id
+    with pytest.raises(AssertionError) as refusal:
+        certify(g, Act(way, "ERA", (vertex,), g.sheet))
+    assert "reaches into another context" in str(refusal.value)
+    step = advance_interaction(begin_interaction("ERA", g), [vertex])
+    assert not step.valid and step.proposed_selection is None
+
+
+@pytest.mark.parametrize("way", WAYS)
+def test_a_cut_brings_its_contents_and_that_is_not_an_enlargement(way):
+    """Naming a cut names everything in it (Def 12.10): no refusal, even
+    where a line inside the cut has its edges deeper still."""
+    g = parse_egif('(P *x) ~[ (Q *y) ~[ (S y) ] ]')
+    cut = next(c.id for c in g.Cut if g.get_context(c.id) == g.sheet)
+    h, _ = _apply(g, way, "ERA", [cut], g.sheet)
+    assert dau_kernel.same_graph(h, parse_egif('(P *x)'))
+
+
+@pytest.mark.parametrize("way", WAYS)
+def test_a_vertex_named_beside_a_quoting_name_is_refused_and_the_closure_offered(way):
+    """The case item 2 uncovered and held for this item. A vertex whose edge
+    reaches a quoting name was refused before item 2 for an unrelated reason
+    (the old closure dragged the name in), then auto-closed and applied —
+    twenty such moves in the exhaustive run. It is refused now for the right
+    reason, and the closure it is offered leaves the quotation standing."""
     from egi_core_dau import Vertex
     from quotation_overlay import scribe_quotation
+    from rule_interaction import advance_interaction, begin_interaction
 
     g, _mark, oval = scribe_quotation(parse_egif(""), "claim", parse_egif("(bird *x)"))
     name = g.quotation[oval]
     g = g.with_vertex_in_context(Vertex("speaker"), g.sheet)
     g = g.with_edge(Edge("says"), ("speaker", name), "asserted", g.sheet)
-    h, certificate = certify(g, Act(way, "ERA", ("speaker",), g.sheet))
-    assert certificate.status == REJECTED and "leave an edge behind" in certificate.why
+    with pytest.raises(AssertionError) as refusal:
+        certify(g, Act(way, "ERA", ("speaker",), g.sheet))
+    assert "not a closed subgraph" in str(refusal.value) and "says" in str(refusal.value)
+
+    step = advance_interaction(begin_interaction("ERA", g), ["speaker"])
+    assert step.proposed_selection == frozenset({"speaker", "says"})
+    h, _ = _apply(g, way, "ERA", ["speaker", "says"], g.sheet)
     assert _ids(g) - _ids(h) == {"speaker", "says"}
     assert h.quotation == g.quotation and name in {v.id for v in h.V}
 

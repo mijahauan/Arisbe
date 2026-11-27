@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Callable, Dict, Tuple
 
-from dau_kernel import expand, positive, tops
+from dau_kernel import positive
 from tarski import dominating_nodes
 
 Pred = Callable[[object, str], bool]
@@ -46,14 +46,6 @@ def failure_kind(layer: str, detail: str) -> str:
     if layer == "structure":
         return "+".join(sorted({_structure_tag(c) for c in detail.split("; ")}))
     return _SINGLE_KIND[layer]
-
-
-def closed(g, m, c0, for_erasure=False) -> set:
-    """The engine's own closure of the selection (as ITPlus/ERAInteraction call it)."""
-    from subgraph_closure_validator import SubgraphClosureValidator
-    return set(SubgraphClosureValidator(g).analyze_closure(
-        frozenset(m.selection), allow_expansion=True, context_area=c0,
-        for_erasure=for_erasure).closed_subgraph)
 
 
 def erased_constants(g, h) -> list:
@@ -121,8 +113,8 @@ REFUSAL: Dict[str, Pred] = {
     # contexts and erasing a vertex's edges along with it. VERTEX_ERA is now a
     # rule of its own (formal_transformation_rules.VertexErasureRule): any
     # context, an isolated vertex only.
-    "era-auto-closes-a-vertex-selection":
-        lambda r, d: _rule(r, "ERA") and r.outcome.applied and "leave an edge behind" in r.why,
+    # Retired 2026-11-26 (Phase 3, item 4): era-auto-closes-a-vertex-selection.
+    # ERA refuses a vertex named without all its edges and offers the closure.
     "era-refuses-a-cut-named-with-its-contents":
         lambda r, d: _rule(r, "ERA") and _named_apart(r),
     # Retired 2026-11-26 (Phase 3, item 2), with the structure entry below:
@@ -155,18 +147,11 @@ REFUSAL: Dict[str, Pred] = {
 
 # -- structure ----------------------------------------------------------------
 
-def _it_plus_added(r):
-    X = expand(r.g, r.move.selection)
-    c0 = r.g.get_context(tops(r.g, X)[0])
-    return X, c0, closed(r.g, r.move, c0) - X
-
-
-def _it_plus_auto_closes(r, d) -> bool:
-    if not (_rule(r, "IT+") and r.verdict):
-        return False
-    _, _, added = _it_plus_added(r)
-    return any(a in r.g.nu for a in added)
-
+# Retired 2026-11-26 (the conformance arc's Phase 3, item 4):
+# it-plus-auto-closes-a-vertex-selection. The protocol's IT+ iterates the
+# selection as named now — a vertex without its edges is copied as a vertex
+# (Def 15.2, p.164-166; the author's ruling R12) — and offers the closure
+# instead of taking it.
 
 # Retired 2026-11-26 (the conformance arc's Phase 3, item 3):
 # it-plus-reuses-a-selected-vertex-in-a-deeper-context. IterationRule copies
@@ -177,7 +162,6 @@ def _it_plus_auto_closes(r, d) -> bool:
 STRUCTURE: Dict[str, Pred] = {
     "dc-plus-result-not-an-egi":
         lambda r, d: _rule(r, "DC+") and not dominating_nodes(r.outcome.result),
-    "it-plus-auto-closes-a-vertex-selection": _it_plus_auto_closes,
 }
 
 

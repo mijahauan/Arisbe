@@ -44,7 +44,6 @@ for _p in (Path(__file__).resolve().parent, Path(__file__).resolve().parent.pare
 
 from calculus_apply import apply_move  # noqa: E402
 from calculus_classifiers import classify as _classify, failure_kind  # noqa: E402
-from calculus_enum import edges_on  # noqa: E402
 from calculus_layers import refusal  # noqa: E402
 from calculus_ledger import refresh_reasons, update_ledger  # noqa: E402
 from dau_kernel import Move, expand, legal, tops  # noqa: E402
@@ -82,21 +81,11 @@ REASONS = {
         "edge's own hook: *x (= x \"a\") (P x) became *x \"a\" (= x x) (P x), which erases the "
         "assertion x = \"a\". So the refusal is the right answer to the wrong question, and the "
         "fix is to try the other direction, not to relax the side condition."),
-    "era-auto-closes-a-vertex-selection": ("ERA", SEVERE,
-        P + "Dau Def 15.2 (p.164–165): erasure takes an edge, an isolated vertex, or a CLOSED "
-        "subgraph (Def 12.10, p.134: E_v ⊆ E′ for every selected vertex). Named a vertex without "
-        "all its edges, the engine auto-expands the selection to the closed subgraph it generates "
-        "(ERAInteraction: analyze_closure(allow_expansion=True, for_erasure=True)) and erases that. "
-        "(Until 2026-11-26 it also erased an edge's other vertex where that was left isolated; ERA "
-        "now takes an edge without its vertices. That change raised this entry's exhaustive count "
-        "from 9,891 to 9,911: on forcing_forces and swan_third_tense, twenty moves naming a vertex "
-        "whose edge reaches a quoting name were refused before, because the old closure added the "
-        "quoting name and the quotation guard refused the whole move — a correct refusal for an "
-        "unrelated reason. With the name no longer added they are auto-closed and applied like "
-        "every other move here.) Measured by "
-        "calculus_adjudication on every move in this entry: the removed set is legal as an ERA "
-        "and G ⊨ G′ at domain sizes 1–2 — a protocol convention, not an unsound step; but the "
-        "engine performs a larger move than the one named instead of refusing it."),
+    # Retired 2026-11-26 (the conformance arc's Phase 3, item 4):
+    # era-auto-closes-a-vertex-selection. Named a vertex without all its edges,
+    # ERA erased the closed subgraph the selection generates. It refuses the
+    # selection now and offers that closure as the selection to name instead
+    # (the author's ruling R3; tests/test_edge_erasure.py).
     "era-refuses-a-cut-named-with-its-contents": ("ERA", INCOMPLETE,
         "Dau Def 12.10 (p.134): a subgraph that contains a cut contains that cut's whole area, so "
         "naming a cut together with some of its contents names the same closed subgraph as the "
@@ -220,15 +209,7 @@ def _entail(g, h):
 
 def measure(rec, eid, c: Counter):
     g, m, out = rec.g, rec.move, rec.outcome
-    if eid == "era-auto-closes-a-vertex-selection":
-        removed = _ids(g) - _ids(out.result)
-        c["closure_legal"] += legal(g, Move("ERA", tuple(sorted(removed))))[0] is True
-        vs = {v.id for v in g.V}
-        sel = expand(g, m.selection)
-        base = sel | {e for x in sel if x in vs for e in edges_on(g, x)}
-        c["also_isolated_vertex"] += bool(removed - base)
-        c["sound"] += _entail(g, out.result)[0]
-    elif eid == "dc-plus-ignores-target":
+    if eid == "dc-plus-ignores-target":
         own = {g.get_context(x) for x in m.selection}
         alt = apply_move(g, Move("DC+", m.selection, own.pop())) if len(own) == 1 else None
         c["same_as_own_context"] += bool(alt and alt.applied and nav.same_graph(alt.result, out.result))

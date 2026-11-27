@@ -111,3 +111,34 @@ def test_an_unknown_session_is_reported_not_crashed(client):
     body = _apply(client, "no-such-session", "DC+")
     assert body["success"] is False
     assert body["error"]["code"] == "SESSION_NOT_FOUND"
+
+
+def test_era_of_a_line_hooked_inside_a_cut_is_refused_and_nothing_changes(client):
+    """Until 2026-11-26 this route answered success and ``~[ ]``: naming the
+    line of ``(P *x) ~[ (Q x) ]`` erased P, the line, and Q from inside the
+    cut — a satisfiable graph made a contradiction. A vertex named without
+    its edges is refused now (Phase 3 item 4; Dau Def 12.10, p.134)."""
+    sid, egi = _session('(P *x) ~[ (Q x) ]')
+    vertex = next(iter(egi.V)).id
+    before = _current(sid)
+
+    body = _apply(client, sid, "ERA", selected_elements=[vertex])
+
+    assert body["success"] is False
+    assert "not a closed subgraph" in body["error"]["message"]
+    assert _current(sid) == before
+
+
+def test_era_of_a_line_with_its_edges_named_is_applied(client):
+    sid, egi = _session('(P *x) (Q x) (S "a")')
+    vertex = next(v.id for v in egi.V if v.is_generic)
+    edges = [e for e, vs in egi.nu.items() if vertex in vs]
+
+    refused = _apply(client, sid, "ERA", selected_elements=[vertex])
+    assert refused["success"] is False
+    for edge in edges:
+        assert edge in refused["error"]["message"]      # it says what to add
+
+    body = _apply(client, sid, "ERA", selected_elements=[vertex, *edges])
+    assert body["success"] is True, body.get("error")
+    assert _current(sid) == '(S "a")'

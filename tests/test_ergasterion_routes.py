@@ -1340,3 +1340,141 @@ def test_rule_check_unknown_session_and_state(client, fresh_session_manager):
         json={"parameters": {}, "from_state_id": "not-a-state"},
     ).json()
     assert body["success"] is False and body["error"]["code"] == "STATE_NOT_FOUND"
+
+
+# --------------------------------------------------------------------------- #
+# ERA takes what is named; the closure is offered (R3, Phase 3 item 4)        #
+# --------------------------------------------------------------------------- #
+
+
+def _line_and_edges(data):
+    elements = data["introspection"]["elements"]
+    vertex = next(eid for eid, e in elements.items() if e["type"] == "vertex")
+    edges = sorted(eid for eid, e in elements.items()
+                   if e["type"] not in ("vertex", "cut"))
+    return vertex, edges
+
+
+def test_era_of_a_line_without_its_edges_is_refused_and_the_closure_offered(
+        client, isolated_tomos):
+    """The workshop route, end to end. Naming the line of ``(P *x) (Q x)``
+    alone is not a closed sub-graph: the preview says so and offers the
+    closure, the apply refuses with the same offer and changes nothing, and
+    the offer — once it is the selection — is erased."""
+    _seed_egif_uod(isolated_tomos, "(P *x) (Q x)", "era_offer")
+    data = _open_session(client, "uod:era_offer")
+    sid = data["session_id"]
+    vertex, edges = _line_and_edges(data)
+    assert len(edges) == 2
+
+    preview = client.post(
+        f"/ergasterion/sessions/{sid}/closure",
+        json={"selected_elements": [vertex], "for_erasure": True},
+    ).json()["data"]
+    assert preview["refused_as_named"] is True
+    assert preview["enlargement"] == edges
+    assert preview["proposed_selection"] == sorted([vertex] + edges)
+
+    refused = client.post(
+        f"/ergasterion/sessions/{sid}/apply",
+        json={"rule": "ERA", "parameters": {"selected_elements": [vertex]}},
+    ).json()
+    assert refused["success"] is False
+    assert refused["error"]["code"] == "RULE_PRECONDITION_FAILED"
+    assert "not a closed subgraph" in refused["error"]["message"]
+    assert refused["error"]["proposed_selection"] == preview["proposed_selection"]
+
+    applied = client.post(
+        f"/ergasterion/sessions/{sid}/apply",
+        json={"rule": "ERA",
+              "parameters": {"selected_elements": preview["proposed_selection"]}},
+    ).json()
+    assert applied["success"] is True, applied.get("error")
+    assert applied["data"]["introspection"]["elements"] == {}
+
+
+def test_closure_preview_offers_nothing_for_a_rule_that_is_not_era(
+        client, isolated_tomos):
+    """The offer is ERA's. Without ``for_erasure`` the preview reports the
+    closure as before and marks nothing refused."""
+    _seed_egif_uod(isolated_tomos, "(P *x) (Q x)", "era_offer_2")
+    data = _open_session(client, "uod:era_offer_2")
+    vertex, _edges = _line_and_edges(data)
+    preview = client.post(
+        f"/ergasterion/sessions/{data['session_id']}/closure",
+        json={"selected_elements": [vertex]},
+    ).json()["data"]
+    assert preview["refused_as_named"] is False
+    assert preview["proposed_selection"] is None
+
+
+def test_it_plus_copies_a_line_as_named_and_the_closure_is_offered(
+        client, isolated_tomos):
+    """IT+ iterates what is named (the author's ruling R12, 2026-11-26):
+    Dau's iteration copies a subgraph that need not be closed, so the line of
+    ``(P *x) (Q x)`` named alone is copied as a bare line. The preview says
+    so and offers the closure; either selection applies, to different graphs.
+    """
+    from egif_parser_dau import parse_egif
+    from dau_kernel import same_graph
+
+    _seed_egif_uod(isolated_tomos, "(P *x) (Q x)", "it_offer")
+    data = _open_session(client, "uod:it_offer")
+    sid = data["session_id"]
+    vertex, edges = _line_and_edges(data)
+
+    preview = client.post(
+        f"/ergasterion/sessions/{sid}/closure",
+        json={"selected_elements": [vertex], "rule": "IT+"},
+    ).json()["data"]
+    assert preview["iterated_as_named"] is True and preview["refused_as_named"] is False
+    assert preview["closed_subgraph"] == [vertex]
+    assert preview["proposed_selection"] == sorted([vertex] + edges)
+
+    session = isolated_tomos["session_manager"].get_session(sid)
+    applied = client.post(
+        f"/ergasterion/sessions/{sid}/apply",
+        json={"rule": "IT+", "parameters": {
+            "selected_elements": [vertex],
+            "target_area": session.current_egi.sheet}},
+    ).json()
+    assert applied["success"] is True, applied.get("error")
+    session = isolated_tomos["session_manager"].get_session(sid)
+    assert same_graph(session.current_egi, parse_egif("(P *x) (Q x) *y"))
+
+
+def test_it_plus_of_the_offered_closure_copies_the_closed_subgraph(
+        client, isolated_tomos):
+    from egif_parser_dau import parse_egif
+    from dau_kernel import same_graph
+
+    _seed_egif_uod(isolated_tomos, "(P *x) (Q x)", "it_offer_2")
+    data = _open_session(client, "uod:it_offer_2")
+    sid = data["session_id"]
+    vertex, edges = _line_and_edges(data)
+    session = isolated_tomos["session_manager"].get_session(sid)
+    applied = client.post(
+        f"/ergasterion/sessions/{sid}/apply",
+        json={"rule": "IT+", "parameters": {
+            "selected_elements": [vertex] + edges,
+            "target_area": session.current_egi.sheet}},
+    ).json()
+    assert applied["success"] is True, applied.get("error")
+    session = isolated_tomos["session_manager"].get_session(sid)
+    assert same_graph(session.current_egi, parse_egif("(P *x) (Q x) (P *y) (Q y)"))
+
+
+def test_the_closure_preview_offers_nothing_when_an_edge_is_named(
+        client, isolated_tomos):
+    """An edge brings its vertices into the copy whether or not they are
+    named (Def 12.10: the subgraph an edge generates), so naming the edge of
+    ``(P *x)`` leaves nothing to offer."""
+    _seed_egif_uod(isolated_tomos, "(P *x)", "it_offer_3")
+    data = _open_session(client, "uod:it_offer_3")
+    _vertex, edges = _line_and_edges(data)
+    preview = client.post(
+        f"/ergasterion/sessions/{data['session_id']}/closure",
+        json={"selected_elements": edges, "rule": "IT+"},
+    ).json()["data"]
+    assert preview["iterated_as_named"] is True
+    assert preview["proposed_selection"] is None

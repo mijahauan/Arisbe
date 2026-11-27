@@ -431,18 +431,30 @@ class TestITPlusInteraction(unittest.TestCase):
         cut_contents = result.result_egi.area.get(cut_id, frozenset())
         self.assertGreater(len(cut_contents), 0)
 
-    def test_iterate_source_auto_closes(self):
-        """Selecting just an edge auto-expands to include its vertex."""
+    def test_iterate_source_is_taken_as_named_and_an_edge_brings_its_vertex(self):
+        """Selecting just an edge: the selection is kept as named, and the
+        copy still holds the edge's vertex.
+
+        Until 2026-11-26 the step widened the selection to its closure. It is
+        taken as named now (the conformance arc's Phase 3 item 4; the author's
+        ruling R12), and the vertex comes with the copy because an edge
+        generates its vertices (Dau Def 12.10, p.134) — ``IterationRule``
+        copies them, the selection does not have to list them.
+        """
         egi = parse_egif("(Human *x) ~[ ]")
         edge_id = next(e.id for e in egi.E)
+        cut_id = next(iter(egi.Cut)).id
 
         state = begin_interaction("IT+", egi)
         r = advance_interaction(state, [edge_id])
-        # SubgraphClosureValidator auto-expands to include the vertex
         self.assertTrue(r.valid, r.message)
-        # The expanded selection should include the vertex
-        expanded = r.data["selection"]
-        self.assertGreater(len(expanded), 1, "Selection should be expanded to include vertex")
+        self.assertEqual(r.data["selection"], frozenset({edge_id}))
+        self.assertIsNone(r.proposed_selection)      # nothing more to offer
+        self.assertTrue(advance_interaction(state, cut_id).valid)
+        result = apply_interaction(state)
+        self.assertTrue(result.success, result.message)
+        self.assertEqual(len(result.result_egi.V), 2)
+        self.assertEqual(len(result.result_egi.E), 2)
 
     def test_dest_must_be_nested_inside_source(self):
         """Destination area must be nested inside source area."""

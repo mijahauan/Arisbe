@@ -1,41 +1,78 @@
 # Current Plan
 
-**Last Updated**: 2026-11-26 — **the calculus-conformance arc: Phases 0, 1 and 2 are done, and
-Phase 3's first three families (items 1, 2 and 3) are built and measured.**
+**Last Updated**: 2026-11-27 — **the calculus-conformance arc: Phases 0, 1 and 2 are done, and
+Phase 3's first four families (items 1, 2, 3 and 4) are built and measured.**
 
-**▶ START HERE — Phase 3, item 4 of
+**▶ START HERE — Phase 3, item 5 of
 [the calculus-conformance directive](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md):
-"Enlarged selections (ERA, IT+) refused, with the closure offered per R3."** The specification is
+"DC+ refuses a spot that is not the subject's area; the no-argument default per R4."** The
+specification is
 [2026-11-25-calculus-conformance.md](docs/superpowers/specs/2026-11-25-calculus-conformance.md);
-read §3.3e, §4.2 and R3 in §7 first. The directive supersedes the September block below — docket
-item 10 (the UoD alphabet) waits behind this arc.
+read §3.3f, §4.2's `dc-plus-ignores-target` and R4 in §7 first. The directive supersedes the
+September block below — docket item 10 (the UoD alphabet) waits behind this arc.
 
-**Where item 4 starts.**
-- The two entries it retires are `era-auto-closes-a-vertex-selection` (refusal, SEVERE; ERA's
-  rejected row, 293) and `it-plus-auto-closes-a-vertex-selection` (structure, DIFFERS; IT+'s
-  rejected row, 390).
-- The closure is taken at `ERAInteraction.validate_step` and `ITPlusInteraction._validate_source`
-  (`src/rule_interaction.py`), at `ErasureRule` (`src/formal_transformation_rules.py`) and in the
-  two web routes (`src/web_api/routes/transformations.py`). `StepResult.expanded_selection`
-  already carries the enlarged selection and **nothing in `src/web_api` or `src/web_viewer` reads
-  it**; the workshop has a read-only closure preview route in `routes/ergasterion.py`.
-- **A reading to put to the author before the IT+ half is built.** The directive says both
-  selections are "refused". The specification's §4.2 says ERA refuses the named selection, and
-  IT+ *conforms*: it iterates exactly the subgraph named, because Dau's iteration copies a
-  subgraph that need not be closed, so a vertex named without its edges is a legal IT+ and a
-  refusal of it would be a new `refused/legal` cell. Read together: what is refused is the
-  enlargement. If the author means IT+ to refuse too, that is a different build.
-- `tests/test_edge_erasure.py` holds one test written to fail when item 4 lands
-  (`test_a_vertex_named_beside_a_quoting_name_is_auto_closed_and_the_kernel_says_so`); replace it
-  with the refusal.
-- `retract_from_m`, `existential_generalization` and the induction proofs were moved off the
-  closure by item 2. Look for other callers that name a vertex and expect its edges to go.
+**Where item 5 starts.**
+- The entry it retires is `dc-plus-ignores-target` (refusal, SEVERE; 2,478 default instances,
+  22,366 exhaustive). It is the **only `rejected` row left** in `CERTIFIED_DEFAULT`: DC+ 2,542.
+- Given a subject and a spot that is not the subject's area, `DCPlusInteraction.build_context`
+  (`src/rule_interaction.py`, the class starts at line 226) ignores the spot. Item 5 refuses.
+- R4, ruled 2026-11-25: with neither subject nor spot the protocol keeps wrapping the whole
+  sheet, and the recorded step names what it enclosed. `calculus_certify.name_move` already
+  records a spotless DC+ with what it enclosed; check that the protocol's own step record does.
+- The two web routes disagree on one DC+ move, and
+  `tests/test_certify_paths.py::test_the_two_web_routes_disagree_and_the_certificates_say_so`
+  holds that. It will move when item 5 lands; ask whether it passed because of the defect.
+- `tests/test_calculus_certify.py`'s examples of a rejection no longer lean on an engine defect
+  (a DC+ misnamed as an ERA), so they survive item 5.
+- Expect, as with ERA: `DC+:applied/illegal` gone from the pinned diff and `refused/illegal` up
+  by the same figures in every tier and both modes.
 
 **Gate for each family:** its extent key gone from the pinned diff; refusal, structure and
 soundness re-pinned together; **its `rejected` row in `tests/test_calculus_certify.py`'s
-`CERTIFIED_DEFAULT` at zero** (remaining: DC+ 2,542 · IT+ 390 · ERA 293); the correspondence
-suite green on the affected rules. The author chose **one exhaustive run per family**
-(2026-11-26); raise `.core_modification_authorized` for the family and remove it after its commit.
+`CERTIFIED_DEFAULT` at zero** (remaining: DC+ 2,542); the correspondence suite green on the
+affected rules. The author chose **one exhaustive run per family** (2026-11-26); raise
+`.core_modification_authorized` for the family and remove it after its commit.
+
+**What Phase 3 item 4 did (2026-11-26, committed 2026-11-27).** Full account in the
+specification's §3.3f. Built on R3 and on R12, which the author ruled on 2026-11-26 ("A").
+- **The analyser says what it added.** `ClosureAnalysis.enlargement` is the closure minus what
+  the selection names; `proposed_selection` and `describe_enlargement` carry the offer.
+- **ERA refuses a vertex named without all its edges and offers the closure**, by both ways in.
+  Naming the proposal is then the move. A closure that reaches into another context is refused
+  and not offered.
+- **IT+ iterates the selection as named** and offers the closure when it would add an edge.
+- **The workshop shows both**: the preview route takes the rule, and the note under the
+  selection ends in a link that selects the closed subgraph. Checked in a browser.
+- **Two ledger entries retired; 9 remain**, all in the refusal layer.
+  `era-auto-closes-a-vertex-selection`: `ERA:applied/illegal` gone in every tier and both modes
+  (exhaustive A 9,392 · B 992 · S 50), `refused/illegal` up by the same.
+  `it-plus-auto-closes-a-vertex-selection`: all 381 default instances re-run, none fails; both
+  structure layers pass without the entry.
+- **Pinned diff, both modes:** only ERA and IT+ keys moved; no `failed` cell, no
+  `applied/illegal` cell, no `refused/legal` cell changed.
+- **Certificates, default run:** 17,151 applied — 14,479 accepted, 2,542 rejected, 130 unjudged.
+  ERA's and IT+'s rejected rows are at zero.
+- **Measured on the frozen tree.** Full suite, 62 min: 1 failed (`test_memory_stability`, the
+  documented flake), 5,408 passed, 345 skipped, 1 xfailed, 10 deselected; census reconciles at
+  5,755 = 5,742 + 13. Exhaustive calculus: 10 passed, 3 h 34 min, the first hour shared.
+
+**Left by item 4, for the author or a later item:**
+1. **An unsound erasure was reachable from `POST /api/transform/apply`** until this item: ERA of
+   the line alone on `(P *x) ~[ (Q x) ]` returned `~[ ]`. Refused now; held by a route test and
+   an engine test. The calculus suite never saw it because its ERA goes by the protocol, which
+   refused the selection for an unrelated reason.
+2. **Item 3 left a hole in the quotation guard, closed here.** IT+ of an edge on a quoting name
+   copied the name without its oval (12 default-run moves at `1424420`, unjudged). The guard now
+   judges what will be copied. The correspondence suite's exhaustive IT+ sweep skips
+   `forcing_forces` as a result (28 of 52 UoDs, from 29).
+3. **For the author: may IT+ copy a proposition-sorted name that has no oval?** On
+   `peirce_law_commentary` 16 default-run IT+ moves do, sort included. Not the apparatus the
+   guard protects; unjudged; unchanged.
+4. **The IT− closure is untouched.** `ITMinusInteraction` still closes its selection. No ledger
+   entry names it; measure it at item 7.
+5. **The workshop's "closes to N" note for rules other than ERA and IT+ is unchanged**, and the
+   engine route's refusal carries the wording but no structured proposal.
+6. **The older viewer (`js/main.js`) no longer expands an ERA selection before sending it.**
 
 **What Phase 3 item 3 did (2026-11-26).** Full account in the specification's §3.3e. Built on
 R2 (option A), R8 and R11 ("Conform").
@@ -65,7 +102,7 @@ R2 (option A), R8 and R11 ("Conform").
   and `tests/test_admission.py` re-run alone. Exhaustive calculus: 10 passed, 3 h 46 min, the
   first hour shared.
 
-**Left by item 3, for the author or a later item:**
+**Left by item 3, for the author or a later item** (still standing unless item 4's list above says otherwise):
 1. **The workshop's IT+ now copies the line, and no UI offers the join.** ITERATE_AND_JOIN,
    ITERATE_VERTEX and a linked IT+ are reachable from code only: `POST /api/transform/apply`
    answers `UNKNOWN_RULE` for ITERATE_VERTEX and neither web route passes links. Whether the

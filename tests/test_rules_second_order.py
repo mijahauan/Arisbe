@@ -233,7 +233,14 @@ class TestOpacity:
 
     def test_era_of_the_whole_unit_succeeds(self):
         egi, name_id, cut_id = sheet_exhibit()
-        r = ENGINE.apply_rule("ERA", egi, egi.sheet, frozenset({cut_id, name_id}))
+        # The quoting name carries an edge (superseded "M_law"). Until
+        # 2026-11-26 naming the unit pulled that edge in; a vertex named
+        # without its edges is refused now (Phase 3 item 4), so the edge is
+        # named with the unit.
+        said = next(e for e, vs in egi.nu.items() if name_id in vs)
+        short = ENGINE.apply_rule("ERA", egi, egi.sheet, frozenset({cut_id, name_id}))
+        assert not short.success and said in short.error_message
+        r = ENGINE.apply_rule("ERA", egi, egi.sheet, frozenset({cut_id, name_id, said}))
         assert r.success, r.error_message
         out = r.result_egi
         assert cut_id not in {c.id for c in out.Cut}

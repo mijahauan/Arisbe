@@ -70,6 +70,11 @@ class StepResult:
     data: Any = None                  # The validated selection / EGIF / area
     message: str = ""                 # Human-readable feedback
     expanded_selection: Optional[FrozenSet[ElementID]] = None  # If closure expanded
+    # The closed subgraph the selection generates, in the form a caller can
+    # name, offered as the selection to name instead (the author's ruling R3).
+    # On an ERA refusal it is the move to make; on a valid IT+ source it is an
+    # alternative to the move named. None when there is nothing to offer.
+    proposed_selection: Optional[FrozenSet[ElementID]] = None
 
 
 @dataclass
@@ -504,6 +509,18 @@ class ERAInteraction(RuleInteraction):
                 message=f"Selection is not a closed subgraph: {violations}",
             )
 
+        # A vertex named without all its edges is not a closed subgraph, and
+        # its closure is a larger move than the one named. Refuse it and offer
+        # the closure (the author's ruling R3; Def 15.2, p.164-165). A cut
+        # still brings its contents: that is what naming a cut means.
+        if analysis.enlargement:
+            return StepResult(
+                step_id=step.step_id,
+                valid=False,
+                message=validator.describe_enlargement(analysis, "erase"),
+                proposed_selection=validator.proposed_selection(analysis),
+            )
+
         expanded = analysis.closed_subgraph
         return StepResult(
             step_id=step.step_id,
@@ -739,27 +756,32 @@ class ITPlusInteraction(RuleInteraction):
                 message="All source elements must be in the same area.",
             )
 
-        # Must be closed
-        # Beta: vertices in ancestor areas of the source area are free
+        # The source is iterated AS NAMED. Dau's iteration copies a subgraph
+        # that need not be closed (Def 15.2, p.164-166; Def 12.10, p.134), so
+        # a vertex named without its edges is copied as a vertex. Until
+        # 2026-11-26 the selection was closed over the vertex's same-area
+        # edges first and the closure copied — a larger move than the one
+        # named. A cut still brings its contents and an edge its vertices:
+        # that is the subgraph the selection generates, and ``IterationRule``
+        # builds it. The closure is OFFERED, not taken (the author's rulings
+        # R3 and, for IT+, R12): ``proposed_selection`` carries it when it
+        # holds an edge the selection does not name.
         validator = SubgraphClosureValidator(egi)
         analysis = validator.analyze_closure(
             selection, allow_expansion=True, context_area=area)
-        if not analysis.is_closed:
-            violations = "; ".join(v.description for v in analysis.violations[:3])
-            return StepResult(
-                step_id="select_source",
-                valid=False,
-                message=f"Source must be a closed subgraph: {violations}",
-            )
+        proposal = None
+        if analysis.is_closed and any(
+                x in validator._edge_ids for x in analysis.enlargement):
+            proposal = validator.proposed_selection(analysis)
 
-        expanded = analysis.closed_subgraph
+        named = frozenset(validator.named_by(selection))
         return StepResult(
             step_id="select_source",
             valid=True,
-            data={"selection": expanded, "source_area": area},
-            message=f"Source: {len(expanded)} elements in area {area}. "
+            data={"selection": selection, "source_area": area},
+            message=f"Source: {len(named)} elements in area {area}. "
                     f"Now select destination area.",
-            expanded_selection=expanded if expanded != selection else None,
+            proposed_selection=proposal,
         )
 
     def _validate_dest(self, area_id, state):

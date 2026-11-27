@@ -909,6 +909,15 @@ class ErasureRule(FormalTransformationRule):
                     f"Erasure requires closed subgraph:\n  {violations_desc}",
                 )
 
+            # A vertex named without all its edges: the closure is a larger
+            # move than the one named. Refused, with the closure offered in
+            # the message (the author's ruling R3). A cut still brings its
+            # contents.
+            if analysis.enlargement:
+                context.__dict__['proposed_selection'] = \
+                    validator.proposed_selection(analysis)
+                return False, validator.describe_enlargement(analysis, "erase")
+
             # Store expanded subgraph for use in transformation
             # This includes cuts with their contents automatically
             if hasattr(context, '__dict__'):
@@ -1248,11 +1257,18 @@ class IterationRule(FormalTransformationRule):
 
         # B-min: never into a quotation area; iterating the quotation
         # apparatus (even as a whole unit, even enclosed in a selected plain
-        # cut) is a named limit — the copy paths would degrade the exhibit
+        # cut) is a named limit — the copy paths would degrade the exhibit.
+        # The guard judges what will be COPIED, not only what is named: an
+        # edge brings each source-area vertex it reaches (Def 12.10), so an
+        # edge on a quoting name, named alone, would copy the name without
+        # its oval. Found 2026-11-26: since IT+ began copying every vertex
+        # (Phase 3 item 3) the engine's own way did exactly that, and the
+        # protocol hid it only by widening the selection first.
         refusal = _refuse_quotation_boundary(
             egi,
             context.target_area,
-            context.selected_subgraph,
+            frozenset(context.selected_subgraph)
+            | self._top_vertices(egi, context.selected_subgraph, source_area),
             allow_whole_unit=False,
             deep=True,
         )

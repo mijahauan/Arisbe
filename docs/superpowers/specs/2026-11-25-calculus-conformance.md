@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2 and 3 built 2026-11-26 (§3.3c, §3.3d, §3.3e); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) ruled 2026-11-26. **No ruling is open**
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **No ruling is open**
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -586,6 +586,131 @@ graph. The full suite took 63 min and the exhaustive pass 3 h 46 min, sharing th
 first hour; the exhaustive pass is longer than item 2's 2 h 58 min, and it evaluates 45,369
 more maps-bearing structure records (130,063 → 175,432).
 
+### 3.3f What Phase 3 item 4 built (2026-11-26)
+
+The directive's fourth family: enlarged selections. A vertex named without all its edges used to
+be enlarged to the closed subgraph it generates, by ERA and by IT+ alike, and the larger move was
+performed under the name of the smaller. Built on the author's rulings R3 (ERA refuses and offers
+the closure) and R12 (IT+ iterates the selection as named and offers the closure). Figures below
+are from `tests/calculus_extent.json`, `tests/test_calculus_certify.py`, one full-suite run with
+`ARISBE_CERTIFY_LOG` set and one exhaustive pass, both on the same frozen tree.
+
+**The analyser says what it added.** `SubgraphClosureValidator.analyze_closure` still computes the
+closure. Its result now carries `enlargement`: the closure minus what the selection names, where a
+cut names its whole contents (Def 12.10, p.134) and, for an erasure, an edge names nothing but
+itself (`edges_alone`, §3.3d). Three helpers go with it: `named_by` (the selection and the contents
+of its cuts), `proposed_selection` (the closure's outermost elements, or nothing when they do not
+stand in one area) and `describe_enlargement` (the refusal's wording: which vertex is named
+without which edges, and what to add).
+
+**ERA refuses an enlarged selection and offers the closure.** `ErasureRule` and `ERAInteraction`
+refuse when the enlargement is not empty, by both ways in, and the refusal carries the proposal:
+`StepResult.proposed_selection` in the protocol, `proposed_selection` in the workshop route's
+error, the wording in the engine route's. Naming the proposal is then the move, and it is the move
+recorded. When the closure reaches into another context no proposal is made, and the refusal says
+to erase the edges first.
+
+**IT+ iterates what is named.** `ITPlusInteraction` no longer closes its selection. A vertex named
+without its edges is copied as a vertex (Def 15.2, p.166, copies a subgraph that need not be
+closed); an edge still brings the vertices it is hooked to, as item 3 built. The closure is
+offered as an alternative when it would add an edge, and is never taken unasked.
+
+**The workshop shows both.** `POST /ergasterion/.../preview-closure` takes the rule. For ERA it
+answers that the selection is refused as named, with the enlargement and the proposal; for IT+
+that it is iterated as named, with the proposal. The page's note under the selection reads, for
+ERA, "not a closed sub-graph: N element(s) on the selected line are not named", and for IT+
+"copied as named (an edge brings its lines) · the dashed edges are not copied"; each ends in a
+link that selects the closed subgraph. Checked in a browser on `sowa_cat_on_mat`, both rules: the
+note, the link, and for ERA the refusal followed by the applied erasure of the three elements.
+The older viewer (`js/main.js`) expanded an ERA selection to its closure before sending it; it no
+longer does.
+
+**Two ledger entries are retired; nine remain,** all in the refusal layer.
+- `era-auto-closes-a-vertex-selection` (refusal, SEVERE; 284 default instances, 9,911 distinct
+  exhaustive keys). Proved by its extent key: `ERA:applied/illegal` is gone from the pinned diff
+  in every tier and both modes — default A 243 · S 50; exhaustive A 9,392 · B 992 · S 50, which
+  is 10,434 moves — and `ERA:refused/illegal` rose by exactly those figures. Reproduced by hand in
+  `tests/test_edge_erasure.py`, by both ways in.
+- `it-plus-auto-closes-a-vertex-selection` (structure, DIFFERS; 381 default instances, 10,802
+  exhaustive). A structure DIFFERS failure has no extent key of its own, so it is proved by its
+  instances: all 381 default keys were re-run and none fails, and the default and exhaustive
+  structure layers pass against a ledger without the entry, where a surviving failure would be
+  reported as new. Reproduced by hand in `tests/test_iteration_copies_every_vertex.py`.
+The nine that remain kept their instance lists and exhaustive counts unchanged.
+
+**The pinned diff, read key by key.** In both modes only ERA and IT+ keys moved, with their
+`not:…:refused` complements and the count of maps-bearing records. No `failed` cell appeared in
+the soundness layer, no `applied/illegal` cell in the refusal layer, and no `refused/legal` cell
+changed.
+- ERA, exhaustive: the 10,434 moves left the soundness layer (A 11,186 → 7,622 checked
+  exhaustively and 12,312 → 6,484 sampled; B 881 → 635, 2,109 → 1,394, and 273 → 240 too large to
+  check) and the structure layer's `illegal` cells (A 1,237 and 8,155 with maps; B 137 and 855;
+  S 39 and 11).
+- Two more tier-B erasures went from applied to refused: on `peirce_law_commentary`, each of the
+  two vertices of its `cites` edge named alone. The kernel does not judge them (a
+  proposition-sorted name), so they sat in `B:ERA:egi-only:maps` (5 → 3) and in no refusal cell.
+  They are the same enlargement, refused with the same offer.
+- IT+: 12 default and 32 exhaustive tier-B moves went from applied to refused
+  (`B:IT+:egi-only:maps` 35 → 23 and 157 → 125). See the quotation guard below. Nothing else of
+  IT+'s moved: an iteration that used to be enlarged is still applied, and now produces the
+  licensed result.
+
+**The rejected rows of ERA and IT+ are at zero.** In the default run the kernel accepts 14,479 of
+17,151 applied moves, rejects 2,542 and leaves 130 unjudged (17,456 / 14,089 / 3,225 / 142 before).
+ERA's 293 rejected moves are now refused and no longer applied; IT+'s 390 are accepted. Every
+remaining rejection is DC+'s, which is item 5's.
+
+**An unsound erasure was reachable, and is closed.** At item 3's commit, ERA of the line alone on
+`(P *x) ~[ (Q x) ]`, by the engine's own way in and by `POST /api/transform/apply`, returned
+success and `~[ ]`: the closure reached into the negative cut and took `(Q x)` out of it, which no
+erasure licenses. The protocol way refused the same selection for an unrelated reason, which is
+why the calculus suite, whose ERA goes by the protocol, showed no soundness failure. Both ways
+refuse it now, and a route test and an engine test hold it.
+
+**A hole item 3 left in the quotation guard, found here and closed.** Item 3 made IT+ copy every
+vertex a copied edge reaches, and left `IterationRule`'s quotation guard judging the selection
+only. An edge on a quoting name could therefore be iterated, and the quoting name was copied
+without its oval: a second proposition-sorted vertex that quotes nothing. At item 3's commit the
+default run did this 12 times, all linked iterations by the engine's way on `forcing_forces` (8)
+and `swan_third_tense` (4). The kernel abstains on IT± over a quotation-bearing graph, so the
+moves were unjudged and nothing reported them; iterating as named then exposed the same hole on
+the protocol's way. The guard now judges what will be copied — the selection and the vertices its
+edges bring — and those moves are refused (the 12 and 32 above). One consequence outside the
+calculus suite: the correspondence suite's exhaustive IT+ sweep skips `forcing_forces` ("no IT+
+site accepted"), where at item 3 it passed on those unlawful copies; the sweep reaches 28 of the
+52 UoDs, from 29.
+
+**Observed, not changed: a sorted name with no oval is still copied.** On
+`peirce_law_commentary` 16 default-run IT+ moves (8 linked, 8 not) copy a proposition-sorted name
+that has no oval — a mention of another UoD — together with its sort. It is not the apparatus the
+guard protects, the kernel does not judge the moves, and before item 3 the vertex was reused, not
+copied. Whether such a name may be copied is the author's to say.
+
+**Tests that leaned on the closure.** Nine were passing because of it and were rewritten: the
+held test item 2 left in `test_edge_erasure.py` (now the refusal, as planned); the dry-run test
+of `test_certify_paths.py` and three examples in `test_calculus_certify.py`, which used the
+auto-closed erasure as their example of a kernel rejection and now use a stand-in that depends on
+no engine defect; the whole-unit erasure of `test_rules_second_order.py`, which now names the edge
+on the quoting name; two of `test_properties_rule_reversibility.py`; and
+`test_rule_interaction.py`'s `test_iterate_source_auto_closes`.
+
+**Not built, and the author's to weigh.**
+- The IT− closure. `ITMinusInteraction` still closes its selection (`allow_expansion=True`,
+  `for_erasure=True`). No ledger entry names it and it was not measured here; it goes with item 7.
+- The workshop's "closes to N" note for the rules other than ERA and IT+ is unchanged.
+- The offer is made in the workshop only. The engine route's refusal carries the wording and not
+  a structured proposal.
+
+**Outside the calculus suite** the full suite's non-accepted certificates number nine, as before,
+differently made up: the two held erasures are gone with the test that held them, and two unjudged
+iterations come from the new guard test, which iterates the neighbour of an edge on a quoting
+name.
+
+**Cost.** The kernel's checks took 433 s across 62,557 certificates in the full-suite run's main
+process; the slowest single check was 4.63 s, a protocol INS on an 89-element graph. The full
+suite took 62 min and the exhaustive pass 3 h 34 min, sharing the machine for the first hour; the
+exhaustive pass evaluates 9,055 fewer maps-bearing structure records (175,432 → 166,377).
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -678,12 +803,14 @@ closure. **Resolution: refuse the named selection; offer the closure as a propos
 keeps its job — it computes the closure — but `allow_expansion=True` leaves the apply path; the UI
 may present "erase the closed subgraph this generates?", and if accepted, *that* is the move named
 and recorded.
+**Built 2026-11-26 (§3.3f); retired.**
 
 **`it-plus-auto-closes-a-vertex-selection`** (structure, PROVISIONAL, 10,802). Dau Def 15.2
 iteration copies a not-necessarily-closed subgraph (Def 12.10), so a vertex named without its edges
 is iterated as a vertex. `ITPlusInteraction` closes first (`rule_interaction.py:743`).
 **Resolution: conform** — iterate exactly the named subgraph; offer the closure as a proposal on the
 same terms as ERA.
+**Built 2026-11-26 (§3.3f; R12); retired.**
 
 **`dc-plus-ignores-target`** (refusal, SEVERE, PROVISIONAL, 22,366). Dau Def 15.2 (p.164) inserts
 a double cut in the context whose contents it encloses. Given a subject and a different spot,
@@ -825,6 +952,7 @@ discipline the 2026-09-24 alphabet migration used). Ruling required (§7, R5).
 | R10 | The six act names §3.4 did not class | REVISE_M(sibling) ampliative; EXHIBIT and chain.fix neutral; definition.fold/unfold extension; `compose.*` a sixth class | **Ruled 2026-11-25: as proposed, with composition a sixth class** (§3.4) |
 | R11 | IT+ where a named edge reaches a vertex the selection does not name, standing in the selection's own context. The kernel accepts two results as one IT+ step: that vertex reused by the copy, or copied with it. Of the default run's 2,190 applied IT+ moves (measured 2026-11-26, read-only, before item 3), 370 reuse such a vertex and are accepted (170 into a deeper context, 191 into the same one, 9 mixed), 283 copy every such vertex, 1,008 have nothing to choose, 514 match no licensed form and 15 are unjudged. Def 15.2's formal statement (p.166) copies every vertex of the subgraph. Conform the reused form, or annotate it as a second licensed form | — | **Ruled 2026-11-26: "Conform."** *The implementing session's reading of that word, to be corrected by the author where it is wrong:* (1) one IT+ step copies every vertex of the subgraph the selection generates — the named vertices and each vertex in the selection's context that a named edge reaches; the reused form is no longer accepted as one step. (2) The engine's IT+ copies them for a same-context and a deeper target alike, and an isolated vertex named alone is copied (today the engine reports success and inserts nothing). (3) Reuse becomes a derived rule with recorded steps (R8): into the same context, iterate with the copy linked to the original, then merge; into a deeper one, extend by the second iteration clause, iterate with the link, merge, merge (§7a). (4) The kernel gains two judgements: the second iteration clause, and iteration with a link to a vertex already in the target context (W_v). (5) An edge hooked to a vertex in an *enclosing* context is annotated, not conformed: joining a copy of that vertex back needs "adding a generic vertex to a ligature" (Def 24.10's LIGATURE_VERTEX), which is scheduled after this arc. **Not covered by the ruling as read:** the mirror case in IT−, which is brought to the author with measurements at item 7 |
 | R9 | Chain of custody: each certificate step is issued on the graph the previous one vouched for (§3.2) | Yes | **Ruled 2026-11-25: confirmed**, after Phase 2 found two changes made between accepted steps |
+| R12 | IT+ of a selection its closure would enlarge (a vertex named without its edges). The directive's item 4 and the R3 row say such selections are "refused, with the closure offered"; §4.2 says IT+ conforms by iterating exactly the subgraph named. They disagree, and for IT+ the difference is real: erasing a vertex without its edges is illegal in Dau, iterating one is legal (Def 15.2 copies a subgraph that need not be closed, Def 12.10). Put to the author on 2026-11-26 as A (iterate what is named; the closure offered as an alternative) or B (refuse and offer; a Dau-legal move refused, to be annotated), with A recommended | A | **Ruled 2026-11-26: A.** IT+ iterates the selection as named and offers the closure. R3's "refuse" stands for ERA, where the named selection is not a legal move |
 
 ### 7a. R2 — what the printed text says (the reading aid the ruling was made on)
 

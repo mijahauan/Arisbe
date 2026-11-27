@@ -1359,8 +1359,10 @@
       }
 
       // Closure preview (2b): a rule acts on a *closed* sub-graph, so a
-      // selection that includes a cut pulls in all its contents, an edge pulls
-      // in its vertices, etc.  We ask the server (the authoritative
+      // selection that includes a cut pulls in all its contents.  A line does
+      // NOT pull in its edges: for ERA such a selection is refused, and the
+      // closure is shown as an offer the user accepts by clicking (the
+      // author's ruling R3, 2026-11-25).  We ask the server (the authoritative
       // SubgraphClosureValidator) what the selection closes to and mark the
       // *pulled-in* elements (.sel-closure, dashed) so the effect is visible
       // before applying.  DC- is the exception the user noted: its selected
@@ -1391,6 +1393,7 @@
               body: JSON.stringify({
                 selected_elements: Array.from(selectedSubgraph),
                 for_erasure: currentRule === 'ERA',
+                rule: currentRule,
               }),
             }
           );
@@ -1403,7 +1406,53 @@
             const g = svg2.querySelector('[data-element-id="' + cssAttr(id) + '"]');
             if (g) g.classList.add('sel-closure');
           });
-          if (noteEl) noteEl.textContent = added.length
+          if (!noteEl) return;
+          // A rule acts on what is NAMED. The closure is OFFERED, never
+          // applied — accepting it makes it the selection, and so the move
+          // named (the author's rulings R3 and R12).
+          const proposed = body.data.proposed_selection;
+          const offerClosure = (why) => {
+            const offer = document.createElement('a');
+            offer.href = '#';
+            offer.id = 'accept-closure';
+            offer.textContent = 'select the closed sub-graph (' +
+              proposed.length + ' elements)';
+            offer.title = why + ' This adds the dashed elements to your selection.';
+            offer.addEventListener('click', (ev) => {
+              ev.preventDefault();
+              selectedSubgraph = new Set(proposed);
+              setStatus('selection closed · ' + proposed.length + ' elements');
+              refreshSelectionUI();
+            });
+            noteEl.appendChild(offer);
+          };
+          if (body.data.refused_as_named) {
+            // ERA: a line named without its edges is refused.
+            const missing = (body.data.enlargement || []).length;
+            noteEl.textContent = '— not a closed sub-graph: ' + missing +
+              ' element(s) on the selected line are not named · ';
+            if (proposed && proposed.length) {
+              offerClosure('Erasure takes an edge, an isolated vertex or a ' +
+                'closed sub-graph.');
+            } else {
+              noteEl.appendChild(document.createTextNode(
+                'its closure reaches into a cut, so erase the edges first'));
+            }
+            return;
+          }
+          if (body.data.iterated_as_named) {
+            // IT+: the selection is copied as named — a line without its
+            // edges is copied as a bare line.
+            noteEl.textContent = '— copied as named (an edge brings its lines) · ' +
+              total + ' element(s)';
+            if (proposed && proposed.length) {
+              noteEl.appendChild(document.createTextNode(
+                ' · the dashed edges are not copied · '));
+              offerClosure('Iteration copies exactly what is selected.');
+            }
+            return;
+          }
+          noteEl.textContent = added.length
             ? '— closes to ' + total + ' elements (+' + added.length + ' pulled in)'
             : '— closed sub-graph · ' + total + ' element(s)';
         } catch (_) { /* preview is best-effort */ }

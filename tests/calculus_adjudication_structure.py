@@ -23,11 +23,6 @@ Figures, per entry ("moves" = candidate moves, "keys" = distinct instance keys):
   sound                G ⊨ G′ at domain sizes 1–2 (exhaustive where tuple bits <= 12, else 256 samples)
   equivalent           G ⊨ G′ and G′ ⊨ G at those sizes
   equivalent_to_dau    G′ (engine) ≡ G′ (Dau's result) at those sizes
-  same_context/deeper  where the IT+ target sits relative to the selection's context
-  pulls_vertex/pulls_edge  what the engine's closure (analyze_closure, as ITPlusInteraction calls it) added
-  explained            the engine's result = the suite's iteration of the engine's closed subgraph,
-                       every vertex of it copied (since 2026-11-26, whatever the target)
-  noop                 the engine's result is the source graph unchanged
 Core dominating nodes: tier-A graphs, those with a line reaching into a cut, the
 disagreements, and a hand-built non-EGI the core accepts.
 Corpus graphs (corpus-egi): every tier-B source — UoD current graphs and chain
@@ -44,15 +39,13 @@ for _p in (Path(__file__).resolve().parent, Path(__file__).resolve().parent.pare
     if str(_p) not in sys.path:     # run as a script, not under pytest's pythonpath
         sys.path.insert(0, str(_p))
 
-import eg_navigation as nav  # noqa: E402
-from calculus_adjudication import P, _entail  # noqa: E402
-from calculus_classifiers import classify as _classify, closed as _closed  # noqa: E402
+from calculus_adjudication import P  # noqa: E402
+from calculus_classifiers import classify as _classify  # noqa: E402
 from calculus_classifiers import failure_kind  # noqa: E402
 from calculus_enum import DEFAULT_BOUNDS, dominating_violations, tier_a, tier_b_sources  # noqa: E402
-from dau_kernel import _g, completed, iterate  # noqa: E402
+from dau_kernel import _g  # noqa: E402
 from calculus_layers import structure  # noqa: E402
 from calculus_ledger import LEDGER, refresh_reasons, update_ledger  # noqa: E402
-from dau_kernel import expand, tops  # noqa: E402
 from calculus_run import records  # noqa: E402
 from egif_parser_dau import parse_egif  # noqa: E402
 from tarski import dominating_nodes  # noqa: E402
@@ -94,19 +87,12 @@ REASONS = {
     # era-also-erases-the-vertex-it-isolates. ERA of an edge now removes the
     # edge only (Def 15.2, p.165: V^(e) := V); the vertex it isolates is erased
     # by its own rule, VERTEX_ERA or CONSTANT_EXISTENCE.
-    "it-plus-auto-closes-a-vertex-selection": ("structure", "IT+",
-        P + "Dau Def 15.2 iteration (p.164, 166) copies a NOT NECESSARILY CLOSED subgraph "
-        "(Def 12.10, p.134), so a vertex named without its edges is iterated as a vertex. "
-        "ITPlusInteraction closes the selection first (analyze_closure(allow_expansion=True)), "
-        "adding the vertex's same-area edges — and with them any vertices those edges reach in the "
-        "context — and IterationRule copies the whole. Measured by calculus_adjudication_structure "
-        "on every move in this entry (390 moves in 381 keys: 325 in the selection's own context, "
-        "65 deeper): the result is exactly the suite's iteration of the engine's closed subgraph, "
-        "every vertex of it copied, and G ≡ G′ at domain sizes 1–2. "
-        "Sound (iteration is an equivalence), but a larger move than the one named — the IT+ "
-        "counterpart of refusal entry era-auto-closes-a-vertex-selection. "
-        "In the exhaustive mode: 11,373 moves in 10,802 keys (10,524 in the selection's own context, "
-        "849 deeper), every one explained and G ≡ G′."),
+    # Retired 2026-11-26 (the conformance arc's Phase 3, item 4):
+    # it-plus-auto-closes-a-vertex-selection. ITPlusInteraction closed a vertex
+    # selection over the vertex's same-area edges and IterationRule copied the
+    # closure. The selection is iterated as named now (Def 15.2, p.164-166: the
+    # subgraph need not be closed; the author's ruling R12) and the closure is
+    # offered instead (StepResult.proposed_selection).
     # Retired 2026-11-26 (the conformance arc's Phase 3, item 3):
     # it-plus-reuses-a-selected-vertex-in-a-deeper-context. IterationRule
     # copies every vertex of the subgraph (Def 15.2, p.166), whatever the
@@ -119,12 +105,6 @@ def classify(rec, detail):
     return _classify("structure", rec, detail)
 
 
-def _engine_iteration(g, m, closed, c0):
-    """What IterationRule makes of the protocol's closed selection: the copy of
-    the subgraph it generates, every vertex included, whatever the target."""
-    return iterate(g, tuple(completed(g, tuple(closed))), m.target)
-
-
 def measure(rec, eid, c: Counter, refusal_keys):
     g, m, h = rec.g, rec.move, rec.outcome.result
     if eid == "dc-plus-result-not-an-egi":
@@ -134,16 +114,6 @@ def measure(rec, eid, c: Counter, refusal_keys):
         if refusal_keys is not None:
             c["in_refusal_entry"] += rec.key in refusal_keys["dc-plus-strands-a-vertex"]
         return
-    X = expand(g, m.selection)
-    c0 = g.get_context(tops(g, X)[0])
-    closed = _closed(g, m, c0)
-    added = closed - X
-    c["same_context" if m.target == c0 else "deeper"] += 1
-    c["pulls_vertex"] += any(a in {v.id for v in g.V} for a in added)
-    c["pulls_edge"] += any(a in g.nu for a in added)
-    c["explained"] += nav.same_graph(_engine_iteration(g, m, closed, c0), h)
-    c["noop"] += nav.same_graph(g, h)
-    c["equivalent"] += all(_entail(g, h))
 
 
 def _refusal_keys():

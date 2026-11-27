@@ -182,7 +182,8 @@ async function onElementClick(elementId, event) {
     // Validate subgraph closure and give visual feedback (blue = selected,
     // green = already closed, orange = missing elements).
     // Selection is NOT auto-expanded here — the user builds it manually.
-    // Closure resolution happens silently at Apply time.
+    // Nothing is added to the selection at Apply time: it is erased as named,
+    // or refused with what it is missing.
     const selected = selectionManager.getSelected();
     if (selected.length > 0) {
       const vResp = await apiClient.validateSubgraph(currentSessionId, selected);
@@ -304,13 +305,10 @@ async function onApply() {
         setLoading(false);
         return;
       }
-      // Silently expand to closed subgraph if the selection is not yet closed
-      const vResp = await apiClient.validateSubgraph(currentSessionId, toErase);
-      if (vResp.success && vResp.data?.closure) {
-        toErase = vResp.data.closure;
-      } else if (vResp.error?.details?.closure) {
-        toErase = vResp.error.details.closure;
-      }
+      // The selection is erased as named. Until 2026-11-26 it was silently
+      // expanded here to its closure — a larger move than the one the user
+      // named. The server now refuses a vertex named without its edges and
+      // says what to add; "Auto-complete" selects the closure explicitly.
       resp = await apiClient.applyTransform(currentSessionId, 'ERA', {
         selected_elements: toErase,
       });

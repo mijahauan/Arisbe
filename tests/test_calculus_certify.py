@@ -115,30 +115,38 @@ def test_certify_returns_the_engine_s_graph_and_an_accepted_certificate():
     assert len(h.Cut) == 2
 
 
+def _misnamed(g):
+    """A move the kernel must reject whatever the engine's state of repair: the
+    engine draws a double cut round the edge, and the act says it was Dau's
+    erasure of that edge. The example used to be one of the engine's own
+    departures — ERA taking the vertex an edge isolated, then ERA closing a
+    vertex selection over its edges — and Phase 3 conformed each in turn
+    (items 2 and 4, 2026-11-26). A certificate exists to catch an engine that
+    does something other than the move named; this names that directly."""
+    edge, _ = _ids(g)
+    return Act("protocol", "DC+", (edge,), g.sheet, dau_rule="ERA")
+
+
 def test_observe_mode_counts_a_rejection_and_changes_nothing():
-    """ERA of a vertex that still has an edge: the engine closes the selection
-    over the edge and erases both — the ledger's
-    ``era-auto-closes-a-vertex-selection``. The engine's result comes back
-    untouched; the certificate says the kernel did not accept it. (Until
-    2026-11-26 the example was ERA of an edge taking the vertex it isolated;
-    Phase 3 item 2 conformed that move, so it is accepted now.)"""
+    """The engine's result comes back untouched; the certificate says the
+    kernel did not accept it as the move named."""
     g = parse_egif("(P *x)")
-    _, vertex = _ids(g)
-    before = calculus_certify.OBSERVED.counts[("protocol", "ERA", "ERA", REJECTED)]
-    h, cert = certify(g, Act("protocol", "ERA", (vertex,)))
-    assert cert.status == REJECTED and "would leave an edge behind" in cert.why
-    assert (len(h.V), len(h.E)) == (0, 0)      # the engine did what it does today
-    assert calculus_certify.OBSERVED.counts[("protocol", "ERA", "ERA", REJECTED)] == before + 1
+    key = ("protocol", "DC+", "ERA", REJECTED)
+    before = calculus_certify.OBSERVED.counts[key]
+    h, cert = certify(g, _misnamed(g))
+    assert cert.status == REJECTED and cert.steps[0].rule == "ERA"
+    assert len(h.Cut) == 2                      # the engine did what it was asked
+    assert calculus_certify.OBSERVED.counts[key] == before + 1
 
 
 def test_enforce_mode_raises_on_the_same_move(monkeypatch):
     """The switch Phase 4 throws. Shown working now, so that throwing it is a
     one-line change whose effect is already known."""
     g = parse_egif("(P *x)")
-    edge, vertex = _ids(g)
+    edge, _vertex = _ids(g)
     monkeypatch.setattr(calculus_certify, "MODE", "enforce")
     with pytest.raises(CalculusViolation) as caught:
-        certify(g, Act("protocol", "ERA", (vertex,)))
+        certify(g, _misnamed(g))
     assert caught.value.certificate.status == REJECTED
     h, cert = certify(g, Act("protocol", "DC+", (edge,), g.sheet))     # an accepted move still passes
     assert cert.accepted
@@ -174,9 +182,11 @@ CERTIFIED_DEFAULT = {
     # Phase 3, item 2 (2026-11-26): 285 of ERA's 578 rejections were an edge
     # erased together with the vertex it isolated; they are accepted now, and
     # so are 6 erasures of an edge on a quoting name that the engine used to
-    # refuse. The 293 left are a vertex selection closed over its edges
-    # (era-auto-closes-a-vertex-selection), which is item 4's.
-    "ERA:accepted": 1432, "ERA:rejected": 293, "ERA:unjudged": 3,
+    # refuse. The 293 left were a vertex selection closed over its edges
+    # (era-auto-closes-a-vertex-selection). Phase 3, item 4 (the same day):
+    # the engine refuses that selection and offers the closure, so the 293 are
+    # no longer applied and ERA has no rejected row.
+    "ERA:accepted": 1432, "ERA:unjudged": 3,
     "EXTEND_LIGATURE:accepted": 589, "EXTEND_LIGATURE:unjudged": 4,
     "INS:accepted": 1447,
     # Phase 3, item 3 (2026-11-26): 124 of IT+'s 514 rejections were a copy
@@ -184,7 +194,13 @@ CERTIFIED_DEFAULT = {
     # copies it now. The 390 left are a vertex selection closed over its edges
     # (it-plus-auto-closes-a-vertex-selection), which is item 4's. The accepted
     # row grew by the moves a link adds to the enumeration (Def 15.2, p.166).
-    "IT+:accepted": 4196, "IT+:rejected": 390, "IT+:unjudged": 35,
+    # Phase 3, item 4 (the same day): the protocol iterates a selection as
+    # named (the author's ruling R12), so those 390 are accepted and IT+ has
+    # no rejected row. The unjudged row fell from 35 to 23: twelve linked
+    # iterations on forcing_forces and swan_third_tense copied a quoting name
+    # without its oval — the quotation guard looked at the selection, not at
+    # what the copy would hold — and are refused now.
+    "IT+:accepted": 4586, "IT+:unjudged": 23,
     "ITERATE_VERTEX:accepted": 465, "ITERATE_VERTEX:unjudged": 8,
     "IT-:accepted": 6,
     "MERGE_VERTICES:accepted": 33,
@@ -202,14 +218,17 @@ CERTIFIED_DEFAULT = {
 
 
 def test_the_certificate_counts_are_pinned():
-    """17,456 applied moves: 14,089 accepted, 3,225 rejected, 142 unjudged. The
-    rejections are the refusal layer's 2,835 SEVERE and the structure layer's
-    390 DIFFERS, move for move; three rules carry all of them (DC+, ERA, IT+).
+    """17,151 applied moves: 14,479 accepted, 2,542 rejected, 130 unjudged. The
+    rejections are the refusal layer's 2,542 SEVERE, move for move, and one
+    rule carries all of them (DC+); the structure layer has none.
     Before Phase 3's first family it was 13,257 / 9,273 / 3,869 / 115, with
-    VERTEX_ERA the fourth; before its second, 14,546 / 10,798 / 3,634 / 114;
-    before its third, 14,552 / 11,089 / 3,349 / 114 — the third also added
-    2,904 applied moves to the enumeration (IT+ with a link, and the second
-    iteration clause), none of them rejected."""
+    VERTEX_ERA and ERA carrying some too; before its second, 14,546 / 10,798 /
+    3,634 / 114; before its third, 14,552 / 11,089 / 3,349 / 114 — the third
+    also added 2,904 applied moves to the enumeration (IT+ with a link, and
+    the second iteration clause), none of them rejected; before its fourth,
+    17,456 / 14,089 / 3,225 / 142 — of which 293 ERA moves are refused now and
+    so no longer applied, 390 IT+ moves are accepted, and 12 unjudged IT+
+    moves that copied a quoting name are refused."""
     counted = Counter()
     for key, n in run("default").certified.items():
         _tier, rule, status = key.split(":")
@@ -218,7 +237,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 14089, REJECTED: 3225, UNJUDGED: 142}
+    assert by_status == {ACCEPTED: 14479, REJECTED: 2542, UNJUDGED: 130}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():
