@@ -300,6 +300,104 @@ def test_the_engine_s_own_way_wants_the_candidate_in_the_area_named():
     assert "does not stand in the area named" in str(refusal.value)
 
 
+# -- the search leaves the candidate out -------------------------------------------
+#
+# Added 2026-11-28. The search for an original ran over everything in the
+# candidate's area, the candidate included, and threw away afterwards every
+# image that touched it. For a cut standing on the sheet that is a search for
+# the cut inside itself: every way its contents match one another is found and
+# discarded. On the corpus chain states peirce_order_1881:s2, s3 and s4 (37, 47
+# and 57 elements, all under the suite's 64-element ceiling) it did not finish
+# under two hash seeds of six, and item 9's exhaustive pass stood in it for
+# seventeen hours. An original shares no element with the candidate, so the
+# candidate is left out of the graph that is searched.
+
+def _watch_subgraph_searches(monkeypatch):
+    """Fail on any subgraph search whose host holds an element of its pattern;
+    return the list the others are recorded in."""
+    import graph_isomorphism_engine as gie
+    searched = []
+
+    class Watched(gie.MultiDiGraphMatcher):
+        def subgraph_isomorphisms_iter(self):
+            shared = set(self.G1.nodes) & set(self.G2.nodes)
+            if shared:
+                pytest.fail(f"the search for an original ranges over {len(shared)} "
+                            f"element(s) of the candidate itself")
+            searched.append((self.G1.number_of_nodes(), self.G2.number_of_nodes()))
+            return super().subgraph_isomorphisms_iter()
+
+    monkeypatch.setattr(gie, "MultiDiGraphMatcher", Watched)
+    return searched
+
+
+# Each case with what the kernel says of it, written down: a pick that fell on
+# another element would otherwise be judged, pass, and test something else.
+SEARCHED = [
+    ('~[ (Rain) ]', lambda g: _cuts(g), False),                           # a cut alone on the sheet
+    ('~[ (Rain) ] ~[ (Rain) ]', lambda g: _cuts(g)[:1], True),            # beside its twin
+    ('(Rain) ~[ (Rain) ]', lambda g: _edges(g, "Rain", _cuts(g)[0]), True),   # original in the enclosing area
+    ('~[ (P *x) ~[ (Q x) ] ~[ (Q x) ] ]',
+     lambda g: [c for c in _cuts(g) if g.get_context(c) != g.sheet][:1], True),
+    ('*x (P x) ~[ ~[ (P x) ] ]',                                          # the edge two cuts down
+     lambda g: [e for e in _edges(g, "P") if g.get_context(e) != g.sheet], True),
+]
+
+
+@pytest.mark.parametrize("way", WAYS)
+@pytest.mark.parametrize("text, pick, lawful", SEARCHED)
+def test_the_search_for_an_original_leaves_the_candidate_out(text, pick, lawful, way, monkeypatch):
+    g = parse_egif(text)
+    selection = pick(g)
+    assert len(selection) == 1 and _is_legal(g, selection) is lawful
+    _watch_subgraph_searches(monkeypatch)
+    if lawful:
+        _accepted(g, way, selection)
+    else:
+        _refused(g, way, selection)
+
+
+@pytest.mark.parametrize("way", WAYS)
+@pytest.mark.parametrize("state", ["s2", "s3", "s4"])
+def test_a_whole_sheet_cut_of_the_corpus_is_refused_without_a_search(state, way, monkeypatch):
+    """The moves the exhaustive pass stood in. The cut is everything on the
+    sheet, so nothing is left to hold an original and nothing is searched —
+    named alone, or with one of its contents (Def 12.10: that is the cut)."""
+    from calculus_enum import tier_b_sources
+    g = dict(tier_b_sources())[f"peirce_order_1881:{state}"]
+    (cut,) = g.area[g.sheet]
+    inside = sorted(g.area[cut])[0]
+    for selection in ([cut], [cut, inside]):
+        assert _is_legal(g, selection) is False
+        searched = _watch_subgraph_searches(monkeypatch)
+        assert "No" in _refused(g, way, selection)
+        assert searched == []
+
+
+def test_a_disjoint_search_finds_what_the_filtered_search_found():
+    """Leaving the candidate out changes the work, not the answer: on every
+    stress graph and every unit of it, the images found without the candidate
+    are the images of the full search that share no element with it."""
+    from calculus_enum import tier_s
+    from calculus_rules import units
+    from graph_isomorphism_engine import GraphIsomorphismEngine
+    from dau_kernel import expand
+    engine, compared, found_some = GraphIsomorphismEngine(), 0, 0
+    graphs = tier_s() + [(text, parse_egif(text)) for text, _, _ in SEARCHED]
+    for _name, g in graphs:
+        areas = [g.sheet] + _cuts(g)
+        for unit in units(g):
+            target = frozenset(expand(g, unit))
+            full = {(a, image) for a, image, _ in engine.find_isomorphic_subgraphs(g, target, areas)
+                    if image.isdisjoint(target)}
+            lean = {(a, image) for a, image, _ in
+                    engine.find_isomorphic_subgraphs(g, target, areas, disjoint=True)}
+            assert lean == full, (_name, sorted(unit))
+            compared += 1
+            found_some += bool(full)
+    assert compared > 50 and found_some > 5
+
+
 # -- the gate's correspondence clause ------------------------------------------
 
 def _draws_and_reads_back(egi) -> bool:

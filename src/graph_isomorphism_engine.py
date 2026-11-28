@@ -316,10 +316,22 @@ class GraphIsomorphismEngine:
         egi: RelationalGraphWithCuts,
         target_subgraph: FrozenSet[ElementID],
         search_areas: List[ElementID],
+        *,
+        disjoint: bool = False,
     ) -> List[Tuple[ElementID, FrozenSet[ElementID], IsomorphismMapping]]:
         """
         Find all subgraphs isomorphic to target_subgraph within specified areas.
         Used for IT- deiteration validation.
+
+        ``disjoint=True`` asks only for images that share no element with the
+        target — what IT- wants of an original — and leaves the target out of
+        the graph that is searched. The answer is the same as searching
+        everything and discarding the images that touch the target (an image
+        is matched on its own elements and the edges among them, and a node's
+        attributes are its own). The work is not: with the target left in, a
+        cut is searched for inside itself, and every way its contents match
+        one another is found and then discarded — on a 37-element sheet cut of
+        ``peirce_order_1881`` that did not finish (2026-11-28).
 
         Uses VF2 subgraph isomorphism: embeds target as a sub-pattern of each
         area graph rather than enumerating all same-size combinations.
@@ -346,6 +358,8 @@ class GraphIsomorphismEngine:
 
         for area_id in search_areas:
             search_ids = self._recursive_area_contents(egi, area_id)
+            if disjoint:
+                search_ids = search_ids - target_subgraph
             if len(search_ids) < len(target_subgraph):
                 continue
 

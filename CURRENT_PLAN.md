@@ -51,6 +51,21 @@ and remove it after its commit.
 machine with one other job, where item 7's shared it with three; its slowest check took 0.72 s
 and its kernel time was 402 s (524 s). Read as a stall; not reproduced.
 
+**What the IT− search repair did (2026-11-28) — a defect of item 7, found by item 9's exhaustive
+pass.** Full account at the end of the specification's §3.3i.
+- Item 9's first exhaustive pass did not finish and was stopped after 16 h 57 min. Since item 7
+  IT− looks for an original in the candidate's own area, and the search ranged over the
+  candidate too: a cut standing on the sheet was searched for inside itself. On
+  `peirce_order_1881:s2`, `s3` and `s4` (37 to 57 elements, exhaustive mode only) that did not
+  finish under two hash seeds of six.
+- `find_isomorphic_subgraphs(…, disjoint=True)` leaves the candidate out. Same answers, held by
+  test; seventeen tests added; no pinned count moved. After it, no tier-B move slower than 2 s
+  under six seeds, and item 9's exhaustive pass, re-run under seed 1, finished in 3 h 44 min.
+- **For the author:** with the candidate left out, the IT− moves above the 64-element ceiling
+  (9 default, 239 exhaustive) all finished under three seeds. Lifting the ceiling changes the
+  pinned extent; it is left in place.
+- If a pass overruns again: `sample <pid>` at once (CLAUDE.md, standing caution 9).
+
 **What Phase 3 item 8 did (2026-11-27).** Full account in the specification's §3.3j. Built on
 §4.3's resolution.
 - **A vertex is inserted in any context** (Dau Def 15.2, p.164, 166). `HeavyDotInsertionRule`

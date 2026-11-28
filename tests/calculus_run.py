@@ -128,6 +128,15 @@ def _tiers(mode: Mode):
 # A wall-clock timeout would make the extent machine-dependent, so a move whose
 # expanded selection exceeds the ceiling is not applied, and is counted under
 # ``skipped["<tier>:<rule>:engine-does-not-finish"]``.
+#
+# 2026-11-28: the ceiling did not cover what Phase 3 item 7 added. Once IT-
+# looked for an original in the candidate's own area, a cut standing on the
+# sheet was searched for inside itself, and on peirce_order_1881:s2, s3 and s4
+# (37, 47 and 57 elements — under the ceiling, and reached only by the
+# exhaustive mode) that did not finish under two hash seeds of six; item 9's
+# exhaustive pass stood in it for seventeen hours. The search now leaves the
+# candidate out (find_isomorphic_subgraphs(disjoint=True)). The ceiling stays
+# where it is: lifting it changes the pinned extent, and is the author's.
 ENGINE_PATTERN_CEILING = {"IT-": 64}
 
 

@@ -1616,15 +1616,13 @@ class DeiterationRule(FormalTransformationRule):
                 "candidate does not stand in the area named for it.")
         # The candidate's own area, then each area enclosing it. An original
         # in the same area is a different subgraph: it shares no element with
-        # the candidate (a subgraph is trivially isomorphic to itself).
+        # the candidate (a subgraph is trivially isomorphic to itself) — so
+        # the candidate is left out of what is searched (``disjoint``).
         search_areas = self._get_nesting_hierarchy(egi, context.target_area)
 
         validator = IsomorphismValidator()
-        matches = [
-            match for match in validator.engine.find_isomorphic_subgraphs(
-                egi, selected, search_areas)
-            if match[1].isdisjoint(selected)
-        ]
+        matches = validator.engine.find_isomorphic_subgraphs(
+            egi, selected, search_areas, disjoint=True)
         if not matches:
             return False, "No structurally identical subgraph found in nest of cuts"
 

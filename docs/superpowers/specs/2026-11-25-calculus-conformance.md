@@ -1026,6 +1026,53 @@ with ELK, attests and reads back from the drawing what each newly performed deit
 
 **Cost.** The kernel's checks took 524 s across 61,465 certificates in the full-suite run's main process (402 s across 61,346 after item 6). The slowest single check took 18.5 s, an INS judgement on an 89-element graph, where item 6's slowest was 0.47 s; the machine was running three other jobs at the time. It was not reproduced and is not explained — recorded for Phase 4, where kernel time starts to matter. The full suite took 66 min and the exhaustive pass 3 h 21 min, on a machine shared throughout — with each other, and with the pre-checks of items 8 to 10.
 
+**Repaired 2026-11-28: the search for an original ranged over the candidate.** Found by item 9's
+exhaustive pass, which did not finish: it was stopped after 16 h 57 min, in the fourth of its
+ten tests, where the passes of items 7 and 8 took 3 h 21 min and 3 h 18 min. The cause is this
+item's. To find an original in the candidate's own area the rule searched everything in that
+area, the candidate included, and discarded afterwards each image that shared an element with
+it. For a cut standing on the sheet that is a search for the cut inside itself: every way its
+contents match one another is found, and thrown away. Before this item a candidate on the sheet
+was refused without a search, there being no enclosing area.
+- *Where.* `peirce_order_1881:s2`, `s3` and `s4`: chain states of 37, 47 and 57 elements, each
+  one cut on the sheet. Only the exhaustive mode reaches them — the default tier takes current
+  graphs, and `peirce_order_1881:current` has 71 elements, over the 64-element ceiling of
+  `calculus_run.ENGINE_PATTERN_CEILING`. The moves are IT− of that cut, named alone or with one
+  of its contents (item 6 reads the second as the first).
+- *Measured* by a per-move timer over tier B's exhaustive enumeration — the kernel's judgement,
+  the application and the structure layer, 333,778 moves, under six hash seeds (scratch scripts,
+  not in the tree). 58 moves ran past 20 s under seed 1 and 9 under seed 2; 55 and 21 took
+  between 2 and 7.5 s under seeds 3 and 5; none was slow under seeds 4 and 6. Every one is an
+  IT− on those three graphs, and one reproduced alone under seed 1 was inside
+  `ITMinusInteraction.validate_step` → `find_isomorphic_subgraphs` → the VF2 matcher. How long
+  such a search takes when left alone was not measured. The exhaustive passes of items 7 and 8
+  ran under seeds that did not stall.
+- *The repair.* `GraphIsomorphismEngine.find_isomorphic_subgraphs(…, disjoint=True)` leaves the
+  target out of the graph that is searched; `ITMinusInteraction` and `DeiterationRule` ask for
+  it and no longer filter afterwards. The answer is the same: an image is matched on its own
+  elements and the edges among them, and the encoding gives a node no attribute that depends on
+  its neighbours. Held by test — on every stress graph and every unit of it, the search that
+  leaves the target out returns exactly the images of the full search that share no element with
+  it. The default calculus suite passes on the repair alone with no pinned count moved.
+- *After it.* The same sweep on the repaired code (without item 9: 317,326 moves): no move
+  slower than 2 s under any of the six seeds.
+- *The ceiling, for the author.* `ENGINE_PATTERN_CEILING` keeps out of the run every IT− move
+  whose selection expands past 64 elements (9 by default, 239 in the exhaustive mode), because
+  the search did not finish on them. With the candidate left out and the ceiling lifted, all
+  17,231 IT− moves of exhaustive tier B finished, none slower than 2 s, under three seeds. The
+  ceiling is left in place: lifting it changes the pinned extent.
+- *Seventeen tests added* to `tests/test_deiteration_in_its_own_context.py`, written first and
+  seen to fail. The repair was measured on one tree with item 9 (§3.3k): one full suite, and one
+  exhaustive pass run under hash seed 1, a seed the stall had been reproduced under, which
+  finished in 3 h 44 min.
+- *One of the seventeen was corrected after that measurement.* On `*x (P x) ~[ ~[ (P x) ] ]` it
+  took "the last `P` edge" by minted id, so from run to run it tested the inner edge (a copy,
+  deiterated) or the outer (refused), judged by the kernel and passing either way. Found
+  because the full suite's IT− certificates came to one fewer than the tests issue alone. Each
+  case now names its element by where it stands and carries the kernel's verdict written down.
+  The file was re-run alone afterwards; the full suite was not.
+- The process lesson is CLAUDE.md's standing caution 9.
+
 ### 3.3j What Phase 3 item 8 built (2026-11-27)
 
 The directive's eighth family: vertex insertion in any context. Built on §4.3's resolution

@@ -1008,11 +1008,9 @@ class ITMinusInteraction(RuleInteraction):
         rule = self._get_rule()
 
         def structural(subgraph):
-            return [
-                match for match in iso_engine.find_isomorphic_subgraphs(
-                    egi, subgraph, search_areas)
-                if match[1].isdisjoint(subgraph)
-            ]
+            # disjoint: the candidate is not searched for inside itself.
+            return iso_engine.find_isomorphic_subgraphs(
+                egi, subgraph, search_areas, disjoint=True)
 
         def originals(subgraph, found):
             # A structural match is an original only if the candidate is a
