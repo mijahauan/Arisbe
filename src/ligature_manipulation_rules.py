@@ -212,6 +212,14 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
     """
     Lemma 16.1: Moving Branches along a Ligature in a Context
     Allows repositioning vertices along the same ligature while preserving identity.
+
+    The selection is an unordered pair and Θ is symmetric (Def 15.1, p.163),
+    so the lemma licenses the move when a hook on EITHER vertex qualifies.
+    ``_move_to_make`` settles which vertex is v_a: the first in canonical
+    order that carries a hook the lemma lets move. Until 2026-11-28 only the
+    first in canonical order was asked, and the rule refused where the other
+    vertex had the hook (the calculus suite's
+    ``move-branches-tries-one-direction-only``).
     """
 
     def get_rule_name(self) -> str:
@@ -278,13 +286,13 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
         # to hold in the graph *without* the hook being moved. So the side
         # condition is about the hook actually moved, not about every edge on
         # v_a: _hook_to_move takes the first hook the lemma licenses and passes
-        # over one whose edge is the join's only witness. If v_a carries no
-        # such hook, the lemma licenses nothing here.
-        if self._hook_to_move(egi, va_id, vb_id) is None:
+        # over one whose edge is the join's only witness. Either vertex may be
+        # v_a; if neither carries such a hook, the lemma licenses nothing here.
+        if self._move_to_make(egi, context.selected_subgraph) is None:
             return False, (
-                f"Every hook on {va_id} sits on an identity edge that witnesses "
-                f"the link itself, so moving one would take the witness with it "
-                f"(Lemma 16.1, p.169-171)"
+                f"Every hook on {va_id} and on {vb_id} sits on an identity edge "
+                f"that witnesses the link itself, so moving one would take the "
+                f"witness with it (Lemma 16.1, p.169-171)"
             )
 
         return True, None
@@ -299,19 +307,17 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
 
         try:
             egi = context.source_egi
-            vertices = _canonical_vertex_order(egi, context.selected_subgraph)
-            va_id, vb_id = vertices[0], vertices[1]
 
-            # The one hook Lemma 16.1 (p.169) licenses moving — the very hook
-            # check_preconditions vouched for, so the condition it checks and
-            # the hook this moves can never come apart.
-            hook = self._hook_to_move(egi, va_id, vb_id)
+            # The orientation and the one hook Lemma 16.1 (p.169) licenses
+            # moving — the very move check_preconditions vouched for, so the
+            # condition it checks and the hook this moves can never come apart.
+            move = self._move_to_make(egi, context.selected_subgraph)
 
-            if hook is None:
+            if move is None:
                 return TransformationResult(
-                    False, None, "No hook on the source vertex that Lemma 16.1 licenses moving", {}
+                    False, None, "No hook on either vertex that Lemma 16.1 licenses moving", {}
                 )
-            edge_to_modify, hook_position = hook
+            va_id, vb_id, (edge_to_modify, hook_position) = move
 
             # Create new nu mapping with vertex replaced
             new_nu = dict(egi.nu)
@@ -357,6 +363,26 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
             if vertex_id in contents:
                 return area_id
         return egi.sheet  # Default to sheet
+
+    def _move_to_make(
+        self, egi: RelationalGraphWithCuts, selection
+    ) -> Optional[Tuple[ElementID, ElementID, Tuple[ElementID, int]]]:
+        """``(v_a, v_b, hook)`` — which vertex the hook leaves, which it goes
+        to, and the hook — or None when the lemma licenses no move.
+
+        Lemma 16.1 names v_a and v_b; the selection does not, and Θ is
+        symmetric (Def 15.1, p.163), so either vertex may be v_a. The
+        canonical order is asked first, so every move this rule made when it
+        asked only that orientation it still makes, on the same hook. The
+        other orientation is taken only where the first has no hook to move.
+        The side condition is ``_hook_to_move``'s and is the same both ways.
+        """
+        first, second = _canonical_vertex_order(egi, selection)
+        for va_id, vb_id in ((first, second), (second, first)):
+            hook = self._hook_to_move(egi, va_id, vb_id)
+            if hook is not None:
+                return va_id, vb_id, hook
+        return None
 
     def _hook_to_move(
         self, egi: RelationalGraphWithCuts, va_id: ElementID, vb_id: ElementID

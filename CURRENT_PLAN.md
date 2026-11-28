@@ -1,44 +1,71 @@
 # Current Plan
 
-**Last Updated**: 2026-11-28 — **the calculus-conformance arc: Phases 0, 1 and 2 are done, and
-Phase 3's first nine families (items 1 to 9) are built and measured.**
+**Last Updated**: 2026-11-28 — **the calculus-conformance arc: Phases 0, 1, 2 and 3 are done.
+All ten families of Phase 3 are built and measured.**
 
-**▶ START HERE — Phase 3, item 10 of
+**▶ START HERE — Phase 4 of
 [the calculus-conformance directive](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md):
-"MOVE_BRANCHES tries both orientations."** The specification is
+enforce.** The specification is
 [2026-11-25-calculus-conformance.md](docs/superpowers/specs/2026-11-25-calculus-conformance.md);
-read §3.3k and §4.3 first. The directive supersedes the September block below — docket item 10
-(the UoD alphabet) waits behind this arc. **One ruling is open, R13** (below, and §3.3i); it
-does not block item 10.
+read §3.2 and §3.3 (the certificate and the door), §5 (stored histories and rule versions, per
+R5) and §3.3l first. The directive supersedes the
+September block below — docket item 10 (the UoD alphabet) waits behind this arc.
 
-**Where item 10 starts.**
-- The entry it retires: `move-branches-tries-one-direction-only`. It has no default instance;
-  its key, `A:MOVE_BRANCHES:refused/legal`, is read from the exhaustive pass (36 moves).
-- Dau Lemma 16.1 (p.169–171) moves a hook from v_a to v_b when v_aΘv_b in one context. Θ is
-  symmetric (Def 15.1, p.163) and the move names an unordered pair, so the lemma licenses the
-  move when a hook on either vertex qualifies. The engine takes the first vertex in its
-  canonical order as v_a and asks only that one.
-- **Pre-built and pre-checked on a scratch copy of the tree; none of it is on main, and each
-  figure is to be re-measured there.** `MoveBranchesAlongLigatureRule._move_to_make` asks the
-  canonical orientation first and the other only where the first has no hook to move. The side
-  condition is unchanged: no hook leaves the identity edge that alone witnesses v_aΘv_b.
-- Pre-check: exhaustive `A:MOVE_BRANCHES:applied/legal` 123 → 159, `refused/legal` 36 → gone;
-  the default extent does not move.
-- After it the ledger holds one entry, the provisional
-  `it-minus-source-vertex-is-the-line-the-candidate-shares`, which is R13's.
+**Before Phase 4 starts, the author is owed a report**: R13 (§3.3i, and item 7's block below),
+and what each family left (the "Left by item N" lists below). R13 does not block enforcement — its entry is a refusal, and
+enforce mode raises on a rejection — but it is the one ruling still open, and the ledger's last
+entry is its.
 
-**Gate for each family:** its extent key gone from the pinned diff; refusal, structure and
-soundness re-pinned together; **no `rejected` row in `tests/test_calculus_certify.py`'s
-`CERTIFIED_DEFAULT`** (there has been none since item 5 — a rejection in the default run is a
-new finding); the correspondence suite green on the affected rules. The author chose **one
-exhaustive run per family** (2026-11-26); raise `.core_modification_authorized` for the family
-and remove it after its commit. **If an exhaustive pass runs far past 3½ hours, `sample <pid>`
-at once** (CLAUDE.md, standing caution 9; the repair block below is what waiting cost).
+**What Phase 4 is, from the directive.**
+- `certify` raises `CalculusViolation` (`calculus_certify.MODE = "enforce"`); the UoD history
+  stores each certificate; certificates are re-checked on load.
+- `rule_version` on chain steps, and the legacy expansion (§5, per R5).
+- Then regenerate the corpus exemplars, asserting `same_graph` per file before each rewrite,
+  and confirm the `runs/` archive still loads. **Stop and ask the author before regenerating
+  the corpus.**
 
-**After item 10: Phase 4 — enforce.** `certify` raises `CalculusViolation`, history stores
-certificates, `rule_version`. **Stop and ask the author before regenerating the corpus.** Before
-it starts the author is owed R13 and the items each family left (the "Left by item N" lists
-below).
+**Where the tree stands for it.**
+- The ledger holds one entry, the provisional
+  `it-minus-source-vertex-is-the-line-the-candidate-shares` (no default instance; R13's).
+- `CERTIFIED_DEFAULT` has no `rejected` row: 16,727 applied moves, 16,647 accepted, 80
+  unjudged. As the door is written, enforce mode raises on a rejection only
+  (`calculus_certify`: `MODE == "enforce" and may_raise and status == REJECTED`); an unjudged
+  step and a kernel crash are counted and not raised. Whether that is what Phase 4 wants of
+  the 80 is to be read from the specification's §3.2 and §3.3, not assumed.
+- The full suite's whole certificate tally: 92 unjudged, 3 rejected and 1 crashed in the
+  kernel. The last four are deliberate test cases (acts misnamed on purpose); read those tests
+  before the mode is turned, since a rejection will then raise wherever the door may raise.
+- `tests/test_certify_departures.py` holds one production departure, reproduced: universal
+  instantiation scribes its identity edge between two accepted certificates.
+
+**If an exhaustive pass runs far past 3¾ hours, `sample <pid>` at once** (CLAUDE.md, standing
+caution 9; the repair block below is what waiting cost).
+
+**After Phase 4: Phase 5 — measure and say so.** Frozen tree, both suites, the trusted-base
+document, the five documents corrected to what the certificates support (each claim names its
+test; locative, not agentive), and §8 checked criterion by criterion.
+
+**What Phase 3 item 10 did (2026-11-28).** Full account in the specification's §3.3l. Built on
+§4.3's resolution. The last family of Phase 3.
+- **Either vertex may be the one the hook leaves** (Dau Lemma 16.1, p.169–171; Θ is symmetric,
+  Def 15.1, p.163). `MoveBranchesAlongLigatureRule._move_to_make` asks the canonical
+  orientation first and the other only where the first has no hook to move, so every move the
+  rule made before it still makes, on the same hook. The side condition is unchanged: no hook
+  leaves the identity edge that alone witnesses the join.
+- **One ledger entry retired; 1 remains**, the provisional
+  `it-minus-source-vertex-is-the-line-the-candidate-shares` (R13's).
+  `move-branches-tries-one-direction-only`: `A:MOVE_BRANCHES:refused/legal` (36) is gone from the exhaustive pinned diff, and
+  `A:MOVE_BRANCHES:applied/legal` rose by the same 36, from 123 to 159. It had no default instance, and the
+  default extent did not move.
+- **Certificates, default run:** unchanged — 16,727 applied, 16,647 accepted, none rejected, 80
+  unjudged.
+- **Measured 2026-11-28 on one frozen tree.** Full suite: 5,586 passed, 345 skipped, 1 xfailed, 1 failed
+  (`test_memory_stability`, the documented flake), 10 deselected, 66 min; 5,933 = 5,920 + 13,
+  reconciled by `suite_census.py --against`. Exhaustive calculus:
+  10 passed, 13 skipped, 5,920 deselected, 3 h 32 min.
+
+**Left by item 10, for the author:** no workshop interaction offers MOVE_BRANCHES; it is reached
+through the door's "ligature" way and by `chapter17_soundness_evaluation`.
 
 **What Phase 3 item 9 did (2026-11-28).** Full account in the specification's §3.3k. Built on
 §4.3's resolution.

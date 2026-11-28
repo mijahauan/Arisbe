@@ -109,10 +109,9 @@ REFUSAL: Dict[str, Pred] = {
     # era-closure-drags-a-quoting-name and era-also-erases-the-vertex-it-isolates.
     # Both described one closure — ERA of an edge adding each vertex the
     # erasure would isolate. ERA now takes the edge alone (Def 15.2, p.165).
-    "move-branches-tries-one-direction-only":
-        lambda r, d: _rule(r, "MOVE_BRANCHES") and not r.outcome.applied
-        and not r.outcome.crashed
-        and "sits on an identity edge that witnesses the link itself" in r.outcome.message,
+    # Retired 2026-11-28 (Phase 3, item 10): move-branches-tries-one-direction-only.
+    # MOVE_BRANCHES asks both vertices for a hook Lemma 16.1 lets move
+    # (ligature_manipulation_rules.MoveBranchesAlongLigatureRule._move_to_make).
     # Retired 2026-11-27 (Phase 3, item 7): it-minus-strictly-enclosing-only.
     # IT- looks for the original in the candidate's own area as well as in
     # those enclosing it (Def 15.2, p.164, 166), the two sharing no element.

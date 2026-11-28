@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6, 7 and 8 2026-11-27 (§3.3g, §3.3h, §3.3i, §3.3j) and item 9 2026-11-28 (§3.3k); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **One ruling is open: R13**, a deiteration that shares a line with its original (§3.3i, §7)
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6, 7 and 8 2026-11-27 (§3.3g, §3.3h, §3.3i, §3.3j) and items 9 and 10 2026-11-28 (§3.3k, §3.3l); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **One ruling is open: R13**, a deiteration that shares a line with its original (§3.3i, §7)
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -1213,6 +1213,70 @@ process (402 s across 62,006 after item 8). The slowest single check took 0.52 s
 judgement on a 182-element graph (0.72 s after item 8). The full suite took 67 min and the
 exhaustive pass 3 h 44 min, sharing the machine with each other.
 
+### 3.3l What Phase 3 item 10 built (2026-11-28)
+
+The directive's tenth family, and the last of Phase 3: MOVE_BRANCHES tries both orientations.
+Built on §4.3's resolution. Figures below are from `tests/calculus_extent.json`,
+`tests/test_calculus_certify.py`, one full-suite run with `ARISBE_CERTIFY_LOG` set and one
+exhaustive pass, both on the same frozen tree.
+
+**Either vertex may be the one the hook leaves.** Dau Lemma 16.1 (p.169–171) takes two vertices
+v_a, v_b with ctx(v_a) = ctx(v_b) and v_aΘv_b and moves a hook from v_a to v_b. Θ is symmetric
+(Def 15.1, p.163) and the move names an unordered pair, so the lemma licenses the move when a
+hook on either vertex qualifies. `MoveBranchesAlongLigatureRule` took the first vertex in
+canonical order as v_a and asked only that one. On `*x (= x "a") (P x)` that is the name, whose
+only edge is the identity edge joining it to the line, so the rule refused — though the hook of
+`(P x)` may leave the line for the name. `_move_to_make` now asks the canonical orientation
+first and the other only where the first has no hook to move, so every move the rule made before
+it still makes, on the same hook.
+
+**The side condition is unchanged.** No hook is moved off the identity edge that alone witnesses
+v_aΘv_b (the lemma's proof, p.170–171). That is the move the engine made on this very shape
+before `85d316c`, turning `*x (= x "a") (P x)` into `*x "a" (= x x) (P x)` and erasing the
+assertion; the ledger entry warned against reaching it again by relaxing the condition, and
+`tests/test_move_branches_either_way.py` holds that the witness stays where it is.
+
+**One ledger entry is retired; one remains, the provisional `it-minus-source-vertex-is-the-line-the-candidate-shares`.** `move-branches-tries-one-direction-only` (no
+default instance — the shape needs four elements — and 36 exhaustive moves counted INCOMPLETE, all tier A):
+`A:MOVE_BRANCHES:refused/legal` (36) is gone from the exhaustive pinned diff, and
+`A:MOVE_BRANCHES:applied/legal` rose by the same 36, from 123 to 159. The default run's pinned extent does not move, so the entry's key is read from the
+exhaustive pass. Reproduced by hand in `tests/test_move_branches_either_way.py`.
+
+**The pinned diff, read key by key.** Only MOVE_BRANCHES keys moved, all of them tier A's and all
+in the exhaustive mode, and the count of maps-bearing records with them. The default diff is
+empty. *Refusal:* `A:MOVE_BRANCHES:refused/legal` 36 → gone; `applied/legal` 123 → 159.
+*Structure:* the 36 newly applied moves are labelled `postcondition` — the kernel calls the move
+legal, builds no licensed result for this rule, and its postconditions carry the check — 4 of
+them plain (14 → 18) and 32 `postcondition:maps` (109 → 141); maps-bearing records 174,185 →
+174,217. *Soundness* holds each of the 36 as an equivalence: 27 over every structure (60 → 87)
+and 9 by sample (63 → 72). `not:MOVE_BRANCHES:refused`, in both layers, fell by the same 36,
+35,317 → 35,281. No `failed`, `applied/illegal`, `refused/legal` or `not-an-EGI` cell appeared in
+either mode. One `refused/legal` cell is left in the pinned extent, `A:IT-:refused/legal` (42,
+exhaustive only): the provisional entry's.
+
+**Certificates, default run.** Unchanged: the kernel accepts 16,647 of 16,727 applied moves and leaves 80 unjudged, none
+rejected. `CERTIFIED_DEFAULT` is as item 9 left it; its one MOVE_BRANCHES row is the single move
+tier S's `theta-in-one-context` applies.
+
+**The gate's correspondence clause.** `tests/test_move_branches_either_way.py` lays out with
+ELK, attests and reads back three results of the move, the newly performed one among them.
+
+**Who calls it.** The rule is reached through the door's "ligature" way and by
+`chapter17_soundness_evaluation`; no workshop interaction offers it.
+
+**Outside the calculus suite.** The full suite's non-accepted certificates are those of item 9,
+row for row: 92 unjudged, 3 rejected and 1 crashed in the kernel, the last four deliberate test
+cases. 62,396 certificates were accepted where 62,383 were measured after item 9. Two rows rose.
+MOVE_BRANCHES by the door's "ligature" way went from 3 to 15: the twelve this item's worked
+cases issue, counted by running that file alone. The engine's IT− row went from 27 to 28: the
+repair test corrected after item 9's measurement (the addendum to §3.3i), measured here in a
+full suite for the first time.
+
+**Cost.** The kernel's checks took 404 s across 62,492 certificates in the full-suite run's main
+process (400 s across 62,479 after item 9). The slowest single check took 0.59 s, an INS
+judgement on a 257-element graph (0.52 s after item 9). The full suite took 66 min and the
+exhaustive pass 3 h 32 min, sharing the machine with each other.
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -1364,6 +1428,7 @@ as `it-minus-source-vertex-is-the-line-the-candidate-shares` and are part of R13
 when some hook on either vertex qualifies; the engine fixes v_a by `_canonical_vertex_order`
 (`ligature_manipulation_rules.py:243`). **Resolution: try both orientations** — the ledger's own
 prescription, which explicitly warns against relaxing the side condition instead.
+**Built 2026-11-28 (§3.3l); retired.**
 
 ### 4.4 Rules with no entry point
 
