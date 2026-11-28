@@ -1199,3 +1199,94 @@ own guards for the first idea (an instrument, never a target; no scalar ladder).
 > **Deliverable, for each of the three:** the exact files, classes and functions involved; a
 > concrete data shape or API sketch (Python or JS) and a test plan; the trade-offs and the
 > doctrinal or correspondence risks; and a recommendation — build, defer or re-scope.
+
+## Item 13 — PEIRCE TYPESETTING: FROM A MANUSCRIPT GRAPH TO PUBLISHABLE LATEX (queued 2026-11-27)
+
+Put by the author on 2026-11-27. **The aim and the order below are the author's rulings of that
+day. Nothing is built. Not to start before the conformance arc closes** (Phases 3–4 of
+`docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md`) — the same sequencing as
+items 10, 11 and 12.
+
+**The aim, in the author's words.** "Publishable typesetting of an EGI that should recognizably
+reproduce one of Peirce's hand-drawn graphs or graphs drawn by others in Peirce's style." It
+advances Jukka Nikulainen's `egpeirce.sty`, whose limits its author named himself: no connection
+to the logic, and a dependence on PSTricks. A benefit intended for the scholars who study and
+transcribe Peirce.
+
+**Ruled.**
+1. *A new package, not a backend for egpeirce.* `src/tex/arisbe-eg.sty` and
+   `src/peirce_latex.py` are its beginning. (`docs/references/` holds egpeirce's source and
+   documentation.)
+2. *The process.* A graph is connected to a linear form (EGIF, CGIF, CLIF, FOPL), drawn
+   automatically, and then touched up by hand with edits indifferent to the logic until it looks
+   like the original. The automatic drawing is a starting point, not the product.
+3. *The scan underlay, and its order* (the author accepted this recommendation):
+   (a) tracing paper — a JPG or PNG laid under the drawing in the workshop's "Rearrange it",
+   with opacity and slide / scale / rotate handles, kept in the browser, outside `LayoutDTO`,
+   so the correspondence check (§3.3 of LINEAR_GRAPHICAL_CORRESPONDENCE) is untouched; the same
+   component under the freeform canvas, for tracing;
+   (b) a PDF page, rasterised in the browser;
+   (c) the scan as provenance — a sidecar beside the corpus graph holding a reference to the
+   image, a hash and the registration transform, the image itself not stored by default;
+   (d) click-to-place, held until a scholar finds dragging too slow.
+   Reading a scan automatically into a graph is not on this path.
+4. *The standing of a transcription* (ruled 2026-11-28, in the author's words): "A transcribed
+   graph from a manuscript can enter the corpus with attribution to both the source manuscript
+   and the transcriber and software. Otherwise, it can remain in the Ergasterion's private
+   repository of 'projects'."
+
+**What exists, checked against the tree on 2026-11-27** (by reading, except where a run is named).
+- Linear form → LaTeX: `export_service.export_egi(egi, "peirce-tikz")`, run on
+  `~[ (Man *x) ~[ (Mortal x) ] ]`; `POST /api/export` takes inline `text` with `notation` egif,
+  cgif or clif.
+- Touch-up: `web_viewer/js/settle-adjust.js` — five gestures over `presentation_ops`, each
+  refused when it would cross a cut; "Save arrangement to source"
+  (`/ergasterion/sessions/{id}/save-arrangement`) writes `current_layout_deltas`.
+- Export with an arrangement: `export_egi(deltas=)` and `ExportRequest.deltas`.
+
+**The breaks, in the order to repair them.**
+1. *Organon's export ignores the saved arrangement.* `routes/organon.py` replays
+   `_corpus_deltas(uod)` when it draws; `routes/export.py` passes only `request.deltas`, and the
+   panel in `organon.html` sends none. A graph touched up and saved exports in its automatic
+   layout. Smallest repair; it makes the process work end to end.
+2. *A fresh transcription has no road to export.* The workshop does not export
+   (`docs/FEATURE_PEIRCE_SCHOLARLY_REPRODUCTION.md`, "Deliberately not built"), and "Save
+   arrangement to source" wants a corpus origin. Its standing is ruled (4 above): the corpus
+   with attribution, or the workshop's private store. What that meets in the tree, read
+   2026-11-28:
+   - *The corpus road is the import doorway's kind.* `import_service.admit` (`POST
+     /import/admit`) already admits a graph at low warrant from a bibliographic record, tagged
+     `import` and `warrant:low`, with §3.3 checked at the save. It takes a typed linear form
+     only: a graph drawn or touched up in the workshop has no way to it, and it carries no
+     arrangement.
+   - *The attribution has one of its three parts.* The bibliographic record names the source
+     manuscript. Nothing names the transcriber of a graph or the software: `provenance.py`'s
+     `proof_source` has `{"kind": "authored", "author", "system"}`, but that layer is about a
+     derivation, not a transcription of a single graph. A layer of its own, or a reading of the
+     existing ones — to design when this starts.
+   - *"Projects" is the scratch store* (`web_api/services/scratch_store.py`: save, list, open,
+     delete; never the corpus), unless the author means something larger by the word. A
+     scratch draft cannot export.
+   - **Claude's reading, not ruled in terms:** a private project is typeset from where it is —
+     export does not require admission. To confirm when this starts.
+   - The mode contract's sentence in CLAUDE.md ("a graph reaches the attested corpus only by
+     being tested through Agon or as a style-only reprojection of an attested graph") already
+     omits the import doorway; it is to be amended with this.
+3. *The scan underlay* (ruled 3 above). To build before break 4, because the first scan laid
+   under a drawing will show how free a cut's shape must be.
+4. *A cut is a bounding box drawn as an ellipse* (`LayoutDTO.cut_bounds`; `\egcut` in the
+   package). The touch-up moves and resizes it and cannot shape the curve. Peirce's cuts are
+   often egg-shaped or lobed. This touches the drawing's data model and the reader
+   (`eg_reader`), so it is the largest, and wants its own design.
+5. *Smaller.* No page offers typed-linear-form → LaTeX, though the route does; FOPL is not among
+   the route's parsers, though `chapter18_fopl_translation.fopl_to_egi` exists.
+
+**To check when this starts.**
+- `layout_learning.arrangement_deltas` recovers the adjustments from a drawn arrangement and is
+  called from nowhere outside its own module; whether the freeform canvas's own geometry can
+  reach the exporter through it is not established.
+- A proof-sheet export — the typeset figure printed over the scan at reduced opacity — is a
+  few lines of LaTeX once (c)'s registration exists.
+- Manuscript images carry rights; (c) stores a reference for that reason.
+- Any contact with Nikulainen or the Peirce Edition Project is the author's (the directive's
+  "No outreach" holds for this arc and nothing here lifts it).
