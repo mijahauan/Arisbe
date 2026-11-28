@@ -244,6 +244,10 @@ CERTIFIED_DEFAULT = {
     "ERA:accepted": 1738, "ERA:unjudged": 12,
     "EXTEND_LIGATURE:accepted": 589, "EXTEND_LIGATURE:unjudged": 4,
     "INS:accepted": 1447,
+    # Phase 3, item 9 (2026-11-27): INS_EDGE is a rule of its own. No such move
+    # was applied before; the suite now offers every area and vertex, and the
+    # legal candidates are performed.
+    "INS_EDGE:accepted": 446,
     # Phase 3, item 3 (2026-11-26): 124 of IT+'s 514 rejections were a copy
     # that reused a vertex of the source area in a deeper target; the engine
     # copies it now. The 390 left are a vertex selection closed over its edges
@@ -279,7 +283,7 @@ CERTIFIED_DEFAULT = {
 
 
 def test_the_certificate_counts_are_pinned():
-    """16,281 applied moves: 16,201 accepted, none rejected, 80 unjudged.
+    """16,727 applied moves: 16,647 accepted, none rejected, 80 unjudged.
     Before Phase 3's first family it was 13,257 / 9,273 / 3,869 / 115, with
     VERTEX_ERA and ERA carrying some too; before its second, 14,546 / 10,798 /
     3,634 / 114; before its third, 14,552 / 11,089 / 3,349 / 114 — the third
@@ -297,7 +301,9 @@ def test_the_certificate_counts_are_pinned():
     deiterations whose original stands in the candidate's own context: 64
     accepted and 6 the kernel does not judge; before its eighth, 15,768 /
     15,688 / 0 / 80 — the eighth applies 513 insertions of an isolated vertex
-    into a positive context, every one accepted."""
+    into a positive context, every one accepted; before its ninth, 16,281 /
+    16,201 / 0 / 80 — the ninth applies 446 insertions of an edge onto
+    vertices already there, every one accepted."""
     counted = Counter()
     for key, n in run("default").certified.items():
         _tier, rule, status = key.split(":")
@@ -306,7 +312,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 16201, UNJUDGED: 80}
+    assert by_status == {ACCEPTED: 16647, UNJUDGED: 80}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():

@@ -1,55 +1,72 @@
 # Current Plan
 
-**Last Updated**: 2026-11-27 — **the calculus-conformance arc: Phases 0, 1 and 2 are done, and
-Phase 3's first eight families (items 1 to 8) are built and measured.**
+**Last Updated**: 2026-11-28 — **the calculus-conformance arc: Phases 0, 1 and 2 are done, and
+Phase 3's first nine families (items 1 to 9) are built and measured.**
 
-**▶ START HERE — Phase 3, item 9 of
+**▶ START HERE — Phase 3, item 10 of
 [the calculus-conformance directive](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md):
-"INS_EDGE as its own entry point."** The specification is
+"MOVE_BRANCHES tries both orientations."** The specification is
 [2026-11-25-calculus-conformance.md](docs/superpowers/specs/2026-11-25-calculus-conformance.md);
-read §3.3j and §4.3 first. The directive supersedes the September block below — docket item 10
+read §3.3k and §4.3 first. The directive supersedes the September block below — docket item 10
 (the UoD alphabet) waits behind this arc. **One ruling is open, R13** (below, and §3.3i); it
-does not block items 9 and 10.
+does not block item 10.
 
-**Where item 9 starts.**
-- The entry it retires: `ins-edge-has-no-entry-point` (8 instances, in both modes, all tier S).
-  It is `S:INS_EDGE:refused/legal`.
-- Dau Def 15.2 (p.165): erasing an edge keeps its vertices (V^(e) := V), and "G is derived from
-  G^(e) by inserting the edge e into the context c" — allowed when c is negative. Nothing
-  performs it: INS takes standalone EGIF, which cannot name a line of the host.
+**Where item 10 starts.**
+- The entry it retires: `move-branches-tries-one-direction-only`. It has no default instance;
+  its key, `A:MOVE_BRANCHES:refused/legal`, is read from the exhaustive pass (36 moves).
+- Dau Lemma 16.1 (p.169–171) moves a hook from v_a to v_b when v_aΘv_b in one context. Θ is
+  symmetric (Def 15.1, p.163) and the move names an unordered pair, so the lemma licenses the
+  move when a hook on either vertex qualifies. The engine takes the first vertex in its
+  canonical order as v_a and asks only that one.
 - **Pre-built and pre-checked on a scratch copy of the tree; none of it is on main, and each
-  figure is to be re-measured there.** A new engine rule, `EdgeInsertionRule` (`INS_EDGE`),
-  takes the target area, the relation's bare name and the vertices by id in argument order. It
-  refuses a positive context, a vertex whose context does not enclose the target (Def 12.5), a
-  name at another arity (Def 12.6–12.7), no vertex at all, and a quotation target or a quoting
-  name.
-- **It changes the kernel in two places, and the author is to be told.** §4.3 says the kernel's
-  `_ins_edge` already judges this move. It judged legality for exactly one vertex and built no
-  result, so a performed insertion would have been certified unjudged. The pre-build makes
-  `_ins_edge` read one or more vertices in order with the two EGI conditions, and adds
-  `add_edge` as the licensed result.
-- **The suite's INS_EDGE enumerator changes format and extent.** It offered legal candidates
-  only, as EGIF on a bound label that only tier S carries. The pre-build offers, in every area,
-  every vertex once, every ordered pair and every unordered pair as an identity edge, legal or
-  not — tiers A and B meet the rule for the first time; tier B is a budgeted sample.
-- The workshop, the protocol, `ProofChain` and `POST /api/transform/apply` do not offer the
-  rule. The author's to weigh; not this item's.
-
-**Item 10 is pre-built the same way** (a scratch copy; nothing on main): MOVE_BRANCHES asks the
-canonical orientation first and the other only where the first has no hook to move. No default
-instance; its key is read from the exhaustive pass. After it the ledger holds one entry, the
-provisional `it-minus-source-vertex-is-the-line-the-candidate-shares`, which is R13's.
+  figure is to be re-measured there.** `MoveBranchesAlongLigatureRule._move_to_make` asks the
+  canonical orientation first and the other only where the first has no hook to move. The side
+  condition is unchanged: no hook leaves the identity edge that alone witnesses v_aΘv_b.
+- Pre-check: exhaustive `A:MOVE_BRANCHES:applied/legal` 123 → 159, `refused/legal` 36 → gone;
+  the default extent does not move.
+- After it the ledger holds one entry, the provisional
+  `it-minus-source-vertex-is-the-line-the-candidate-shares`, which is R13's.
 
 **Gate for each family:** its extent key gone from the pinned diff; refusal, structure and
 soundness re-pinned together; **no `rejected` row in `tests/test_calculus_certify.py`'s
 `CERTIFIED_DEFAULT`** (there has been none since item 5 — a rejection in the default run is a
 new finding); the correspondence suite green on the affected rules. The author chose **one
 exhaustive run per family** (2026-11-26); raise `.core_modification_authorized` for the family
-and remove it after its commit.
+and remove it after its commit. **If an exhaustive pass runs far past 3½ hours, `sample <pid>`
+at once** (CLAUDE.md, standing caution 9; the repair block below is what waiting cost).
 
-**The 18.5 s kernel check in item 7's run did not recur.** Item 8's full-suite run shared the
-machine with one other job, where item 7's shared it with three; its slowest check took 0.72 s
-and its kernel time was 402 s (524 s). Read as a stall; not reproduced.
+**After item 10: Phase 4 — enforce.** `certify` raises `CalculusViolation`, history stores
+certificates, `rule_version`. **Stop and ask the author before regenerating the corpus.** Before
+it starts the author is owed R13 and the items each family left (the "Left by item N" lists
+below).
+
+**What Phase 3 item 9 did (2026-11-28).** Full account in the specification's §3.3k. Built on
+§4.3's resolution.
+- **An edge is inserted onto vertices already there** (Dau Def 15.2, p.165). New engine rule
+  `EdgeInsertionRule` (`INS_EDGE`): the target area, the relation's bare name, the vertices by
+  id in argument order. It refuses a positive context, a vertex the target cannot reach
+  (Def 12.5), a name at another arity (Def 12.6–12.7), no vertex at all, and a quotation target
+  or a quoting name.
+- **Two changes in the kernel.** `_ins_edge` judged legality for exactly one vertex and built no
+  result; it now reads one or more vertices in order with the two EGI conditions, and `add_edge`
+  is the licensed result. §4.3 had said the kernel already judged the move.
+- **One ledger entry retired; 2 remain**, both in the refusal layer.
+  `ins-edge-has-no-entry-point`: `S:INS_EDGE:refused/legal` 8 → gone, in both modes.
+- **The suite enumerates the rule in every tier now**, legal candidates and illegal. Default:
+  446 applied (A 246 · B 161 · S 39), 2,851 illegal refused, 208 on the quotation apparatus.
+  Exhaustive: 6,326 applied (A 5,334 · B 953 · S 39), 30,181 illegal refused, 1,279 on the quotation apparatus.
+- **Certificates, default run:** 16,727 applied — 16,647 accepted, none rejected, 80 unjudged.
+- **Measured 2026-11-28 on one frozen tree with the IT− search repair** (below). Full suite:
+  5,573 passed, 345 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented flake;
+  it passes alone), 10 deselected, 67 min; the census reconciles at 5,920 = 5,907 + 13.
+  Exhaustive calculus, under hash seed 1: 10 passed, 13 skipped, 5,907 deselected, 3 h 44 min.
+
+**Left by item 9, for the author:**
+1. **The two kernel changes**, above — made to build the family, and the author's to confirm.
+2. The workshop, the protocol, `ProofChain` and `POST /api/transform/apply` do not offer the
+   rule.
+3. An edge onto a quoting name is refused; whether it should be is the quotation extension's
+   question.
 
 **What the IT− search repair did (2026-11-28) — a defect of item 7, found by item 9's exhaustive
 pass.** Full account at the end of the specification's §3.3i.

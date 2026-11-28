@@ -33,7 +33,7 @@ class DauRule:
 ENGINE = {
     "ERA": "protocol:ERA",
     "INS": "protocol:INS",
-    "INS_EDGE": "protocol:INS",
+    "INS_EDGE": "engine:INS_EDGE",
     "IT+": "protocol:IT+",
     "ITERATE_VERTEX": "engine:ITERATE_VERTEX",
     "IT-": "protocol:IT-",
@@ -153,18 +153,24 @@ def moves(rule: str, g: G, tier: str, units_only: bool = False) -> Iterator[Move
                 yield Move(rule, (), a, c)
     elif rule == "INS_EDGE":
         # Dau p.165: an edge inserted into a negative context onto vertices
-        # already present. The content names the host's own line by its EGIF
-        # bound label, which is what the engine cannot parse.
+        # already present. The selection is the edge's vertices in argument
+        # order and the content its relation name. Every area and every
+        # vertex is offered, in scope or not: one hook first, then each
+        # ordered pair — a vertex with itself included — as a binary relation,
+        # and each unordered pair as an identity edge. (Until 2026-11-27 the
+        # content was an EGIF edge on the host's bound label, which only
+        # tier S's parsed graphs carry, and only legal candidates were offered:
+        # the generator existed to count a gap, and nothing performed the move.)
+        vs = sorted(v.id for v in g.V)
         for a in areas:
-            if positive(g, a):
-                continue
-            for v in sorted(x.id for x in g.V if x.is_generic):
-                label = g.variable_names.get(v)
-                # The line must be in scope at the target: ctx(v) encloses it
-                # (Def 12.5), i.e. ctx(v) is on the target's ancestor chain.
-                if label is None or g.get_context(v) not in ancestors(g, a):
-                    continue          # unnamed line, or out of scope here
-                yield Move(rule, (v,), a, f"(P {label})")
+            for v in vs:
+                yield Move(rule, (v,), a, "P")
+        for a in areas:
+            for v in vs:
+                for w in vs:
+                    yield Move(rule, (v, w), a, "R")
+                    if v < w:
+                        yield Move(rule, (v, w), a, "=")
     elif rule == "VERTEX_INS":
         for a in areas:
             yield Move(rule, (), a)

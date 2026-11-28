@@ -24,6 +24,8 @@ caller does not say which Dau rule it means, ``name_move`` decides from the
 request — never from what the engine did with it:
 
 - ``HEAVY_DOT`` is Dau's inserting a vertex, ``VERTEX_INS``;
+- ``INS_EDGE`` is named with its vertices in the order they were given, which
+  is the edge's argument order and is not sorted away;
 - ``ERA`` of a single vertex with no edge on it is erasing a vertex:
   ``VERTEX_ERA`` for a generic one, ``CONSTANT_EXISTENCE`` for one carrying a
   constant (Def 24.10, p.271). Every other erasure is ``ERA``;
@@ -185,6 +187,8 @@ def name_move(g: G, rule: str, selection=(), target: Optional[str] = None,
         return Move("VERTEX_INS", (), target)
     if rule == "INS":
         return Move("INS", (), target, content)
+    if rule == "INS_EDGE":
+        return Move("INS_EDGE", sel, target, content)     # ν(e) in the order given
     if rule == "ERA" and len(sel) == 1 and sel[0] in {v.id for v in g.V} \
             and not dau_kernel.edges_on(g, sel[0]):
         generic = next(v for v in g.V if v.id == sel[0]).is_generic
@@ -255,7 +259,9 @@ def _perform(g: G, act: Act) -> G:
     if act.way == "engine":
         return _unwrap(FormalTransformationEngine().apply_rule(
             act.rule, g, act.target, frozenset(sel), insertion_egif=act.content,
-            links=tuple(act.links)))
+            links=tuple(act.links),
+            # An edge's vertices come in argument order, which a set cannot hold.
+            edge_vertices=tuple(sel) if act.rule == "INS_EDGE" else ()))
     if act.way == "ligature":
         # A plain frozenset: the engine's choice of vertex within the selection
         # is a function of the graph (its canonical signature), not of an order.
@@ -350,14 +356,17 @@ def protocol_apply(state, *, selection=(), target: Optional[str] = None,
 
 
 def engine_apply(rule: str, egi: G, target_area, selected, insertion_egif: Optional[str] = None,
-                 engine: Optional[FormalTransformationEngine] = None):
+                 engine: Optional[FormalTransformationEngine] = None, edge_vertices=()):
     """``FormalTransformationEngine.apply_rule``, certified. Returns
-    ``(TransformationResult, Certificate or None)``."""
+    ``(TransformationResult, Certificate or None)``. ``edge_vertices`` is
+    INS_EDGE's: the new edge's vertices in argument order."""
     result = (engine or FormalTransformationEngine()).apply_rule(
-        rule, egi, target_area, selected, insertion_egif=insertion_egif)
+        rule, egi, target_area, selected, insertion_egif=insertion_egif,
+        edge_vertices=tuple(edge_vertices or ()))
     if not result.success:
         return result, None
-    move = name_move(egi, rule, sorted(selected), target_area, insertion_egif,
+    named = tuple(edge_vertices) if rule == "INS_EDGE" else sorted(selected)
+    move = name_move(egi, rule, named, target_area, insertion_egif,
                      empty_means_whole_area=True)
     return result, _observe("engine", rule, egi, result.result_egi, move)
 
@@ -369,7 +378,9 @@ def rule_apply(rule_name: str, rule: Any, context: Any):
     result = rule.apply_transformation(context)
     if not result.success:
         return result, None
-    move = name_move(context.source_egi, rule_name, sorted(context.selected_subgraph),
+    named = tuple(getattr(context, "edge_vertices", ())) if rule_name == "INS_EDGE" \
+        else sorted(context.selected_subgraph)
+    move = name_move(context.source_egi, rule_name, named,
                      context.target_area, getattr(context, "insertion_egif", None),
                      empty_means_whole_area=not getattr(context, "enclose_empty", False))
     return result, _observe("rule", rule_name, context.source_egi, result.result_egi, move)

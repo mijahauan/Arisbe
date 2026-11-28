@@ -31,10 +31,9 @@ def test_the_ins_protocol_cannot_perform_edge_insertion_directly():
     e into c as its inverse, so in a negative context an edge may be inserted
     onto vertices already there: *x ~[ ] -> *x ~[ (P x) ]. The protocol's INS
     takes standalone EGIF only, and ``(P x)`` names a line it cannot see
-    ('Undefined variable x'), so the move is refused. INS_EDGE's own entry
-    point (below, calculus_rules.py) reaches the same protocol and is refused
-    the same way — its candidates are enumerated so the gap is counted as
-    INCOMPLETE on every run, not fixed here (that is the engine arc)."""
+    ('Undefined variable x'), so the move is refused. Since 2026-11-27 the
+    move has an entry point of its own, INS_EDGE, which takes the relation's
+    name and the vertices by id (next test; tests/test_edge_insertion.py)."""
     g = parse_egif("*x ~[ ]")
     cut = next(iter(g.Cut)).id
     out = apply_move(g, Move("INS", (), cut, "(P x)"))
@@ -42,13 +41,21 @@ def test_the_ins_protocol_cannot_perform_edge_insertion_directly():
     assert "Undefined variable x" in out.message
 
 
-def test_ins_edge_moves_are_enumerated_and_the_engine_refuses_them():
+def test_ins_edge_moves_are_enumerated_and_the_engine_performs_the_legal_ones():
+    """Every area and every vertex is offered, legal or not. On ``*x ~[ ]``
+    the one vertex gives one unary and one binary candidate per area; those
+    into the cut are legal and applied, those onto the sheet are refused."""
     from calculus_apply import apply_move
+    from dau_kernel import legal
     g = parse_egif("*x ~[ ]")
-    ms = [m for m in moves("INS_EDGE", g, "A")]
-    assert ms, "INS_EDGE must offer at least one candidate on *x ~[ ]"
-    out = apply_move(g, ms[0])
-    assert not out.applied and not out.crashed        # counted INCOMPLETE, never a crash
+    cut = next(iter(g.Cut)).id
+    ms = list(moves("INS_EDGE", g, "A"))
+    assert sorted((m.target == cut, len(m.selection), m.content) for m in ms) == [
+        (False, 1, "P"), (False, 2, "R"), (True, 1, "P"), (True, 2, "R")]
+    for m in ms:
+        out = apply_move(g, m)
+        assert not out.crashed
+        assert out.applied == (m.target == cut) == legal(g, m)[0]
 
 
 def test_split_merge_module_holds_exactly_two_rules():

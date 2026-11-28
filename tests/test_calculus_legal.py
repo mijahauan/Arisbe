@@ -63,8 +63,27 @@ def test_ins_edge_is_legal_onto_an_existing_line_in_a_negative_context():
     g = parse_egif("*x ~[ ]")
     c = _cuts_by_depth(g)[0]
     v = _vertex(g)
-    assert ok(g, Move("INS_EDGE", (v,), c, "(P x)")) is True
-    assert ok(g, Move("INS_EDGE", (v,), g.sheet, "(P x)")) is False   # positive context
+    assert ok(g, Move("INS_EDGE", (v,), c, "P")) is True
+    assert ok(g, Move("INS_EDGE", (v,), g.sheet, "P")) is False   # positive context
+    # The selection is ν(e): any arity, a vertex may recur (p.165 says "an edge").
+    assert ok(g, Move("INS_EDGE", (v, v), c, "R")) is True
+    assert ok(g, Move("INS_EDGE", (), c, "P")) is False             # no vertex: INS's
+    assert ok(g, Move("INS_EDGE", (v,), c, None)) is False          # no relation name
+    assert ok(g, Move("INS_EDGE", (v,), c, "=")) is False           # identity is binary
+
+
+def test_ins_edge_keeps_the_result_an_egi():
+    """Def 12.5 (p.125): the edge's context lies within each vertex's. Def
+    12.6-12.7 (p.126): a relation name has one arity."""
+    g = parse_egif("(P *x) ~[ [*y] ] ~[ ]")
+    x = next(iter(g.nu[next(iter(g.nu))]))
+    y = next(v.id for v in g.V if v.id != x)
+    holds_y = g.get_context(y)
+    other = next(c.id for c in g.Cut if c.id != holds_y)
+    assert ok(g, Move("INS_EDGE", (y,), holds_y, "Q")) is True
+    assert ok(g, Move("INS_EDGE", (y,), other, "Q")) is False       # y is out of reach
+    assert ok(g, Move("INS_EDGE", (x, y), holds_y, "R")) is True
+    assert ok(g, Move("INS_EDGE", (x, y), holds_y, "P")) is False   # P is unary here
 
 
 # DC+ / DC- — Def 15.2, p.164

@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6, 7 and 8 2026-11-27 (§3.3g, §3.3h, §3.3i, §3.3j); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **One ruling is open: R13**, a deiteration that shares a line with its original (§3.3i, §7)
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6, 7 and 8 2026-11-27 (§3.3g, §3.3h, §3.3i, §3.3j) and item 9 2026-11-28 (§3.3k); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **One ruling is open: R13**, a deiteration that shares a line with its original (§3.3i, §7)
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -1128,6 +1128,91 @@ rule. There a lone line is scribed only by INS, and so only in a negative contex
 
 **Cost.** The kernel's checks took 402 s across 62,006 certificates in the full-suite run's main process (524 s across 61,465 after item 7). The slowest single check took 0.72 s, a CONSTANT_IDENTITY judgement on a 195-element graph. Item 7's 18.5 s check did not recur: this run shared the machine with one other job, item 7's with three. It reads as a stall; it was not reproduced. The full suite took 64 min and the exhaustive pass 3 h 18 min, sharing the machine with each other.
 
+### 3.3k What Phase 3 item 9 built (2026-11-28)
+
+The directive's ninth family: INS_EDGE as its own entry point. Built on §4.3's resolution.
+Figures below are from `tests/calculus_extent.json`, `tests/test_calculus_certify.py`, one
+full-suite run with `ARISBE_CERTIFY_LOG` set and one exhaustive pass, both on the same frozen
+tree. That tree held this item and the IT− search repair together (the addendum to §3.3i): the
+item was built on 2026-11-27, its first exhaustive pass did not finish, and the two were
+measured as one on 2026-11-28. The exhaustive pass ran under `PYTHONHASHSEED=1`, a seed the
+stall had been reproduced under.
+
+**An edge is inserted onto vertices already there.** Dau Def 15.2 (p.165) defines erasing an
+edge e from ctx(e) with V^(e) := V — every vertex stays — and says "G is derived from G^(e) by
+inserting the edge e into the context c"; the rule allows it when c is negative. Nothing
+performed that move: INS takes content that stands alone, and standalone content cannot name a
+line of the host. `formal_transformation_rules.EdgeInsertionRule`, the engine's `INS_EDGE`,
+takes the target area, the relation's bare name and the vertices by id in argument order
+(`TransformationContext.edge_vertices`; a vertex may recur; `=` is the identity relation). It
+refuses a positive context; a vertex whose context does not enclose the target (Def 12.5,
+p.125); a name at another arity than it has, identity being binary (Def 12.6–12.7, p.126); no
+vertex at all, which is INS's; and, by the quotation extension, a target inside a quotation or a
+hook on a quoting name. An edge together with a new vertex of its own is not this rule: it is a
+vertex insertion and then an edge insertion.
+
+**Two changes in the kernel, for the author to see.** §4.3 says the kernel's `_ins_edge` already
+judges this move. It judged whether a move was legal, for exactly one vertex, and built no
+result, so a performed insertion would have been certified "unjudged: no licensed result is
+built for INS_EDGE".
+1. `_ins_edge` reads the selection as ν(e) — the edge's vertices in order, one or more — and the
+   content as the relation name, and holds the two EGI conditions above. Dau's clause says "an
+   edge e ∈ E", of any arity.
+2. `add_edge` is the licensed result, and `expected` returns it for INS_EDGE: the graph with one
+   more edge, of that name, on those vertices in that order, in the target.
+The kernel imports nothing new (`tests/test_dau_kernel.py`).
+
+**One ledger entry is retired; two remain (`move-branches-tries-one-direction-only` and the provisional `it-minus-source-vertex-is-the-line-the-candidate-shares`).** `ins-edge-has-no-entry-point` (8 instances, in
+both modes, all tier S): `S:INS_EDGE:refused/legal` is gone from the pinned diff. The eight
+moves, offered again by the vertex's id, are all applied and accepted. Reproduced by hand in
+`tests/test_edge_insertion.py`.
+
+**The suite now enumerates the rule.** The old generator wrote the edge as EGIF on the host's
+bound label, which only tier S's parsed graphs carry, and offered legal candidates only: it
+existed to count a gap. `calculus_rules.moves` now offers, in every area, every vertex once
+(`P`), every ordered pair of vertices (`R`) and every unordered pair as an identity edge, legal
+or not — so tiers A and B meet the rule for the first time, and a wrongly performed insertion
+would be seen. Default run: 446 applied (A 246 · B 161 · S 39), every one legal and accepted;
+2,851 illegal candidates refused (A 873 · B 1,928 · S 50); 208 not judged, on the quotation
+apparatus. Tier B is a sample under its budget and says so (`B:INS_EDGE` skipped: 502,714).
+Exhaustive: 6,326 applied (A 5,334 · B 953 · S 39), every one legal; 30,181 illegal candidates refused (A 15,897 · B 14,234 · S 50); 1,279 not judged, on the quotation apparatus (B 1,265 · S 14); tier B again a sample under its budget (`B:INS_EDGE` skipped: 516,346). No `applied/illegal` and no `refused/legal` cell in either mode.
+
+**The door.** `certify` hands the engine the vertices in the order the act names them, and
+`name_move` keeps that order in the certificate, where every other rule's selection is sorted.
+`engine_apply` takes `edge_vertices` for the same reason.
+
+**The pinned diff, read key by key.** Only INS_EDGE keys moved, in either mode, and the count of maps-bearing records with them. *Run:* the rule's moves went from tier S's 8 to default A 1,119 · B 2,283 · S 103 and exhaustive A 21,231 · B 16,452 · S 103; tier B is cut at its budget (skipped 502,714 by default and 516,346 in the exhaustive mode, 0 before, when the generator offered tier B nothing). *Refusal:* `S:INS_EDGE:refused/legal` 8 → gone in both modes; the applied, refused and unjudged figures above are all new keys. *Structure:* every applied move is `exact` — the result is the one the kernel licenses. Default: tier A 40 `exact` and 206 `exact:maps`; tier B 59 and 102; tier S 25 and 14; maps-bearing records 10,450 → 10,772. Exhaustive: tier A 769 and 4,565; tier B 305 and 648; tier S as in the default run; maps-bearing records 168,958 → 174,185. *Soundness* holds each applied move one way, an insertion not being an equivalence. Default: tier A's 246 over every structure for 228 and by sample for 18; tier B's 161 over every structure for 23, by sample for 99, and 39 are too large to check; tier S's 39 over every structure for 26 and by sample for 13. Exhaustive: tier A's 5,334, 3,747 and 1,587; tier B's 953, 81 and 865, with 7 too large; tier S as in the default run. `not:INS_EDGE:refused`, in both layers, counts the refused and the unjudged together: default A 873 · B 2,122 · S 64, exhaustive A 15,897 · B 15,499 · S 64, where tier S's 8 stood alone before. No `failed`, `applied/illegal`, `refused/legal` or `not-an-EGI` cell appeared in either mode.
+
+**Certificates, default run.** The kernel accepts 16,647 of 16,727 applied moves and leaves 80
+unjudged (16,281 / 16,201 / 0 / 80 before): 446 more accepted, none rejected, none unjudged.
+`CERTIFIED_DEFAULT` gained one row, `INS_EDGE:accepted`.
+
+**The gate's correspondence clause.** `tests/test_edge_insertion.py` lays out with ELK, attests
+and reads back an edge on one outer line, on two, on one line twice, three cuts down, and an
+identity edge.
+
+**Not built, and the author's to weigh.**
+- The workshop, the `RuleInteraction` protocol, `ProofChain` and `POST /api/transform/apply` do
+  not offer this rule; it is reached by `FormalTransformationEngine.apply_rule` and the door's
+  "engine" way.
+- No derived rule yet inserts an edge with a new vertex of its own in one recorded act.
+- Whether an edge may be inserted onto a quoting name is the quotation extension's question; it
+  is refused.
+
+**Outside the calculus suite.** The full suite's non-accepted certificates are those of item 8,
+row for row: 92 unjudged, 3 rejected and 1 crashed in the kernel, the last four deliberate test
+cases. 62,383 certificates were accepted where 61,910 were after item 8. One accepted row is
+new, 466 edge insertions — the default run's 446 and 20 outside it, 16 of them this item's
+worked cases and 2 the rule table's test. Two IT− rows rose, by 3 (the engine's way) and 4 (the
+protocol's): deiterations the search repair's new tests perform. One of those tests chose its
+edge by minted id and in this run fell on a candidate that is refused; its selection was fixed
+after the run (the addendum to §3.3i), and with it the engine's row is one higher.
+
+**Cost.** The kernel's checks took 400 s across 62,479 certificates in the full-suite run's main
+process (402 s across 62,006 after item 8). The slowest single check took 0.52 s, an INS
+judgement on a 182-element graph (0.72 s after item 8). The full suite took 67 min and the
+exhaustive pass 3 h 44 min, sharing the machine with each other.
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -1263,6 +1348,8 @@ any context. `HEAVY_DOT` (`formal_transformation_rules.py:1809`) refuses positiv
 negative context (the inverse of edge erasure, p.165). **Resolution:** an INS_EDGE entry point that
 takes a relation name and existing vertex ids, not standalone EGIF. The kernel's `_ins_edge`
 already judges it.
+**Built 2026-11-28 (§3.3k); retired.** The last sentence above was not so: `_ins_edge` judged
+legality for one vertex and built no result. §3.3k records the two kernel changes.
 
 **`it-minus-strictly-enclosing-only`** (512) — iteration may copy into c = ctx(G0), so deiteration
 may remove a copy whose original sits in the same context. `ITMinusInteraction`

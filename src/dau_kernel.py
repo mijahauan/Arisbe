@@ -535,17 +535,33 @@ def _constant_identity(g: G, m: Move) -> Verdict:
 
 def _ins_edge(g: G, m: Move) -> Verdict:
     """Def 15.2 insertion, p.165: erasing an edge keeps its vertices
-    (V^(e) := V), so its inverse inserts an edge onto vertices already
-    present, in a negative context. The selection names those vertices; the
-    content is the edge, written with the host's bound label."""
+    (V^(e) := V), and "G is derived from G^(e) by inserting the edge e into
+    the context c" — so the inverse inserts an edge onto vertices already
+    present, in a negative context. The selection is the edge's vertices in
+    argument order, ν(e), where a vertex may recur; the content is its
+    relation name, κ(e).
+
+    The result must be an EGI: the edge's context lies within each of its
+    vertices' contexts (Def 12.5, p.125), and a relation name keeps the one
+    arity it has (Def 12.6-12.7, p.126), which for identity is two. Until
+    2026-11-27 this read exactly one vertex and an EGIF edge on the host's
+    bound label; nothing could perform the move then."""
     if m.target is None or positive(g, m.target):
         return False, "the target is not a negative context"
-    if len(m.selection) != 1 or m.selection[0] not in {v.id for v in g.V}:
-        return False, "select the existing vertex the edge hooks onto"
-    v = m.selection[0]
-    if g.get_context(v) not in ancestors(g, m.target):
-        return False, "the vertex's context must enclose the target (Def 12.5)"
-    return True, "an edge onto an existing line, negative context"
+    vertices = {v.id for v in g.V}
+    if not m.selection or any(v not in vertices for v in m.selection):
+        return False, "select the existing vertices the edge hooks onto"
+    if not m.content:
+        return False, "no relation name"
+    reach = ancestors(g, m.target)
+    if any(g.get_context(v) not in reach for v in m.selection):
+        return False, "each vertex's context must enclose the target (Def 12.5)"
+    arity = {"=": 2}
+    for e, seq in g.nu.items():
+        arity.setdefault(g.rel[e], len(seq))
+    if arity.get(m.content, len(m.selection)) != len(m.selection):
+        return False, "the relation name has another arity (Def 12.6-12.7, p.126)"
+    return True, "an edge onto existing vertices, negative context"
 
 
 def theta(g: G, v: str, w: str, without: Optional[str] = None) -> bool:
@@ -910,6 +926,15 @@ def add_vertex(g: G, target: str, constant: Optional[str] = None) -> G:
     return _g(g, V=[*g.V, new], E=g.E, nu=g.nu, Cut=g.Cut, area=area, rel=g.rel)
 
 
+def add_edge(g: G, relation: str, hooks, target: str) -> G:
+    """A fresh edge named ``relation`` in ``target``, on vertices already in
+    ``g``, in the order given: ν(e) = hooks (Def 15.2, p.165)."""
+    area = {k: set(x) for k, x in g.area.items()}
+    area.setdefault(target, set()).add("ie:new")
+    return _g(g, V=g.V, E=[*g.E, Edge("ie:new")], nu={**g.nu, "ie:new": tuple(hooks)},
+              Cut=g.Cut, area=area, rel={**g.rel, "ie:new": relation})
+
+
 def add_identity_link(g: G, v: str, w: str, target: str) -> G:
     """A fresh identity link with ν(id) = (v, w) in ``target``."""
     area = {k: set(x) for k, x in g.area.items()}
@@ -967,6 +992,8 @@ def expected(g: G, m: Move) -> Optional[G]:
         return remove(g, sel) if len(sel) == 1 else add_identity_link(g, *sel, m.target)
     if m.rule == "INS":
         return insert(g, m.target, m.content)
+    if m.rule == "INS_EDGE":
+        return add_edge(g, m.content, m.selection, m.target)
     if m.rule == "DC+":
         return double_cut(g, m.selection, m.target)
     if m.rule == "DC-":

@@ -257,6 +257,10 @@ class TransformationContext:
     # w, a vertex already in the target context with wΘv (Dau Def 15.2, p.166:
     # the sets W_v and the edges F).
     links: Tuple[Tuple[ElementID, ElementID], ...] = ()
+    # INS_EDGE only: the vertices the new edge hooks, in argument order — ν(e).
+    # A vertex may recur. ``selected_subgraph`` is a set and can say neither;
+    # the relation's name travels in ``insertion_egif``, as a constant's does.
+    edge_vertices: Tuple[ElementID, ...] = ()
 
 
 @dataclass
@@ -2327,6 +2331,112 @@ class ConstantIdentityRule(FormalTransformationRule):
             return TransformationResult(False, None, str(e), {})
 
 
+class EdgeInsertionRule(FormalTransformationRule):
+    """Dau Def 15.2, inserting an edge (p.165). Erasing an edge e from ctx(e)
+    leaves every vertex standing (V^(e) := V), and "G is derived from G^(e) by
+    inserting the edge e into the context c"; the rule allows it when c is
+    negative. So an edge may be inserted onto vertices already in the graph:
+    ``*x ~[ ]`` becomes ``*x ~[ (P x)]``. One-way, as INS is.
+
+    ``target_area`` is the context c, ``edge_vertices`` the vertices in
+    argument order (a vertex may recur), and ``insertion_egif`` the bare
+    relation name; ``=`` is the identity relation. The result must be an EGI,
+    so each vertex's context must enclose the target (Def 12.5, p.125) and
+    the name must keep the arity it already has (Def 12.6-12.7, p.126).
+
+    Until 2026-11-27 nothing performed this move: INS takes content that
+    stands alone, and standalone content cannot name a line of the host (the
+    calculus suite's ``ins-edge-has-no-entry-point``). An edge together with
+    a vertex of its own is not this rule — insert the vertex first."""
+
+    def get_rule_name(self) -> str:
+        return "INS_EDGE (Edge Insertion)"
+
+    def check_preconditions(
+        self, context: TransformationContext
+    ) -> Tuple[bool, Optional[str]]:
+        egi = context.source_egi
+        target = context.target_area
+        if target not in egi.area:
+            return False, f"Target area {target} does not exist"
+        if context.area_polarity != AreaPolarity.NEGATIVE:
+            return False, (
+                "An edge is inserted only into a negative context "
+                "(Dau Def 15.2, p.165: odd nesting depth)"
+            )
+        hooks = tuple(context.edge_vertices)
+        if not hooks:
+            return False, (
+                "INS_EDGE hooks an edge onto vertices already in the graph and "
+                "none was named. Content that stands alone is inserted by INS."
+            )
+        vertices = {v.id for v in egi.V}
+        for hook in hooks:
+            if hook not in vertices:
+                return False, f"{hook} is not a vertex of this graph"
+        relation = context.insertion_egif or ""
+        if not relation or any(ch.isspace() or ch in '()[]~"*' for ch in relation):
+            return False, (
+                "INS_EDGE needs the relation name of the edge and nothing else "
+                f"(got {relation!r}); the vertices are named by their ids"
+            )
+        refusal = _refuse_quotation_boundary(egi, target, frozenset(hooks))
+        if refusal:
+            return False, refusal
+        reach = [target]
+        while reach[-1] != egi.sheet:
+            reach.append(egi.get_context(reach[-1]))
+        for hook in hooks:
+            if egi.get_context(hook) not in reach:
+                return False, (
+                    f"Vertex {hook} stands in {egi.get_context(hook)}, which does "
+                    f"not enclose {target}: an edge's context must lie within "
+                    f"each of its vertices' contexts (Dau Def 12.5, p.125)"
+                )
+        arity = {"=": 2}
+        for edge_id, ends in egi.nu.items():
+            arity.setdefault(egi.rel[edge_id], len(ends))
+        if arity.get(relation, len(hooks)) != len(hooks):
+            return False, (
+                f"{relation} has arity {arity[relation]} and {len(hooks)} "
+                f"vertices were named: a relation name has one arity "
+                f"(Dau Def 12.6-12.7, p.126)"
+            )
+        return True, None
+
+    def apply_transformation(
+        self, context: TransformationContext
+    ) -> TransformationResult:
+        precondition_ok, error_msg = self.check_preconditions(context)
+        if not precondition_ok:
+            return TransformationResult(False, None, error_msg, {})
+        try:
+            egi = context.source_egi
+            hooks = tuple(context.edge_vertices)
+            new_id = _fresh_id(egi, "inserted_edge")
+            area = dict(egi.area)
+            area[context.target_area] = area.get(
+                context.target_area, frozenset()
+            ) | frozenset([new_id])
+            result = _rebuild_graph(
+                egi,
+                E=egi.E | {Edge(new_id)},
+                nu=frozendict({**egi.nu, new_id: hooks}),
+                rel=frozendict({**egi.rel, new_id: context.insertion_egif}),
+                area=frozendict(area),
+            )
+            return TransformationResult(
+                True, result, None,
+                {
+                    "rule": "INS_EDGE",
+                    "inserted_edge": str(new_id),
+                    "target_area": str(context.target_area),
+                },
+            )
+        except Exception as e:
+            return TransformationResult(False, None, str(e), {})
+
+
 class VertexIterationRule(FormalTransformationRule):
     """Dau Def 15.2, iteration, second clause (p.164): "If v ∈ V is a vertex,
     and if c ≤ ctx(v) is a cut, then a new vertex w and an identity edge
@@ -2421,6 +2531,7 @@ class FormalTransformationEngine:
             "CONSTANT_EXISTENCE": ConstantExistenceRule(),
             "CONSTANT_IDENTITY": ConstantIdentityRule(),
             "ITERATE_VERTEX": VertexIterationRule(),
+            "INS_EDGE": EdgeInsertionRule(),
         }
 
     def apply_rule(
@@ -2431,8 +2542,13 @@ class FormalTransformationEngine:
         selected_subgraph: FrozenSet[ElementID],
         insertion_egif: Optional[str] = None,
         links: Tuple[Tuple[ElementID, ElementID], ...] = (),
+        edge_vertices: Tuple[ElementID, ...] = (),
     ) -> TransformationResult:
         """Apply a transformation rule to an EGI.
+
+        ``edge_vertices`` is INS_EDGE's alone: the vertices the new edge
+        hooks, in argument order, with the relation's bare name in
+        ``insertion_egif`` (see ``EdgeInsertionRule``).
 
         ``links`` is IT+'s alone: pairs (v, w) joining the copy of v to a
         vertex w already in the target area (see ``IterationRule``).
@@ -2469,6 +2585,7 @@ class FormalTransformationEngine:
             nesting_depth=nesting_depth,
             insertion_egif=insertion_egif,
             links=tuple(links or ()),
+            edge_vertices=tuple(edge_vertices or ()),
         )
 
         # Apply the rule
