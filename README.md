@@ -7,7 +7,9 @@ The central engineering and research problem the codebase solves: **inerrant cor
 
 **The exact-correspondence engine (complete, June 2026).** That contract is now realized *geometrically*: a cut **is its drawn curve**, every mark is an **extent** (label box, not anchor point), and the whole §3.3 invariant — cut containment, ligature crossing-sequence, label/numeral extents, no improper occlusion, argument order by clockwise placement — is checked as a set of **exact facts about the literal drawn picture**, no proxy shape. A cut can be an arbitrary human-drawn polyline, tested point-in-polygon by both the attestation and the reader and hit-tested in the browser via `isPointInFill`. See [docs/EXACT_CORRESPONDENCE.md](docs/EXACT_CORRESPONDENCE.md). It is the foundation the **freeform composition canvas** (draw logic by hand, read it into a sign on demand — shipped, live in Ergasterion) was built on.
 
-**The validity discipline (July 2026).** The attested corpus now enacts a standing discipline about *where saying happens*: nothing contingent stands at depth 0 — the sheet is the world's level, carrying only what the calculus itself delivers — and a domain model **M** resides as a *supposition* at level 1 of a standing world-scroll `~[ M ~[ ] ]`. Every change to M is an explicit rule-licensed chain step (admission = insertion into the scroll's antecedent; revision = withdrawal of the whole world, the history keeping the old one) and every verdict is a recorded, forever-recomputable peel. See [docs/M_RESIDENCE_AND_THE_VALIDITY_DISCIPLINE.md](docs/M_RESIDENCE_AND_THE_VALIDITY_DISCIPLINE.md) and the standing gate `tests/test_corpus_polarity_discipline.py`. **The active frontier** is now **mention-ascent** — logic about the graphs themselves (quotation, `(forces s φ)`) — mapped in [docs/SECOND_ORDER_FRONTIER.md](docs/SECOND_ORDER_FRONTIER.md) and deliberately paused on two author decisions; the "Moses" beta tags the completed first-order territory before that ascent.
+**The validity discipline (July 2026).** The attested corpus now enacts a standing discipline about *where saying happens*: nothing contingent stands at depth 0 — the sheet is the world's level, carrying only what the calculus itself delivers — and a domain model **M** resides in cut-wrapped cells at level 2 of a standing world-scroll `~[ ~[cell] … ~[ ] ]`. Every change to M is an explicit rule-licensed chain step (admission = insertion of a cell; retraction = erasure inside one) and every verdict is a recorded peel that the gate recomputes. See [docs/M_RESIDENCE_AND_THE_VALIDITY_DISCIPLINE.md](docs/M_RESIDENCE_AND_THE_VALIDITY_DISCIPLINE.md) and the standing gate `tests/test_corpus_polarity_discipline.py`. **The active frontier** is now **mention-ascent** — logic about the graphs themselves (quotation, `(forces s φ)`) — mapped in [docs/SECOND_ORDER_FRONTIER.md](docs/SECOND_ORDER_FRONTIER.md) and deliberately paused on two author decisions; the "Moses" beta tags the completed first-order territory before that ascent.
+
+**The certified calculus (November 2026).** Every inferential step Arisbe performs passes one door (`src/calculus_certify.py`), where a kernel that imports no engine code (`src/dau_kernel.py`) checks it against Dau's rules — may the rule be applied here, and is this the result it licenses. A step the kernel rejects raises and yields no graph. Each recorded inference stores its certificate, and a history's certificates are checked again when it is read (`tests/test_calculus_certify.py`, `tests/test_certify_paths.py`, `tests/test_chain_certificates.py`). What that supports, what it rests on, and what remains incomplete: [docs/SOUNDNESS_BOUNDARY.md](docs/SOUNDNESS_BOUNDARY.md) and [docs/TRUSTED_BASE.md](docs/TRUSTED_BASE.md). Arisbe proves nothing; Dau proved the calculus sound, and the kernel's reading of his rules is examined by test, not proved.
 
 ---
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/mijahauan/Arisbe)
@@ -127,8 +129,9 @@ capability/maturity table this README summarizes; it is the source of truth when
 ## 🔒 **Development Guidelines**
 
 - **📚 API Documentation**: `docs/ARISBE_CORE_API_REFERENCE.md`
-- **🛡️ Core Protection**: 14 protected modules (the genuine calculus core — see
-  `tools/core_protection_system.py --report`); 4,100+ passing tests across the suite
+- **🛡️ The calculus map**: 14 modules named as the calculus (`tools/core_protection_system.py --report`),
+  each attested by a suite that reaches it (`tests/test_calculus_map.py`). A map and a convention —
+  confirm with the author before changing one — and not a guarantee
 - **📊 Quality Monitoring**: Automated quality gates and daily dashboard
 - **🧠 Context Recovery**: `docs/RETURN_TO_DEVELOPMENT.md`
 
@@ -190,20 +193,24 @@ inventory. For the complete, current module ↔ test map, see
 
 **Transformation Engine:**
 
-- `formal_transformation_rules.py` — All six Dau rules (ERA, INS, IT+, IT-, DC+, DC-) with Beta-aware precondition validation
+- `dau_kernel.py` — Dau's rules as an independent judge of single steps; imports no engine code (`tests/test_dau_kernel.py`)
+- `calculus_certify.py` — the one door to the rule engine; raises on a step the kernel rejects (`tests/test_certify_paths.py`)
+- `certificate_record.py` — a step's stored certificate and its re-check on load
+- `formal_transformation_rules.py` — Dau's six rules (ERA, INS, IT+, IT-, DC+, DC-), Beta-aware, and the vertex, edge-insertion and constant rules of Def 15.2 and Def 24.10
+- `derived_rules.py` — conveniences as recorded sequences of Dau's rules (universal instantiation, iterate-and-join, deiterate-joined)
 - `rule_interaction.py` — Headless RuleInteraction protocol for stepwise rule application (DC+, DC-, ERA, INS, IT+, IT-)
 - `hierarchical_index.py` — O(1) polarity and nesting-depth lookup
-- `chapter17_soundness_evaluation.py` — Soundness evaluation framework (Z3-backed)
+- `chapter17_soundness_evaluation.py` — an evaluator layer no production path calls; it is not what checks soundness (see [docs/SOUNDNESS_BOUNDARY.md](docs/SOUNDNESS_BOUNDARY.md))
 - `ligature_manipulation_rules.py` — Chapter 16/17 ligature rules
 - `vertex_splitting_merging_rules.py` — Vertex split/merge operations
 - `enhanced_ligature_algorithms.py` — Ligature detection and manipulation
 
 **Linear Forms:**
 
-- `egif_parser_dau.py` / `egif_generator_dau.py` — EGIF (57+ tomos examples validated)
-- `cgif_parser_dau.py` / `cgif_generator_dau.py` — CGIF ISO/IEC standard (40+ examples)
-- `clif_parser_dau.py` / `clif_generator_dau.py` — CLIF Common Logic standard (35+ examples)
-- `chapter18_fopl_translation.py` — FOPL ↔ EGI (Φ/Ψ translations, Dau Chapter 18)
+- `egif_parser_dau.py` / `egif_generator_dau.py` — EGIF
+- `cgif_parser_dau.py` / `cgif_generator_dau.py` — CGIF ISO/IEC standard
+- `clif_parser_dau.py` / `clif_generator_dau.py` — CLIF Common Logic standard. Across the three forms the corpus gives 147 round trips: 144 hold by `same_graph`, 3 by stable re-emission, which is weaker (`tests/test_tomos_parsing.py`)
+- `chapter18_fopl_translation.py` — FOPL ↔ EGI (Φ/Ψ translations, Dau Chapter 18); no test reaches it. The tested bridge is one-way, `egi_to_fol.py` (`tests/test_egi_to_fol.py`)
 
 **Semantic Validation:**
 
@@ -251,9 +258,9 @@ inventory. For the complete, current module ↔ test map, see
 
 - **EGI as single source of truth**: All visual changes are presentation deltas
 - **Immutable transformations**: All EGI operations produce new immutable instances
-- **Round-trip fidelity**: Guaranteed across all linear format translations
-- **Mathematical rigor**: All rules validated against Dau's formal specifications
-- **Semantic grounding**: Z3-verified equivalence for transformation soundness
+- **Round-trip fidelity**: measured across the corpus, not guaranteed — 144 of 147 round trips hold by `same_graph` and 3 by re-emission (`tests/test_tomos_parsing.py`)
+- **Every inference certified**: each step checked against Dau's rules by a kernel apart from the engine, at runtime and again on load (`tests/test_calculus_certify.py`)
+- **Meaning checked apart from the engine**: every move the calculus suite applies is evaluated over small finite structures by an evaluator written from Dau's semantics (`tests/tarski.py`, `tests/test_calculus_soundness.py`)
 
 ---
 
@@ -261,11 +268,11 @@ inventory. For the complete, current module ↔ test map, see
 
 ```
 src/                  Core logic and engine (120+ production modules)
-tests/                Pytest test suite (4,100+ passing, 144 skipped)
+tests/                Pytest test suite (figures under Testing, below)
 tools/                Quality tools, demos, and utilities
 docs/                 Architecture documentation (see CAPABILITY_MAP.md for what's live)
 docs/RETURN_TO_DEVELOPMENT.md  Context recovery guide for returning authors
-tomos/                The canonical example set (87 items)
+tomos/                The attested corpus (52 universes of discourse, 35 with a recorded chain)
 corpus/               Imported ontologies, domain models, and working graphs
 archive/              Archived legacy components
 styles/               Visual style specifications (JSON)
@@ -350,15 +357,24 @@ print(generate_egif(egi))  # ~[ *x (Human x) ~[ (Mortal x) ] ]
 ```python
 from rule_interaction import begin_interaction, advance_interaction, apply_interaction
 
-# IT+: iterate (Human x) from outer cut into inner cut
+# IT+: iterate (Human x) from outer cut into inner cut. One iteration copies
+# every vertex of the subgraph (Dau Def 15.2, p.166), so the copy brings a line of its own.
 state = begin_interaction("IT+", egi)
 result1 = advance_interaction(state, [human_edge_id])  # select source
 result2 = advance_interaction(state, inner_cut_id)      # select destination
 result = apply_interaction(state)
-print(generate_egif(result.result_egi))  # ~[ *x (Human x) ~[ (Human x) (Mortal x) ] ]
+print(generate_egif(result.result_egi))  # ~[ *x (Human x) ~[ *y (Human y) (Mortal x) ] ]
+
+# To extend the line of identity instead — the copy hooked onto x — use the derived
+# rule, which iterates and then joins by recorded, certified steps:
+from derived_rules import iterate_and_join
+joined, steps = iterate_and_join(egi, [human_edge_id], inner_cut_id)
+print(generate_egif(joined))             # ~[ *x (Human x) ~[ (Human x) (Mortal x) ] ]
 ```
 
 ### Z3 semantic validation
+
+A helper, and no test holds it. What checks meaning in the suite is `tests/tarski.py`.
 
 ```python
 from z3_semantic_validator import are_semantically_equivalent
@@ -374,7 +390,14 @@ print(r)   # Z3Result(YES: ...)
 
 ## 🧪 Testing
 
-**4,620 passed, 217 skipped, 1 xfailed, 0 failed** as of 2026-09-06 (`uv run pytest tests/ -q`, ~41 min).
+Measured 2026-11-29 on a machine with no browser: **6,018 outcomes** — 5,671 passed, 345 skipped,
+1 expected failure, 1 failed — in 65 minutes. The one failure is `test_memory_stability`, a known
+flake in a warm process; it passes when run alone. Of the 5,671 that pass, 63 cannot fail: they are
+listed in `tests/admission_ledger.json` and counted apart. Thirteen browser suites (66 tests) are
+skipped as modules when Chromium is not installed, so the total differs by machine;
+`uv run python tools/suite_census.py` derives the figure and `--against <run.log>` reconciles a run
+with it. `uv run pytest tests/ -q -m exhaustive` adds the calculus suite's full extent, which takes
+hours; its figures are in [docs/SOUNDNESS_BOUNDARY.md](docs/SOUNDNESS_BOUNDARY.md).
 The mathematical core subset (`egi_core_dau`, `formal_transformation_rules`, `rule_interaction`,
 `subgraph_closure_validator`, `graph_isomorphism_engine`, the Beta/logical proof exercises) must
 always pass — a failing core test is a real correctness defect, never test noise.
@@ -443,10 +466,14 @@ what's next, organized as four workstreams (Understand · Share · Run · Use).
 
 ### The bedrock (shipped)
 
-- **Complete Dau formalism**: 6+1 component `RelationalGraphWithCuts`, all six transformation
-  rules (ERA, INS, IT±, DC±), Beta-aware (lines of identity crossing cut boundaries), a headless
-  `RuleInteraction` protocol, Z3-backed soundness checking
-- **Round-trip linear forms**: EGIF ↔ CGIF ↔ CLIF ↔ FOPL ↔ EGI (57+ / 40+ / 35+ tomos examples)
+- **Dau's Beta calculus, certified step by step**: the 6+1 component `RelationalGraphWithCuts`;
+  the six transformation rules (ERA, INS, IT±, DC±), Beta-aware (lines of identity crossing cut
+  boundaries), with the vertex, edge and constant rules beside them; a headless `RuleInteraction`
+  protocol; and a kernel apart from the engine that checks every inferential step
+  ([docs/SOUNDNESS_BOUNDARY.md](docs/SOUNDNESS_BOUNDARY.md)). Three of Dau's rules for constants
+  have no implementation, and the same page lists what else is incomplete
+- **Round-trip linear forms**: EGIF, CGIF and CLIF ↔ EGI — 147 corpus round trips, 144 by
+  `same_graph` and 3 by re-emission (`tests/test_tomos_parsing.py`)
 - **Linear↔graphical correspondence** — the project's central contract — stated
   ([docs/LINEAR_GRAPHICAL_CORRESPONDENCE.md](docs/LINEAR_GRAPHICAL_CORRESPONDENCE.md)), tested
   tomos-wide, and runtime-attested at the web boundary; realized *geometrically* — cuts as drawn
@@ -512,8 +539,8 @@ See [🧪 Testing](#-testing) below for the current test-suite figures.
 
 ### For Logic Researchers & Academics
 
-- Apply all six formal transformation rules with mathematical validation and Z3 soundness verification
-- Verify logical equivalences across EGIF, CGIF, CLIF, FOPL representations
+- Apply Dau's transformation rules, each step checked by an independent kernel and its certificate stored with the proof
+- Move one graph between EGIF, CGIF and CLIF, with the round trip measured across the corpus
 - Play the Endoporeutic Game as a formal proof procedure
 - Serialize transformation sequences as proof notation (JSON)
 - Export to academic formats (LaTeX/TikZ, SVG)
@@ -532,13 +559,13 @@ See [🧪 Testing](#-testing) below for the current test-suite figures.
   so the syllogism works
 - Interactive REPL for step-by-step EG transformation practice
 - Visual comparison between logical representation formats
-- Educational tomos with 87+ canonical examples
+- An attested corpus of 52 worked universes of discourse
 - Game-based proof exploration through the Endoporeutic Game
 
 ### For Software Developers
 
 - Programmatic EGI creation, validation, and transformation APIs
-- Z3-backed semantic validation for transformation soundness
+- Certificates for every inferential step, re-checkable without the rule engine (`certificate_record.recheck`)
 - Batch processing of logic corpora via `TomosService`
 - Round-trip translation pipeline between all supported linear forms
 

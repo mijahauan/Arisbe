@@ -64,12 +64,13 @@ The one engineering-and-research problem the whole codebase exists to solve:
 > layout regeneration, every user edit, every round-trip.
 
 When the two come apart, the system has failed its central purpose — *not because the logic is wrong*
-(Dau guarantees that) *but because the picture and the proposition have parted*. This contract stands
+(Dau proved the calculus sound, and a kernel checks each step against his rules — bedrock 1, below)
+*but because the picture and the proposition have parted*. This contract stands
 **stated, tested, and runtime-attested**:
 
 - **Stated** — [LINEAR_GRAPHICAL_CORRESPONDENCE.md](LINEAR_GRAPHICAL_CORRESPONDENCE.md), the central
   contract. Read it before touching anything that produces or consumes an `(EGI, drawing)` pair.
-- **Tested** — `tests/test_correspondence_invariant.py` (the six correspondence test shapes (LINEAR_GRAPHICAL_CORRESPONDENCE §7) against the corpus).
+- **Tested** — `tests/test_correspondence_invariant.py` and `tests/test_eg_reader.py`, which between them hold the correspondence test shapes of LINEAR_GRAPHICAL_CORRESPONDENCE §7 against the corpus (the drawn round trip, shape 1, lives in the second).
 - **Attested at runtime** — `correspondence_attestation.attest_correspondence(egi, dto)` raises
   `CorrespondenceViolation`; the web serving and save/load boundaries call it.
 
@@ -89,16 +90,27 @@ does not surface it yet — see [THE_MINIMAL_IN_VIEW_SET.md](THE_MINIMAL_IN_VIEW
 
 **No one** may trade these commitments away. Everything else remains negotiable engineering.
 
-1. **Dau's calculus is the correctness [floor](GLOSSARY.md#floor) (the baseline that may not be gone under).** All six transformation rules (ERA, INS, IT+, IT−,
-   DC+, DC−) run in full compliance, Beta-aware. The mathematical core test suite must
-   always pass; a failing core test signals a real correctness defect, not test noise.
+1. **Dau's calculus is the correctness [floor](GLOSSARY.md#floor) (the baseline that may not be gone under).** Every inferential move is exactly one of
+   Dau's rules or a recorded sequence of them, checked when it is made by a kernel that imports no
+   engine code (`src/dau_kernel.py`; `tests/test_dau_kernel.py`, `tests/test_calculus_certify.py`). A
+   step the kernel rejects raises and yields no graph. The six transformation rules (ERA, INS, IT+,
+   IT−, DC+, DC−) are Beta-aware, and the suite that enumerates their moves against Dau's text holds
+   no known departure (`tests/calculus_ledger.json`, empty since 2026-11-28). What this rests on and
+   what remains incomplete — three of Dau's constant rules have no implementation, and the kernel's
+   reading of the book is examined by test, not proved — stands in
+   [SOUNDNESS_BOUNDARY.md](SOUNDNESS_BOUNDARY.md). The mathematical core test suite must always pass;
+   a failing core test signals a real correctness defect, not test noise.
 
 2. **The Existential Graph Instance ([EGI](GLOSSARY.md#egi)) is immutable.** State advances only by constructing a new graph (`.with_vertex()`,
    `.with_edge()`), never by mutation. Provenance therefore stays append-only, and the history forms a directed acyclic graph ([DAG](GLOSSARY.md#dag)).
 
-3. **A step and its warrant are the same act.** You cannot make a change and *then* check it: the only
-   way to advance the chain is to apply a rule, and a rule will not apply unless its preconditions
-   hold. The move *is* its proof of soundness. See [CHAIN_OF_SEMIOSIS.md](CHAIN_OF_SEMIOSIS.md).
+3. **A step and its warrant are the same act.** You cannot make an inference and *then* check it: the
+   only way to advance the chain by inference is to apply a rule through the one door
+   (`src/calculus_certify.py`), where the kernel checks the step before the caller sees a graph. The
+   step is recorded with its certificate, and the certificate is checked again whenever the record is
+   read (`tests/test_chain_certificates.py`). An ampliative act — admitting a fact, retracting one —
+   is a choice, carries no certificate, and is recorded as the choice it is. See
+   [CHAIN_OF_SEMIOSIS.md](CHAIN_OF_SEMIOSIS.md).
 
 4. **The correspondence invariant, scoped to three regimes** (below). Mandatory where things are
    asserted; suspended where things are merely entertained.
@@ -142,6 +154,13 @@ an inadvertent edit to the calculus impossible to miss — is one neither a doc-
 past its <30s budget; they run in CI, and the module protection guards the invariant at commit
 time.)* See [ROADMAP.md](ROADMAP.md) #1.
 
+> **Retired as a guarantee, 2026-09-21 (the author's ruling).** The pre-commit guard described above is
+> a speed bump in a local git hook: absent on a fresh clone, invisible to CI, and bypassed by the
+> `--no-verify` this project's own workflow uses. It remains as a **map** of the fourteen modules and
+> a **convention** — confirm with the author before changing the calculus. What attests those modules
+> is `tests/test_calculus_map.py`: each names the suite that pins its contract, that suite must reach
+> it, and it must be able to fail. What guards the calculus itself, since 2026-11-28, is bedrock 1.
+
 ---
 
 ## 4. Who it is for
@@ -167,8 +186,10 @@ Condensed personas (the fuller narrative lives in [ARISBE_IN_PRACTICE.md](ARISBE
 ## 5. Scope
 
 ### In scope (and shipped — see [CAPABILITY_MAP.md](CAPABILITY_MAP.md))
-Alpha + Beta EGs in Dau's formalization; the six transformation rules; the diachronic UoD + branching
-DAG history; four round-tripped linear formats; the correspondence machinery (coordinate-free layout,
+Alpha + Beta EGs in Dau's formalization; the six transformation rules, each step certified by an
+independent kernel; the diachronic UoD + branching
+DAG history; three round-tripped linear formats (EGIF, CGIF, CLIF — measured across the corpus,
+`tests/test_tomos_parsing.py`) and a first-order translation; the correspondence machinery (coordinate-free layout,
 §3.3 attestation, regime-3 presentation algebra, drawn→EG reading); the three web modes; freeform
 draw-then-read composition; the [Endoporeutic](GLOSSARY.md#endoporeutic) (reading a graph from the outside in) Game (contest + interpretation registers); ontology/Web Ontology Language ([OWL](GLOSSARY.md#owl))/
 Resource Description Framework ([RDF](GLOSSARY.md#rdf)) import as a *bridge*; an NL→logic front-end where "the LLM proposes, Arisbe disposes"; the *automated* Endoporeutic Game — the game played autonomously (LLM roles argue, the calculus decides) against live external sources (Wikidata), with the model M revising through play (see [CAPABILITY_MAP.md](CAPABILITY_MAP.md) §H).
@@ -194,7 +215,7 @@ frontier for very large ontologies. These live in [ROADMAP.md](ROADMAP.md).
 ### When to reach for something else — the honest anti-pitch
 
 Arisbe offers a first-order diagrammatic logic environment whose distinctive value lies in *the
-picture being the logic* — an inerrant, runtime-attested correspondence between a drawn
+picture being the logic* — a stated, tested and runtime-attested correspondence between a drawn
 graph and its meaning, over a diachronic model that revises under dialogue and evidence. It
 is deliberately **not** a general proof assistant or a production reasoner; honest
 scoping serves an adopter better than a broad claim:

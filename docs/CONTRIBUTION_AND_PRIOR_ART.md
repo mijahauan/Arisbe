@@ -58,9 +58,13 @@ must cite) · **CANNOT DETERMINE**.
    calculus*. Arisbe treats it instead as a *live monitor on an editable system's every state*, and
    no surveyed tool or paper does this. The project's signature lies here.
 
-2. **Beta-complete, Dau-faithful, interactive EG environment.** The only actively-maintained
-   interactive EG prover found (Peirce-My-Heart) covers Alpha only. Beta (lines of identity / FOL)
-   with the full six-rule calculus, enforced by construction, fills an apparently empty niche.
+2. **An interactive Beta environment whose every inference carries a checked certificate.** The only
+   actively-maintained interactive EG prover found (Peirce-My-Heart) covers Alpha only. Here Beta
+   (lines of identity / FOL) runs under Dau's six rules, and each inferential step is checked against
+   those rules by a kernel that shares no code with the rule engine, the verdict stored with the step
+   and checked again on load (`tests/test_calculus_certify.py`, `tests/test_chain_certificates.py`).
+   That fills an apparently empty niche. Completeness is not claimed, and three of Dau's rules for
+   constants have no implementation ([SOUNDNESS_BOUNDARY.md](SOUNDNESS_BOUNDARY.md)).
 
 3. **An integrated reason + evaluate + corpus + import environment under one correspondence-attested
    roof.** Taken singly, each piece connects to an existing thread. The *integration* carries the
@@ -95,6 +99,14 @@ must cite) · **CANNOT DETERMINE**.
   + metalinguistic content; perspicuity/decidability) against what costs only perspicuity.
 - **"Interactive EG editor" and "soundness by construction" are baselines, not differentiators.**
   Prior tools already claim them. Ours differs by *Beta + Dau + the invariant + breadth*.
+- **"Sound" means Dau's theorem plus a checked step, and no more.** Dau proved the Beta calculus
+  sound (Theorem 17.4). Arisbe proves nothing. What it adds: a kernel checks each inferential step
+  against Dau's rules and stores the verdict. The claim that follows — a certified history is a
+  derivation in Dau's calculus — holds on the condition that the kernel reads the book correctly,
+  which tests examine and nothing proves. Wherever this document says "sound referee" or "sound
+  transformation", read it so. Ampliative acts (admitting, retracting, proposing) are choices and
+  carry no certificate. [SOUNDNESS_BOUNDARY.md](SOUNDNESS_BOUNDARY.md) and
+  [TRUSTED_BASE.md](TRUSTED_BASE.md) carry the particulars.
 - **The banner ("moving pictures of thought") is Peirce/Stjernfelt/Pietarinen.** Rhetorically apt,
   not a contribution.
 
@@ -103,9 +115,11 @@ must cite) · **CANNOT DETERMINE**.
 ## Gaps in the field Arisbe is positioned to fill
 
 - **No machine-checked (Coq/Lean/Isabelle) formalization of Dau's EG calculus was found.** Arisbe's
-  ~1000-test executable spec + the runtime attestation do not amount to a machine-checked proof, but
-  they stand as the closest *operational* guarantor located. A formal mechanization would count as a
-  clear field contribution, and a natural future direction.
+  kernel, its per-step certificates and the suite that enumerates the calculus against Dau's text do
+  not amount to a machine-checked proof. They make the gap narrow and exact: a few thousand lines
+  whose reading of the book must be trusted ([TRUSTED_BASE.md](TRUSTED_BASE.md)). A formal
+  mechanization would count as a clear field contribution, and the stored certificate is the
+  interface it would check — a verified checker could read Arisbe's histories unchanged.
 - **Dau is the de-facto standard *for software* but not uncontested in philosophy** (SEP surveys
   Zeman/Roberts/Shin and omits Dau). Arisbe's choice of Dau as bedrock holds up, and arguably counts
   as the right engineering call, but the project should not present Dau as universally "the"

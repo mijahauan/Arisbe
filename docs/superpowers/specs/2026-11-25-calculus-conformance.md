@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6, 7 and 8 2026-11-27 (§3.3g, §3.3h, §3.3i, §3.3j) and items 9 and 10 2026-11-28 (§3.3k, §3.3l); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. **One ruling is open: R13**, a deiteration that shares a line with its original (§3.3i, §7)
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6, 7 and 8 2026-11-27 (§3.3g, §3.3h, §3.3i, §3.3j) and items 9 and 10 2026-11-28 (§3.3k, §3.3l), R13's conformance the same day (§3.3m); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. R13 (a deiteration that shares a line with its original) ruled 2026-11-28, "conform", and built the same day (§3.3m); Phase 4 built 2026-11-28 (§5a) and the corpus regenerated (§5b), on the rulings R14–R17 of that day; Phase 5 measured and checked 2026-11-29 (§8a). **No ruling is open** (§7)
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -1281,6 +1281,150 @@ process (400 s across 62,479 after item 9). The slowest single check took 0.59 s
 judgement on a 257-element graph (0.52 s after item 9). The full suite took 66 min and the
 exhaustive pass 3 h 32 min, sharing the machine with each other.
 
+### 3.3m What R13's conformance built (2026-11-28)
+
+Built on the author's ruling of 2026-11-28, "R13 -- conform" (§7), the mirror of R11. In effect
+Phase 3's eleventh family, built after Phase 4's enforcement and before the corpus was
+regenerated.
+
+**The candidate of a deiteration is what one iteration inserts.** Def 15.2 (p.166) erases by
+deiteration a subgraph that iteration "could have inserted", and one iteration copies every
+vertex of the subgraph (R11). So beside `*x (P x)` it inserts `(P x′)` on a line of its own,
+joined to `x` — if at all — by an identity edge the rule itself adds. A candidate `(P x)` hooked
+onto the very line its original stands on is that copy *after a merge*: the inverse of iterate,
+link and merge, and not one step.
+- *The kernel* (`dau_kernel._it_minus`). An edge of the candidate may hook a vertex outside the
+  candidate only where its source hooks that very vertex **and the vertex stands in a context
+  that encloses the source's**. A vertex in the source's own context is part of the subgraph,
+  and iteration copies it. Until the ruling the kernel accepted the shared vertex wherever it
+  stood.
+- *The Θ clause is judged.* The candidate may hold the identity edges iteration adds (p.166:
+  F = {e_v,w}): each directly in the candidate's context, from a vertex w outside the candidate
+  and standing in that context to the copy of a vertex v of the source's own context, with wΘv
+  in the graph the iteration was applied to — this one without the candidate. An identity edge
+  of that shape may also be an ordinary edge of the copy, so each reading is tried. Until the
+  ruling a candidate holding such an edge was left unjudged.
+- *The engine* (`DeiterationRule.find_originals`, new, which the protocol's `ITMinusInteraction`
+  now asks instead of searching by itself). It refuses the shared-line form, and the refusal
+  names the derived rule that performs it; it deiterates a copy with its links, which it could
+  not do — it could not undo its own linked IT+.
+- *A vertex standing in a context enclosing the original's is still shared,* as under IT+:
+  Arisbe's reading, named as such in the kernel, and untouched by R13. `barbara`'s deiteration
+  is of that kind and is one step as before.
+
+**`derived_rules.deiterate_joined` — DEITERATE_JOINED, the inverse of `iterate_and_join`.** For
+each vertex v that stands in the original's own area and that the candidate hooks:
+- candidate beside its original: **SPLIT_VERTEX** (Def 16.6, p.175) v into v and v′, the
+  candidate's hooks on v′; then **IT−** of the candidate with v′ and the identity edge the split
+  scribed, which is what iterating the original with v′ linked to v inserts;
+- candidate deeper than its original: **SPLIT_VERTEX** v into v and w, w in the candidate's
+  area; **SPLIT_VERTEX** w into w and v′; **IT−** of the candidate with v′ and the edge from w;
+  **MERGE_VERTICES** (Def 16.6, p.176) w back into v.
+With no such vertex it is one IT− and nothing else. Every step goes through the door.
+`ProofChain.apply("DEITERATE_JOINED", select=…)` records it as one step with its expansion, its
+candidate and the rules applied; `replay_step` replays it.
+
+**The split's twin may carry the split vertex's name** — ruled by the author on 2026-11-28
+("yes"), put to the author as the inverse of R2's same-name merge. The copy of a named vertex is
+a named vertex, so a named v is split into two vertices carrying its constant
+(`VertexSplitSpec.named`). The kernel's split postcondition (`_split_twin_ok`, new) accepts a
+nameless twin or one carrying v's own constant and rejects any other name; until then it
+checked the counts of a split and not what the new vertex carried.
+
+**With one constant on one line, a ground atom in a cut is a joined copy of its twin on the
+sheet.** The two edges hook the one named vertex, which stands on the sheet with the original.
+So the textbook deiteration `(P "a") ~[ (P "a") ]` is DEITERATE_JOINED, and so is the drawn
+modus ponens of a discharge: `world_scroll.discharge_episode`, `model_acts`' discharge and
+`revision_episode` deiterate by the derived rule now, and their recorded derivations say so.
+
+**What replays, and the legacy expansion (R5).** `proof_authoring.replay_step` and
+`certificate_record.legacy_record` replay an `IT-` recorded before the ruling through
+`deiterate_joined` when the engine refuses it for this reason and no other. Four of the
+corpus's eight recorded IT− steps are of that kind — `beta_modus_ponens` step 1,
+`beta_converse_mp` step 1, `group_identity` steps 4 and 5 — and each reproduces its stored
+result by a sequence the kernel accepts step by step. They are what §5's legacy expansion was
+proposed for and §5a found nothing to act on; the regeneration re-records them (§5b).
+
+**The ledger is empty.** `it-minus-source-vertex-is-the-line-the-candidate-shares` is retired, and
+`tests/calculus_ledger.json` holds no entry: 29 at the start of the property-suite arc, 17 when
+this specification was written, none now. The entry held 42 tier-A moves, met only at the
+exhaustive bounds, that the kernel called legal and the engine refused: the kernel matched a
+candidate to its source hook by hook, and so let a candidate's vertex stand for a line the
+candidate's own edge also hooks. Reading the candidate as what one iteration inserts, the
+kernel refuses them as the engine always did.
+- *Proved by the extent key* (the caution of §4.3: a move that is now agreed on prints no
+  SHRINK line of its own). In the exhaustive adjudication on the R13 tree — 3 h 21 min,
+  2026-11-28 — `A:IT-:refused/legal`, 42, is gone, and the ledger check read "0 failing key(s)
+  in mode 'exhaustive', pinned 33 — SHRINK this entry's count" (33 keys, 42 moves).
+- *Reproduced by hand:* `*x *y (P x) (P x)` with the candidate {y, one `(P x)`}, in
+  `tests/test_deiteration_of_a_joined_copy.py`.
+- *The exhaustive extent moved in IT−'s keys and no others.* Tier A: applied and legal 925 →
+  674, refused and illegal 29,317 → 32,747, the 3,137 moves the kernel did not judge for the Θ
+  clause all judged. Tier B: 37 → 30, 15,425 → 16,268, 836 judged. Tier S: 1 → none, 726 → 775,
+  48 judged. Each tier's total is what it was (33,421; 16,298; 775). No `applied/illegal` and no
+  `refused/legal` cell exists in either mode, for any rule.
+
+**Certificates, default run.** 16,710 applied moves, 16,636 accepted, none rejected, 74
+unjudged (16,727 / 16,647 / 80 before). IT− has 59 applied and accepted where it had 70
+accepted and 6 unjudged: eleven deiterations of a joined copy are refused, and the six
+unjudged — one of two identity loops on one vertex — are judged now, and refused as joined.
+IT− has no unjudged row. The default extent moved in IT−'s keys and no others; no
+`applied/illegal` and no `refused/legal` cell appeared.
+
+**Tests.** `tests/test_deiteration_of_a_joined_copy.py` (new): the shared-line form refused by
+the kernel, the protocol and the engine's own way, beside its original and deeper; the
+enclosing line and the closed copy still one step; the hand reproduction of the retired ledger
+entry; the Θ clause's four cases; the derived rule on a generic line, a named line, a
+candidate with vertices of its own, two lines and three hooks; that it undoes
+`iterate_and_join`; its stored record and re-check; the split's twin; and the gate's
+correspondence clause — every state the derived rule passes through is laid out by ELK,
+attested and read back. The tests that held the one-step form were turned round where the
+form was their subject and given a fixture with lines of its own where it was not (caution 3:
+each had passed because the kernel accepted the form the ruling ends).
+
+**Left by R13, for the author.**
+- No workshop interaction offers DEITERATE_JOINED, as none offers ITERATE_AND_JOIN. With the
+  finding above, a reader in the workshop cannot today deiterate a ground atom against its twin
+  on the sheet, nor extend a line into a cut by iteration: the routes refuse and name the rule.
+- `proof_character` reads DEITERATE_JOINED as a transparent derived step (its expansion is
+  recorded and scribes nothing), so a chain holding one stays corollarial. ITERATE_AND_JOIN is
+  still read as opaque, as item 3 left it.
+- An identity edge the other way round — from the copy to the vertex already there — is not
+  accepted as iteration's link: ν(e_v,w) = ((w,1),(v,2)) (p.166), and nothing implements the
+  rule that turns an identity edge round (ORIENT_IDENTITY).
+- The engine tries every reading of up to six link-shaped identity edges in a candidate, and
+  past six only the two plain ones (all links, or none).
+
+**Measured 2026-11-28/29, on the tree of R13 with the corpus regenerated** (§5b), before it was
+committed as `c0767d2`.
+- *Full suite:* 6,011 outcomes = 5,998 selected + 13 module-level skips, reconciled by
+  `suite_census.py --against`; 5,663 passed, 345 skipped, 1 xfailed, 2 failed, 10 deselected;
+  64 min beside the exhaustive pass. That is 43 outcomes more than Phase 4's 5,968, all new
+  tests, generated by collecting both trees: 25 in `test_deiteration_of_a_joined_copy.py`, 9 in
+  `test_regenerate_corpus_certificates.py`, 4 in `test_deiteration_in_its_own_context.py`, 2 in
+  `test_calculus_legal.py`, and 1 in each of `test_correspondence_invariant.py`,
+  `test_cut_named_with_its_contents.py` and `test_transformation_routes.py`.
+- *The two failures.* `test_memory_stability` is the documented warm-process flake. The other
+  the regeneration caused: `test_peirce_latex.py::test_chain_document_assembles` looked for each
+  step's raw rule name in the exported LaTeX, and `beta_modus_ponens`'s first step is now
+  DEITERATE_JOINED, whose underscore the exporter escapes, as it must. `IT-` had nothing to
+  escape. The test compares the name as TeX prints it since `c0767d2`; the document compiled
+  throughout (`test_chain_document_compiles`).
+- *Certificates, in the suite's own process:* 63,245 issued — 63,147 accepted, 88 unjudged, 8
+  rejected, 2 crashed in the kernel. The 8 and the 2 are test cases built to be rejected or to
+  crash. Of the 88, 2 are tests' stand-ins, 49 are on the quotation apparatus and 37 are
+  iterations or deiterations on a quotation-bearing graph; the 6 deiterations Phase 4 counted
+  on the Θ clause are judged now. Eighteen subprocesses issued 9,642 more, all accepted.
+- *The exhaustive calculus pass:* 10 passed, 13 skipped (the browser suites), 5,998 deselected,
+  in 3 h 33 min 42 s, run 2026-11-28/29 in the worktree. The door issued 218,805 certificates —
+  218,441 accepted, 364 unjudged, none rejected — which are the pinned extent's applied moves and
+  its applied-and-legal moves, to the unit. All 364 unjudged are on quotation: 203 on the
+  apparatus and 161 iterations on a quotation-bearing graph. *On the tree it describes:* the run
+  began on the uncommitted work that became `c0767d2`; one file changed after it began,
+  `tests/test_peirce_latex.py`, which the exhaustive selection does not run; the commit was made
+  while it ran, so the log opens with that work's diff hash and closes with the hash of an empty
+  diff. `c0767d2` and main's `ebbcd9c` do not differ under `src/`, `tests/`, `tools/` or `tomos/`.
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -1496,7 +1640,9 @@ CONSTANT_EXISTENCE and CONSTANT_IDENTITY, and the paragraph above describes the 
 
 Splitting moves changes what replaying an old chain produces. The tomos corpus records 17 ERA,
 5 IT+ and 4 UI steps among its chains, and roughly 99,000 gitignored `runs/` artifacts must stay
-loadable.
+loadable. *(Measured 2026-11-28, §5a item 7: part of that archive did not load before this arc
+began — 7,176 of the 67,980 states its chains name — and the author ruled that day that the core
+is not changed for it, R17. "Must stay loadable" was written without that measurement.)*
 
 **Proposed:** every chain step gains a `rule_version`. Steps recorded before the change replay
 through a *legacy expansion* that emits the discrete, kernel-checked steps the old fused move
@@ -1608,27 +1754,30 @@ step, what vouches for a chain.
   replays as the one move it is recorded as. They are left unbuilt and said so; a stored step
   that does need one is reported as not vouched for, with the reason.
 
-**Left for the author.**
-1. *Regenerating the corpus* — the directive's stop. What it would do, as measured: attach to
+**Left for the author** — as written at the stop. Items 1, 2, 3, 6 and 7 were ruled on or
+settled the same day; each says so.
+1. *Regenerating the corpus* — the directive's stop. **Ruled 2026-11-28: yes (R14); written the
+   same day, §5b.** What it would do, as measured: attach to
    each of the 66 primitive steps and 34 neutral acts the certificate its replay earns (no
    state changes), and rebuild the six derived steps through their builders so each records
    its expansion.
 2. *R13 is best ruled first.* Conforming it changes how the kernel judges four of the corpus's
    eight recorded IT− steps, and so their certificates; that would be `rule_version` 2 and a
-   second regeneration.
+   second regeneration. **Ruled first, 2026-11-28 (§3.3m), so the corpus was regenerated once,
+   at version 1.**
 3. *`build_group_identity_chain` does not build the same chain twice.* Its locators take "the
    first" of two edges from a set, so which of two symmetric steps comes first follows the
    process's hash seed: under six seeds, three built a chain whose intermediate states differ
    from the stored ones (the final state is the same). Found while checking the builders
    against the corpus; it predates this change, and regeneration with `same_graph` asserted per
-   file needs it settled.
+   file needs it settled. **Settled 2026-11-28 (§5b): its locators read the state.**
 4. *The contest's stored steps are named by rule and role* (`"INS (Graphist)"`), which no act
    class knows. Their certificates are stored and re-checked; `chain_report` reports a stored
    certificate whatever the act's name.
 5. *`POST /api/transform/apply` keeps an undo stack, not a chain,* so its certificates are
    issued, enforced and not stored.
 6. *An unjudged step is recorded as unjudged and does not raise.* The full suite's 92 are
-   49 on the quotation apparatus (B-min is Arisbe's, not Dau's), 37 iterations and deiterations on a quotation-bearing graph, and 6 deiterations whose copy an identity edge links to ink outside it (Def 15.2's Θ clause, p.166, which the kernel does not model). Whether a certified history may carry one is not said by §3.3 or §8.
+   49 on the quotation apparatus (B-min is Arisbe's, not Dau's), 37 iterations and deiterations on a quotation-bearing graph, and 6 deiterations whose copy an identity edge links to ink outside it (Def 15.2's Θ clause, p.166, which the kernel does not model). Whether a certified history may carry one is not said by §3.3 or §8. **Ruled 2026-11-28 (R15): it does not raise, is stored as unjudged, and a history holding one is reported as certified except those named steps; it is never counted as certified.** Since R13 the last six are judged.
 7. *Part of the `runs/` archive does not load, and Phase 4 did not make it so.* The core
    refuses 7,176 of the 67,980 states the archive's chains name. 6,802 hold a name that is
    both the constant on a vertex and a binary relation — Wikidata's "author", "publisher",
@@ -1640,7 +1789,9 @@ step, what vouches for a chain.
    §5 says the archive "must stay loadable"; the alphabet arc's measurement on 2026-09-24
    was of the 133 corpus graphs and not of the archive. Whether a vertex's constant and a
    relation of the same name are one name in Dau's alphabet (Def 23.1) is a reading, and the
-   author's. Nothing was changed.
+   author's. Nothing was changed. **Ruled 2026-11-28 (R17): no change to the core.** Def 23.1
+   takes C, F and R pairwise disjoint, so the refusal stands; a live Wikidata run would meet it
+   today — the parser refuses `(author "author" "Dickens")` — and that is not docketed.
 
 **Measured 2026-11-28 on one tree.** Full suite on the tree this section describes, before the section was written: 5,968
 outcomes = 5,955 selected + 13 module-level skips, reconciled by `suite_census.py --against`;
@@ -1663,6 +1814,80 @@ flake), 10 deselected; 66 min beside the archive read. That is 35 outcomes more 
   rejected — so enforcement raises nowhere at the exhaustive bounds. The unjudged are 364 on
   Arisbe's quotation apparatus and 96 deiterations on Def 15.2's Θ clause, which R13's
   conformance (§3.3m) has the kernel judge. Phase 5 runs the pass again on the frozen tree.
+
+### 5b The corpus regenerated (2026-11-28)
+
+Written on the author's rulings of that day (R14): a tool written test-first, a dry run shown per
+file before anything was rewritten, after R13's work; and, the dry run shown, "1. yes".
+
+**What was written.** `tools/regenerate_corpus_certificates.py --write`, once, on the corpus's 35
+chains and 146 recorded steps:
+- 102 steps had the certificate attached that each earns today — the 62 primitive steps that
+  replay as the one move they are recorded as, the 34 neutral acts, and the 6 derived
+  inferences that had recorded no expansion (four UI, one ENTERTAIN, one DISCHARGE_TO_M);
+- 4 steps were re-recorded as DEITERATE_JOINED with their expansion — `beta_modus_ponens` step
+  1, `beta_converse_mp` step 1, `group_identity` steps 4 and 5, each an `IT-` of a copy standing
+  on its original's own line (§3.3m). This is R5's legacy expansion, and its one use;
+- 40 steps — 35 ampliative, 5 extension — were left as they are, outside the claim (§3.4);
+- no certificate is unjudged, and the tool reported no problem.
+33 of the 35 `history/chain.jsonl` files changed, 106 of their 181 lines, 94,652 → 193,477
+bytes. `numeral_three_unfolds` and `peirce_order_1881` hold only steps outside the claim and
+were not touched.
+
+**No state file was rewritten.** The directive asked that `same_graph` be asserted per file
+before each rewrite. The tool does more and less: it changes no state at all, so every stored
+graph is held byte for byte, and what it asserts with `same_graph` is that each certificate's
+last move produces the stored result on the stored source. A line of a step that gains nothing
+is written back byte for byte; a line that gains is its own parsed record plus `rule_version`
+and `certificate`.
+
+**How each class comes by its certificate.**
+- *A primitive step:* `certificate_record.legacy_record` — the replay from the stored source
+  through the door, by the recorded parameters.
+- *A neutral act:* that the two stored graphs are the same graph (R6).
+- *A derived step:* the corpus's builder is run in memory and the transform it hands
+  `ProofChain.apply_derived` for that step is captured, then applied to the **stored** source
+  inside `calculus_certify.recording()`. The certificate is of the stored states, in their own
+  ids, and the builder's fresh ones are never written.
+- *Then, per chain:* the kernel re-checks every stored certificate (`recheck_chain`), and every
+  inference and neutral act must read `certified`. A chain with any problem is reported and not
+  written; `tests/test_regenerate_corpus_certificates.py` holds that on a doctored state.
+
+**What vouches for the corpus now.** 62 primitive steps, 10 derived and 34 neutral acts by a
+stored certificate the kernel accepts on re-check; 35 ampliative and 5 extension not asked.
+Nothing stands by replay and nothing by nothing (`test_what_vouches_for_each_step_the_corpus_records`,
+which held 66 and 34 by replay and 6 by nothing until then). Run again, the tool has nothing to
+do, and `test_the_corpus_gives_the_tool_nothing_to_do` fails by name on a chain added to the
+corpus without its certificates.
+
+**One version, one regeneration.** §5a's item 2 warned that conforming R13 after a regeneration
+would want `rule_version` 2 and a second pass. R13 was ruled and built first, so every stored
+certificate is of version 1 — Phase 3's reading with R13 — and no chain holds two.
+
+**The builders build the same chain twice** (§5a, item 3). `build_group_identity_chain` took
+"the first" of two edges from a set, and its closures held ids of a fresh parse; its locators
+now read the state they are applied to, so they work on the stored states as on the builder's
+own. Under six hash seeds the builders of barbara, group identity, both Beta proofs and the
+swan episode build states `same_graph` to the stored ones, and the dry run — which also runs
+the discharge episode's builder — reported no problem under any of the six.
+
+**The corpus as it was** is kept for the tests: `tests/fixtures/corpus_before_certificates/`
+freezes eight chains as they stood before the write (59 files), and
+`tests/test_regenerate_corpus_certificates.py` runs the tool on a copy of them — what each
+class gains, the ten expansions by name, that untouched lines are byte-identical, that only
+chain files change, that the result re-checks, and that a second run changes nothing.
+
+**Left by the regeneration, for the author.**
+- *`parameters.derivation` is not the stored expansion.* Where a step was not renamed the tool
+  left its parameters as recorded. `episode_discharge`'s ENTERTAIN and DISCHARGE_TO_M still
+  list the rule names of the day they were recorded (`DC+ · IT+ · IT+ · INS` and
+  `IT- · IT- · IT- · DC-`) beside certificates that hold today's seven and nine moves. The
+  polarity gate accepts both forms. Whether a recorded parameter should be rewritten to agree
+  is a question about what a record is.
+- *The linear forms, drawings and `uod.json` of the four re-recorded chains are unchanged;*
+  their graphs did not change. Only the step's name and parameters did.
+- *The archive* (`runs/`) was not regenerated: 65,669 of its 65,677 steps are ampliative, and
+  its 8 primitive steps stand by replay (§5a).
 
 ## 6. Out of scope, declared
 
@@ -1693,7 +1918,11 @@ flake), 10 deselected; 66 min beside the archive read. That is 35 outcomes more 
 | R11 | IT+ where a named edge reaches a vertex the selection does not name, standing in the selection's own context. The kernel accepts two results as one IT+ step: that vertex reused by the copy, or copied with it. Of the default run's 2,190 applied IT+ moves (measured 2026-11-26, read-only, before item 3), 370 reuse such a vertex and are accepted (170 into a deeper context, 191 into the same one, 9 mixed), 283 copy every such vertex, 1,008 have nothing to choose, 514 match no licensed form and 15 are unjudged. Def 15.2's formal statement (p.166) copies every vertex of the subgraph. Conform the reused form, or annotate it as a second licensed form | — | **Ruled 2026-11-26: "Conform."** *The implementing session's reading of that word, to be corrected by the author where it is wrong:* (1) one IT+ step copies every vertex of the subgraph the selection generates — the named vertices and each vertex in the selection's context that a named edge reaches; the reused form is no longer accepted as one step. (2) The engine's IT+ copies them for a same-context and a deeper target alike, and an isolated vertex named alone is copied (today the engine reports success and inserts nothing). (3) Reuse becomes a derived rule with recorded steps (R8): into the same context, iterate with the copy linked to the original, then merge; into a deeper one, extend by the second iteration clause, iterate with the link, merge, merge (§7a). (4) The kernel gains two judgements: the second iteration clause, and iteration with a link to a vertex already in the target context (W_v). (5) An edge hooked to a vertex in an *enclosing* context is annotated, not conformed: joining a copy of that vertex back needs "adding a generic vertex to a ligature" (Def 24.10's LIGATURE_VERTEX), which is scheduled after this arc. **Not covered by the ruling as read:** the mirror case in IT−, which is brought to the author with measurements at item 7 |
 | R9 | Chain of custody: each certificate step is issued on the graph the previous one vouched for (§3.2) | Yes | **Ruled 2026-11-25: confirmed**, after Phase 2 found two changes made between accepted steps |
 | R12 | IT+ of a selection its closure would enlarge (a vertex named without its edges). The directive's item 4 and the R3 row say such selections are "refused, with the closure offered"; §4.2 says IT+ conforms by iterating exactly the subgraph named. They disagree, and for IT+ the difference is real: erasing a vertex without its edges is illegal in Dau, iterating one is legal (Def 15.2 copies a subgraph that need not be closed, Def 12.10). Put to the author on 2026-11-26 as A (iterate what is named; the closure offered as an alternative) or B (refuse and offer; a Dau-legal move refused, to be annotated), with A recommended | A | **Ruled 2026-11-26: A.** IT+ iterates the selection as named and offers the closure. R3's "refuse" stands for ERA, where the named selection is not a legal move |
-| R13 | A deiteration whose candidate shares a line with its original: the candidate's edge hooks a vertex outside the candidate, and the original hooks that same vertex. The kernel accepts it as one IT− step. For IT+ the matching form was conformed (R11) and became a derived rule. Measured after item 7 (§3.3i): of the default run's 76 applied IT− moves, 20 share a line whose vertex stands in the original's own context; of the corpus's eight recorded IT− steps, four do, and one more shares only an enclosing line. Two things ride with it. (a) How an edge named alone is read: as the edge (the kernel, and since item 7 the protocol) or as the subgraph the edge generates (how IT+ reads its source). (b) The kernel matches a candidate to its source hook by hook, and so finds legal 42 tier-A moves at the exhaustive bounds that no single iteration inserts (ledger entry `it-minus-source-vertex-is-the-line-the-candidate-shares`, provisional). Conform — the shared-line form a derived rule, the kernel judging IT− with the Θ clause — or annotate | — | **Open — put to the author 2026-11-27** |
+| R13 | A deiteration whose candidate shares a line with its original: the candidate's edge hooks a vertex outside the candidate, and the original hooks that same vertex. The kernel accepts it as one IT− step. For IT+ the matching form was conformed (R11) and became a derived rule. Measured after item 7 (§3.3i): of the default run's 76 applied IT− moves, 20 share a line whose vertex stands in the original's own context; of the corpus's eight recorded IT− steps, four do, and one more shares only an enclosing line. Two things ride with it. (a) How an edge named alone is read: as the edge (the kernel, and since item 7 the protocol) or as the subgraph the edge generates (how IT+ reads its source). (b) The kernel matches a candidate to its source hook by hook, and so finds legal 42 tier-A moves at the exhaustive bounds that no single iteration inserts (ledger entry `it-minus-source-vertex-is-the-line-the-candidate-shares`, provisional). Conform — the shared-line form a derived rule, the kernel judging IT− with the Θ clause — or annotate | — | **Ruled 2026-11-28: "R13 -- conform."** Built the same day, §3.3m. *As read by the implementing session:* the candidate of a deiteration is what one iteration inserts; the shared-line form is the derived rule DEITERATE_JOINED with recorded steps; the kernel judges the Θ clause. Rider (a) stands as item 7 left it — an edge named alone is the edge (R3). Rider (b) is the retired ledger entry. A line standing in a context *enclosing* the original's is still shared, as under R11 (5) |
+| R14 | Regenerate the corpus: a tool written test-first, a dry run shown per file before anything is rewritten, `same_graph` asserted, after R13's work | Yes | **Ruled 2026-11-28: yes;** and, the dry run shown, **"1. yes"** the same day — it may be written as the dry run describes. Written 2026-11-28, §5b |
+| R15 | A step the kernel cannot judge: does it raise, and may a certified history carry one | Does not raise; stored as unjudged; the history reported as certified except those named steps; never counted as certified | **Ruled 2026-11-28: yes** |
+| R16 | Def 16.6's split (p.175) inserts "a new vertex v′". May v′ carry the split vertex's own constant — a named vertex split into two carrying its name, the inverse of R2's same-name merge? `deiterate_joined` needs it on a named line | Yes | **Ruled 2026-11-28: "2. yes"** (§3.3m) |
+| R17 | The `runs/` archive: 7,176 of the 67,980 states its chains name do not load (§5a, item 7). Change the core so they do, or not | — | **Ruled 2026-11-28: "The archive -- no change to the core."** Whether to docket the naming a live Wikidata run would meet was not said, and it is not docketed |
 
 ### 7a. R2 — what the printed text says (the reading aid the ruling was made on)
 
@@ -1756,6 +1985,120 @@ The calculus is ready to show when all of these hold:
    tests run against the kernel itself.
 5. README, VISION_AND_SCOPE, SOUNDNESS_BOUNDARY, CAPABILITY_MAP, CONTRIBUTION_AND_PRIOR_ART and the
    Dau letter say only what (1)–(4) support, and state what remains incomplete.
+
+### 8a. The criteria, checked (Phase 5, 2026-11-29)
+
+Each as met or not, on the tree of `ebbcd9c` with Phase 5's own additions (the trusted-base
+document, its generator and its test). "Met" below means the named test or file supports it
+today. Where a criterion is met in one sense and not in another, both are said.
+
+**1. Every ledger entry resolved; no SEVERE, DIFFERS or NOT-AN-EQUIVALENCE entry remains — MET,
+and not in the form the sentence expects.**
+- `tests/calculus_ledger.json` holds no entry, and the register of production departures
+  (`KNOWN_DEPARTURES`, `tests/test_certify_departures.py`) is empty. Neither mode's extent has an
+  `applied/illegal` or a `refused/legal` cell (`tests/calculus_extent.json`).
+- No entry was kept and annotated. Each of the seventeen, and the one added in Phase 3, was
+  retired by its fix — conformed, split into recorded steps, or turned into a refusal — so there
+  is no entry left to record a ruling *in*. The rulings stand in §7 (R1–R17) and each
+  retirement's note in `tests/calculus_classifiers.py` and `tests/calculus_adjudication.py`.
+- What is annotated lives outside the ledger and is listed in SOUNDNESS_BOUNDARY: one reading
+  that is Arisbe's and not Dau's letter (an iterated edge on a line from an enclosing context,
+  R11 clause 5), and the 239 deiteration candidates on graphs above 64 elements that the suite
+  counts and does not attempt.
+
+**2. Every inferential act carries a kernel-checked certificate; `certify` is the only route to
+the engine, enforced by a test; certificates are re-checked on load — MET, with four limits.**
+- The route: `tests/test_certify_paths.py`. Three files reach the engine outside the door and
+  are named there with reasons — two evaluators no production module imports, and a
+  demonstration script.
+- Enforcement: the door raises on a rejected step (`tests/test_calculus_certify.py`). Storage and
+  re-check: `tests/test_certificate_record.py`, `tests/test_chain_certificates.py`. In the corpus
+  every inference and neutral act is certified by a stored certificate — 62 primitive, 10 derived,
+  34 neutral (§5b).
+- *Limit: six rules are checked by postcondition.* For the four ligature rules, the split and
+  the merge, the kernel builds no licensed result; it checks the precondition, EGI-hood, that no
+  relation but identity changed, and the counts (`dau_kernel.postconditions`). "Kernel-checked"
+  says less for these, and every one of the corpus's ten derived certificates holds such a step.
+  **This is the limit most worth the author's attention**: where the kernel checks less, the
+  claim that a certified step is Dau's leans on the engine.
+- *Limit: one route stores nothing.* `POST /api/transform/apply` keeps an undo stack; its steps
+  are certified and enforced and the certificates are not kept (§5a, item 5).
+- *Limit: unjudged steps.* A step on the quotation apparatus is stored as unjudged and never
+  counted as certified (R15). The corpus's stored certificates hold none.
+- *Limit: the archive.* `runs/` holds 65,677 steps with no certificate, 65,669 of them
+  ampliative (§5a).
+
+**3. The kernel imports no engine module, enforced by a test; the trusted base is listed in one
+document with its line count — MET.**
+- `tests/test_dau_kernel.py`.
+- `docs/TRUSTED_BASE.md`, whose tables `tools/trusted_base.py` generates and
+  `tests/test_trusted_base.py` holds to the tool: six modules, 5,012 lines, 2,941 of code; three
+  more for the re-check of a stored certificate, 447 lines, 257 of code.
+- For the six rules of criterion 2's first limit, two engine modules stand in effect inside the
+  base. The document says so.
+
+**4. The default and exhaustive calculus suites are green against the kernel; the Tarski
+differential tests run against the kernel itself — the first half MET; the second half MET
+IN PART.**
+- Default: green in the full suite, below. Exhaustive: 10 passed in 3 h 34 min on R13's tree (§3.3m), every layer's extent
+  equal to its pin in `tests/calculus_extent.json`, with an empty ledger: no applied move the
+  kernel calls illegal, no lawful move refused, no result that differs from the licensed one,
+  no soundness failure. 218,805 certificates, none rejected.
+- *What runs against the kernel.* The soundness layer evaluates every applied move by the
+  independent evaluator (`tests/tarski.py`), and the structure layer holds every applied move
+  of a judged rule to the kernel's licensed result. No lawful move is refused. So every form the
+  kernel accepts *and the engine produces* is evaluated: 110,985 moves on every structure of one
+  to three elements, 105,313 by sample, 2,507 not at all (the graph is too large).
+- *What does not.* No test evaluates the kernel's own licensed results taken from the kernel
+  alone — its reference constructors — apart from the engine. Where the kernel licenses a form
+  the engine never produces, or accepts by postcondition, nothing semantic examines the
+  kernel's side of it. And `tests/test_calculus_differential.py`, the one file with
+  "differential" in its name, compares `semantic_game` with the evaluator, not the kernel.
+- Closing the gap is a test, not a change to the calculus: enumerate the moves the kernel calls
+  legal, build each licensed result with the kernel's constructors, evaluate. Not built — Phase 5
+  measures.
+
+**5. README, VISION_AND_SCOPE, SOUNDNESS_BOUNDARY, CAPABILITY_MAP, CONTRIBUTION_AND_PRIOR_ART and
+the Dau letter say only what (1)–(4) support, and state what remains incomplete — MET for the
+five documents; NOT MET for the letter, which the directive forbids touching.**
+- SOUNDNESS_BOUNDARY is rewritten: a *certified* tier, each calculus row naming its test, the
+  soundness claim stated once with its one condition, and a list of what is incomplete.
+- Three claims were withdrawn there and downgraded in CAPABILITY_MAP, each for want of a test
+  that can fail: the Chapter 20 equivalence checker (all nine of its tests are ledgered as
+  unable to fail), Z3 semantic validation (no test, no production caller), and the two-way Φ/Ψ
+  translation (no test reaches `chapter18_fopl_translation.py`).
+- README: the certified calculus stated with its tests; the claims of Z3-verified soundness and
+  guaranteed round trips replaced by what is measured; an IT+ example that printed a result the
+  engine has not produced since R11, corrected; counts regenerated.
+- VISION_AND_SCOPE: bedrock 1 and 3 restated on the kernel and the door; "inerrant" withdrawn as
+  a description of what is delivered and kept as the name of the problem; the protected-core
+  section marked retired as a guarantee.
+- CONTRIBUTION_AND_PRIOR_ART: "Beta-complete … enforced by construction" replaced; an entry
+  added to its over-claim ledger for the word *sound*.
+- The sweep held to the directive's two tests: each sentence touched names its test or was
+  withdrawn, and none attributes a choice to a whole. Sentences the sweep did not touch were not
+  examined, and ROADMAP was not edited.
+- *The Dau letter* is not edited: "No outreach. Do not edit or send any letter." It is the
+  author's, and whatever it says of the calculus should be read against SOUNDNESS_BOUNDARY
+  before it is sent.
+
+**Measured on the final tree.** The full suite, run 2026-11-29 on `ebbcd9c` with the
+trusted-base tool, test and page in place and no other change under `src/`, `tests/`, `tools/` or
+`tomos/` (the tracked diff over those four is empty before the run and after it): 6,018 outcomes
+— 5,671 passed, 345 skipped, 1 xfailed, 1 failed, beside 10 deselected — in 64 min 48 s. The
+census predicted 6,018 = 6,005 selected + 13 module skips before the run, and
+`tools/suite_census.py --against` reconciles it. The failure is `test_memory_stability`, the
+documented warm-process flake; it passed alone after the run. Against the R13 tree's run
+(§3.3m): 7 more outcomes, all passed, which are `tests/test_trusted_base.py`'s seven, and one
+failure fewer, `test_peirce_latex.py::test_chain_document_assembles`, fixed in `c0767d2`.
+Certificates: 72,887 issued in the suite's process and its subprocesses together — 72,789
+accepted, 88 unjudged, 8 rejected, 2 crashed in the kernel — the same figures as the R13
+tree's (63,245 + 9,642), reason for reason.
+
+**What is still incomplete,** gathered: SOUNDNESS_BOUNDARY's section of that name is the list.
+Its first four items are the ones that bear on the soundness claim itself — the kernel's reading
+is examined and not proved; six rules are checked by postcondition; one reading is Arisbe's;
+three of Dau's rules have no implementation.
 
 ## 9. Relation to a mechanization
 

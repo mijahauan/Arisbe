@@ -7,7 +7,9 @@
 > **Companions:** [VISION_AND_SCOPE.md](VISION_AND_SCOPE.md) · [ROADMAP.md](ROADMAP.md) ·
 > [GLOSSARY.md](GLOSSARY.md). Developer module map: [../CLAUDE.md](../CLAUDE.md).
 >
-> *Kept current — see individual row dates (latest: 2026-07-26).*
+> *Kept current — see individual row dates (latest: 2026-11-28, when section A and section B were
+> held to the calculus-conformance arc's criterion: each row about the calculus or the corpus names
+> a test that can fail, or its status says none does).*
 
 **Status legend**
 - **SHIPPED** — working, with a passing test home.
@@ -25,14 +27,21 @@
 | Capability | Status | Home (src → test) | Note |
 |---|---|---|---|
 | Existential Graph Instance ([EGI](GLOSSARY.md#egi)) data model (`RelationalGraphWithCuts`) | SHIPPED | `egi_core_dau.py` → `test_egi_core_comprehensive.py` | Dau's `(V,E,ν,⊤,Cut,area,ρ)`; immutable. |
-| Immutability / construction API | SHIPPED | `egi_core_dau.py` → same | `.with_vertex()`, `.with_edge()`; never `.add_*()`. |
-| Six transformation rules (ERA, INS, IT±, DC±) | SHIPPED | `formal_transformation_rules.py` → `test_chapter15_formal_calculus.py`, `test_beta_proof_exercises.py` | Beta-aware; Dau Ch. 14/15. |
+| Immutability / construction API | SHIPPED | `egi_core_dau.py` → `test_second_order_core.py` | `.with_vertex()`, `.with_edge()`; never `.add_*()`. A frozen dataclass over `frozenset` and `frozendict`. |
+| Six transformation rules (ERA, INS, IT±, DC±) | SHIPPED | `formal_transformation_rules.py` → `test_chapter15_formal_calculus.py`, `test_beta_proof_exercises.py`, and the calculus suite below | Beta-aware; Dau Def 15.2. One iteration copies every vertex of its subgraph, and a deiteration erases what one iteration inserts (2026-11-26, 2026-11-28). |
+| Vertex, edge-insertion and constant rules | SHIPPED 2026-11-26/28 | `formal_transformation_rules.py` → `test_constant_and_vertex_rules.py`, `test_vertex_insertion_in_any_context.py`, `test_edge_insertion.py` | Def 15.2 (p.164–166) and Def 24.10 (p.271): isolated-vertex insertion and erasure, the second iteration clause, an edge onto vertices already there, Existence of Constants, Constant Identity. Reached by `apply_rule`, three of them also by `POST /api/transform/apply`; the workshop's protocol offers none. |
+| The kernel — Dau's rules as a judge of one step | SHIPPED 2026-11-25 | `dau_kernel.py` → `test_dau_kernel.py`, `test_calculus_legal.py` | Imports no engine code, held by test. Judges precondition and licensed result; answers accepted, rejected or unjudged. Three of Dau's rules (ORIENT_IDENTITY, LIGATURE_VERTEX, SEPARATE_CONSTANT) have no implementation and are not judged. See [TRUSTED_BASE](TRUSTED_BASE.md). |
+| One door to the rule engine, enforcing | SHIPPED 2026-11-28 | `calculus_certify.py` → `test_calculus_certify.py`, `test_certify_paths.py` | A step the kernel rejects raises `CalculusViolation`; no production call performs a rule by another road. |
+| Stored certificates, re-checked on load | SHIPPED 2026-11-28 | `certificate_record.py`, `tomos_service.py` → `test_certificate_record.py`, `test_chain_certificates.py`, `test_regenerate_corpus_certificates.py` | Each recorded inference stores its moves and the graphs between; the re-check reaches no engine code. The corpus's 62 primitive, 10 derived and 34 neutral steps are certified. `POST /api/transform/apply` checks and does not store. |
+| Derived rules — recorded sequences of Dau's rules | SHIPPED 2026-11-26/28 | `derived_rules.py` → `test_iteration_copies_every_vertex.py`, `test_deiteration_of_a_joined_copy.py`, `test_certify_departures.py` | Universal instantiation, iterate-and-join, deiterate-joined, the join of constant lines. No workshop interaction offers iterate-and-join or deiterate-joined. |
+| The calculus property suite | SHIPPED | `tests/calculus_*.py`, `tests/tarski.py` → `test_calculus_refusal.py`, `test_calculus_structure.py`, `test_calculus_soundness.py`, `test_calculus_differential.py` | Every candidate move on every small graph and the corpus, held to Dau by the kernel and to his semantics by an independent evaluator. Ledger of known departures: empty since 2026-11-28 (`tests/calculus_ledger.json`). Figures and limits: [SOUNDNESS_BOUNDARY](SOUNDNESS_BOUNDARY.md). |
 | Headless rule-interaction protocol | SHIPPED | `rule_interaction.py` → `test_rule_interaction.py` | Stepwise `begin→advance→apply` for all six. |
 | Beta / FOL (lines of identity, shared vertices) | SHIPPED | `egi_core_dau.py`, `formal_transformation_rules.py` → `test_beta_proof_exercises.py` | Defining vs bound labels; ancestor-area vertices free. |
 | Closure validation (Beta-aware) | SHIPPED | `subgraph_closure_validator.py` → `test_subgraph_closure_validation.py` | Free outer-area vertices. |
 | Graph isomorphism (VF2, for IT−) | SHIPPED | `graph_isomorphism_engine.py` → `test_graph_isomorphism_engine.py` | NetworkX VF2 copy detection. |
-| Ligature manipulation (Ch. 16–17) | SHIPPED | `ligature_manipulation_rules.py`, `single_object_ligature_detector.py` → `test_chapter16_17_ligature_soundness_simplified.py` | Sole non-test consumer is `chapter17_soundness_evaluation.py` — thinly held. |
-| Syntactic equivalence (Ch. 20) | SHIPPED | `syntactic_equivalence_checker.py`, `chapter20_syntactic_equivalence_fixes.py` → `test_chapter20_syntactic_equivalence.py` | |
+| Ligature manipulation (Ch. 16) | SHIPPED | `ligature_manipulation_rules.py`, `vertex_splitting_merging_rules.py` → `test_chapter16_ligature_rules.py`, `test_move_branches_either_way.py`, and the calculus suite | Lemmas 16.1–16.3, Def 16.4, Def 16.6. |
+| Single-object ligature detection (Def 16.8) | SHIPPED | `single_object_ligature_detector.py` → `test_single_object_ligature_detector.py` | Not load-bearing: its one caller is `chapter17_soundness_evaluation.py`, which no production path constructs. Three gaps recorded in the test file. |
+| Syntactic equivalence (Ch. 20) | PARTIAL — built, unattested | `syntactic_equivalence_checker.py`, `chapter20_syntactic_equivalence_fixes.py` → `test_chapter20_syntactic_equivalence.py` | All nine tests of that file are ledgered as unable to fail (`tests/admission_ledger.json`), so no test attests the checker. Downgraded from SHIPPED 2026-11-28. |
 | Existential Graph ([EG](GLOSSARY.md#eg)) navigation / introspection | SHIPPED | `eg_navigation.py` → `test_introspection_and_rules.py` | Content-addressable selection; `same_graph` Beta authority. |
 | Proof authoring chains (`ProofChain`/`ChainStep`) | SHIPPED | `proof_authoring.py` → `test_chain_persistence.py`, `test_branching_chain.py` | Rule-by-locator; deterministic replay. |
 
@@ -40,29 +49,22 @@
 
 ## B. Linear formats — *all production; round-trip measured, not total*
 
-> **Round-trip, measured (2026-09-08).** `tests/test_tomos_parsing.py` had
-> pointed at a path that stopped existing when the corpus was renamed to
-> `tomos`, so its three tests skipped silently and this guarantee went unmeasured
-> for as long as it has been claimed. Measured across the corpus by `same_graph`:
-> **83 of 147 round-trips hold; 64 do not** (EGIF 9 failures, CGIF 30, CLIF 25),
-> with 6 more correctly refused as the second-order limit. The dominant defect
-> is **scope** — a linear form does not record which area a shared vertex's line
-> of identity occupies, so a constant spanning two sibling cuts is re-interned
-> inside one of them. CLIF adds a constant re-read as a bound variable, an
-> existential returning as a universal, and a spurious double negation. Each
-> failure is listed in that file's `KNOWN_BROKEN`; a fix shows up as an
-> unexpected pass. Parse and generate are production; **the round trip is not
-> yet total**, and no claim should say otherwise.
+> **Round-trip, measured** (`tests/test_tomos_parsing.py`). Of 147 round trips — 49 universes of
+> discourse in each of three forms — **144 hold by `same_graph` and 3 by stable re-emission**, the
+> three being `sumo_upper`'s, one per form. Re-emission is weaker: it compares two outputs of one
+> generator and never returns to the original graph. Nine more are refused as the second-order
+> limit: three quotation-bearing universes in three forms. The split is pinned by test. When first
+> measured, on 2026-09-08, 83 of 147 held; the suite had been skipping silently until then.
 
 
 | Capability | Status | Home (src → test) | Corpus |
 |---|---|---|---|
-| Existential Graph Interchange Format ([EGIF](GLOSSARY.md#egif)) parse / generate | SHIPPED | `egif_parser_dau.py` / `egif_generator_dau.py` → `test_tomos_parsing.py` | 57+ (comment stripping is quote-aware — a `#` inside a constant, e.g. a URL, is data) |
-| Conceptual Graph Interchange Format ([CGIF](GLOSSARY.md#cgif)) parse / generate (ISO/IEC) | SHIPPED | `cgif_parser_dau.py` / `cgif_generator_dau.py` → `test_tomos_parsing.py` | 40+ |
-| Common Logic Interchange Format ([CLIF](GLOSSARY.md#clif)) parse / generate (Common Logic) | SHIPPED | `clif_parser_dau.py` / `clif_generator_dau.py` → `test_clif_unit.py`, `test_tomos_parsing.py` | 35+ |
-| First-Order Predicate Logic ([FOPL](GLOSSARY.md#fopl)) translation (Φ/Ψ bidirectional) | SHIPPED | `chapter18_fopl_translation.py` → `test_egi_to_fol.py` | EGI ↔ FOL |
+| Existential Graph Interchange Format ([EGIF](GLOSSARY.md#egif)) parse / generate | SHIPPED | `egif_parser_dau.py` / `egif_generator_dau.py` → `test_tomos_parsing.py` | 49 round trips (comment stripping is quote-aware — a `#` inside a constant, e.g. a URL, is data) |
+| Conceptual Graph Interchange Format ([CGIF](GLOSSARY.md#cgif)) parse / generate (ISO/IEC) | SHIPPED | `cgif_parser_dau.py` / `cgif_generator_dau.py` → `test_tomos_parsing.py` | 49 round trips |
+| Common Logic Interchange Format ([CLIF](GLOSSARY.md#clif)) parse / generate (Common Logic) | SHIPPED | `clif_parser_dau.py` / `clif_generator_dau.py` → `test_clif_unit.py`, `test_tomos_parsing.py` | 49 round trips |
+| First-Order Predicate Logic ([FOPL](GLOSSARY.md#fopl)) translation (Φ/Ψ bidirectional) | PARTIAL — built, unattested | `chapter18_fopl_translation.py` | No test reaches the module. The tested bridge is the one-way row below. Downgraded from SHIPPED 2026-11-28. |
 | EGI→FOL bridge (read-only inverse) | SHIPPED | `egi_to_fol.py` → `test_egi_to_fol.py` | Faithfulness pinned by Z3. |
-| JSON I/O (with layout deltas) | SHIPPED | `egi_io.py` → `test_complete_serialization_simplified.py` | Deltas survive transforms. |
+| JSON I/O (with layout deltas) | SHIPPED | `egi_io.py` → `test_second_order_core.py` (round trip, old files load, no new keys), `test_chain_persistence.py` (a chain's states written and read back) | `alphabet` and `rho` are derived from the ink and not written. (The row named `test_complete_serialization_simplified.py` until 2026-11-28; all seven of its tests are ledgered as unable to fail.) |
 
 ---
 
@@ -71,8 +73,8 @@
 | Capability | Status | Home (src → test) | Note |
 |---|---|---|---|
 | Coordinate-free natural layout | SHIPPED | `natural_layout.py` → `test_natural_layout.py` | Containment + crossing-sequences + incidence; geometry-free. |
-| Correspondence check (§3.3) runtime attestation | SHIPPED | `correspondence_attestation.py` → `test_correspondence_attestation.py`, `test_correspondence_invariant.py` | `attest_correspondence` hooked into layout_service + save/load. **Protected (added 2026-06-27).** |
-| Regime-3 presentation algebra | SHIPPED | `presentation_ops.py` → `test_presentation_ops.py` | move/reshape/reroute; `Regime3Violation` on boundary crossing. **Protected (added 2026-06-27).** |
+| Correspondence check (§3.3) runtime attestation | SHIPPED | `correspondence_attestation.py` → `test_correspondence_attestation.py`, `test_correspondence_invariant.py` | `attest_correspondence` hooked into layout_service + save/load. On the calculus map since 2026-06-27. |
+| Regime-3 presentation algebra | SHIPPED | `presentation_ops.py` → `test_presentation_ops.py` | move/reshape/reroute; `Regime3Violation` on boundary crossing. On the calculus map since 2026-06-27. |
 | Eclipse Layout Kernel ([ELK](GLOSSARY.md#elk)) layout engine (default) | SHIPPED | `elk_layout_engine.py` (+`elk_worker.js`) → `test_elk_layout_engine.py`, `test_elk_ligature_edge_cases.py` | Cut-aware; ligature edge cases audited. Ligature router carries an exact bounding-box quick reject (~140× on a large star-shaped graph, routes bit-identical). |
 | Tension layout engine (opt-in) | PARTIAL | `tension_engine.py` → `test_tension_engine.py` | `?engine=tension`; 17/18 corpus attest, §3.3-gated with ELK fallback. |
 | Tension sibling-order + stress | SHIPPED | `tension_layout.py` → `test_tension_layout.py` | `?tension` knob; crossing-sequence-independent. |
@@ -143,7 +145,7 @@
 | Resource Description Framework ([RDF](GLOSSARY.md#rdf)) front-end (Turtle/XML/N-Triples/JSON-LD) | SHIPPED | `domain_model_importer.py`, `tools/rdf_to_owl.py` → `test_rdf_import.py` | rdflib → same OWL AST. |
 | cl-imports auto-resolution | SHIPPED | `cl_import_resolver.py` → `test_cl_import_resolver.py` | Mapping/Directory/ColoreWeb/Caching/Chain. |
 | Ontology EGIF encoder | SHIPPED | `ontology_egif.py` → `test_ontology_import.py` | Subsumption = scroll. |
-| Z3 SMT validation | SHIPPED | `z3_semantic_validator.py` | Semantic cross-check. |
+| Z3 SMT validation | PARTIAL — built, unattested | `z3_semantic_validator.py` | No test imports it and no production path calls it. Meaning is checked by `tests/tarski.py` in the calculus suite. Downgraded from SHIPPED 2026-11-28. |
 | FOLIO native engine (FOL decision) | SHIPPED | `folio_fol.py`, `folio_native.py`, `folio_model_finder.py` → `test_folio_*.py` | Native coverage 95.1% at 100% soundness vs Z3. |
 | DLCore reasoning services | PARTIAL | `dl_reasoning.py` → `test_dl_reasoning.py` | Instance-check 75%, consistency dl 100%/el 60%; abstainers beyond domain cap are honest, not unsound. |
 | Manchester OWL syntax | OUT | — | No maintained Python parser; low real-world value. |
@@ -278,10 +280,14 @@ producer→consumer loop) + `test_alternative_loop.py`. Suite state at close: 42
 
 ---
 
-## The protected-core set (authoritative)
+## The calculus map (formerly "the protected-core set")
 
-The **14** modules guarded by `tools/core_protection_system.py` (require `.core_modification_authorized`
-to modify) make up the genuine calculus core. The **actual** list below comes from the source:
+The **14** modules named in `tools/core_protection_system.py` make up the calculus map. **Retired as
+a guarantee on 2026-09-21:** the guard is a local pre-commit hook, absent on a fresh clone and
+bypassed by `--no-verify`. It stays as a map and as a convention — confirm with the author before
+changing one. What attests the fourteen is `tests/test_calculus_map.py`: each names the suite that
+pins its contract, and that suite must reach it and be able to fail. The kernel (`dau_kernel.py`) is
+not on the map; whether it should be is the author's to say. The list, from the source:
 
 `egi_core_dau` · `egi_io` · `hierarchical_index` · `universe_of_discourse` ·
 `egi_transformation_history` · `formal_transformation_rules` · `rule_interaction` ·
