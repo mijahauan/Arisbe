@@ -28,6 +28,15 @@ the September block below — docket item 10 (the UoD alphabet) waits behind thi
   did not say whether to docket the Wikidata naming (today's parser refuses
   `(author "author" "Dickens")`, so a live run meets it); it is not docketed.
 
+**Two more rulings, 2026-11-28 (late evening), each the author's "yes":**
+- to writing the regeneration as its dry run describes (shown to the author: 62 primitive
+  steps and 34 neutral acts gain a certificate, four old IT− steps are re-recorded as
+  DEITERATE_JOINED, six derived steps gain their expansion, 40 steps are left alone; no state
+  file is rewritten), once R13's exhaustive figures are in;
+- to the reading that Def 16.6's split may give the new vertex the split vertex's own
+  constant — a named vertex may be split into two carrying its name (the inverse of R2's
+  same-name merge). The kernel rejects a twin carrying any other name.
+
 **In progress, uncommitted, in a second worktree — `../Arisbe-r13`, branch `r13-conform`**
 (so the exhaustive pre-check running in this tree keeps its tree). There: the kernel's IT−
 judges what one iteration inserts and the Θ links; `DeiterationRule.find_originals`; the
