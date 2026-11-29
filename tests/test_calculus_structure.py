@@ -77,15 +77,17 @@ def test_iteration_copies_every_vertex_not_some():
 
 
 def test_iteration_with_a_link_has_the_link_in_its_licensed_form():
-    """Def 15.2 (p.164): for w ∈ W_v a fresh identity edge ((w, 1), (v, 2)) in
-    the target. Without the edge, or hung the wrong way round, it differs."""
+    """Def 15.2 (p.164): for w ∈ W_v a fresh identity edge ((v, 2), (w, 1)) in
+    the target — from the copy to the vertex already there (Dau's version of
+    23 January 2008; the other way round until 2026-11-29). Without the edge,
+    or hung the wrong way round, it differs."""
     g = parse_egif("*x (P x) (Q x)")           # Q tells the original from its copy
     (x,) = (v.id for v in g.V)
     p = next(e for e in g.nu if g.rel[e] == "P")
     m = Move("IT+", (p,), g.sheet, links=((x, x),))
-    assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y) (= x y)")), {})[1] is None
+    assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y) (= y x)")), {})[1] is None
     assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y)")), {})[1]
-    assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y) (= y x)")), {})[1]
+    assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y) (= x y)")), {})[1]
 
 
 def test_expected_results_carry_the_maps():

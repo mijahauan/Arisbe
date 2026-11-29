@@ -22,7 +22,7 @@ def test_the_unimplemented_dau_rules_are_exactly_these():
     # Five until 2026-11-26, when CONSTANT_IDENTITY and CONSTANT_EXISTENCE
     # each gained a kernel judgement and an entry point (the conformance arc's
     # Phase 3, item 1).
-    assert UNIMPLEMENTED == {"ORIENT_IDENTITY", "LIGATURE_VERTEX", "SEPARATE_CONSTANT"}
+    assert UNIMPLEMENTED == {"LIGATURE_VERTEX", "SEPARATE_CONSTANT"}     # ORIENT_IDENTITY: 2026-11-29
 
 
 def test_the_ins_protocol_cannot_perform_edge_insertion_directly():

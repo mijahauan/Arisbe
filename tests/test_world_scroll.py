@@ -497,10 +497,11 @@ class TestDischargeNormalizesConstants:
         """Drawn modus ponens — the copies of M deiterated, the rider
         deiterated, the double cut erased — and then the two Rex lines joined.
         The copy of the fact stands on M's own Rex line, so since R13 its
-        deiteration is split, split, deiterate, merge; the law's copy is a
-        closed cut and goes by one IT-."""
+        deiteration is split, split, turn, deiterate, merge (the turn since
+        2026-11-29: the split's edge runs the other way from iteration's link
+        in Dau's 2008 text); the law's copy is a closed cut and goes by one IT-."""
         _, _, derivation = self._episode()
-        assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "IT-", "MERGE_VERTICES",
+        assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-", "MERGE_VERTICES",
                               "IT-", "IT-", "DC-",
                               "CONSTANT_IDENTITY", "MERGE_VERTICES"]
 

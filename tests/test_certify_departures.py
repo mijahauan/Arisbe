@@ -105,8 +105,8 @@ def test_discharge_returns_the_graph_its_last_certificate_vouched_for(monkeypatc
     entertained, _ = world_scroll.entertain_episode(resident, '(flies "Rex")')
     recorder = _Recorder(monkeypatch)
     discharged, derivation = world_scroll.discharge_episode(entertained, '(flies "Rex")')
-    assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "IT-", "MERGE_VERTICES",
-                          "IT-", "DC-", "CONSTANT_IDENTITY", "MERGE_VERTICES"]
+    assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-",
+                          "MERGE_VERTICES", "IT-", "DC-", "CONSTANT_IDENTITY", "MERGE_VERTICES"]
     assert [(c.steps[0].rule, c.status) for c, _g, _h in recorder.seen] == [
         (rule, ACCEPTED) for rule in derivation]
     assert _in_custody(recorder.seen, entertained, discharged)

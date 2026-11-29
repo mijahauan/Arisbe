@@ -58,6 +58,7 @@ from web_api.services import layout_service
 from web_api.services.ergasterion_session_manager import (
     ErgasterionSessionManager,
 )
+from certificate_record import RULE_VERSION
 
 
 TOMOS_ROOT = Path(__file__).parent.parent / "tomos"
@@ -1694,12 +1695,12 @@ def test_a_workshop_step_keeps_its_certificate_through_a_draft(client, isolated_
     fixed, dc = manager.get_session(sid).chain.steps
     assert fixed.certificate is None
     assert [s["rule"] for s in dc.certificate["steps"]] == ["DC+"]
-    assert dc.certificate["status"] == "accepted" and dc.rule_version == 1
+    assert dc.certificate["status"] == "accepted" and dc.rule_version == RULE_VERSION
 
     scid = client.post(f"/ergasterion/sessions/{sid}/save-to-scratch",
                        json={"name": "kept"}).json()["data"]["scratch_id"]
     chain, _meta, _deltas = isolated_scratch.load(scid)
-    assert chain.steps[1].certificate == dc.certificate and chain.steps[1].rule_version == 1
+    assert chain.steps[1].certificate == dc.certificate and chain.steps[1].rule_version == RULE_VERSION
 
 
 def test_a_draft_whose_stored_certificate_fails_is_not_opened(client, isolated_scratch):

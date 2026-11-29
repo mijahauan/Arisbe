@@ -262,7 +262,7 @@ class TestEpisodeSteps:
         # the one M stands on — every step a rule, every step in the record
         # (the fact's copy stands on M's own line: DEITERATE_JOINED's steps, R13)
         assert step.parameters["derivation"] == [
-            "SPLIT_VERTEX", "SPLIT_VERTEX", "IT-", "MERGE_VERTICES",
+            "SPLIT_VERTEX", "SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-", "MERGE_VERTICES",
             "IT-", "IT-", "DC-", "CONSTANT_IDENTITY", "MERGE_VERTICES"]
         view = parse_egif(generate_egif(m_view(pc.current)))
         assert nav.same_graph(view, parse_egif(f'{self.M0} {self.P}'))

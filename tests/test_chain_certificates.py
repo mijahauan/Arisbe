@@ -90,7 +90,7 @@ def _chain_file(tomos, uod_id) -> Path:
 def test_every_step_recorded_now_names_the_version_of_the_rules():
     chain = _built().to_chain()
     assert [s.rule_version for s in chain.steps] == [RULE_VERSION] * 5
-    assert RULE_VERSION == 1
+    assert RULE_VERSION == 2          # Dau's version of 23 January 2008 (2026-11-29)
 
 
 def test_an_inferential_step_carries_the_moves_it_amounts_to():
@@ -143,12 +143,12 @@ def test_the_certificates_are_written_with_the_steps_and_read_back(tomos):
     tomos.save_uod_with_chain(_uod("certified_chain", pc.current), chain)
     lines = [json.loads(line) for line in _chain_file(tomos, "certified_chain").read_text().splitlines()]
     steps = [rec for rec in lines if rec.get("type") == "step"]
-    assert [rec["rule_version"] for rec in steps] == [1] * 5
+    assert [rec["rule_version"] for rec in steps] == [RULE_VERSION] * 5
     assert [("certificate" in rec) for rec in steps] == [True, True, True, True, False]
 
     loaded = tomos.load_chain("certified_chain")
     assert [s.certificate for s in loaded.steps] == [s.certificate for s in chain.steps]
-    assert [s.rule_version for s in loaded.steps] == [1] * 5
+    assert [s.rule_version for s in loaded.steps] == [RULE_VERSION] * 5
     assert Counter(r.standing for r in chain_report(loaded)) == {CERTIFIED: 4, NOT_ASKED: 1}
 
 

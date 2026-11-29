@@ -344,15 +344,17 @@ def test_era_of_a_plain_cut_containing_an_oval_is_not_judged():
 # The Θ clause (p.164) is not modelled — fix round 1, Finding 2
 def test_it_minus_judges_the_identity_edge_iteration_adds():
     """Def 15.2's Θ clause (p.164): the copy of v may be joined to a vertex w
-    in the target with wΘv, by an edge ν = ((w,1),(v,2)), and deiteration
-    erases the copy with it. Left unjudged until R13 (2026-11-28)."""
+    in the target with wΘv, by an edge ν′ = ((v,2),(w,1)) — from the copy —
+    and deiteration erases the copy with it. Left unjudged until R13
+    (2026-11-28); read the other way round, as Dau's version of 2006 has it,
+    until the author ruled the 2008 text on 2026-11-29 (R20)."""
     g = parse_egif("(P *x) (P *y) (= x y)")
     eq = next(e for e in g.nu if g.rel[e] == "=")
     xv, yv = g.nu[eq]
     p_of_y = next(e for e in g.nu if g.rel[e] == "P" and g.nu[e] == (yv,))
     p_of_x = next(e for e in g.nu if g.rel[e] == "P" and g.nu[e] == (xv,))
-    assert legal(g, Move("IT-", (yv, p_of_y, eq)))[0] is True        # y the copy, linked from x
-    assert legal(g, Move("IT-", (xv, p_of_x, eq)))[0] is False       # the edge runs the other way
+    assert legal(g, Move("IT-", (xv, p_of_x, eq)))[0] is True        # x the copy, its link runs to y
+    assert legal(g, Move("IT-", (yv, p_of_y, eq)))[0] is False       # the edge runs the other way
 
 
 def test_legal_never_consults_the_engine():

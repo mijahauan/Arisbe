@@ -21,22 +21,22 @@ out blank lines, comments and docstrings.
 
 | Module | Lines | Lines of code | Trusted for |
 |---|---:|---:|---|
-| `dau_kernel.py` | 1,428 | 778 | Dau's rules as a judge of one step: may this rule be applied here, and is this graph a result it licenses |
+| `dau_kernel.py` | 1,591 | 877 | Dau's rules as a judge of one step: may this rule be applied here, and is this graph a result it licenses |
 | `canonical_signature.py` | 279 | 154 | the colours the isomorphism search starts from |
 | `egi_core_dau.py` | 1,613 | 1,066 | the graph itself: what an EGI is (Def 12.1–12.7), refused at construction when it is not one; the context order and polarity |
 | `egif_parser_dau.py` | 1,101 | 613 | reading the EGIF an insertion names as its content (INS only) |
 | `graph_isomorphism_engine.py` | 521 | 287 | `same_graph`, by which a result is held to a licensed one, and the search for the original of a deiteration |
 | `hierarchical_index.py` | 214 | 127 | the nesting levels every graph builds, which polarity is read from |
-| **6 modules** | **5,156** | **3,025** | |
+| **6 modules** | **5,319** | **3,124** | |
 
 **What re-checking a stored certificate adds**
 
 | Module | Lines | Lines of code | Trusted for |
 |---|---:|---:|---|
 | `act_classes.py` | 69 | 32 | which recorded acts are inferences, and so which are asked |
-| `certificate_record.py` | 282 | 175 | `recheck`: asking the kernel about each stored move on the stored graphs, and that the moves join up (chain of custody) |
+| `certificate_record.py` | 288 | 175 | `recheck`: asking the kernel about each stored move on the stored graphs, and that the moves join up (chain of custody) |
 | `egi_io.py` | 96 | 50 | reading a stored graph back from JSON |
-| **3 modules** | **447** | **257** | |
+| **3 modules** | **453** | **257** | |
 
 **From outside the repository**
 
@@ -68,6 +68,17 @@ certificates existed — and a re-check does not call it. The table counts the w
 **The judge and the judged share one module.** `formal_transformation_rules` and
 `rule_interaction` import the same `graph_isomorphism_engine` the kernel does. An error in that
 module's matching could mislead both in the same direction. It is disclosed here and not removed.
+
+**Most accepted steps no longer rest on that module's search (2026-11-29).** The kernel first
+reads the names the engine's graph and its own licensed result share, and checks the one map
+that keeps them against the definition of an isomorphism (`dau_kernel._carried_onto`, about
+twenty-five lines); the search is asked only when that map does not settle it. A verdict reached
+that way trusts neither `networkx` nor the colouring. The code that pairs off freshly named
+elements (`_fresh_classes`) is counted in the kernel's lines above and need not be trusted: it
+proposes maps and proves nothing. The search remains what answers for two graphs built apart
+and for every step the kernel rejects, and there it can fail to finish
+([SOUNDNESS_BOUNDARY](SOUNDNESS_BOUNDARY.md), "Corrected 2026-11-29";
+`tests/test_kernel_same_graph_by_names.py`).
 
 ## What each is trusted for, and what checks it
 
@@ -125,9 +136,13 @@ Everything else in the repository lies outside. In particular:
   certified except for those steps, and they are never counted as certified (the author's ruling,
   2026-11-28). The corpus's stored certificates hold none
   (`tests/test_chain_certificates.py::test_what_vouches_for_each_step_the_corpus_records`).
-- **Three of Dau's rules that nothing implements:** reversing an identity edge, adding a vertex
-  to a ligature, and separating a constant from its vertex (Def 24.10). Nothing performs them, so
-  nothing certifies them.
+- **Two of Dau's rules that have no entry point of their own:** adding a vertex to a ligature
+  (Def 12.14, p.137) and separating a constant — an *object*, in the wording of his 2008
+  version — from its vertex (Def 24.6, Def 24.10). The first is what a split that moves one hook
+  performs (Dau: the split and the merge "can be understood to be a generalization" of it,
+  p.175), and such a step is certified as a split. The second nothing performs, so nothing
+  certifies it. The third of his rules for ligatures, turning an identity edge round, is
+  performed and judged since 2026-11-29.
 - **Ampliative acts.** Admitting a fact, retracting one, proposing: these are choices and not
   inferences, and carry no certificate. The claim runs between them (specification §3.4).
 - **The language.** Dau's rules hold the alphabet fixed. An insertion may bring a relation name

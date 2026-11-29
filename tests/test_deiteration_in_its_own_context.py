@@ -206,7 +206,7 @@ def test_a_vertex_cannot_stand_for_the_line_its_own_edge_shares(way):
     h, certificate = certify(g, Act("engine", "VERTEX_ERA", (isolated,), g.sheet))
     assert certificate.status == ACCEPTED
     h, derivation = derived_rules.deiterate_joined(h, [edge])
-    assert derivation == ["SPLIT_VERTEX", "IT-"]
+    assert derivation == ["SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-"]    # the split's edge turned: 2008's link
     assert same_graph(h, parse_egif('*x (P x)'))
 
 

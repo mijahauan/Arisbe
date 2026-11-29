@@ -1,0 +1,155 @@
+{
+  "Cut": [
+    {
+      "id": "c_e52cc936"
+    },
+    {
+      "id": "c_e60ce54f"
+    },
+    {
+      "id": "c_e9a91058"
+    },
+    {
+      "id": "c_f47f9d59"
+    },
+    {
+      "id": "c_f6168fd5"
+    },
+    {
+      "id": "c_fd563dd3"
+    },
+    {
+      "id": "cut_0ea631a5"
+    },
+    {
+      "id": "cut_55565fbd"
+    },
+    {
+      "id": "cut_acfeea9c"
+    },
+    {
+      "id": "cut_cf15d9a4"
+    }
+  ],
+  "E": [
+    {
+      "id": "e_1c1a4111"
+    },
+    {
+      "id": "e_2343e8ef"
+    },
+    {
+      "id": "e_34d40c72"
+    },
+    {
+      "id": "e_41b9cb1d"
+    },
+    {
+      "id": "e_60fa769e"
+    },
+    {
+      "id": "e_a46c3df9"
+    },
+    {
+      "id": "e_ac12e1aa"
+    }
+  ],
+  "V": [
+    {
+      "id": "v_5ca23e4a",
+      "is_generic": true,
+      "label": null
+    },
+    {
+      "id": "v_87d8bc0d",
+      "is_generic": false,
+      "label": "Rex"
+    },
+    {
+      "id": "v_de8cbed2",
+      "is_generic": true,
+      "label": null
+    },
+    {
+      "id": "v_eeea504f",
+      "is_generic": false,
+      "label": "Rex"
+    }
+  ],
+  "area": {
+    "c_e52cc936": [
+      "e_34d40c72",
+      "v_eeea504f"
+    ],
+    "c_e60ce54f": [
+      "c_fd563dd3",
+      "cut_55565fbd",
+      "e_a46c3df9",
+      "v_87d8bc0d"
+    ],
+    "c_e9a91058": [
+      "e_ac12e1aa"
+    ],
+    "c_f47f9d59": [
+      "e_2343e8ef"
+    ],
+    "c_f6168fd5": [
+      "c_f47f9d59",
+      "e_60fa769e",
+      "v_de8cbed2"
+    ],
+    "c_fd563dd3": [
+      "c_e9a91058",
+      "e_1c1a4111",
+      "v_5ca23e4a"
+    ],
+    "cut_0ea631a5": [],
+    "cut_55565fbd": [
+      "c_e52cc936",
+      "c_f6168fd5",
+      "cut_cf15d9a4",
+      "e_41b9cb1d"
+    ],
+    "cut_acfeea9c": [
+      "c_e60ce54f",
+      "cut_0ea631a5"
+    ],
+    "cut_cf15d9a4": [],
+    "sheet_e63f8d0a": [
+      "cut_acfeea9c"
+    ]
+  },
+  "nu": {
+    "e_1c1a4111": [
+      "v_5ca23e4a"
+    ],
+    "e_2343e8ef": [
+      "v_de8cbed2"
+    ],
+    "e_34d40c72": [
+      "v_eeea504f"
+    ],
+    "e_41b9cb1d": [
+      "v_87d8bc0d"
+    ],
+    "e_60fa769e": [
+      "v_de8cbed2"
+    ],
+    "e_a46c3df9": [
+      "v_87d8bc0d"
+    ],
+    "e_ac12e1aa": [
+      "v_5ca23e4a"
+    ]
+  },
+  "rel": {
+    "e_1c1a4111": "dog",
+    "e_2343e8ef": "mammal",
+    "e_34d40c72": "mammal",
+    "e_41b9cb1d": "dog",
+    "e_60fa769e": "dog",
+    "e_a46c3df9": "dog",
+    "e_ac12e1aa": "mammal"
+  },
+  "sheet": "sheet_e63f8d0a"
+}

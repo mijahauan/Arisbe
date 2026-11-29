@@ -29,9 +29,15 @@ through the door and returns the certificate that replay earns today.
 
 ``RULE_VERSION`` is written on every step recorded from now on. It names the
 reading of Dau's rules the engine and the kernel shared when the step was
-made; 1 is the reading the conformance arc's Phase 3 left, with ruling R13 of
-2026-11-28 (given the day version 1 was introduced, before any stored chain
-carried it). A step without one is version 0.
+made. A step without one is version 0. 1 is the reading the conformance arc's
+Phase 3 left, with ruling R13 of 2026-11-28 (given the day version 1 was
+introduced, before any stored chain carried it). **2, since 2026-11-29, is
+Dau's version of 23 January 2008** (the author's rulings R18 and R20): the
+identity edge an iteration adds runs from the copy to the vertex already there
+(Def 15.2, p.164) where version 1 ran it the other way, as the version of 13
+September 2006 has it, and an identity edge may be turned round (Def 12.14,
+p.137). A version-1 certificate that holds such an edge is rejected on
+re-check; one that holds none is as good as it was, and is not rewritten.
 """
 from __future__ import annotations
 
@@ -45,7 +51,7 @@ from act_classes import (
 from dau_kernel import ACCEPTED, REJECTED, UNJUDGED, Move
 from egi_io import from_dict, to_dict
 
-RULE_VERSION = 1
+RULE_VERSION = 2
 KERNEL_CRASHED = "kernel-crashed"
 
 # Worst first: a record is as good as its worst step.
@@ -190,7 +196,7 @@ def legacy_record(step: Any, source: G, result: G) -> Tuple[Optional[Dict[str, A
     One old move does expand (R13, 2026-11-28): an ``IT-`` of a copy standing
     on its original's own line was one step when it was recorded and is not
     one deiteration. It is replayed by ``derived_rules.deiterate_joined``, and
-    the record is that rule's sequence — split, deiterate, merge — marked
+    the record is that rule's sequence — split, turn, deiterate, merge — marked
     ``"expanded_from": "IT-"``."""
     try:
         kind = act_class(step.rule_name)

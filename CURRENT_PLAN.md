@@ -1,9 +1,10 @@
 # Current Plan
 
-**Last Updated**: 2026-11-29 — **the first limit of Phase 5's §8 check is closed: the kernel
-builds the licensed result of every rule it judges. Closing it found an unsound step the old
-check had certified. The kernel-only semantic test is built, the Dau letter revised (still
-held), and TRUSTED_BASE is a book chapter.**
+**Last Updated**: 2026-11-29 — **the first limit of Phase 5's §8 check is closed, the book is
+cited in Dau's version of 23 January 2008 and iteration's link conformed to it (the author's
+ruling "A"), and the kernel compares a result by the names it keeps before it searches — a
+change made without an order, after a full run stood two hours in that search. Branch
+`limit-1`, not merged: its exhaustive extents are still being measured.**
 
 **▶ START HERE.** The author's instruction of 2026-11-29, after Phase 5's report: "Please push.
 Then, let's close limit 1 and follow with the kernel-only semantic test. Follow that with review
@@ -20,11 +21,15 @@ specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calcul
    **Ruled (R18–R20, specification §3.3o): 2008 governs; Def 12.4's sentence is Dau's slip and
    the kernel's reading stands; the link is conformed strictly ("A") — flip it, implement the
    rule that turns an identity edge round, regenerate the six stored certificates that hold
-   such a link, re-measure.** Built so far: the 2008 PDF is in `docs/references/` and every page citation
-   in the code and the living documents is re-set, with nothing but page numbers changed
-   (specification §3.3o has the concordance; dated records keep their 2006 pages). **Next: the
-   link, the orientation rule (Def 12.14, p.137) and the regeneration; then both
-   measurements.** Until the link is built the kernel and engine still make 2006's.
+   such a link, re-measure.** Built, both parts: the 2008 PDF is in `docs/references/` and every page
+   citation in the code and the living documents is re-set (specification §3.3o has the
+   concordance; dated records keep their 2006 pages); the link runs as 2008 has it,
+   ORIENT_IDENTITY is implemented (Def 12.14, p.137), `deiterate_joined` is split · turn ·
+   deiterate, `RULE_VERSION` is 2, and six stored certificates in four chain files were made
+   again. **Two things this left for him:** three places that still take an identity edge
+   either way (the merge's edge, ITERATE_VERTEX's, CONSTANT_IDENTITY's); and that "adding a
+   vertex to a ligature" turns out to be a split of one hook, which opens Dau's own road for
+   the reading he ruled as Arisbe's (R11, clause 5).
 1. *The finding.* On `*x *y *u (= x y) ~[ (= x u) ]`, rearranging the ligature {x, y}, the
    engine scribed `u = x` on the sheet, where it had stood only under the cut; the result holds
    on no structure, and the kernel had accepted the step. Six elements — no tier held the shape.
@@ -43,23 +48,40 @@ specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calcul
 3. *The letter.* `docs/share/LETTER_DAU_DRAFT.md` is revised and still HELD. Whether the hold's
    condition is met is his to say. Four July claims are withdrawn; five readings only Dau can
    settle are put to him as questions, two of them about what look like slips in the book
-   (Def 12.4, p.125; Def 16.6, p.175–176) — both quoted from extracted PDF text, to be checked
-   against the printed page before anything goes.
+   (Def 12.4, p.123; Def 16.6, p.173–174, in the 2008 version) — both quoted from extracted PDF
+   text, to be checked against the page before anything goes.
+4. *The kernel was changed without an order, 2026-11-29* (specification §3.3p). Measuring
+   item 0, a full run stood two hours in one test: the kernel's comparison of a result with
+   the licensed result was a search for an isomorphism, and on a model graph with eight
+   interchangeable empty cuts the search did not finish in about one run in five — the order
+   follows minted ids. It is older than this arc (main showed it, 2 runs of 5 at three minutes
+   where ten seconds is usual). `same_graph` now reads the names two graphs share before it
+   searches, and checks that one map against the definition of an isomorphism
+   (`_same_keeping_names`, `_carried_onto`; `tests/test_kernel_same_graph_by_names.py`). No
+   verdict changed; the kernel is 877 lines of code where it was 791. **His to accept, change
+   or have undone.** Not closed: a search can still stand where names do not settle it — a
+   rejection, or two graphs built apart — and the engine's own searches are as they were.
 
-**Measured.** The full suite on the limit-1 tree: 6,055 outcomes — 5,708 passed, 345 skipped, 1
-xfailed, 1 failed (`test_memory_stability`, the documented flake; it passed alone afterwards) —
-in 72 min; predicted by the census and reconciled. The exhaustive pass over the new extent is
-running in a separate copy of the tree; **`tests/calculus_extent.json`'s `exhaustive:` keys are
-stale until it is pinned, so `-m exhaustive` fails its extent tests on this commit.**
+**Measured.** The full suite on the tree this commit holds, 2026-11-29: 6,091 outcomes — 5,744
+passed, 345 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented flake; its
+file passed alone afterwards) — beside 12 deselected, in 63 min; reconciled by the census
+(6,078 + 13). The door issued 76,431 certificates: 76,333 accepted, 88 unjudged, 8 rejected and
+2 on a kernel made to fall over — those ten each a test's own. The exhaustive pass: two
+independent passes of the tree as it stood before the kernel's comparison by names have
+finished the ten calculus tests and agree on all five extents, and a third runs on this tree;
+each still has the kernel-only walk before it, about five and a half hours by sample.
+**`tests/calculus_extent.json`'s `exhaustive:` keys are stale until those are pinned, so
+`-m exhaustive` fails its extent tests on this commit. The branch is not merged until they
+are.**
 
 **Entries the author may take up next, none begun:**
 - *Rule on the five readings* above.
 - *The families are walked by catalogue.* Extension and rearrangement license unbounded
   families; the kernel-only walk evaluates eight extension shapes and a small set of
   rearrangements. Widening the catalogue is a test change.
-- *Left by R13:* no workshop interaction offers DEITERATE_JOINED or ITERATE_AND_JOIN;
-  `proof_character` reads the first as transparent and the second as opaque; a reversed
-  identity link is not accepted because nothing implements ORIENT_IDENTITY.
+- *Left by R13:* no workshop interaction offers DEITERATE_JOINED or ITERATE_AND_JOIN (nor
+  ORIENT_IDENTITY, new 2026-11-29); `proof_character` reads the first as transparent and the
+  second as opaque.
 - *Left by the regeneration:* `episode_discharge`'s two steps still list, in
   `parameters.derivation`, the rule names of the day they were recorded; the `runs/` archive is
   not regenerated.

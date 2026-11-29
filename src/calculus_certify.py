@@ -200,7 +200,7 @@ if _LOG:
 
 # -- naming ------------------------------------------------------------------
 
-_NO_TARGET = frozenset({"ERA", "DC-", "IT-", "VERTEX_ERA", "MERGE_VERTICES"})
+_NO_TARGET = frozenset({"ERA", "DC-", "IT-", "VERTEX_ERA", "MERGE_VERTICES", "ORIENT_IDENTITY"})
 
 
 def name_move(g: G, rule: str, selection=(), target: Optional[str] = None,

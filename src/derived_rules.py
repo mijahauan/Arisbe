@@ -428,10 +428,10 @@ def iterate_and_join(
     link_of = {}
     for v in joined:
         (link_of[v],) = [e for e in fresh_edges if g.rel[e] == "="
-                         and g.nu[e][0] == anchor[v] and g.nu[e][1] not in vertices]
+                         and g.nu[e][1] == anchor[v] and g.nu[e][0] not in vertices]
     for v in joined:
         link = link_of[v]
-        copy = g.nu[link][1]
+        copy = g.nu[link][0]
         if anchor[v] == v:
             g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, copy, link)))
             derivation.append("MERGE_VERTICES")
@@ -444,7 +444,7 @@ def iterate_and_join(
 
 # The rules ``deiterate_joined`` applies, for a record that must say what a
 # derivation may hold in place of the single "IT-" it used to.
-DEITERATE_JOINED_RULES = frozenset({"SPLIT_VERTEX", "IT-", "MERGE_VERTICES"})
+DEITERATE_JOINED_RULES = frozenset({"SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-", "MERGE_VERTICES"})
 
 
 def deiterate_joined(
@@ -465,15 +465,25 @@ def deiterate_joined(
 
     * candidate beside its original —
       1. **SPLIT_VERTEX** (Def 16.6, p.173): v into v and v′, the candidate's
-         hooks moved to v′ and the two joined by an identity edge;
-      2. **IT-**: the candidate, v′ and that edge — what iterating the original
+         hooks moved to v′ and the two joined by an identity edge (v, v′);
+      2. **ORIENT_IDENTITY** (Def 12.14, p.137): that edge turned to (v′, v);
+      3. **IT-**: the candidate, v′ and that edge — what iterating the original
          with v′ linked to v inserts (Θ is reflexive).
     * candidate deeper than its original —
       1. **SPLIT_VERTEX**: v into v and w, w in the candidate's area;
       2. **SPLIT_VERTEX**: w into w and v′, the candidate's hooks on v′;
-      3. **IT-**: the candidate, v′ and the edge from w, which stands in the
+      3. **ORIENT_IDENTITY**: the edge (w, v′) turned to (v′, w);
+      4. **IT-**: the candidate, v′ and the edge to w, which stands in the
          candidate's area and is Θ-related to v (p.164: the sets W_v);
-      4. **MERGE_VERTICES** (Def 16.6, p.174): w, now idle, into v.
+      5. **MERGE_VERTICES** (Def 16.6, p.174): w, now idle, into v.
+
+    The turn is there since 2026-11-29. A split scribes its edge from the old
+    vertex to the new, ν′(e′) = (v, v′); the edge an iteration adds runs from
+    the copy to the vertex already there, ν′(e_v,w) = ((v, 2), (w, 1)) (Def
+    15.2, p.164). Dau's version of 13 September 2006 had the iteration's edge
+    the other way, so that the split's edge *was* an iteration's link and no
+    turn was needed; the author ruled that the version of 23 January 2008
+    governs, and that the link be held to it (R18, R20).
 
     A named v is split into vertices carrying its name, so the copy of a named
     vertex is a named vertex and no name is erased on the way (Def 24.10,
@@ -540,6 +550,14 @@ def deiterate_joined(
             idle.append((v, carried, outer))
         copies.append(copy)
         links.append(link)
+
+    # Def 16.6 scribes the split's edge from the old vertex to the new,
+    # ν′(e′) = (v, v′); the edge an iteration adds runs from the copy to the
+    # vertex already there (Def 15.2, p.164). So each is turned (Def 12.14,
+    # p.137) before the copy is read as what one iteration inserts.
+    for link in links:
+        g, _ = certify(g, Act("engine", "ORIENT_IDENTITY", (link,)))
+        derivation.append("ORIENT_IDENTITY")
 
     g, _ = certify(g, Act("engine", "IT-", tuple(tops) + tuple(copies) + tuple(links), area))
     derivation.append("IT-")

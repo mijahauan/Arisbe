@@ -36,6 +36,7 @@ ENGINE = {
     "INS_EDGE": "engine:INS_EDGE",
     "IT+": "protocol:IT+",
     "ITERATE_VERTEX": "engine:ITERATE_VERTEX",
+    "ORIENT_IDENTITY": "engine:ORIENT_IDENTITY",
     "IT-": "protocol:IT-",
     "DC+": "protocol:DC+",
     "DC-": "protocol:DC-",
@@ -141,6 +142,11 @@ def moves(rule: str, g: G, tier: str, units_only: bool = False) -> Iterator[Move
                 for v in own:
                     for w in sorted(x for x in g.area.get(a, ()) if x in vertices):
                         yield Move("IT+", s, a, links=((v, w),))
+    elif rule == "ORIENT_IDENTITY":
+        # Def 12.14 (p.137): every edge is offered, an identity edge or not, and
+        # every vertex, so the rule's refusals are measured with its moves.
+        for x in sorted(g.nu) + sorted(v.id for v in g.V):
+            yield Move(rule, (x,))
     elif rule == "ITERATE_VERTEX":
         # The second iteration clause (p.162): every vertex, into every
         # context — the sheet included, which is no cut and must be refused.

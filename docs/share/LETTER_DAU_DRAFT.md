@@ -30,7 +30,7 @@ the "(nearly) final" one you made available online; every page number below
 follows it.
 
 The calculus remains yours, deliberately unimproved. One small program now
-stands guard over it: some 780 lines of code, written from your book with
+stands guard over it: some 880 lines of code, written from your book with
 the page beside each clause, importing nothing from the engine it judges. For
 every inferential step the system takes it asks your question — may this rule
 apply here? — builds the graph your rule licenses, and compares that graph
@@ -71,10 +71,10 @@ down. You can settle each of these in a sentence, and no one else can.
    the calculus requires. A slip in the print, or in our reading?
 2. Iteration (Def. 15.2, p. 164) copies every vertex of the subgraph. We
    copy each vertex that stands in the subgraph's own context, and leave an
-   edge hooked to a line from an *enclosing* context on that same line. Your
-   definition would copy that vertex as well and join the copy back — by
-   your rule for adding a vertex to a ligature, which we have not built.
-   Does our shortcut stay inside your calculus?
+   edge hooked to a line from an *enclosing* context on that same line. By
+   your letter one would add a vertex to that ligature, iterate, and remove
+   the added vertices again; we fold all of that into one step and do not
+   yet record it apart. Does our shortcut stay inside your calculus?
 3. Deiteration erases what iteration could have inserted, and we take that
    strictly. A copy hooked onto the very line its original stands on does
    not go in one step: we split the vertex, deiterate, merge, and record all
@@ -186,7 +186,7 @@ Michael Hauan
 | The shape of the claim; its one condition | SOUNDNESS_BOUNDARY, "The soundness claim, stated once" |
 | No mechanization found | [CONTRIBUTION_AND_PRIOR_ART](../CONTRIBUTION_AND_PRIOR_ART.md), the mechanization gap. A literature search, not a proof of absence |
 | Reading 1 (Def 12.4) | `dau_kernel.positive`; the sentence stands unchanged in both versions (2006 p.125, 2008 p.123) |
-| Reading 2 (the enclosing line) | R11, clause 5; `tests/test_deiteration_of_a_joined_copy.py::test_a_line_from_a_context_enclosing_the_original_is_another_matter` |
+| Reading 2 (the enclosing line) | R11, clause 5 (Dau's own road for it, adding a vertex to the ligature, is what a split of one hook performs — specification §3.3o); `tests/test_deiteration_of_a_joined_copy.py::test_a_line_from_a_context_enclosing_the_original_is_another_matter` |
 | Reading 3 (strict deiteration) | R13; `tests/test_deiteration_of_a_joined_copy.py` |
 | Reading 4 (one name; which vertex vanishes) | R2 and R16; `dau_kernel._merge_vertices`, `split_vertex`. The closing sentence stands in both versions (2006 p.175, 2008 p.173). The informal merging rule read the wrong way round in 2006 ("e\|ᵢ = v₁ is replaced by e\|ᵢ = v₂", p.176) and is corrected in 2008 (p.174), which confirms the reading the kernel already had |
 | Reading 5 (the join's only edge) | `dau_kernel._move_branches`; `tests/test_move_branches_either_way.py` |
@@ -219,11 +219,13 @@ Def 15.1–15.2, Lemma 16.1 to Def 16.6, Def 24.9–24.10) found these differenc
 
 1. **The identity edge iteration adds runs the other way.** 2006 (p.166):
    ν′(e_{v,w}) = ((w, 1), (v, 2)) — from the vertex already in the target to the copy. 2008
-   (p.164): ((v, 2), (w, 1)) — from the copy to the vertex already there. The kernel and the
-   engine follow 2006 (`dau_kernel.iterate`; a link "turned the other way" is rejected, and a
-   deiteration does not read it back). **Ruled by the author on 2026-11-29: the edge is conformed
-   to 2008 (specification §3.3o, R20). Not yet built.** Until it is, the letter's sentence that the checker "builds the
-   graph your rule licenses" is true of the 2006 text at this one point and not of the 2008.
+   (p.164): ((v, 2), (w, 1)) — from the copy to the vertex already there. **Ruled by the author
+   on 2026-11-29 (R20, "A") and built the same day:** the kernel and the engine make the 2008
+   edge and reject the other as one iteration; Dau's rule for turning an identity edge round
+   (Def 12.14, p.137) is implemented, because a split scribes its edge the 2006 way and must be
+   turned before it is read as a link; and the six stored certificates that held the old link
+   were made again. So the letter's sentence that the checker "builds the graph your rule
+   licenses" holds of the 2008 text.
 2. The informal rule for merging is corrected in 2008 (see reading 4). It agrees with the
    kernel.
 3. Iteration's informal clause: 2006 has "if w ∈ V₀ with ctx(w) = c", which cannot be meant;

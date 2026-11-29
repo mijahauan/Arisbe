@@ -1466,13 +1466,15 @@ class IterationRule(FormalTransformationRule):
                         element_mapping.get(vid, vid) for vid in egi.nu[orig_e_id]
                     )
 
-            # Dau's F (p.164): a fresh identity edge from w to the copy of v,
-            # in the destination.
+            # Dau's F (p.164): a fresh identity edge from the copy of v to w,
+            # in the destination — ν′(e_v,w) = ((v, 2), (w, 1)). Until
+            # 2026-11-29 it ran from w to the copy, as the version of 13
+            # September 2006 has it; the author ruled the 2008 text (R20).
             link_ids = []
             for n, (v, w) in enumerate(getattr(context, "links", ()) or ()):
                 link_id = ElementID(f"e_{uuid.uuid4().hex[:8]}")
                 new_edges.add(Edge(link_id))
-                new_nu[link_id] = (w, element_mapping[v])
+                new_nu[link_id] = (element_mapping[v], w)
                 new_rel[link_id] = "="
                 top_level_copies.add(link_id)
                 link_ids.append(link_id)
@@ -1705,8 +1707,8 @@ class DeiterationRule(FormalTransformationRule):
                     if not self._match_is_a_copy(
                             egi, body, mapping, None if joined else source_area):
                         continue
-                    if all(_theta_in(before, egi.nu[e][0],
-                                     mapping.vertex_mapping.get(egi.nu[e][1]))
+                    if all(_theta_in(before, egi.nu[e][1],
+                                     mapping.vertex_mapping.get(egi.nu[e][0]))
                            for e in links):
                         out.append((source_area, image, mapping, links))
         return out
@@ -1714,16 +1716,16 @@ class DeiterationRule(FormalTransformationRule):
     @staticmethod
     def _link_shaped(egi, selected, area) -> List[ElementID]:
         """Identity edges of the candidate that may be iteration's own links:
-        directly in ``area``, ν(e) = (w, v′), w outside the candidate and v′
-        in it, both standing in ``area``."""
+        directly in ``area``, ν(e) = (v′, w), v′ in the candidate and w
+        outside it, both standing in ``area`` (Def 15.2, p.164)."""
         vertices = {v.id for v in egi.V}
         here = egi.area.get(area, frozenset())
         return sorted(
             e for e in selected
             if e in egi.nu and egi.rel.get(e) == "=" and len(egi.nu[e]) == 2
             and e in here
-            and egi.nu[e][0] in vertices and egi.nu[e][0] not in selected
-            and egi.nu[e][1] in selected and egi.nu[e][0] != egi.nu[e][1]
+            and egi.nu[e][1] in vertices and egi.nu[e][1] not in selected
+            and egi.nu[e][0] in selected and egi.nu[e][0] != egi.nu[e][1]
             and egi.nu[e][0] in here and egi.nu[e][1] in here)
 
     @staticmethod
@@ -2624,6 +2626,62 @@ class VertexIterationRule(FormalTransformationRule):
             return TransformationResult(False, None, str(e), {})
 
 
+class IdentityOrientationRule(FormalTransformationRule):
+    """Dau Def 12.14 (p.137), changing the orientation of an identity-edge:
+    "Let e ∈ E^id be an identity-edge with ν(e) = (v1, v2) … ν′(e) = (v2, v1)."
+    One of the three transformation rules for ligatures; an equivalence in any
+    context, with no condition but that e be an identity edge.
+
+    One selected edge; no target. New 2026-11-29 (the author's ruling R20): the
+    identity edge an iteration adds runs from the copy to the vertex already
+    there (Def 15.2, p.164), and the edge a split scribes runs from the old
+    vertex to the new (Def 16.6, p.173), so ``derived_rules.deiterate_joined``
+    turns the split's edge before it deiterates. Reached by ``apply_rule``
+    only: the protocol and both web routes do not offer it. Nothing of the
+    quotation apparatus is turned."""
+
+    def get_rule_name(self) -> str:
+        return "ORIENT_IDENTITY (Changing the orientation of an identity-edge)"
+
+    def check_preconditions(
+        self, context: TransformationContext
+    ) -> Tuple[bool, Optional[str]]:
+        egi = context.source_egi
+        if len(context.selected_subgraph) != 1:
+            return False, "Changing an orientation names exactly one identity edge"
+        (edge,) = context.selected_subgraph
+        if edge not in egi.nu or egi.rel.get(edge) != "=" or len(egi.nu[edge]) != 2:
+            return False, (
+                f"{edge} is not an identity edge "
+                f"(Dau Def 12.14, p.137: e ∈ E^id with ν(e) = (v1, v2))"
+            )
+        refusal = _refuse_quotation_boundary(
+            egi, egi.get_context(edge), context.selected_subgraph,
+            allow_whole_unit=False, deep=True,
+        )
+        if refusal:
+            return False, refusal
+        return True, None
+
+    def apply_transformation(
+        self, context: TransformationContext
+    ) -> TransformationResult:
+        ok, error_msg = self.check_preconditions(context)
+        if not ok:
+            return TransformationResult(False, None, error_msg, {})
+        try:
+            egi = context.source_egi
+            (edge,) = context.selected_subgraph
+            v1, v2 = egi.nu[edge]
+            result = _rebuild_graph(egi, nu=frozendict({**egi.nu, edge: (v2, v1)}))
+            return TransformationResult(
+                True, result, None,
+                {"rule": "ORIENT_IDENTITY", "identity_edge": str(edge)},
+            )
+        except Exception as e:
+            return TransformationResult(False, None, str(e), {})
+
+
 class FormalTransformationEngine:
     """Engine for applying formal EG transformation rules."""
 
@@ -2641,6 +2699,7 @@ class FormalTransformationEngine:
             "CONSTANT_IDENTITY": ConstantIdentityRule(),
             "ITERATE_VERTEX": VertexIterationRule(),
             "INS_EDGE": EdgeInsertionRule(),
+            "ORIENT_IDENTITY": IdentityOrientationRule(),
         }
 
     def apply_rule(

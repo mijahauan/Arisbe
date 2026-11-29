@@ -273,7 +273,7 @@ def test_a_copy_may_be_linked_to_its_original_in_the_same_context():
     assert certificate.steps[0].links == ((x, x),)
     (copy,), edges = _fresh(g, h)
     (link,) = (e for e in edges if h.rel[e] == "=")
-    assert h.nu[link] == (x, copy) and h.get_context(link) == g.sheet
+    assert h.nu[link] == (copy, x) and h.get_context(link) == g.sheet      # ((v, 2), (w, 1)), p.164
 
 
 def test_a_link_to_a_vertex_that_is_not_theta_related_is_refused():

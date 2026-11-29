@@ -1,6 +1,6 @@
 # Arisbe Core API Reference
 
-**Last Generated**: 2026-11-29T11:20:44-06:00  
+**Last Generated**: 2026-11-29T11:32:58-06:00  
 **Source of truth**: `tools/core_protection_system.py` (`protected_modules`)  
 **Module count**: 14
 
@@ -891,6 +891,34 @@ same area reported success and added nothing. Erasing the vertex is
   Calculate the polarity and nesting depth of an area.
 - `check_preconditions(self, context: formal_transformation_rules.TransformationContext) -> Tuple[bool, Optional[str]]`
   Any context of the graph, by Dau; not a quotation area, by B-min.
+- `get_rule_name(self) -> str`
+  Get the name of this transformation rule.
+- `is_closed_subgraph(self, egi: egi_core_dau.RelationalGraphWithCuts, subgraph: FrozenSet[str]) -> bool`
+  Check if subgraph is closed per Dau's Definition (no external connections).
+
+#### `IdentityOrientationRule`
+
+Dau Def 12.14 (p.137), changing the orientation of an identity-edge:
+"Let e ∈ E^id be an identity-edge with ν(e) = (v1, v2) … ν′(e) = (v2, v1)."
+One of the three transformation rules for ligatures; an equivalence in any
+context, with no condition but that e be an identity edge.
+
+One selected edge; no target. New 2026-11-29 (the author's ruling R20): the
+identity edge an iteration adds runs from the copy to the vertex already
+there (Def 15.2, p.164), and the edge a split scribes runs from the old
+vertex to the new (Def 16.6, p.173), so ``derived_rules.deiterate_joined``
+turns the split's edge before it deiterates. Reached by ``apply_rule``
+only: the protocol and both web routes do not offer it. Nothing of the
+quotation apparatus is turned.
+
+**Methods**:
+
+- `apply_transformation(self, context: formal_transformation_rules.TransformationContext) -> formal_transformation_rules.TransformationResult`
+  Apply the transformation rule to create a new EGI.
+- `calculate_area_polarity(self, egi: egi_core_dau.RelationalGraphWithCuts, area_id: str) -> Tuple[egi_core_dau.AreaPolarity, int]`
+  Calculate the polarity and nesting depth of an area.
+- `check_preconditions(self, context: formal_transformation_rules.TransformationContext) -> Tuple[bool, Optional[str]]`
+  Check if the rule can be applied in the given context.
 - `get_rule_name(self) -> str`
   Get the name of this transformation rule.
 - `is_closed_subgraph(self, egi: egi_core_dau.RelationalGraphWithCuts, subgraph: FrozenSet[str]) -> bool`

@@ -39,9 +39,10 @@ kernel names Dau's rules, never the code that performs them.
 """
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass
 from itertools import combinations
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from frozendict import frozendict
 
@@ -119,7 +120,13 @@ RULE_TABLE: Tuple[Rule, ...] = (
     Rule("REARRANGE_LIGATURE", "Def 16.4, Cor 16.5, p.172-173", "equivalence", True),
     Rule("SPLIT_VERTEX", "Def 16.6, Lemma 16.7, p.173-176", "equivalence", True),
     Rule("MERGE_VERTICES", "Def 16.6 merging, p.174", "equivalence", True),
-    Rule("ORIENT_IDENTITY", "Def 12.14 orientation of an identity edge, p.137", "equivalence", False),
+    # One of Dau's three transformation rules for ligatures, and a step of the
+    # calculus like any other (p.165). Judged and built since 2026-11-29, when
+    # the author ruled that iteration's link be held to the 2008 text (R20):
+    # the split scribes its edge the other way, so a joined copy is split,
+    # TURNED, and only then deiterated.
+    Rule("ORIENT_IDENTITY", "Def 12.14 changing the orientation of an identity-edge, p.137",
+         "equivalence", True),
     Rule("LIGATURE_VERTEX", "Def 12.14 adding/removing a vertex, p.137", "equivalence", False),
     Rule("CONSTANT_IDENTITY", "Def 24.10 constant identity rule, p.269", "equivalence", True),
     Rule("CONSTANT_EXISTENCE", "Def 24.10 existence of constants, p.269", "equivalence", True),
@@ -146,11 +153,133 @@ def elements(g: G) -> List[str]:
 
 def same_graph(g: G, h: G) -> bool:
     """Whether two EGIs are one graph up to the names of their elements — full
-    isomorphism over every vertex, edge and cut. The same question, put to the
-    same engine, as ``eg_navigation.same_graph``; asked here without importing
-    that module (see the note at the top)."""
+    isomorphism over every vertex, edge and cut. Settled by the names the two
+    share where that can be done (``_same_keeping_names``), and otherwise by
+    the search (``_isomorphic_by_search``)."""
+    return _same_keeping_names(g, h) or _isomorphic_by_search(g, h)
+
+
+def _isomorphic_by_search(g: G, h: G) -> bool:
+    """The same question, put to the same engine, as
+    ``eg_navigation.same_graph``; asked here without importing that module
+    (see the note at the top)."""
     return GraphIsomorphismEngine().test_cross_egi_isomorphism(
         g, frozenset(elements(g)), h, frozenset(elements(h))).is_isomorphic
+
+
+def _carried_onto(g: G, h: G, phi: Dict[str, str]) -> bool:
+    """Whether the map ``phi`` of names carries ``g`` onto ``h``: the sheet to
+    the sheet, each vertex to a vertex of the same constant and sort, each edge
+    to an edge of the same relation on the images of its vertices in order,
+    each cut to a cut, each area to the images of what it holds, a quotation
+    to a quotation. That is what an isomorphism of EGIs is; here it is read
+    off one given map, and nothing is searched."""
+    p = phi.__getitem__
+    try:
+        return (
+            p(g.sheet) == h.sheet
+            and {(p(v.id), v.label, v.is_generic) for v in g.V}
+            == {(v.id, v.label, v.is_generic) for v in h.V}
+            and {p(e.id) for e in g.E} == {e.id for e in h.E}
+            and {p(c.id) for c in g.Cut} == {c.id for c in h.Cut}
+            and {p(e): (g.rel[e], tuple(p(x) for x in g.nu[e])) for e in g.nu}
+            == {e: (h.rel[e], tuple(h.nu[e])) for e in h.nu}
+            and {p(a): frozenset(p(x) for x in xs) for a, xs in g.area.items() if xs}
+            == {a: frozenset(xs) for a, xs in h.area.items() if xs}
+            and {p(v): s for v, s in g.sort.items()} == dict(h.sort)
+            and {p(c): p(v) for c, v in g.quotation.items()} == dict(h.quotation)
+        )
+    except KeyError:
+        return False
+
+
+# How many pairings of fresh elements are read before the search is asked.
+PAIRINGS_READ = 720
+
+
+def _fresh_classes(g: G, h: G, fresh_g: set, fresh_h: set):
+    """The elements only one graph names, sorted into classes that a map
+    keeping the shared names must respect: by what an element is, and by how
+    it stands to elements with kept names and to the classes of the others,
+    refined until the classes stop dividing. Proposes pairings and proves
+    nothing — a wrong class costs a proof that would have been found, never a
+    false one, because every pairing is read by ``_carried_onto``."""
+    def setting(x, fresh):
+        vertex = {v.id: v for v in x.V}
+        within = {el: a for a, xs in x.area.items() for el in xs}
+        hooks: Dict[str, list] = {}
+        for e, vs in x.nu.items():
+            for i, v in enumerate(vs):
+                hooks.setdefault(v, []).append((e, i))
+        colour = {}
+        for el in fresh:
+            if el in vertex:
+                colour[el] = ("v", vertex[el].label, vertex[el].is_generic, x.sort.get(el, ""))
+            elif el in x.nu:
+                colour[el] = ("e", x.rel[el], len(x.nu[el]))
+            else:
+                colour[el] = ("c", el == x.sheet, el in x.quotation)
+        return fresh, within, hooks, colour
+
+    def refined(x, fresh, within, hooks, colour):
+        def name(el):
+            return colour[el] if el in fresh else ("kept", el)
+        return {el: repr((colour[el], name(within.get(el)),
+                          tuple(name(v) for v in x.nu.get(el, ())),
+                          sorted(repr((name(e), i)) for e, i in hooks.get(el, ())),
+                          sorted(repr(name(c)) for c in x.area.get(el, ()))))
+                for el in fresh}
+
+    sides = [(g,) + setting(g, fresh_g), (h,) + setting(h, fresh_h)]
+    classes = 0
+    for _round in range(len(fresh_g) + 2):
+        raw = [refined(*side) for side in sides]
+        rank = {c: k for k, c in enumerate(sorted(set(raw[0].values()) | set(raw[1].values())))}
+        for side, colours in zip(sides, raw):
+            side[-1].clear()
+            side[-1].update({el: rank[c] for el, c in colours.items()})
+        if len(rank) == classes:
+            break
+        classes = len(rank)
+    grouped = []
+    for k in range(classes):
+        grouped.append((sorted(el for el, c in sides[0][-1].items() if c == k),
+                        sorted(el for el, c in sides[1][-1].items() if c == k)))
+    return grouped
+
+
+def _same_keeping_names(g: G, h: G) -> bool:
+    """Whether some map that keeps every name ``g`` and ``h`` share carries
+    ``g`` onto ``h``. A rule changes little, and a result built from a graph
+    keeps the names of what it does not touch, so the names nearly always say
+    which element is which; the elements only one side names are paired off
+    class by class (``_fresh_classes``), every way, while those ways are few
+    (``PAIRINGS_READ``).
+
+    True is a proof — an isomorphism in hand, checked by ``_carried_onto``.
+    False says only that no such map was found: two graphs with no name in
+    common may still be one graph, which is the search's to say."""
+    names_g, names_h = set(elements(g)) | {g.sheet}, set(elements(h)) | {h.sheet}
+    fresh_g, fresh_h = names_g - names_h, names_h - names_g
+    if len(fresh_g) != len(fresh_h):
+        return False
+    classes = _fresh_classes(g, h, fresh_g, fresh_h) if fresh_g else []
+    pairings = 1
+    for only_g, only_h in classes:
+        if len(only_g) != len(only_h):
+            return False
+        for k in range(2, len(only_g) + 1):
+            pairings *= k
+        if pairings > PAIRINGS_READ:
+            return False
+    kept = {name: name for name in names_g & names_h}
+    for choice in itertools.product(*(itertools.permutations(only_h) for _g, only_h in classes)):
+        phi = dict(kept)
+        for (only_g, _h), images in zip(classes, choice):
+            phi.update(zip(only_g, images))
+        if _carried_onto(g, h, phi):
+            return True
+    return False
 
 
 # -- legal -------------------------------------------------------------------
@@ -410,14 +539,18 @@ def _it_minus(g: G, m: Move) -> Verdict:
 
 def _link_shaped(g: G, X: set, c: str) -> List[str]:
     """The identity edges of the candidate that may be iteration's own links:
-    directly in c, ν(e) = (w, v′) with w outside the candidate and v′ in it,
-    both standing in c (Def 15.2, p.164: ν(e_v,w) = ((w,1),(v,2)), e ∈ area(c),
-    w ∈ area(c), ctx(v) = ctx(G0) — so the copy of v stands in c)."""
+    directly in c, ν(e) = (v′, w) with v′ in the candidate and w outside it,
+    both standing in c (Def 15.2, p.164: ν′(e_v,w) = ((v, 2), (w, 1)),
+    e ∈ area(c), w ∈ area(c), ctx(v) = ctx(G0) — so the copy of v stands in c).
+
+    Until 2026-11-29 this read the link the other way, (w, v′), as the version
+    of 13 September 2006 has it; the author ruled the 2008 text (R20). An edge
+    scribed (w, v′) is turned first, by ORIENT_IDENTITY."""
     vertices = {v.id for v in g.V}
     return sorted(e for e in X if e in g.nu and g.rel.get(e) == "=" and len(g.nu[e]) == 2
                   and g.get_context(e) == c
-                  and g.nu[e][0] in vertices and g.nu[e][0] not in X
-                  and g.nu[e][1] in X and g.nu[e][0] != g.nu[e][1]
+                  and g.nu[e][1] in vertices and g.nu[e][1] not in X
+                  and g.nu[e][0] in X and g.nu[e][0] != g.nu[e][1]
                   and g.get_context(g.nu[e][0]) == c and g.get_context(g.nu[e][1]) == c)
 
 
@@ -436,7 +569,7 @@ def _source_of_copy(g: G, X: set, c: str) -> Optional[bool]:
                      + sorted(x for x in body if x in vmap) + sorted(x for x in body if x in g.nu))
 
             def joined(f, links=links):
-                return all(theta(before, g.nu[e][0], f[g.nu[e][1]]) for e in links)
+                return all(theta(before, g.nu[e][1], f[g.nu[e][0]]) for e in links)
 
             for c1 in ancestors(g, c):
                 if _extend(g, X, body, order, 0, {}, c, c1, vmap, cuts, budget, joined):
@@ -611,6 +744,24 @@ def _ins_edge(g: G, m: Move) -> Verdict:
     if arity.get(m.content, len(m.selection)) != len(m.selection):
         return False, "the relation name has another arity (Def 12.6-12.7, p.124)"
     return True, "an edge onto existing vertices, negative context"
+
+
+def _orient_identity(g: G, m: Move) -> Verdict:
+    """Def 12.14 (Transformation Rules for Ligatures, p.137), changing the
+    orientation of an identity-edge:
+
+    "Let e ∈ E^id be an identity-edge with ν(e) = (v1, v2). Let G′ := … with
+    ν′(f) = ν(f) for f ≠ e, and ν′(e) = (v2, v1). Then we say that G′ is
+    obtained from G by changing the orientation of the identity-edge e."
+
+    No condition on context or polarity, and none that v1 ≠ v2: a loop turned
+    is the graph it was."""
+    if len(m.selection) != 1 or m.selection[0] not in g.nu:
+        return False, "Def 12.14 turns one identity-edge (p.137)"
+    e = m.selection[0]
+    if g.rel.get(e) != "=" or len(g.nu[e]) != 2:
+        return False, "e is not an identity-edge: e ∈ E^id with ν(e) = (v1, v2) (p.137)"
+    return True, "an identity-edge, in any context (p.137)"
 
 
 def theta(g: G, v: str, w: str, without: Optional[str] = None) -> bool:
@@ -902,6 +1053,7 @@ _LEGAL = {"ERA": _era, "INS": _ins, "DC+": _dc_plus, "DC-": _dc_minus, "IT+": _i
           "IT-": _it_minus, "VERTEX_INS": _vertex_ins, "VERTEX_ERA": _vertex_era,
           "INS_EDGE": _ins_edge, "MOVE_BRANCHES": _move_branches,
           "CONSTANT_EXISTENCE": _constant_existence, "CONSTANT_IDENTITY": _constant_identity,
+          "ORIENT_IDENTITY": _orient_identity,
           "EXTEND_LIGATURE": _extend_ligature, "RETRACT_LIGATURE": _retract_ligature,
           "REARRANGE_LIGATURE": _rearrange_ligature, "SPLIT_VERTEX": _split_vertex,
           "MERGE_VERTICES": _merge_vertices}
@@ -998,8 +1150,8 @@ def add_identity_link(g: G, v: str, w: str, target: str) -> G:
 
 def iterate(g: G, S, target: str, links=()) -> G:
     """Copy expand(S) into target; an edge of the copy whose vertex is outside
-    it keeps that vertex. Each link (v, w) adds an identity edge from w to the
-    copy of v, in target: ν(e_v,w) = ((w, 1), (v, 2)) (Def 15.2, p.164)."""
+    it keeps that vertex. Each link (v, w) adds an identity edge from the copy
+    of v to w, in target: ν′(e_v,w) = ((v, 2), (w, 1)) (Def 15.2, p.164)."""
     X = expand(g, S)
     p = "it:{}".format
     vmap = {v.id: v for v in g.V}
@@ -1011,7 +1163,7 @@ def iterate(g: G, S, target: str, links=()) -> G:
     for x in X:
         parent = g.get_context(x)
         area.setdefault(target if parent not in X else p(parent), set()).add(p(x))
-    fresh = {f"it:link:{i}": (w, p(v)) for i, (v, w) in enumerate(links)}
+    fresh = {f"it:link:{i}": (p(v), w) for i, (v, w) in enumerate(links)}
     area.setdefault(target, set()).update(fresh)
     return _g(g, V=[*g.V, *(Vertex(p(x), label=vmap[x].label, is_generic=vmap[x].is_generic)
                          for x in X if x in vmap)],
@@ -1118,6 +1270,12 @@ def rearrange_ligature(g: G, W, new, links, hooks) -> G:
               nu={**nu, **edges}, Cut=g.Cut, area=area,
               rel={**{e: r for e, r in g.rel.items() if e not in gone},
                    **{e: "=" for e in edges}})
+
+
+def turn_identity_edge(g: G, e: str) -> G:
+    """Def 12.14 (p.137): ν′(e) = (v2, v1), and nothing else changes."""
+    return _g(g, V=g.V, E=g.E, nu={**g.nu, e: tuple(g.nu[e][::-1])}, Cut=g.Cut, area=g.area,
+              rel=g.rel)
 
 
 def split_vertex(g: G, v: str, hooks, target: str, named: bool = False) -> G:
@@ -1314,6 +1472,7 @@ LICENSED = {
     # reused by the copy; the author ruled that form conformed (R11).
     "IT+": lambda g, m, h: ([iterate(g, completed(g, m.selection), m.target, m.links)], ""),
     "ITERATE_VERTEX": _iterate_vertex_forms,
+    "ORIENT_IDENTITY": lambda g, m, h: ([turn_identity_edge(g, m.selection[0])], ""),
     "MOVE_BRANCHES": _move_branches_forms,
     "EXTEND_LIGATURE": _extension_shown,
     "RETRACT_LIGATURE": _retract_forms,
@@ -1420,7 +1579,11 @@ def check_step(g: G, m: Move, h: G) -> StepCheck:
         return StepCheck(UNJUDGED, f"not judged: {exc}")
     if forms is None:
         return StepCheck(UNJUDGED, f"not judged: no licensed result is built for {m.rule}")
-    if not any(same_graph(f, h) for f in forms):
+    # Every form is read by its names before any is put to the search: with
+    # two licensed forms, the search would otherwise have to refute the first
+    # before the second, which is the result, was looked at.
+    if not (any(_same_keeping_names(f, h) for f in forms)
+            or any(_isomorphic_by_search(f, h) for f in forms)):
         problems.append("the result differs from the licensed change"
                         + (f": {why_none}" if why_none else ""))
     if problems:

@@ -319,7 +319,11 @@ CERTIFIED_DEFAULT = {
     # now (the derived rule DEITERATE_JOINED performs them), and so are the
     # six loops, which the kernel judges since it models the Θ clause. IT- has
     # no unjudged row.
-    "IT-:accepted": 61,
+    # 2026-11-29, the 2008 link (R20): two deiterations on the stress tier read
+    # an identity edge scribed (w, copy) as iteration's link, which it was in
+    # Dau's version of 2006 and is not in his version of 2008. They are
+    # refused now; the edge is turned first.
+    "IT-:accepted": 59,
     # 2026-11-29: the kernel builds the licensed result of each of the six
     # Chapter 16 rules, so the rows below are moves held to a built result
     # and no longer to counts — every one the engine made was accepted so.
@@ -329,6 +333,9 @@ CERTIFIED_DEFAULT = {
     # 3,015 more applied moves, 2,693 of them iterations.
     "MERGE_VERTICES:accepted": 41,
     "MOVE_BRANCHES:accepted": 8,
+    # New 2026-11-29: turning an identity edge round (Def 12.14, p.137), every
+    # identity edge of every graph, each accepted.
+    "ORIENT_IDENTITY:accepted": 72,
     "REARRANGE_LIGATURE:accepted": 17,
     "RETRACT_LIGATURE:accepted": 13,
     "SPLIT_VERTEX:accepted": 1868, "SPLIT_VERTEX:unjudged": 13,
@@ -342,7 +349,7 @@ CERTIFIED_DEFAULT = {
 
 
 def test_the_certificate_counts_are_pinned():
-    """19,725 applied moves: 19,651 accepted, none rejected, 74 unjudged.
+    """19,795 applied moves: 19,721 accepted, none rejected, 74 unjudged.
     Before Phase 3's first family it was 13,257 / 9,273 / 3,869 / 115, with
     VERTEX_ERA and ERA carrying some too; before its second, 14,546 / 10,798 /
     3,634 / 114; before its third, 14,552 / 11,089 / 3,349 / 114 — the third
@@ -365,7 +372,9 @@ def test_the_certificate_counts_are_pinned():
     vertices already there, every one accepted; before R13's conformance,
     16,727 / 16,647 / 0 / 80 — it refuses eleven deiterations of a joined copy
     and judges six that were unjudged; before the stress tier grew by three
-    graphs on 2026-11-29, 16,710 / 16,636 / 0 / 74."""
+    graphs on 2026-11-29, 16,710 / 16,636 / 0 / 74; before iteration's link
+    followed Dau's 2008 text the same day, 19,725 / 19,651 / 0 / 74 — two
+    deiterations are refused now and 72 turns of an identity edge are applied."""
     counted = Counter()
     for key, n in run("default").certified.items():
         _tier, rule, status = key.split(":")
@@ -374,7 +383,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 19651, UNJUDGED: 74}
+    assert by_status == {ACCEPTED: 19721, UNJUDGED: 74}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():

@@ -218,7 +218,8 @@ def test_a_cut_standing_on_its_original_s_own_lines_goes_by_the_derived_rule():
         for way in WAYS:
             assert "DEITERATE_JOINED" in _refused(g, way, "IT-", selection), (label, way)
         h, derivation = derived_rules.deiterate_joined(g, selection)
-        assert derivation == ["SPLIT_VERTEX"] * 4 + ["IT-"] + ["MERGE_VERTICES"] * 2, label
+        assert derivation == (["SPLIT_VERTEX"] * 4 + ["ORIENT_IDENTITY"] * 2 + ["IT-"]
+                              + ["MERGE_VERTICES"] * 2), label
         # the two names stay on the sheet, where the original's cut hooks them
         assert same_graph(h, parse_egif('"b" "e" ~[ (Q "b") (T "e") ] ~[ (S "d") ]')), label
 
