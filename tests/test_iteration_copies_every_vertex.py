@@ -355,17 +355,24 @@ def test_universal_instantiation_keeps_a_line_standing_beside_the_universal():
     """The interaction the specification asked to be checked (§4.1): the
     universal's own line is copied fresh and joined once; a constant on the
     sheet that the universal's ink reaches is copied by iteration and joined
-    back, so it stays one line and the instantiation does not join twice."""
+    back, so it stays one line and the instantiation does not join twice.
+
+    The target is the inner area of a double cut, a positive one. Until
+    2026-11-28 this test instantiated into a single empty cut: the copy's own
+    area was then positive, and the join an identity edge scribed there by no
+    rule — the departure itself, which is why the test passed. That case is
+    now refused (``test_certify_departures``)."""
     from derived_rules import universal_instantiation
 
-    g = parse_egif('(K "a") (M "s") ~[ (M *x) ~[ (R x "a") ] ] ~[ ]')
-    universal = next(c.id for c in g.Cut if g.area[c.id] and g.get_context(c.id) == g.sheet)
-    target = next(c.id for c in g.Cut if not g.area[c.id] and g.get_context(c.id) == g.sheet)
+    g = parse_egif('(K "a") (M "s") ~[ (M *x) ~[ (R x "a") ] ] ~[ ~[ ] ]')
+    universal = next(c.id for c in g.Cut if g.get_context(c.id) == g.sheet
+                     and any(x in g.nu for x in g.area[c.id]))
+    target = next(c.id for c in g.Cut if not g.area[c.id])
     s = next(v.id for v in g.V if v.label == "s")
     h = universal_instantiation(g, universal_cut=universal, target_area=target, join_vertex=s)
     assert sorted(v.label for v in h.V if not v.is_generic) == ["a", "s"]
     assert dau_kernel.same_graph(h, parse_egif(
-        '(K "a") (M "s") ~[ (M *x) ~[ (R x "a") ] ] ~[ ~[ (M "s") ~[ (R "s" "a") ] ] ]'))
+        '(K "a") (M "s") ~[ (M *x) ~[ (R x "a") ] ] ~[ ~[ ~[ (M "s") ~[ (R "s" "a") ] ] ] ]'))
 
 
 # -- the gate's correspondence clause -------------------------------------------------

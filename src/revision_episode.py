@@ -146,7 +146,7 @@ def exhibit_conflict(
             "UI",
             lambda g: universal_instantiation(
                 g, universal_cut=law(g), target_area=g.sheet,
-                join_vertex=indiv(g), edge_id="e_ui_law"),
+                join_vertex=indiv(g)),
             note=f"Instantiate the law at {individual}.")
         pc.apply("IT-",
                  select=lambda g: nav.child_edges(
@@ -159,7 +159,7 @@ def exhibit_conflict(
             "UI",
             lambda g: universal_instantiation(
                 g, universal_cut=disj(g), target_area=g.sheet,
-                join_vertex=indiv(g), edge_id="e_ui_disj"),
+                join_vertex=indiv(g)),
             note=f"Instantiate the disjointness law at {individual}.")
         pc.apply("IT-",
                  select=lambda g: nav.child_edges(

@@ -56,8 +56,8 @@ from dataclasses import replace
 from typing import Callable, Iterable, List, Optional, Sequence, Tuple
 
 import eg_navigation as nav
-from egi_core_dau import AreaPolarity, Edge, ElementID, RelationalGraphWithCuts
-from calculus_certify import Act, certify, engine_apply, merge_unchecked, split_unchecked
+from egi_core_dau import AreaPolarity, ElementID, RelationalGraphWithCuts
+from calculus_certify import Act, certify, engine_apply, split_unchecked
 from proof_authoring import apply_rule
 from vertex_splitting_merging_rules import VertexSplitSpec
 
@@ -68,7 +68,6 @@ def universal_instantiation(
     universal_cut: ElementID,
     target_area: ElementID,
     join_vertex: ElementID,
-    edge_id: str = "e_ui",
 ) -> RelationalGraphWithCuts:
     """Instantiate a single-line universal to an existing line — Dau's
     iterate-and-join (see module docstring).
@@ -80,11 +79,12 @@ def universal_instantiation(
         join_vertex: the existing line of identity running through
             ``target_area`` that the copy's line is identified with (it survives
             as the single line; the copy's fresh line is merged into it).
-        edge_id: id for the transient identity edge (must be unique in ``egi``).
 
     Returns the EGI after the join.  Raises ``ValueError`` if the universal is
     not single-line (multi-line instantiation — e.g. a functionality axiom —
-    is a later extension).
+    is a later extension), and ``EngineRefusal`` (an ``AssertionError``) when
+    the copy's own area is positive: the join is an edge inserted there (Def
+    15.2, p.165), so a universal is not instantiated into a negative area.
     """
     before = {v.id for v in egi.V}
     # A line standing beside the universal that its ink reaches (a constant on
@@ -97,12 +97,21 @@ def universal_instantiation(
             f"the iteration introduced {len(fresh)} new lines"
         )
     z = fresh[0]
-    # 1i — insert the connection (identity edge) in z's context; sound because
-    # insertion in a (negative) context is always permitted, and the edge meets
-    # the dominating-nodes condition (join_vertex dominates ctx(z)).
-    g = g.with_edge(Edge(id=edge_id), (join_vertex, z), "=", nav.area_of(g, z))
-    # Def 16.6 — merge z into join_vertex (ctx(join_vertex) ≥ ctx(e) = ctx(z)).
-    g, _ = merge_unchecked(g, v1_id=join_vertex, v2_id=z, identity_edge_id=edge_id)
+    return _join_by_inserted_identity(g, survivor=join_vertex, merged=z)
+
+
+def _join_by_inserted_identity(
+    g: RelationalGraphWithCuts, *, survivor: ElementID, merged: ElementID,
+) -> RelationalGraphWithCuts:
+    """Join ``merged`` to ``survivor`` by two of Dau's rules, each through the
+    door: an identity edge inserted in ``merged``'s context (Def 15.2, p.165 —
+    an insertion, so that context must be negative, and ``survivor`` must
+    dominate it, Def 12.5), then Def 16.6's merge of ``merged`` into
+    ``survivor`` along that edge (p.176)."""
+    edges = set(g.nu)
+    g, _ = certify(g, Act("engine", "INS_EDGE", (survivor, merged), nav.area_of(g, merged), "="))
+    (link,) = set(g.nu) - edges
+    g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (survivor, merged, link)))
     return g
 
 
@@ -111,7 +120,6 @@ def instantiate_to_lines(
     *,
     universal_cut: ElementID,
     joins: Iterable[Tuple[ElementID, ElementID]],
-    edge_id_prefix: str = "e_inst",
 ) -> RelationalGraphWithCuts:
     """Instantiate a universal's own lines *in place* to existing (enclosing)
     lines — the consuming, multi-line variant of the derived UI/join move (see
@@ -133,8 +141,6 @@ def instantiate_to_lines(
             in ``universal_cut`` is identified with the enclosing ``target_line``.
             Several pairs instantiate several lines at once (e.g. four lines of a
             functionality axiom to two constants).
-        edge_id_prefix: prefix for the transient identity edges (each merge
-            removes its own edge, so the prefix need only be unique per call).
 
     Returns the EGI after all joins.  Raises ``ValueError`` if the insertion area
     is not negative (an in-place insertion there would be unsound).
@@ -146,12 +152,8 @@ def instantiate_to_lines(
             "(verso/odd); an identity-edge insertion in a positive area is unsound"
         )
     g = egi
-    for i, (source, target) in enumerate(joins):
-        edge_id = f"{edge_id_prefix}_{i}"
-        # 1i — insert the connection (identity edge) in the source line's area.
-        g = g.with_edge(Edge(id=edge_id), (target, source), "=", universal_cut)
-        # Def 16.6 — merge source into the enclosing target (target survives).
-        g, _ = merge_unchecked(g, v1_id=target, v2_id=source, identity_edge_id=edge_id)
+    for source, target in joins:
+        g = _join_by_inserted_identity(g, survivor=target, merged=source)
     return g
 
 

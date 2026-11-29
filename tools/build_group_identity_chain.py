@@ -157,16 +157,14 @@ def build_group_identity_chain() -> Tuple[TransformationChain, UniverseOfDiscour
         """UI A1 (y := f): instantiate to the f-line, then erase the double cut →
         (M e f f) on the sheet."""
         c, m, nu = _a1_outer(g)
-        g = instantiate_to_lines(g, universal_cut=c, joins=[(nu[1], f_id)],
-                                 edge_id_prefix="e_ui_a1")
+        g = instantiate_to_lines(g, universal_cut=c, joins=[(nu[1], f_id)])
         return apply_rule("DC-", g, selection=[c])
 
     def ui_a2(g):
         """UI A2 (x := e): instantiate to the e-line, then erase the double cut →
         (M e f e) on the sheet."""
         c, m, nu = _a2_outer(g)
-        g = instantiate_to_lines(g, universal_cut=c, joins=[(nu[0], e_id)],
-                                 edge_id_prefix="e_ui_a2")
+        g = instantiate_to_lines(g, universal_cut=c, joins=[(nu[0], e_id)])
         return apply_rule("DC-", g, selection=[c])
 
     def ui_a3(g):
@@ -179,7 +177,6 @@ def build_group_identity_chain() -> Tuple[TransformationChain, UniverseOfDiscour
         return instantiate_to_lines(
             g, universal_cut=c,
             joins=[(p, e_id), (q, f_id), (r, f_id), (s, e_id)],
-            edge_id_prefix="e_ui_a3",
         )
 
     def inner_m(g):

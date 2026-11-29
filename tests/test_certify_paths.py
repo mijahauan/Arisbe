@@ -222,16 +222,18 @@ def test_the_workshop_s_dry_run_is_tallied_apart_and_never_raises(monkeypatch):
 
 
 def test_production_s_unchecked_merge_and_split_are_observed():
-    """Finding 5 of the map: production merges and splits by the operations that
-    check nothing. They now come through the door, so the kernel sees each one.
+    """Finding 5 of the map: production merged and split by the operations that
+    check nothing. They come through the door, so the kernel sees each one.
 
-    ``derived_rules`` still does (universal instantiation, until Phase 3 item
-    3). ``world_scroll`` stopped on 2026-11-26: admission joins a shared
-    individual's lines by the constant rules and the *checked* merge."""
+    No production module merges unchecked any longer. ``world_scroll`` stopped
+    on 2026-11-26: admission joins a shared individual's lines by the constant
+    rules and the *checked* merge. ``derived_rules`` stopped on 2026-11-28:
+    universal instantiation joins by an edge insertion and the checked merge.
+    Its existential generalization still splits by the unchecked operation."""
     import derived_rules
 
     source = Path(derived_rules.__file__).read_text()
-    assert "merge_unchecked(" in source and "split_unchecked(" in source
+    assert "merge_unchecked" not in source and "split_unchecked(" in source
     import world_scroll
     assert "merge_unchecked" not in Path(world_scroll.__file__).read_text()
 

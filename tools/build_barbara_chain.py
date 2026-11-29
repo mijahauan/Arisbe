@@ -80,7 +80,6 @@ def _ui_step(g):
     y = nav.vertices_of_edge(g, nav.child_edges(g, a2i, "M")[0])[0]
     return universal_instantiation(
         g, universal_cut=_a1(g), target_area=a2i, join_vertex=y,
-        edge_id="e_ui_barbara",
     )
 
 

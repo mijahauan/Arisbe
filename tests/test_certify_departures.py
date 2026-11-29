@@ -27,6 +27,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
+import pytest
+
 import calculus_certify
 import dau_kernel
 import derived_rules
@@ -38,14 +40,11 @@ from egif_parser_dau import parse_egif
 
 ROOT = Path(__file__).resolve().parent.parent
 
-KNOWN_DEPARTURES = {
-    "ui-scribes-its-identity-edge-by-no-rule":
-        "derived_rules.universal_instantiation iterates, then adds the identity edge that "
-        "joins the copy to the line with the data model's own with_edge, then merges. The "
-        "iteration and the merge are each certified and accepted; the edge between them is "
-        "named by no rule and checked by nothing — not even that its area is negative "
-        "(specification 3.3a finding 5; Phase 3 item 3). instantiate_to_lines does the same.",
-}
+KNOWN_DEPARTURES = {}
+"""Empty since 2026-11-28. Four entries were held here and each was retired by
+the change that made its road Dau's own; the tests below hold them as positive
+cases. A new production departure is added here with a test that reproduces
+it, its docstring opening ``KNOWN_DEPARTURES["<key>"]``."""
 
 
 class _Recorder:
@@ -109,11 +108,7 @@ def test_discharge_returns_the_graph_its_last_certificate_vouched_for(monkeypatc
     assert sum(1 for v in discharged.V if v.label == "Rex") == 1
 
 
-def test_universal_instantiation_adds_an_edge_between_two_certificates(monkeypatch):
-    """KNOWN_DEPARTURES["ui-scribes-its-identity-edge-by-no-rule"]. Barbara's
-    step: iterate every M is P into every S is M and join the lines.
-    Both certificates are accepted, and the second is issued on a graph the
-    first did not produce."""
+def _barbara():
     g = parse_egif("~[ (M *x) ~[ (P x) ] ] ~[ (S *y) ~[ (M y) ] ]")
     cuts = {c.id for c in g.Cut}
 
@@ -124,14 +119,53 @@ def test_universal_instantiation_adds_an_edge_between_two_certificates(monkeypat
     every_m_is_p, every_s_is_m = sheet_cut("M"), sheet_cut("S")
     inner = next(x for x in g.area[every_s_is_m] if x in cuts)
     y = g.nu[next(e for e in g.area[inner] if g.rel.get(e) == "M")][0]
+    return g, every_m_is_p, every_s_is_m, inner, y
+
+
+def test_universal_instantiation_joins_its_copy_by_rules_the_kernel_accepts(monkeypatch):
+    """Was KNOWN_DEPARTURES["ui-scribes-its-identity-edge-by-no-rule"], retired
+    2026-11-28: between an accepted iteration and an accepted merge the
+    identity edge was scribed with the data model's own ``with_edge``, named by
+    no rule and checked by nothing. It is now an edge insertion (Def 15.2,
+    p.165), which the engine refuses in a positive context, and the three
+    certificates join up. Barbara's step: every M is P iterated into every S
+    is M, and the lines joined."""
+    g, every_m_is_p, _every_s_is_m, inner, y = _barbara()
     recorder = _Recorder(monkeypatch)
-    derived_rules.universal_instantiation(
+    h = derived_rules.universal_instantiation(
         g, universal_cut=every_m_is_p, target_area=inner, join_vertex=y)
     assert [(c.steps[0].rule, c.status) for c, _g, _h in recorder.seen] == [
-        ("IT+", ACCEPTED), ("MERGE_VERTICES", ACCEPTED)]
-    iterated, merged_from = recorder.seen[0][2], recorder.seen[1][1]
-    assert not dau_kernel.same_graph(iterated, merged_from)
-    assert len(merged_from.E) == len(iterated.E) + 1          # the identity edge, by no rule
+        ("IT+", ACCEPTED), ("INS_EDGE", ACCEPTED), ("MERGE_VERTICES", ACCEPTED)]
+    assert _in_custody(recorder.seen, g, h)
+    assert dau_kernel.same_graph(h, parse_egif(
+        "~[ (M *x) ~[ (P x) ] ] ~[ (S *y) ~[ (M y) ~[ (M y) ~[ (P y) ] ] ] ]"))
+
+
+def test_universal_instantiation_into_a_negative_area_is_refused():
+    """The copy's own area is then positive, and joining its line to one
+    outside is an assertion made in a positive context: instantiating a
+    universal that stands under a negation is no inference. Until 2026-11-28
+    the edge was scribed there unasked."""
+    g, every_m_is_p, every_s_is_m, _inner, _y = _barbara()
+    s_line = g.nu[next(e for e in g.area[every_s_is_m] if g.rel.get(e) == "S")][0]
+    with pytest.raises(AssertionError, match="only into a negative context"):
+        derived_rules.universal_instantiation(
+            g, universal_cut=every_m_is_p, target_area=every_s_is_m, join_vertex=s_line)
+
+
+def test_instantiating_a_universal_in_place_joins_by_rules_the_kernel_accepts(monkeypatch):
+    """``instantiate_to_lines`` had the same gap: each join an edge by no rule
+    and an unchecked merge. Each is now an edge insertion and a checked merge."""
+    g = parse_egif('(M "a") ~[ (M *x) ~[ (P x) ] ]')
+    cut = next(c for c in g.area[g.sheet] if c in {k.id for k in g.Cut})
+    x = g.nu[next(e for e in g.area[cut] if g.rel.get(e) == "M")][0]
+    a = next(v.id for v in g.V if v.label == "a")
+    recorder = _Recorder(monkeypatch)
+    h = derived_rules.instantiate_to_lines(g, universal_cut=cut, joins=[(x, a)])
+    assert [(c.steps[0].rule, c.status) for c, _g, _h in recorder.seen] == [
+        ("INS_EDGE", ACCEPTED), ("MERGE_VERTICES", ACCEPTED)]
+    assert _in_custody(recorder.seen, g, h)
+    assert dau_kernel.same_graph(h, parse_egif('(M "a") ~[ (M "a") ~[ (P "a") ] ]'))
 
 
 def test_retracting_an_atom_erases_the_edge_then_the_vertex_it_isolates(monkeypatch):
