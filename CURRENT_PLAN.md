@@ -11,8 +11,27 @@ at its stop: "Stop and ask the author before regenerating the corpus."** The spe
 its §5a is the full account of what Phase 4 built and what it left. The directive supersedes
 the September block below — docket item 10 (the UoD alphabet) waits behind this arc.
 
-**The next entry is the author's answer, not a task.** Nothing in the corpus is to be rewritten
-without it. What waits, in the order it blocks:
+**The author answered on 2026-11-28 (evening). Four rulings, in the author's words:**
+- "R13 -- conform." The shared-line deiteration becomes a derived rule with recorded steps;
+  the kernel judges IT− with Def 15.2's Θ clause and stops accepting a candidate no single
+  iteration inserts. Put to the author with two riders, neither contradicted: an edge named
+  alone stays read as the edge (R3), and `barbara`'s step, which shares only a line from an
+  enclosing context, is untouched. The ruling was given knowing it changes the kernel and
+  two calculus-map modules (`formal_transformation_rules`, `rule_interaction`).
+- "Regeneration -- yes" — to: the tool written test-first, a dry run shown to the author per
+  file before anything is rewritten, `same_graph` asserted per file, and after R13's work.
+- "Unjudged -- yes" — to: an unjudged step does not raise, is stored as unjudged, and a
+  history holding one is reported as certified except those named steps; never counted as
+  certified.
+- "The archive -- no change to the core." Dau's Def 23.1 has C, F and R pairwise disjoint,
+  so the 6,802 states are over no alphabet of his and the core's refusal stands. The author
+  did not say whether to docket the Wikidata naming (today's parser refuses
+  `(author "author" "Dickens")`, so a live run meets it); it is not docketed.
+
+**So the next entry is R13's conformance (in effect Phase 3's eleventh family), then the
+builder's determinism (item 2 below; no ruling needed — the chain's own notes name the
+order), then the regeneration's dry run, shown to the author. The list as it stood when the
+questions were put:**
 
 1. **R13** (§3.3i; item 7's block below) — the shared-line IT−. Conforming it changes how the
    kernel judges four of the corpus's eight recorded IT− steps, so their certificates; that
