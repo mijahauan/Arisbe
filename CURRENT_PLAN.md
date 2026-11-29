@@ -28,6 +28,19 @@ the September block below — docket item 10 (the UoD alphabet) waits behind thi
   did not say whether to docket the Wikidata naming (today's parser refuses
   `(author "author" "Dickens")`, so a live run meets it); it is not docketed.
 
+**In progress, uncommitted, in a second worktree — `../Arisbe-r13`, branch `r13-conform`**
+(so the exhaustive pre-check running in this tree keeps its tree). There: the kernel's IT−
+judges what one iteration inserts and the Θ links; `DeiterationRule.find_originals`; the
+derived rule `derived_rules.deiterate_joined` (DEITERATE_JOINED) and the named split it
+needs; `tests/test_deiteration_of_a_joined_copy.py`; the default extents and
+`CERTIFIED_DEFAULT` re-pinned; `tools/regenerate_corpus_certificates.py` with its tests, and
+the group-identity builder made a function of the state it is applied to. Still owed there:
+the exhaustive adjudication's extents and the ledger entry's retirement (its run must end
+before either JSON is touched), the regeneration's `--write` once the author has seen the
+dry run, the frozen-tree full and exhaustive passes, the specification's §3.3m, and the
+merge. One reading is flagged for the author: Def 16.6's split may give the new vertex the
+split vertex's own constant (the inverse of R2's same-name merge).
+
 **So the next entry is R13's conformance (in effect Phase 3's eleventh family), then the
 builder's determinism (item 2 below; no ruling needed — the chain's own notes name the
 order), then the regeneration's dry run, shown to the author. The list as it stood when the
