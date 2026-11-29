@@ -213,12 +213,47 @@ notations** and stays the same proposition everywhere.
   ([UNIVERSAL_GENERALIZATION_DAU_HOMEWORK.md](UNIVERSAL_GENERALIZATION_DAU_HOMEWORK.md)).
 
 **How to try to break it.** You can test the claims above from a clean checkout,
-and a failing run counts as a finding the project wants. Three commands (all from
-the repository root, after `uv sync --extra dev --extra web`; verified 2026-07-27):
+and a failing run counts as a finding the project wants. Six commands, all from
+the repository root, after `uv sync --extra dev --extra web` (each run on
+2026-11-29; the page that says on what every guarantee rests is
+[SOUNDNESS_BOUNDARY.md](SOUNDNESS_BOUNDARY.md), and the page that lists what you
+must trust is [TRUSTED_BASE.md](TRUSTED_BASE.md)):
 
-1. **The mathematical core** — the Dau calculus, closure validation,
-   isomorphism, and the Beta/propositional proof exercises (132 tests; a
-   failure here means a real correctness defect, never noise):
+1. **The kernel against the book** — Dau's rules written as a judge of single
+   steps, importing no engine code. Each rule's legal and illegal cases, built by
+   hand and cited to its page; each licensed result held to a graph built by hand;
+   and the check that the kernel consults nothing it judges:
+
+   ```bash
+   uv run pytest tests/test_calculus_legal.py tests/test_kernel_builds_ligature_results.py \
+     tests/test_dau_kernel.py -q
+   ```
+
+2. **The enumeration** — every small graph, the corpus and a tier of stress
+   graphs; every candidate move on each. The engine must apply no move the kernel
+   calls unlawful and refuse none it calls lawful; each result must be the graph
+   the rule licenses; and each must keep meaning in Dau's direction, by an
+   evaluator written from his semantics. The last file walks the kernel alone,
+   the engine left out. A few minutes as written; add `-m exhaustive` for the
+   full extent, which takes hours:
+
+   ```bash
+   uv run pytest tests/test_calculus_refusal.py tests/test_calculus_structure.py \
+     tests/test_calculus_soundness.py tests/test_kernel_semantics.py -q
+   ```
+
+3. **The certificates** — one door to the rule engine, which raises on a step
+   the kernel rejects; no production call that goes round it; and every stored
+   proof step re-checked by the kernel from the stored graphs:
+
+   ```bash
+   uv run pytest tests/test_calculus_certify.py tests/test_certify_paths.py \
+     tests/test_certificate_record.py tests/test_chain_certificates.py -q
+   ```
+
+4. **The worked cases** — the rules, closure validation, isomorphism, and the
+   Beta and propositional proof exercises (a failure here means a real
+   correctness defect, never noise):
 
    ```bash
    uv run pytest tests/test_egi_core_comprehensive.py tests/test_chapter15_formal_calculus.py \
@@ -228,7 +263,7 @@ the repository root, after `uv sync --extra dev --extra web`; verified 2026-07-2
      tests/test_beta_modus_ponens_proof.py -q
    ```
 
-2. **The conservativity gate** — the standing claim that the second-order
+5. **The conservativity gate** — the standing claim that the second-order
    opening (quotation/mention) leaves the Dau core untouched: corpus-wide
    invisibility, the erasure projection (a quoted law licenses nothing), and
    rules restraint ([SECOND_ORDER_CORE_OPENING.md](SECOND_ORDER_CORE_OPENING.md)):
@@ -237,7 +272,7 @@ the repository root, after `uv sync --extra dev --extra web`; verified 2026-07-2
    uv run pytest tests/test_second_order_conservativity.py -q
    ```
 
-3. **A worked chain, end to end** — the corpus proofs (Peirce's Law, Barbara,
+6. **A worked chain, end to end** — the corpus proofs (Peirce's Law, Barbara,
    the *Praeclarum Theorema*, …) rebuilt as real rule applications against an
    isolated corpus, persisted, re-loaded, and re-attested:
 
@@ -248,10 +283,13 @@ the repository root, after `uv sync --extra dev --extra web`; verified 2026-07-2
    (To *read* rather than re-run them, step the same chains move by move
    in Organon.)
 
-If any of these passes vacuously, or you can construct a graph the rules
-accept that Dau's calculus would refuse, you have found precisely the
-refutation the project invites; see the standing invitation in
-[CONTRIBUTION_AND_PRIOR_ART.md](CONTRIBUTION_AND_PRIOR_ART.md).
+If any of these passes vacuously, or you can construct a step the kernel
+accepts that Dau's calculus would refuse — or one it refuses that he allows —
+you have found precisely the refutation the project invites; see the standing
+invitation in [CONTRIBUTION_AND_PRIOR_ART.md](CONTRIBUTION_AND_PRIOR_ART.md).
+The kernel has been wrong before: until 2026-11-29 it accepted six of
+Chapter 16's rules on counts, and one unsound rearrangement with them
+(SOUNDNESS_BOUNDARY, "Corrected 2026-11-29").
 
 ---
 

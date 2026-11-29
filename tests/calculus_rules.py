@@ -208,7 +208,10 @@ def moves(rule: str, g: G, tier: str, units_only: bool = False) -> Iterator[Move
         # signature — not of the order the selection arrives in, so a selection
         # is ONE candidate. Enumerating both orders tested nothing the engine
         # could still tell apart.
-        for s in _subsets(elements(g), 1, 2):
+        # Up to three elements on tiers A and S since 2026-11-29, so a ligature
+        # of three vertices is offered whole; the corpus keeps two — its graphs
+        # are large and its candidates budgeted.
+        for s in _subsets(elements(g), 1, 3 if tier in ("A", "S") else 2):
             for a in areas:
                 yield Move(rule, s, a)
     elif rule == "SPLIT_VERTEX":

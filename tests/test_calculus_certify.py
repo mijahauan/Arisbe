@@ -262,7 +262,7 @@ def test_a_kernel_crash_is_counted_and_never_reaches_the_caller(monkeypatch):
 # Generated, not narrated: `run("default").certified`, summed over the tiers.
 # Phase 3's gate for each family is its `rejected` row falling to zero.
 CERTIFIED_DEFAULT = {
-    "CONSTANT_EXISTENCE:accepted": 1554,
+    "CONSTANT_EXISTENCE:accepted": 1564,
     "CONSTANT_IDENTITY:accepted": 30,
     # Phase 3, item 5 (2026-11-27): DC+'s 2,542 rejections were a subject with
     # a spot that was not its own area, applied in the subject's area with the
@@ -278,7 +278,7 @@ CERTIFIED_DEFAULT = {
     # exhibit, or a plain cut holding one, which the protocol used to refuse
     # because it passes a cut with its contents and the quotation guard read
     # them as a reach inside the oval.
-    "DC+:accepted": 2442, "DC+:unjudged": 14,
+    "DC+:accepted": 2541, "DC+:unjudged": 14,
     "DC-:accepted": 29,
     # Phase 3, item 2 (2026-11-26): 285 of ERA's 578 rejections were an edge
     # erased together with the vertex it isolated; they are accepted now, and
@@ -288,13 +288,13 @@ CERTIFIED_DEFAULT = {
     # the engine refuses that selection and offers the closure, so the 293 are
     # no longer applied and ERA has no rejected row.
     # Item 6: see DC+ above.
-    "ERA:accepted": 1738, "ERA:unjudged": 12,
-    "EXTEND_LIGATURE:accepted": 589, "EXTEND_LIGATURE:unjudged": 4,
-    "INS:accepted": 1447,
+    "ERA:accepted": 1830, "ERA:unjudged": 12,
+    "EXTEND_LIGATURE:accepted": 602, "EXTEND_LIGATURE:unjudged": 4,
+    "INS:accepted": 1461,
     # Phase 3, item 9 (2026-11-27): INS_EDGE is a rule of its own. No such move
     # was applied before; the suite now offers every area and vertex, and the
     # legal candidates are performed.
-    "INS_EDGE:accepted": 446,
+    "INS_EDGE:accepted": 468,
     # Phase 3, item 3 (2026-11-26): 124 of IT+'s 514 rejections were a copy
     # that reused a vertex of the source area in a deeper target; the engine
     # copies it now. The 390 left are a vertex selection closed over its edges
@@ -307,8 +307,8 @@ CERTIFIED_DEFAULT = {
     # without its oval — the quotation guard looked at the selection, not at
     # what the copy would hold — and are refused now.
     # Item 6: see DC+ above.
-    "IT+:accepted": 5100, "IT+:unjudged": 23,
-    "ITERATE_VERTEX:accepted": 465, "ITERATE_VERTEX:unjudged": 8,
+    "IT+:accepted": 7793, "IT+:unjudged": 23,
+    "ITERATE_VERTEX:accepted": 470, "ITERATE_VERTEX:unjudged": 8,
     # Phase 3, item 7 (2026-11-27): IT- finds an original standing in the
     # candidate's own context, so 64 same-context deiterations the engine
     # refused are applied and accepted. Six more are applied and not judged:
@@ -319,23 +319,30 @@ CERTIFIED_DEFAULT = {
     # now (the derived rule DEITERATE_JOINED performs them), and so are the
     # six loops, which the kernel judges since it models the Θ clause. IT- has
     # no unjudged row.
-    "IT-:accepted": 59,
-    "MERGE_VERTICES:accepted": 33,
-    "MOVE_BRANCHES:accepted": 1,
-    "REARRANGE_LIGATURE:accepted": 10,
-    "RETRACT_LIGATURE:accepted": 6,
-    "SPLIT_VERTEX:accepted": 1837, "SPLIT_VERTEX:unjudged": 13,
+    "IT-:accepted": 61,
+    # 2026-11-29: the kernel builds the licensed result of each of the six
+    # Chapter 16 rules, so the rows below are moves held to a built result
+    # and no longer to counts — every one the engine made was accepted so.
+    # The same day three graphs joined the stress tier (a ligature beside an
+    # identity under a cut; a ligature of three vertices; a ligature with a
+    # loop under a cut), which is where every row that grew that day grew:
+    # 3,015 more applied moves, 2,693 of them iterations.
+    "MERGE_VERTICES:accepted": 41,
+    "MOVE_BRANCHES:accepted": 8,
+    "REARRANGE_LIGATURE:accepted": 17,
+    "RETRACT_LIGATURE:accepted": 13,
+    "SPLIT_VERTEX:accepted": 1868, "SPLIT_VERTEX:unjudged": 13,
     # Phase 3, item 1 (2026-11-26): VERTEX_ERA's rejected row was 235, every one
     # a vertex erased with its edges by ERA standing in for a rule the engine
     # did not have. Its 98 accepted became 35 when the isolated constants went
     # to the rule Dau gives them, CONSTANT_EXISTENCE.
     "VERTEX_ERA:accepted": 35,
-    "VERTEX_INS:accepted": 815,
+    "VERTEX_INS:accepted": 820,
 }
 
 
 def test_the_certificate_counts_are_pinned():
-    """16,727 applied moves: 16,647 accepted, none rejected, 80 unjudged.
+    """19,725 applied moves: 19,651 accepted, none rejected, 74 unjudged.
     Before Phase 3's first family it was 13,257 / 9,273 / 3,869 / 115, with
     VERTEX_ERA and ERA carrying some too; before its second, 14,546 / 10,798 /
     3,634 / 114; before its third, 14,552 / 11,089 / 3,349 / 114 — the third
@@ -355,7 +362,10 @@ def test_the_certificate_counts_are_pinned():
     15,688 / 0 / 80 — the eighth applies 513 insertions of an isolated vertex
     into a positive context, every one accepted; before its ninth, 16,281 /
     16,201 / 0 / 80 — the ninth applies 446 insertions of an edge onto
-    vertices already there, every one accepted."""
+    vertices already there, every one accepted; before R13's conformance,
+    16,727 / 16,647 / 0 / 80 — it refuses eleven deiterations of a joined copy
+    and judges six that were unjudged; before the stress tier grew by three
+    graphs on 2026-11-29, 16,710 / 16,636 / 0 / 74."""
     counted = Counter()
     for key, n in run("default").certified.items():
         _tier, rule, status = key.split(":")
@@ -364,7 +374,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 16636, UNJUDGED: 74}
+    assert by_status == {ACCEPTED: 19651, UNJUDGED: 74}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():

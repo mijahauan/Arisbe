@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6, 7 and 8 2026-11-27 (§3.3g, §3.3h, §3.3i, §3.3j) and items 9 and 10 2026-11-28 (§3.3k, §3.3l), R13's conformance the same day (§3.3m); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. R13 (a deiteration that shares a line with its original) ruled 2026-11-28, "conform", and built the same day (§3.3m); Phase 4 built 2026-11-28 (§5a) and the corpus regenerated (§5b), on the rulings R14–R17 of that day; Phase 5 measured and checked 2026-11-29 (§8a). **No ruling is open** (§7)
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6, 7 and 8 2026-11-27 (§3.3g, §3.3h, §3.3i, §3.3j) and items 9 and 10 2026-11-28 (§3.3k, §3.3l), R13's conformance the same day (§3.3m); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. R13 (a deiteration that shares a line with its original) ruled 2026-11-28, "conform", and built the same day (§3.3m); Phase 4 built 2026-11-28 (§5a) and the corpus regenerated (§5b), on the rulings R14–R17 of that day; Phase 5 measured and checked 2026-11-29 (§8a); the first limit closed and the Dau letter revised the same day (§3.3n, §8b, §8c). **Ruled 2026-11-29 and not yet built: Dau's version of 23 January 2008 governs, and iteration's identity edge is conformed to it (R18–R20, §3.3o). Open: five readings taken in building the Chapter 16 results (§3.3n)**
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -1425,6 +1425,204 @@ committed as `c0767d2`.
   while it ran, so the log opens with that work's diff hash and closes with the hash of an empty
   diff. `c0767d2` and main's `ebbcd9c` do not differ under `src/`, `tests/`, `tools/` or `tomos/`.
 
+### 3.3n The six Chapter 16 rules held to built results (2026-11-29)
+
+The author, on reading Phase 5's report: "let's close limit 1 and follow with the kernel-only
+semantic test." Limit 1 was §8a's first limit on criterion 2: for moving a branch, extending,
+retracting and rearranging a ligature, and for splitting and merging a vertex, the kernel built
+no licensed result and accepted a step on its precondition, EGI-hood, an unchanged multiset of
+non-identity relations and the counts.
+
+**What reading the engine against Dau's text found, before any code was written.** On
+`*x *y *u (= x y) ~[ (= x u) ]`, rearranging the ligature {x, y}:
+
+- the engine returned `*x *y *z (= x y) (= z y) ~[ (= x z) ]` — it took every vertex of the
+  selection's whole identity component that stood on the sheet, `u` included, and joined them
+  in a star, so `u = x` was scribed on the sheet where it had stood only under the cut;
+- the source holds on a two-element structure and the result on none (it asserts and denies
+  one identity), so the step is unsound;
+- the kernel returned *accepted*: the move is a legal rearrangement of {x, y} (Def 16.4, p.174),
+  and the old check for this rule compared the ligature partition, which counts an identity
+  edge under a cut as a join;
+- no tier held the shape. It needs six elements; tier A stops at four, and neither the corpus
+  nor the stress tier had a line joined to a ligature only under a cut. So every pinned figure
+  of §3.3m stands as measured, and none of them reached this.
+
+This is the limit as §8a stated it — "a result with the right counts and the wrong hooks would
+pass" — with an instance. The engine's rearrangement now acts on the ligature named: W is the
+selection, as Def 16.4 has it (`LigatureRearrangementRule`, a calculus-map module, changed under
+the pause).
+
+**What the kernel builds.** One constructor per rule, each from Dau's own bullet list:
+`move_branch` (Lemma 16.1, p.169), `extend_ligature` (Lemma 16.2, p.172), `retract_ligature`
+(Lemma 16.3, p.173), `rearrange_ligature` (Def 16.4, p.174), `split_vertex` and `merge_into`
+(Def 16.6, p.175–176). `dau_kernel.LICENSED` maps every rule the kernel judges to the function
+that gives its licensed results, and `check_step` has one path: a legal move is accepted when
+the step's result is `same_graph` to one of them. `postconditions`, `POSTCONDITION_RULES` and
+their helpers are deleted.
+
+Two of the six license an unbounded family. Lemma 16.2 lets V′ and E′ be any network of fresh
+vertices and identity edges joined to v; Def 16.4 lets (W′, F′) be any connected ligature. A
+move names where, and cannot name which. For these two the kernel reads the member off the
+step's own result — the fresh vertices and edges, or the new ligature and where each hook
+landed — holds it to the lemma's conditions, builds that member from the source with its own
+constructor, and compares (`SHOWN_BY_THE_RESULT`). Dau states both in that form: "Let G′ be
+obtained from G such that … G′ satisfies".
+
+**Readings taken in building, each on the strict side. They are the implementing session's, and
+the author's to overrule.**
+
+1. *A split's link runs from the old vertex to the new:* ν′(e′) = (v, v′), as Def 16.6 writes
+   it. The other orientation is rejected. (The merge's legality already takes its edge either
+   way round, and is unchanged.)
+2. *F is read from W.* Dau takes a ligature (W, F) as given; a move names W. F is read as every
+   identity edge placed in W's context both of whose ends lie in W, a loop included. A
+   retraction that kept some of those edges as loops on the surviving vertex is Dau's too, with
+   a smaller F, and is not accepted as one step.
+3. *A rearrangement keeps each constant as often as it stood.* §24.4 (p.275) says "as long as
+   we do not change the set of its labels"; the kernel holds the multiset.
+4. *A retraction keeps the named vertex,* where the ligature has one (Def 24.10, p.270: no name
+   is erased); among generic vertices every choice of w₀ gives one graph.
+5. *One application of Lemma 16.1 moves one hook,* from either vertex of the pair to the other,
+   wherever the join survives the move — the reading its legality already had (§3.3l).
+
+**A second disagreement, found by looking for one.** With the kernel comparing exactly, the
+shapes just past tier A's bound were walked on purpose (`tests/calculus_hunt_chapter16.py`, not
+collected: every graph of up to six elements over `=` and one unary relation, the six rules
+only). It found a lawful move the engine refused: on `*x *y (= x y) ~[ (= x x) ]` the ligature
+{x, y} could be neither retracted nor rearranged, because the engine counted the loop under the
+cut as an edge of the ligature standing in the wrong context. A ligature's F is placed in its
+context ("ctx(w) = c = ctx(f) for all w ∈ W and f ∈ F", p.173); the loop is an edge outside F,
+incident with the ligature, and stays. The engine now leaves it standing and puts it on the
+surviving vertex. Five elements — again past tier A. Run at six elements with today's kernel
+against the engine as it stood that morning, the hunt reports 32 unsound rearrangements, 322
+whose result differs from the licensed one and 304 lawful moves refused; after the two fixes,
+over 3,023 graphs, none.
+
+**What the old check had let stand.** Beside the rearrangement: a retraction of
+`*x (= x "a") (P x)` to `*x (P x)` — the name erased — was accepted, and the structure layer's
+own hand-built fixture called `(= "a" "b")` → `"a"` "a real retraction". Both are refused now,
+the first by the built result and the second by `legal`, which always refused it; the fixture
+was marked *not judged*, so its verdict was never asked.
+
+**The suite.** `tests/test_kernel_builds_ligature_results.py` (new) holds each of the six to
+graphs built by hand — a lawful result accepted, and a result with the right counts and a
+wrong hook rejected — and holds `LICENSED` to the set of judged rules. The structure layer's
+label `postcondition` is gone: a legal move of any judged rule is `exact`. Three graphs joined the
+stress tier, each past tier A's bound: `identity-under-a-cut-beside-a-ligature` and
+`ligature-with-a-loop-under-a-cut`, the two shapes above, and `three-vertex-ligature`. On tiers A and S the ligature rules are offered selections
+of up to three elements, so a ligature of three vertices is retracted and rearranged whole.
+
+*Default run, re-pinned:* every `postcondition` key became `exact` with its count unchanged in
+tiers A and B (extension 393 and 168, merge 8 and 23, rearrangement 8 and 1, retraction 4 and 1,
+split 800 and 990) — every result the engine made of these rules was the kernel's built result
+— and tier A's refusals of the four ligature rules grew by 274 each, the three-element
+selections, all refused and unlawful. No applied-and-unlawful and no refused-and-lawful cell.
+Certificates: 19,725 applied moves, 19,651 accepted, 74 unjudged, none rejected (16,710 /
+16,636 / 74 before; the 3,015 more are the three stress graphs, 2,693 of them iterations).
+
+**The kernel-only semantic test (§8, criterion 4, second half).**
+`tests/test_kernel_semantics.py` walks the kernel alone (`tests/kernel_semantics.py`). Over the
+suite's own graphs and candidate moves, for every move the kernel calls legal, each result it
+licenses is built by its constructors and evaluated by `tests/tarski.py` in the direction Dau
+gives the rule — the suite's soundness check, handed a graph the kernel built. For the two
+families a catalogue of shapes is built (eight extensions; a rearrangement to a ligature
+smaller, equal and one vertex larger, as a path, a star and a path turned round, with the hooks
+placed three ways), each of which `check_step` must itself accept. The stress tier is walked
+with every way into the engine replaced by a function that raises, and the walk is shown to
+bite on a planted builder.
+
+*Default walk:* 25,537 licensed results — 16,881 evaluated on every structure of one and two
+elements, 5,870 on a seeded sample, 2,786 on graphs too large to evaluate — and no failure.
+Every judged rule is reached, and no catalogue shape is rejected. Pinned as
+`default:kernel-semantics` in `tests/calculus_extent.json`.
+
+**The trusted base** grew by what it now does: `dau_kernel.py` 1,284 → 1,416 lines, 694 →
+778 of code. Two engine modules that stood in effect inside the base for these six rules
+(`ligature_manipulation_rules`, `vertex_splitting_merging_rules`) stand outside it.
+
+**Measured.** The full suite on this tree, 2026-11-29: 6,055 outcomes — 5,708 passed, 345
+skipped, 1 xfailed, 1 failed, beside 12 deselected — in 71 min 45 s. The census predicted 6,055 =
+6,042 selected + 13 module skips before the run, and `tools/suite_census.py --against`
+reconciles it; the tree's hash was the same before and after. The failure is
+`test_memory_stability`, the documented flake; it passed alone afterwards. Against Phase 5's
+run (§8a), 37 more outcomes, all passed: 28 in `test_kernel_builds_ligature_results.py`, 6 in
+`test_kernel_semantics.py`, 2 in `test_calculus_enum.py` and 1 in `test_calculus_structure.py`.
+Certificates: 75,910 issued in the suite's process and its subprocesses — 75,812 accepted, 88
+unjudged, 8 rejected, 2 crashed in the kernel; the 8 and the 2 are test cases built to be
+rejected or to crash, and 86 of the 88 are on quotation.
+
+*The exhaustive pass is not yet in.* `tests/calculus_extent.json` carries this tree's default
+extents and, under its `exhaustive:` keys, still the figures pinned for R13's tree, which this
+tree does not reproduce (three more stress graphs, wider ligature selections, a new
+`exhaustive:kernel-semantics` key). `-m exhaustive` therefore fails its extent tests on this
+commit. One pass over the present extent was started on 2026-11-29 in a separate copy of these
+files; its figures are pinned with a later commit.
+
+### 3.3o Which version of the book (2026-11-29) — ruled the same day; not yet built
+
+Found while revising the Dau letter, on the author's instruction that "we reference his 23
+January 2008 (nearly) final version, found online".
+
+`docs/references/mathematical_logic_with_diagrams.pdf` is not that version. Its disclaimer is
+dated 13 September 2006 (345 pages); the version of 23 January 2008 has 343. Every page number
+in `src/dau_kernel.py`, the tests, this specification and the documents follows the 2006 copy
+— the pages computed from it reproduce the kernel's citations (Def 12.4 p.125, Def 15.1 p.163,
+Lemma 16.1 p.169, Def 16.6 p.175, Def 24.10 p.270, §24.4 p.275), and from the 2008 copy they do
+not (123, 161, 167, 173, 268, 273).
+
+The two were compared word by word, on text extracted from the PDFs, over the passages the
+kernel implements: Def 12.1–12.14, Def 15.1–15.2, Lemma 16.1 to Def 16.6, Def 24.9–24.10. Every
+definition, lemma and theorem of Chapters 12, 15–18, 23 and 24 keeps its number; Chapter 13
+(2006's Lemma 13.8–Def 13.11 against 2008's Theorem 13.9–Def 13.10) and Chapter 19 (a new
+Def 19.1) are renumbered in part. The differences of substance:
+
+1. **The orientation of the identity edge iteration adds** (the sets W_v and F). 2006, p.166:
+   ν′(e_{v,w}) = ((w, 1), (v, 2)). 2008, p.164: ((v, 2), (w, 1)). The kernel builds the 2006
+   form (`iterate`: an edge from w to the copy of v), the engine makes it, a link turned the
+   other way is rejected, and a deiteration does not read it back
+   (`tests/test_deiteration_of_a_joined_copy.py`). Dau's rule for turning an identity edge round
+   (Def 12.14) would make the two interderivable; nothing implements it (ORIENT_IDENTITY).
+2. The informal rule for merging two vertices. 2006, p.176: "e|ᵢ = v₁ is replaced by
+   e|ᵢ = v₂"; 2008, p.174: "e|ᵢ = v₂ is replaced by e|ᵢ = v₁". The kernel already read v₂ as
+   the vertex erased.
+3. Iteration's informal clause. 2006: "if w ∈ V₀ with ctx(w) = c"; 2008: "w ∈ V". The kernel
+   already read w as a vertex of the graph standing in the target.
+4. Names: "constant" becomes "object" in Chapter 24, "alphabet" becomes "vocabulary" in Def
+   12.6, "syntactically equivalent" becomes "provably equivalent" in Chapter 16.
+5. Lemma 16.2 is restated with V⁺, E⁺ and its proof repaired; Def 16.6's sandwich is written
+   c₀ ≥ c ≥ c₁,…,cₙ. The statements are the same.
+
+Def 12.4's sentence that "each oddly enclosed cut is called a positive context" and Def 16.6's
+closing sentence ("merging v₁ into v₂ … splitting v₁") stand unchanged in 2008.
+
+**Put to the author as three questions** — which version governs; if 2008, whether the link's
+orientation is conformed or both orientations licensed; whether the page citations are re-set.
+
+**Ruled 2026-11-29, in the author's words.**
+
+- "Let's transition to referencing the 2008 version as that comes from Dr. Dau's own website
+  (http://dr-dau.net/publications.shtml) so, presumably, provides his best and latest judgment.
+  I cannot recall where I got the 2006 version." (R18.)
+- On Def 12.4: "he clearly made a mistake in 12.4 which does not conform to his definition or
+  use of 'oddly enclosed' or 'evenly enclosed' anywhere else in his treatise." The kernel's
+  reading — the area of an outermost cut is negative — stands, and the sentence stays a
+  question in the letter. (R19.)
+- On the link's orientation, asked how conformance affects the system and shown two courses —
+  A, strict 2008: flip the orientation, implement Dau's rule for turning an identity edge round
+  (Def 12.14), regenerate the stored certificates that hold such a link, re-measure; B, license
+  both orientations — the author answered: "A". (R20.)
+
+What A costs, as it was put: the kernel's built result for a linked iteration and its reading of
+a linked deiteration candidate; the engine's linked iteration and its search for a linked copy's
+original; `derived_rules.deiterate_joined`, whose split scribes ν = (v, v′), which is the link
+2006's iteration adds and the reverse of 2008's, so the expansion gains a step that turns the
+edge; six of the corpus's ten derived certificates; and the exhaustive extents.
+
+**Not yet built.** The tree this section is committed with still follows 2006 at every point:
+pages, the PDF, the link. The transition is the next work, in that order — the citations and
+the PDF first, with no change of behaviour; then A.
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -1923,6 +2121,9 @@ chain files change, that the result re-checks, and that a second run changes not
 | R15 | A step the kernel cannot judge: does it raise, and may a certified history carry one | Does not raise; stored as unjudged; the history reported as certified except those named steps; never counted as certified | **Ruled 2026-11-28: yes** |
 | R16 | Def 16.6's split (p.175) inserts "a new vertex v′". May v′ carry the split vertex's own constant — a named vertex split into two carrying its name, the inverse of R2's same-name merge? `deiterate_joined` needs it on a named line | Yes | **Ruled 2026-11-28: "2. yes"** (§3.3m) |
 | R17 | The `runs/` archive: 7,176 of the 67,980 states its chains name do not load (§5a, item 7). Change the core so they do, or not | — | **Ruled 2026-11-28: "The archive -- no change to the core."** Whether to docket the naming a live Wikidata run would meet was not said, and it is not docketed |
+| R18 | Which version of the book the calculus is held to: the copy in `docs/references/`, dated 13 September 2006, or Dau's version of 23 January 2008 (§3.3o) | — | **Ruled 2026-11-29: 2008** — "Let's transition to referencing the 2008 version as that comes from Dr. Dau's own website … so, presumably, provides his best and latest judgment." |
+| R19 | Def 12.4 (2006 p.125, 2008 p.123) calls each oddly enclosed cut a positive context; the kernel reads the area of an outermost cut as negative | Keep the kernel's reading | **Ruled 2026-11-29:** "he clearly made a mistake in 12.4 which does not conform to his definition or use of 'oddly enclosed' or 'evenly enclosed' anywhere else in his treatise." |
+| R20 | The identity edge iteration adds: ν = ((w,1),(v,2)) in 2006, ((v,2),(w,1)) in 2008. A: conform to 2008, implement the rule that turns an identity edge round (Def 12.14), regenerate the certificates that hold such a link. B: license both orientations | A | **Ruled 2026-11-29: "A"** |
 
 ### 7a. R2 — what the printed text says (the reading aid the ruling was made on)
 
@@ -2021,6 +2222,8 @@ the engine, enforced by a test; certificates are re-checked on load — MET, wit
   says less for these, and every one of the corpus's ten derived certificates holds such a step.
   **This is the limit most worth the author's attention**: where the kernel checks less, the
   claim that a certified step is Dau's leans on the engine.
+  *Closed 2026-11-29 (§3.3n, §8b): the kernel builds all six results. An unsound rearrangement
+  the old check certified was found on the way.*
 - *Limit: one route stores nothing.* `POST /api/transform/apply` keeps an undo stack; its steps
   are certified and enforced and the certificates are not kept (§5a, item 5).
 - *Limit: unjudged steps.* A step on the quotation apparatus is stored as unjudged and never
@@ -2036,6 +2239,7 @@ document with its line count — MET.**
   more for the re-check of a stored certificate, 447 lines, 257 of code.
 - For the six rules of criterion 2's first limit, two engine modules stand in effect inside the
   base. The document says so.
+  *No longer, since 2026-11-29 (§8b).*
 
 **4. The default and exhaustive calculus suites are green against the kernel; the Tarski
 differential tests run against the kernel itself — the first half MET; the second half MET
@@ -2057,6 +2261,7 @@ IN PART.**
 - Closing the gap is a test, not a change to the calculus: enumerate the moves the kernel calls
   legal, build each licensed result with the kernel's constructors, evaluate. Not built — Phase 5
   measures.
+  *Built 2026-11-29: `tests/test_kernel_semantics.py` (§3.3n, §8b).*
 
 **5. README, VISION_AND_SCOPE, SOUNDNESS_BOUNDARY, CAPABILITY_MAP, CONTRIBUTION_AND_PRIOR_ART and
 the Dau letter say only what (1)–(4) support, and state what remains incomplete — MET for the
@@ -2099,6 +2304,62 @@ tree's (63,245 + 9,642), reason for reason.
 Its first four items are the ones that bear on the soundness claim itself — the kernel's reading
 is examined and not proved; six rules are checked by postcondition; one reading is Arisbe's;
 three of Dau's rules have no implementation.
+
+### 8b. The first limit closed; criterion 4's second half met (2026-11-29)
+
+§8a is Phase 5's check and is left as it was written. Two of its verdicts have changed since, on
+the author's instruction of 2026-11-29 (§3.3n).
+
+**Criterion 2 — MET, with three limits.** The first of §8a's four is closed: every rule the
+kernel judges is held to a result the kernel builds
+(`tests/test_kernel_builds_ligature_results.py::test_no_rule_is_accepted_on_counts`). The corpus's
+ten derived certificates, which all hold a split or a merge, re-check under the built results
+(`tests/test_chain_certificates.py`); no stored certificate names a rearrangement, an
+extension, a retraction or a branch move. The other three limits stand: one route stores no
+certificate, an unjudged step is stored and named, the archive is not certified.
+
+What closing it found is part of the verdict. A certified step was unsound: the engine's
+rearrangement on a graph no tier held (§3.3n). A lawful move was refused, on another. So "every inferential act carries a
+kernel-checked certificate" was true on 2026-11-28 and "kernel-checked" did not yet mean
+"Dau's" for six rules — which is what §8a said, without the instance.
+
+**Criterion 3 — MET.** Six modules, 5,144 lines, 3,025 of code. No engine module stands
+inside the base in effect.
+
+**Criterion 4 — the default suite green; the exhaustive pass over the present extent running
+(§3.3n, *Measured*); the second half MET in the default run.** The second half:
+`tests/test_kernel_semantics.py` evaluates what the kernel licenses, built by the kernel, with
+the engine left out — in the default run 25,537 licensed results, none failing, with every
+judged rule reached. The exhaustive walk's figures come with the exhaustive pass.
+
+**What this does not change.** The kernel's reading of Dau is examined and not proved; five
+readings were taken in building the six results (§3.3n) and are the author's to overrule; the
+families of extension and rearrangement are walked by catalogue, not exhausted; meaning is
+checked on finite structures. Criterion 5's verdict on the Dau letter is §8c's.
+
+### 8c. Criterion 5 and the Dau letter (2026-11-29)
+
+§8a reported criterion 5 as not met for the Dau letter, "which the directive forbids touching".
+On 2026-11-29 the author asked for "review and revision of the Dau letter". The hold on
+*sending* it (the ruling of 2026-11-25) stands; the text is revised.
+
+- `docs/share/LETTER_DAU_DRAFT.md` is rewritten against SOUNDNESS_BOUNDARY as it stood after
+  §8b. Under the letter, and not part of it, a table gives the test, pinned file or page each
+  sentence about the calculus rests on.
+- Four claims of the July draft are withdrawn there, each named: that Dau's formalization makes
+  "the picture never lies" a theorem; that a protected core of tests guards the calculus; that
+  his Chapter 18 translations anchor the linear side; and "all six rules".
+- Added: what the kernel does and how small it is; that the engine departed from his rules and
+  was conformed, with the unsound rearrangement of §3.3n told plainly; the claim's one
+  condition; and five places where his text admitted two readings, put to him as questions.
+- The paragraph on the departures from Peirce and the two questions on the second-order
+  opening and on identity stand as they were. This arc examined neither.
+
+**Verdict: MET for the text as revised, and the letter is the author's.** He has not yet read
+the revision. Two of its questions quote what look like slips in the book (Def 12.4, p.125;
+Def 16.6, p.175–176); both were read from text extracted from the PDF and want checking against
+the printed page. The page of commands the letter promises is GETTING_STARTED's "How to try to
+break it", brought up to date the same day.
 
 ## 9. Relation to a mechanization
 

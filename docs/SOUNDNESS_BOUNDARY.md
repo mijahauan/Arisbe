@@ -38,15 +38,22 @@ test reaches*, and each row says which.
 
 ## The matrix — the calculus
 
+The figures of the full enumeration below were pinned on 2026-11-28, on the tree before this
+page's correction of 2026-11-29. Since then three graphs have joined the stress tier and the
+ligature rules are offered wider selections; the default run is re-pinned on that extent
+(19,725 applied moves, none rejected — `test_calculus_certify.py`), and the full enumeration is
+being re-measured. Its figures replace these when it reports.
+
 | Claim | Tier | Rests on | Where |
 |---|---|---|---|
 | **Dau's Beta calculus is sound**: what the rules derive from a graph, the graph entails | **Proven**, by Dau | Theorem 17.4 (Soundness of the Beta-Calculus); with constants, Theorem 24.11 | Dau, Ch. 17 and Ch. 24. No part of the proof is mechanized here |
-| **Every inferential step Arisbe performs is one of Dau's rules or a recorded sequence of them** | **Certified** | One door to the rule engine; the kernel checks the graph that comes back and the door raises on a rejection. For six rules of Chapter 16 the check is by postcondition and not by exact result — see *What is still incomplete* | `calculus_certify.py` → `test_calculus_certify.py`; that no production call reaches the engine by another road → `test_certify_paths.py` |
+| **Every inferential step Arisbe performs is one of Dau's rules or a recorded sequence of them** | **Certified** | One door to the rule engine; the kernel builds the result Dau's rule licenses, compares the graph that comes back with it, and the door raises on a rejection. Every rule the kernel judges is held to a built result since 2026-11-29 (`test_kernel_builds_ligature_results.py`); for six rules of Chapter 16 it was held to counts until then — see *Corrected 2026-11-29* | `calculus_certify.py` → `test_calculus_certify.py`; that no production call reaches the engine by another road → `test_certify_paths.py` |
 | **A stored history's certificates hold of its stored graphs** | **Certified**, on load | `certificate_record.recheck` asks the kernel about each stored move; the re-check reaches no engine code | `test_certificate_record.py`, `test_chain_certificates.py`. In the corpus: 62 primitive steps, 10 derived and 34 neutral acts certified, 40 ampliative or extension steps outside the claim (`test_what_vouches_for_each_step_the_corpus_records`) |
 | **The kernel consults no engine code** | **Machine-verified** | Its imports read at every depth; the five modules it loads pinned | `test_dau_kernel.py`; listed with line counts in [TRUSTED_BASE](TRUSTED_BASE.md) |
 | **The engine applies no move Dau forbids and refuses none he allows** — on every candidate move the calculus suite reaches | **Machine-verified**, by enumeration | Every graph of up to four elements over a small fixed vocabulary, no two isomorphic (2,382), the corpus as used (133 graphs) and ten stress graphs: 881,083 candidate moves, 218,441 applied and lawful, 645,988 refused and unlawful, **none applied and unlawful, none refused and lawful**. The ledger of known departures holds no entry | `tests/calculus_ledger.json`, `tests/calculus_extent.json` → `test_calculus_refusal.py` (`-m exhaustive`) |
-| **Each applied move yields the graph Dau's rule licenses, and that graph is an EGI** | **Machine-verified**, same enumeration | The result compared with the kernel's licensed form, up to isomorphism | `test_calculus_structure.py` |
+| **Each applied move yields the graph Dau's rule licenses, and that graph is an EGI** | **Machine-verified**, same enumeration | The result compared with the kernel's licensed form, up to isomorphism, for every rule the kernel judges | `test_calculus_structure.py` |
 | **Each applied move keeps meaning in Dau's direction** — erasure and insertion one way, every other rule both ways | **Machine-verified**, over finite structures | An evaluator written from Dau's semantics, apart from the engine: of 218,805 applied moves, 110,985 checked on every structure of one to three elements, 105,313 on a seeded sample of them, 2,507 on graphs too large to evaluate and not checked | `tests/tarski.py` (validated by `test_tarski.py`) → `test_calculus_soundness.py` |
+| **Each result the kernel licenses keeps meaning in Dau's direction** — the kernel walked alone, the engine left out | **Machine-verified**, over finite structures | For every move the kernel calls legal, each licensed result built by the kernel's own constructors and evaluated by the same evaluator: in the default run 25,537 results, 16,881 on every structure of one and two elements, 5,870 by sample, 2,786 too large to evaluate; none fails. Extension and rearrangement license unbounded families and are walked by a catalogue of shapes | `tests/kernel_semantics.py` → `test_kernel_semantics.py` |
 | **A graph that is not an EGI cannot be built** — an edge outside its vertices' contexts (Def 12.5), one name at two arities (Def 12.6) | **Machine-verified** | The data model raises at construction | `test_calculus_legal.py::test_a_non_egi_source_cannot_be_built`, `test_alphabet_derivation.py`, `test_parsers_place_vertices_before_edges.py` |
 | **Deiteration erases only a copy** — what one iteration could have inserted | **Machine-verified** | Hand-built look-alikes refused; the form that shares a line with its original performed only as a recorded sequence | `test_calculus_it_minus_controls.py`, `test_deiteration_of_a_joined_copy.py` |
 | **An EGI translates faithfully to first-order logic** (one way, EGI → FOL) | **Machine-verified** | The translation compared with its source by Z3 | `egi_to_fol.py` → `test_egi_to_fol.py` (skipped where Z3 is absent) |
@@ -73,11 +80,9 @@ Between any two ampliative acts, the inferential steps of a certified history fo
 derivation in Dau's calculus, each step checked by the kernel. By Dau's Theorem 17.4 the
 later graph follows from the earlier.
 
-For the rules whose result the kernel builds and compares, the claim holds whatever the rule
-engine, the interaction protocol, the layout and the interface do: a defect there yields a
-step the kernel rejects. For the six rules it checks by postcondition, the claim leans on the
-engine as well, and the list of what remains incomplete says how far. It rests on one further
-condition, that the kernel reads Dau's rules as Dau wrote them. Tests examine that condition — the rows
+The claim holds whatever the rule engine, the interaction protocol, the layout and the
+interface do: a defect there yields a step the kernel rejects, for every rule the kernel
+judges. It rests on one condition, that the kernel reads Dau's rules as Dau wrote them. Tests examine that condition — the rows
 above — and the author ruled each place where Dau's text admits two readings
 ([specification](superpowers/specs/2026-11-25-calculus-conformance.md) §7). Nothing proves it.
 [TRUSTED_BASE](TRUSTED_BASE.md) lists exactly what a reader must trust.
@@ -111,22 +116,58 @@ Each of these stood here as **machine-verified**. None names a test that can fai
 - **"EG ↔ FOL are inter-translatable (Φ/Ψ)", both ways.** Dau proves it (Ch. 18). No test
   reaches `chapter18_fopl_translation.py`. The one-way bridge that is tested has its own row.
 
+## Corrected 2026-11-29
+
+Until that day this page's second row carried a caveat: for six rules of Dau's Chapter 16 —
+moving a branch, extending, retracting and rearranging a ligature, splitting and merging a
+vertex — the kernel built no result, and accepted a step whose counts of vertices and identity
+edges came out right. Closing that found a step it had certified and should not have.
+
+On `*x *y *u (= x y) ~[ (= x u) ]`, rearranging the ligature {x, y}, the engine joined `u` to
+the ligature on the sheet, where the graph had said `x = u` only under the cut. The source
+holds on a structure of two elements; the result holds on none. The kernel accepted the step.
+The shape has six elements, the enumeration of small graphs stops at four, and neither the
+corpus nor the stress graphs held it — so every figure in the rows above was true as measured
+and none of them reached it.
+
+The kernel now builds the licensed result of every rule it judges and rejects that step; the
+engine rearranges the ligature named and no more; the shape stands in the stress tier
+(`test_calculus_enum.py`), and the step is reproduced by hand in
+`test_kernel_builds_ligature_results.py`. Looking past the bound on purpose then found a
+lawful move the engine refused — a ligature beside a loop under a cut could be neither
+retracted nor rearranged — fixed the same day and held in the same two files. A walk of every
+identity-heavy graph of up to six elements, 3,023 of them, reports neither now
+(`tests/calculus_hunt_chapter16.py`, run by hand and not part of the suite). No recorded history in the corpus held such a
+step: its stored certificates name no rearrangement, extension, retraction or branch move, and
+the splits and merges they do name re-check under the built results
+(`test_chain_certificates.py`).
+
 ## What is still incomplete
 
 - **The kernel's reading of Dau is examined, not proven.** A mechanization of Dau's
   definitions, semantics and soundness theorem, with a checker proved correct against them,
   would turn the one condition into a theorem. None exists.
-- **Six rules are checked by postcondition, not by result.** For the four ligature rules and for
-  the split and merge of a vertex (Dau Ch. 16), the kernel checks that the rule may be applied
-  here, that the result is an EGI, that no relation other than identity changed, and that
-  vertices and identity edges changed by the count the rule states — for a rearrangement, that
-  the ligatures are the same sets (`dau_kernel.postconditions`). It builds no licensed result
-  to compare. An accepted certificate for one of these therefore says less than for the other
-  rules: a result with the right counts and the wrong hooks would pass. What else examines
-  them: their meaning wherever the suite applies them (`test_calculus_soundness.py`), and a
-  hand-built result for each derived rule that uses split and merge
-  (`test_conformance_expansions.py`, `test_deiteration_of_a_joined_copy.py`). The corpus's ten
-  derived certificates all contain such steps.
+- **Two rules license a family the kernel cannot list.** An extension may add any connected
+  network of fresh vertices and identity edges (Lemma 16.2), a rearrangement any connected
+  ligature (Def 16.4). For these the kernel reads which member was made off the result, holds
+  it to the lemma's conditions, builds it and compares. The kernel-only walk evaluates a
+  catalogue of such members, not all of them.
+- **Five readings were taken in building the Chapter 16 results**, each on the strict side, by
+  the implementing session and not yet by the author: which way a split's link runs, which
+  identity edges a named ligature holds, that a rearrangement keeps each name as often as it
+  stood, which vertex a retraction keeps, and that one application moves one hook
+  ([specification](superpowers/specs/2026-11-25-calculus-conformance.md) §3.3n).
+- **The book is cited in its version of 13 September 2006, and a later one exists.** The copy
+  in `docs/references/` carries that date, and every page number here, in the kernel and in
+  the tests follows it. Dau's version of 23 January 2008 keeps the definition and theorem
+  numbers of the chapters the kernel implements, runs about two pages earlier, and differs in substance at one place the kernel
+  implements: the identity edge iteration adds between a copy and a vertex already in the
+  target runs ν(e) = ((w, 1), (v, 2)) in 2006 (p.166) and ((v, 2), (w, 1)) in 2008 (p.164). The
+  kernel and the engine follow 2006. The author ruled on 2026-11-29 that the 2008 version
+  governs and that the edge is to be conformed to it; neither is built yet
+  ([specification](superpowers/specs/2026-11-25-calculus-conformance.md) §3.3o). The
+  2008 version also corrects the informal rule for merging, in the direction the kernel
+  already read it.
 - **One reading is Arisbe's and not Dau's letter.** An iterated edge hooked to a line that
   stands in a context *enclosing* its original's is copied onto that same line, and deiteration
   reads it back so. Dau's formal definition copies every vertex of the subgraph and links the

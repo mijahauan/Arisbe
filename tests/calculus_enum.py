@@ -329,6 +329,22 @@ STRESS: Tuple[Tuple[str, str], ...] = (
     # — and the same move is unsound. It is `group_identity:s3`'s shape, not a
     # lawful move, and it must not be cited as one.
     ("theta-in-one-context", "*x *y (= x y) (P x) (Q y)"),
+    # Added 2026-11-29, when the kernel began building the Chapter 16 results.
+    # A ligature {x, y} on the sheet and a third line joined to it only under a
+    # cut: six elements, past tier A. The engine's rearrangement of {x, y} took
+    # the whole identity component and scribed u = x on the sheet — true became
+    # false on a two-element structure — and the kernel, holding the rule to
+    # counts, accepted it. No tier held the shape, so no layer saw it.
+    ("identity-under-a-cut-beside-a-ligature", "*x *y *u (= x y) ~[ (= x u) ]"),
+    # A ligature of three vertices, each carrying a hook: five elements of
+    # ligature alone. Tier A's ligatures have two vertices, where a path and a
+    # star are one shape and every choice of the vertex kept is one choice.
+    ("three-vertex-ligature", "*x *y *z (= x y) (= y z) (P x) (Q y) (R z)"),
+    # A ligature {x, y} one of whose vertices carries an identity loop under a
+    # cut: five elements. The loop is no edge of the ligature (ctx(f) = c for
+    # f ∈ F, p.173), so the ligature may be retracted and rearranged; the engine
+    # refused both until 2026-11-29, and no tier held the shape to say so.
+    ("ligature-with-a-loop-under-a-cut", "*x *y (= x y) ~[ (= x x) ]"),
 )
 
 

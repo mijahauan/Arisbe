@@ -1,16 +1,91 @@
 # Current Plan
 
-**Last Updated**: 2026-11-29 — **the calculus-conformance arc: all six phases of the directive
-are done. Phase 5 measured the frozen tree, wrote the trusted-base page, corrected the five
-documents and checked the specification's §8 criterion by criterion.**
+**Last Updated**: 2026-11-29 — **the first limit of Phase 5's §8 check is closed: the kernel
+builds the licensed result of every rule it judges. Closing it found an unsound step the old
+check had certified. The kernel-only semantic test is built, the Dau letter revised (still
+held), and TRUSTED_BASE is a book chapter.**
 
-**▶ START HERE — the directive
-([2026-11-25-calculus-conformance-directive.md](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md))
-has no phase left.** What comes next is the author's to choose, and the specification's
-[§8a](docs/superpowers/specs/2026-11-25-calculus-conformance.md) is the place to choose from: it
-reports each of §8's five criteria as met or not, with the test or pinned file behind each
-sentence. Read §8a, then [docs/SOUNDNESS_BOUNDARY.md](docs/SOUNDNESS_BOUNDARY.md)'s "What is
-still incomplete", then [docs/TRUSTED_BASE.md](docs/TRUSTED_BASE.md).
+**▶ START HERE.** The author's instruction of 2026-11-29, after Phase 5's report: "Please push.
+Then, let's close limit 1 and follow with the kernel-only semantic test. Follow that with review
+and revision of the Dau letter. TRUSTED_BASE.md may then need revision but, having done that, we
+can add it as a book chapter." All four are done on branch `limit-1`, which is not merged: its exhaustive figures are still being measured, and the author's rulings of the same day (item 0 below) continue on it. The account is the
+specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calculus-conformance.md).
+
+**What the author should read first.**
+0. *Which version of Dau's book — found 2026-11-29 while revising the letter, and ruled the
+   same day.* The copy in `docs/references/` is dated 13 September 2006; Dau's own site carries
+   the version of 23 January 2008. Every page number in the kernel, the tests and the documents
+   follows 2006; 2008 runs about two pages earlier. One difference touches the calculus as
+   built: the identity edge iteration adds runs ((w,1),(v,2)) in 2006 and ((v,2),(w,1)) in 2008.
+   **Ruled (R18–R20, specification §3.3o): 2008 governs; Def 12.4's sentence is Dau's slip and
+   the kernel's reading stands; the link is conformed strictly ("A") — flip it, implement the
+   rule that turns an identity edge round, regenerate the six stored certificates that hold
+   such a link, re-measure.** Not yet built: the tree still follows 2006 at every point. Next, in order — the
+   2008 PDF and the page citations, with no change of behaviour; then the link, the
+   orientation rule (Def 12.14, 2008 p.137) and the regeneration; then both measurements.
+1. *The finding.* On `*x *y *u (= x y) ~[ (= x u) ]`, rearranging the ligature {x, y}, the
+   engine scribed `u = x` on the sheet, where it had stood only under the cut; the result holds
+   on no structure, and the kernel had accepted the step. Six elements — no tier held the shape.
+   The kernel rejects it now, the engine rearranges the ligature named and no more
+   (`src/ligature_manipulation_rules.py`, a calculus-map module, changed under the pause), and
+   the shape stands in the stress tier. [SOUNDNESS_BOUNDARY](docs/SOUNDNESS_BOUNDARY.md),
+   "Corrected 2026-11-29". A hunt just past the enumeration's bound then found a lawful move
+   refused (`*x *y (= x y) ~[ (= x x) ]`, a ligature beside a loop under a cut), fixed the
+   same way; `tests/calculus_hunt_chapter16.py` walks 3,023 graphs of up to six elements and
+   reports neither now.
+2. *Five readings taken in building the six results, each on the strict side, and his to
+   overrule* (specification §3.3n): a split's link runs ν(e′) = (v, v′); a ligature's F is every
+   identity edge of its context on W, loops included; a rearrangement keeps each constant as
+   often as it stood (Dau says "the set of its labels"); a retraction keeps the named vertex;
+   one application of Lemma 16.1 moves one hook.
+3. *The letter.* `docs/share/LETTER_DAU_DRAFT.md` is revised and still HELD. Whether the hold's
+   condition is met is his to say. Four July claims are withdrawn; five readings only Dau can
+   settle are put to him as questions, two of them about what look like slips in the book
+   (Def 12.4, p.125; Def 16.6, p.175–176) — both quoted from extracted PDF text, to be checked
+   against the printed page before anything goes.
+
+**Measured.** The full suite on the limit-1 tree: 6,055 outcomes — 5,708 passed, 345 skipped, 1
+xfailed, 1 failed (`test_memory_stability`, the documented flake; it passed alone afterwards) —
+in 72 min; predicted by the census and reconciled. The exhaustive pass over the new extent is
+running in a separate copy of the tree; **`tests/calculus_extent.json`'s `exhaustive:` keys are
+stale until it is pinned, so `-m exhaustive` fails its extent tests on this commit.**
+
+**Entries the author may take up next, none begun:**
+- *Rule on the five readings* above.
+- *The families are walked by catalogue.* Extension and rearrangement license unbounded
+  families; the kernel-only walk evaluates eight extension shapes and a small set of
+  rearrangements. Widening the catalogue is a test change.
+- *Left by R13:* no workshop interaction offers DEITERATE_JOINED or ITERATE_AND_JOIN;
+  `proof_character` reads the first as transparent and the second as opaque; a reversed
+  identity link is not accepted because nothing implements ORIENT_IDENTITY.
+- *Left by the regeneration:* `episode_discharge`'s two steps still list, in
+  `parameters.derivation`, the rule names of the day they were recorded; the `runs/` archive is
+  not regenerated.
+- *Not docketed, and the author did not say:* the Wikidata naming that makes one name both a
+  constant and a relation.
+- *One finding outside the arc:* `tests/test_regenerate_corpus_certificates.py:26` and
+  `tools/regenerate_corpus_certificates.py:51` put `tools/` on `sys.path`, where
+  `tools/drawing_to_egi.py` can shadow the `src` module of that name.
+- *Docket item 10* (the UoD's alphabet, `tasks/todo.md`) still waits.
+- *Toward a mechanization* (the author asked on 2026-11-29 what a Lean confirmation would
+  entail; answered in conversation, nothing written into the specification). The architecture
+  admits a verified checker over the stored certificates (specification §9). Two things in the
+  certificate's present form stand in its way, and both are ours to change: the kernel compares
+  a result "up to isomorphism" by search, where a checker wants the element map as a witness —
+  and for a deiteration the original the copy is matched to; and an insertion's content is
+  stored as EGIF text, where a checker wants the inserted subgraph as structure. Either would be
+  a `rule_version` 2. One reading would have to be *proved* there as a derived rule or it will
+  not check: the iterated edge left on a line from an enclosing context (R11, clause 5).
+- *A readings page for Dau.* The letter carries five questions in prose; a one-page table of
+  every reading taken, with its page and its test, would serve him better than the 2,300-line
+  specification. Not written — the author did not ask for it.
+
+**Housekeeping.** `origin/main` holds everything through Phase 5 (`718fe7b`, pushed 2026-11-29
+on the author's word). Nothing since is pushed. R14–R17 in the specification's §7 are the implementing
+session's numbers for the four later rulings of 2026-11-28; the words are the author's.
+
+**Phase 5's report, as it stood on the morning of 2026-11-29** (kept; two of its verdicts have
+changed since — criterion 2's first limit and criterion 4's second half, §8b):
 
 **§8 in one screen** (the full account, with its evidence, is §8a):
 1. *Every ledger entry resolved* — met. `tests/calculus_ledger.json` holds no entry and
@@ -45,38 +120,6 @@ passed alone afterwards) — in 65 min; the census predicted 6,018 before the ru
 it. The exhaustive calculus pass, on `c0767d2` (the same code): 10 passed, 13
 skipped, in 3 h 34 min; 218,805 certificates, 218,441 accepted, 364 unjudged — all on quotation —
 and none rejected.
-
-**Entries the author may take up next, none begun:**
-- *The six rules checked by postcondition.* Build each licensed result in the kernel and
-  compare by `same_graph`, as the other judged rules are. This changes `src/dau_kernel.py`
-  only; it is the one change that would make "certified" mean one thing.
-- *The kernel-only semantic test* (criterion 4's second half): enumerate the moves the kernel
-  calls legal, build each licensed result with the kernel's own constructors, evaluate with
-  `tests/tarski.py`. A test, no change to the calculus. It can only cover the rules that have
-  a constructor, so it follows the entry above for those six.
-- *Left by R13:* no workshop interaction offers DEITERATE_JOINED or ITERATE_AND_JOIN;
-  `proof_character` reads the first as transparent and the second as opaque; a reversed
-  identity link is not accepted because nothing implements ORIENT_IDENTITY.
-- *Left by the regeneration:* `episode_discharge`'s two steps still list, in
-  `parameters.derivation`, the rule names of the day they were recorded, beside today's
-  certificates (`tests/test_act_classes.py` holds the two apart); the `runs/` archive is not
-  regenerated.
-- *Not docketed, and the author did not say:* the Wikidata naming that makes one name both a
-  constant and a relation (today's parser refuses `(author "author" "Dickens")`).
-- *One finding outside the arc:* `tests/test_regenerate_corpus_certificates.py:26` and
-  `tools/regenerate_corpus_certificates.py:51` put `tools/` on `sys.path`, where
-  `tools/drawing_to_egi.py` can shadow the `src` module of that name for whatever is collected
-  afterwards. No test fails for it today. `tests/test_trusted_base.py` loads its tool by path
-  for that reason.
-- *Docket item 10* (the UoD's alphabet, `tasks/todo.md`) waited behind this arc and still waits.
-- *The Dau letter* is untouched. Whatever it says of the calculus should be read against
-  SOUNDNESS_BOUNDARY before it is sent.
-
-**Housekeeping.** R14–R17 in the specification's §7 are the implementing session's numbers for
-the four later rulings of 2026-11-28; the words are the author's. `docs/TRUSTED_BASE.md` is not
-a book chapter — the link filter sends a chapter's link to it to GitHub; whether it should be
-one is the author's call. Main is 23 commits ahead of `origin/main` (`2f030ae`); nothing
-is pushed until the author says. The worktree `../Arisbe-r13` is removed; its branch `r13-conform` is merged and kept.
 
 **The author answered on 2026-11-28 (evening). Four rulings, in the author's words:**
 - "R13 -- conform." The shared-line deiteration becomes a derived rule with recorded steps;

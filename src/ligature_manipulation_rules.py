@@ -86,6 +86,13 @@ def _refuse_edges_in_another_context(
     vertices; Θ itself says the same (Def 24.9, p.269: ctx(e_i) = ctx(v_{i+1})).
     Without this, `*x *y ~[ (= x y) ]` retracts to `*x ~[ ]`: true becomes
     false, because that edge was an assertion under a negation, not wiring.
+
+    An identity LOOP in another context is not such an edge. It joins no two
+    vertices of W, so it is no part of what makes (W, F) a ligature; it is an
+    edge outside F that is incident with the ligature, and the lemma leaves it
+    standing on whichever vertex its hooks land on. Until 2026-11-29 a loop
+    under a cut was counted here, and `*x *y (= x y) ~[ (= x x) ]` could be
+    neither retracted nor rearranged — a lawful move refused.
     """
     (ligature_context,) = contexts
     selected = set(vertex_ids)
@@ -93,6 +100,7 @@ def _refuse_edges_in_another_context(
         if (
             egi.rel.get(edge_id) == "="
             and len(vertex_sequence) == 2
+            and vertex_sequence[0] != vertex_sequence[1]
             and vertex_sequence[0] in selected
             and vertex_sequence[1] in selected
             and egi.get_context(edge_id) != ligature_context
@@ -698,7 +706,11 @@ class RetractLigatureRule(FormalTransformationRule):
             target_vertex_id = ligature_vertices[0]
             vertices_to_remove = set(ligature_vertices[1:])
 
-            # Find all identity edges within the ligature
+            # F: the identity edges of the ligature, which stand in its context
+            # (Lemma 16.3, p.173: ctx(f) = c for all f ∈ F). An identity loop on
+            # a vertex of W that stands in another context is not one of them;
+            # it stays, and the redirection below puts it on w0.
+            ligature_context = self._get_vertex_context(egi, target_vertex_id)
             ligature_edges = set()
             for edge_id, vertex_sequence in egi.nu.items():
                 if (
@@ -706,6 +718,7 @@ class RetractLigatureRule(FormalTransformationRule):
                     and len(vertex_sequence) == 2
                     and vertex_sequence[0] in ligature_vertices
                     and vertex_sequence[1] in ligature_vertices
+                    and egi.get_context(edge_id) == ligature_context
                 ):
                     ligature_edges.add(edge_id)
 
@@ -903,12 +916,10 @@ class LigatureRearrangementRule(FormalTransformationRule):
     ) -> TransformationResult:
         """Apply Dau Definition 16.4 ligature rearrangement.
 
-        Constructs a new identity-edge set F' that realizes the same
-        ligature partition as F, with the same vertex set W. Only
-        identity edges that sit in the same area as the selected
-        vertices are rewired; edges in other areas (notably edges that
-        cross into descendant cuts) are preserved as-is, which keeps the
-        cut hierarchy unchanged.
+        W is the selection. Constructs a new identity-edge set F' — a star —
+        on the same vertex set W, replacing the identity edges that join
+        vertices of W and sit in W's context. An identity edge in another
+        area, and any vertex outside the selection, is left as it is.
         """
         precondition_ok, error_msg = self.check_preconditions(context)
         if not precondition_ok:
@@ -919,27 +930,17 @@ class LigatureRearrangementRule(FormalTransformationRule):
             selected_vertices = _canonical_vertex_order(egi, context.selected_subgraph)
             ligature_context = self._get_vertex_context(egi, selected_vertices[0])
 
-            # Find the full ligature containing the selection.
-            ligature: FrozenSet[ElementID] = frozenset()
-            for component in egi.get_ligatures():
-                if selected_vertices[0] in component:
-                    ligature = component
-                    break
-            if not ligature:
-                return TransformationResult(
-                    False, None, "Selected vertex is not part of any ligature.", {}
-                )
-
+            # The ligature rearranged is the one named: W is the selection,
+            # which check_preconditions has held to one connected ligature
+            # placed in one context (Def 16.4, p.174). Until 2026-11-29 this
+            # took every vertex of the selection's whole identity component
+            # that stood in the context — a vertex joined to W only by an
+            # identity edge under a cut included — and the star below then
+            # joined it to W in this context: on
+            # ``*x *y *u (= x y) ~[ (= x u) ]`` it scribed ``u = x`` on the
+            # sheet, where it had been said only under the negation.
+            local_vertices = sorted(selected_vertices)
             context_area = egi.area.get(ligature_context, frozenset())
-
-            # Local subset of the ligature that sits in the selected area.
-            local_vertices = sorted(v for v in ligature if v in context_area)
-            if len(local_vertices) < 2:
-                return TransformationResult(
-                    False, None,
-                    "Need at least two ligature vertices in the selected context.",
-                    {},
-                )
 
             # Identity edges to be replaced: identity edges whose endpoints are
             # both local and which themselves sit in the selected area.

@@ -188,10 +188,9 @@ def test_the_suite_judges_with_the_kernel_and_keeps_no_copy():
 
     assert calculus_run.legal is dau_kernel.legal
     assert calculus_layers.acceptable is dau_kernel.acceptable
-    assert calculus_layers.postconditions is dau_kernel.postconditions
     assert calculus_layers.maps_carried is dau_kernel.maps_carried
 
-    owned = {"legal", "acceptable", "postconditions", "expected", "theta", "expand", "tops"}
+    owned = {"legal", "acceptable", "licensed", "expected", "theta", "expand", "tops"}
     copies = []
     for path in sorted(TESTS.glob("*.py")):
         for node in ast.parse(path.read_text()).body:

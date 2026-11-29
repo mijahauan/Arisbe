@@ -5,16 +5,11 @@ from __future__ import annotations
 from typing import Callable, Dict, Optional, Tuple
 
 import eg_navigation as nav
-from dau_kernel import POSTCONDITION_RULES, acceptable, maps_carried, postconditions
+from dau_kernel import acceptable, maps_carried
 from calculus_rules import RULES
 from tarski import dominating_nodes, model_set, universe, vocabulary
 
 Check = Callable[[object, dict], Tuple[str, Optional[str]]]
-
-# POSTCONDITION_RULES — the rules whose licensed result is not built, so
-# postconditions carry the check instead (spec 2026-09-12 §3.1) — is the
-# kernel's since 2026-11-25, imported above.
-
 
 # legal()'s abstentions, tagged so the extent shows which reason grew
 # (spec 2026-09-12 §3.4). The order is longest-match-first; an unrecognised
@@ -68,20 +63,22 @@ def refusal(rec, cache) -> Tuple[str, Optional[str]]:
 
 
 def structure(rec, cache) -> Tuple[str, Optional[str]]:
-    """§5.2: the result is an EGI, keeps the B-min maps, and — where the
-    licensed result can be built — equals one of the licensed forms. Only
-    applied moves are checked. The label says how much was checked:
-    ``exact`` — a legal move of a judged rule, compared with its licensed
-    forms; ``illegal`` — an applied move legal() rejects, EGI-hood and maps
-    only; ``egi-only`` — a move legal() does not judge. For the six rules in
-    POSTCONDITION_RULES (the four ligature rules, split, merge) an ``egi-only``
-    move is now checked for EGI-hood, maps, **and** the rule's postconditions
-    (dau_kernel.postconditions) — these rules re-plumb identity, and
-    the postconditions are the check a built licensed form would otherwise
-    provide. Only an abstention on a *judged* rule is checked for EGI-hood and
-    maps alone. A record whose source carries a B-min map is labelled with a
-    ``:maps`` suffix, so the pinned extent shows whether the maps clause was
-    ever exercised."""
+    """§5.2: the result is an EGI, keeps the B-min maps, and equals one of
+    the forms the kernel licenses. Only applied moves are checked. The label
+    says how much was checked: ``exact`` — a legal move, compared with its
+    licensed forms; ``illegal`` — an applied move legal() rejects, EGI-hood
+    and maps only; ``egi-only`` — a move legal() does not judge, the same two.
+
+    Until 2026-11-29 there was a fourth, ``postcondition``: for the four
+    ligature rules, split and merge the kernel built no form, and a legal move
+    of theirs was held to counts. The kernel builds all six now
+    (``dau_kernel.LICENSED``), so a legal move of any judged rule is ``exact``.
+    For an extension and a rearrangement the form is the member of the lemma's
+    family that the result shows, which is why the result is handed over.
+
+    A record whose source carries a B-min map is labelled with a ``:maps``
+    suffix, so the pinned extent shows whether the maps clause was ever
+    exercised."""
     out = rec.outcome
     if not out.applied:
         return f"not:{rec.move.rule}:{_refused(out)}", None
@@ -90,27 +87,13 @@ def structure(rec, cache) -> Tuple[str, Optional[str]]:
     if dominating_nodes(g) and not dominating_nodes(h):
         problems.append("the result is not an EGI (Def 12.5)")
     problems += maps_carried(g, h)
-    forms = acceptable(g, m) if rec.verdict else None
-    if forms is None and m.rule in POSTCONDITION_RULES:
-        problems += postconditions(g, m, h)
+    forms = acceptable(g, m, h) if rec.verdict else None
     if forms is not None and not any(nav.same_graph(f, h) for f in forms):
         problems.append("the result differs from the licensed change")
-    # Four cases, and the fourth only became reachable on 2026-09-20, when the
-    # five remaining ligature/vertex rules gained legal() oracles:
-    #   exact         — a legal move whose licensed forms are built and compared
-    #   egi-only      — legal() does not judge it (verdict None)
-    #   postcondition — legal() judges it LEGAL but its licensed result is not
-    #                   built, so postconditions() above carries the check
-    #   illegal       — legal() judges it illegal and the engine applied anyway
-    # Before the oracles, no POSTCONDITION_RULES move ever reached verdict True,
-    # so a legal-but-unbuilt move fell through to "illegal" and would have been
-    # read as the severe cell. The check was always right; the label was not.
     if forms is not None:
         kind = "exact"
     elif rec.verdict is None:
         kind = "egi-only"
-    elif m.rule in POSTCONDITION_RULES:
-        kind = "postcondition"
     else:
         kind = "illegal"
     # What the maps clause actually inspects, and nothing else: a constant on a

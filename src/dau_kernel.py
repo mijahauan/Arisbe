@@ -2,9 +2,10 @@
 
 Two questions are answered here, and nothing else. ``legal(g, move)`` — may this
 rule be applied to this graph at this place, by Dau's stated precondition? And
-``acceptable(g, move)`` / ``postconditions(g, move, h)`` — is ``h`` a result
-Dau's rule licenses? Every citation is to *Mathematical Logic with Diagrams* by
-definition and page.
+``licensed(g, move, h)`` — is ``h`` a result Dau's rule licenses? Every rule
+the kernel judges has its licensed results built here (``LICENSED``) and a
+step's result is compared with them; none is accepted on counts (2026-11-29).
+Every citation is to *Mathematical Logic with Diagrams* by definition and page.
 
 **This module imports no engine code**, and ``tests/test_dau_kernel.py`` fails
 if it ever does. Its only imports from this repository are the data model
@@ -23,7 +24,8 @@ and ``canonical_signature`` (the isomorphism engine's colouring).
 Moved here unchanged on 2026-11-25 (calculus-conformance specification §3.1)
 from the calculus property suite, where it was written as the suite's oracle:
 ``legal`` and its helpers from ``tests/calculus_rules.py``, the licensed results
-and ``postconditions`` from ``tests/calculus_expected.py``. The suite now
+from ``tests/calculus_expected.py`` (with a ``postconditions`` check for six
+rules, which the built results of 2026-11-29 replaced). The suite now
 imports them from here. Which engine entry point performs each rule, and which
 candidate moves the suite tries, stayed in ``tests/calculus_rules.py``: the
 kernel names Dau's rules, never the code that performs them.
@@ -1019,31 +1021,119 @@ def iterate_vertex(g: G, v: str, target: str, outward: bool = True) -> G:
               Cut=g.Cut, area=area, rel={**g.rel, "iv:id": "="})
 
 
-def expected(g: G, m: Move) -> Optional[G]:
-    """The licensed result, or None where it is not built (the ligature rules,
-    split, merge): there the structure layer checks EGI-hood and maps only."""
-    if m.rule in ("ERA", "VERTEX_ERA", "IT-"):
-        return remove(g, expand(g, m.selection))
-    if m.rule == "CONSTANT_EXISTENCE":
-        return remove(g, m.selection) if m.selection else add_vertex(g, m.target, m.content)
-    if m.rule == "CONSTANT_IDENTITY":
-        sel = tuple(dict.fromkeys(m.selection))
-        return remove(g, sel) if len(sel) == 1 else add_identity_link(g, *sel, m.target)
-    if m.rule == "INS":
-        return insert(g, m.target, m.content)
-    if m.rule == "INS_EDGE":
-        return add_edge(g, m.content, m.selection, m.target)
-    if m.rule == "DC+":
-        return double_cut(g, m.selection, m.target)
-    if m.rule == "DC-":
-        return erase_double_cut(g, m.selection[0])
-    if m.rule == "VERTEX_INS":
-        return add_vertex(g, m.target)
-    if m.rule == "IT+":
-        return iterate(g, completed(g, m.selection), m.target, m.links)
-    if m.rule == "ITERATE_VERTEX":
-        return iterate_vertex(g, m.selection[0], m.target)
-    return None
+# -- Chapter 16: the ligature rules, splitting and merging -----------------------
+#
+# Built since 2026-11-29. Until then the kernel built no result for these six
+# and accepted on counts, so a result with the right counts and the wrong hooks
+# was certified — and one was: a rearrangement that scribed on the sheet an
+# identity that stood only under a cut.
+
+def _ligature_edges(g: G, W, c: str) -> List[str]:
+    """F, for a ligature named by its vertices: every identity edge placed in
+    ``c`` both of whose ends lie in ``W``, a loop included. Dau takes (W, F)
+    as given; a move names W only, and this is the F it is read with."""
+    W = set(W)
+    return [e for e in sorted(g.nu)
+            if g.rel.get(e) == "=" and len(g.nu[e]) == 2 and set(g.nu[e]) <= W
+            and g.get_context(e) == c]
+
+
+def _joined(nodes, pairs) -> bool:
+    """Is every node reached from the first through ``pairs``?"""
+    nodes = list(nodes)
+    seen, stack = {nodes[0]}, [nodes[0]]
+    while stack:
+        cur = stack.pop()
+        for a, b in pairs:
+            for nxt in ((b,) if a == cur else ()) + ((a,) if b == cur else ()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+    return seen >= set(nodes)
+
+
+def move_branch(g: G, e: str, i: int, vb: str) -> G:
+    """Lemma 16.1 (p.169): v_a replaced by v_b on the hook (e, i)."""
+    seq = list(g.nu[e])
+    seq[i] = vb
+    return _g(g, V=g.V, E=g.E, nu={**g.nu, e: tuple(seq)}, Cut=g.Cut, area=g.area, rel=g.rel)
+
+
+def extend_ligature(g: G, v: str, fresh: int, links) -> G:
+    """Lemma 16.2 (p.172): ``fresh`` new generic vertices and one new identity
+    edge per pair in ``links``, all placed in ctx(v). A pair names its ends by
+    number: 0 is v, 1…``fresh`` the new vertices."""
+    c = g.get_context(v)
+    names = [v] + [f"ex:v{k}" for k in range(1, fresh + 1)]
+    edges = {f"ex:e{k}": (names[a], names[b]) for k, (a, b) in enumerate(links)}
+    area = {k: set(x) for k, x in g.area.items()}
+    area.setdefault(c, set()).update(names[1:], edges)
+    return _g(g, V=[*g.V, *(Vertex(n) for n in names[1:])], E=[*g.E, *(Edge(e) for e in edges)],
+              nu={**g.nu, **edges}, Cut=g.Cut, area=area,
+              rel={**g.rel, **{e: "=" for e in edges}})
+
+
+def retract_ligature(g: G, W, w0: str) -> G:
+    """Lemma 16.3 (p.173): W without w0, and F, are removed, and every hook that
+    stood on a vertex of W stands on w0."""
+    W = set(W)
+    gone = (W - {w0}) | set(_ligature_edges(g, W, g.get_context(w0)))
+    return _g(g, V=[x for x in g.V if x.id not in gone], E=[e for e in g.E if e.id not in gone],
+              nu={e: tuple(w0 if x in W else x for x in s) for e, s in g.nu.items() if e not in gone},
+              Cut=g.Cut, area={k: set(x) - gone for k, x in g.area.items()},
+              rel={e: r for e, r in g.rel.items() if e not in gone})
+
+
+def rearrange_ligature(g: G, W, new, links, hooks) -> G:
+    """Def 16.4 (p.174): (W, F) replaced by a new ligature (W′, F′) in the
+    same context. ``new`` gives W′, one entry per vertex — None for a generic
+    vertex, else its constant; ``links`` gives F′ as pairs of positions in
+    ``new``; ``hooks`` says, for each hook (e, i) that stood on a vertex of W,
+    the position of the vertex of W′ it now stands on."""
+    W = set(W)
+    c = g.get_context(next(iter(W)))
+    gone = W | set(_ligature_edges(g, W, c))
+    names = [f"ra:v{k}" for k in range(len(new))]
+    edges = {f"ra:e{k}": (names[a], names[b]) for k, (a, b) in enumerate(links)}
+    nu = {e: tuple(names[hooks[(e, i)]] if x in W else x for i, x in enumerate(s))
+          for e, s in g.nu.items() if e not in gone}
+    area = {k: set(x) - gone for k, x in g.area.items()}
+    area.setdefault(c, set()).update(names, edges)
+    return _g(g, V=[*(x for x in g.V if x.id not in gone),
+                    *(Vertex(n) if name is None else Vertex(n, label=name, is_generic=False)
+                      for n, name in zip(names, new))],
+              E=[*(e for e in g.E if e.id not in gone), *(Edge(e) for e in edges)],
+              nu={**nu, **edges}, Cut=g.Cut, area=area,
+              rel={**{e: r for e, r in g.rel.items() if e not in gone},
+                   **{e: "=" for e in edges}})
+
+
+def split_vertex(g: G, v: str, hooks, target: str, named: bool = False) -> G:
+    """Def 16.6 (p.175): a new vertex v′ and a new identity edge with
+    ν(e′) = (v, v′), both in ``target``; on each hook named, v′ replaces v.
+    v′ is generic — or, with ``named``, carries v's own constant (the author's
+    ruling of 2026-11-28; §24.4, p.275)."""
+    old = next(x for x in g.V if x.id == v)
+    twin = Vertex("sp:new", label=old.label, is_generic=False) if named else Vertex("sp:new")
+    nu = {e: list(s) for e, s in g.nu.items()}
+    for e, i in hooks:
+        nu[e][i] = "sp:new"
+    nu["sp:id"] = [v, "sp:new"]
+    area = {k: set(x) for k, x in g.area.items()}
+    area.setdefault(target, set()).update({"sp:new", "sp:id"})
+    return _g(g, V=[*g.V, twin], E=[*g.E, Edge("sp:id")],
+              nu={e: tuple(s) for e, s in nu.items()}, Cut=g.Cut, area=area,
+              rel={**g.rel, "sp:id": "="})
+
+
+def merge_into(g: G, v1: str, v2: str, e: str) -> G:
+    """Def 16.6 (p.176): v2 and the identity edge e are erased, and v1 stands
+    on every hook v2 stood on."""
+    gone = {v2, e}
+    return _g(g, V=[x for x in g.V if x.id != v2], E=[x for x in g.E if x.id != e],
+              nu={f: tuple(v1 if x == v2 else x for x in s) for f, s in g.nu.items() if f != e},
+              Cut=g.Cut, area={k: set(x) - gone for k, x in g.area.items()},
+              rel={f: r for f, r in g.rel.items() if f != e})
 
 
 def completed(g: G, S) -> set:
@@ -1054,26 +1144,196 @@ def completed(g: G, S) -> set:
     return set(S) | {v for e in X if e in g.nu for v in g.nu[e] if g.get_context(v) == c0}
 
 
-def acceptable(g: G, m: Move) -> Optional[List[G]]:
-    """Every licensed result, or None where it is not built (then the structure
-    layer checks EGI-hood and maps only).
+# Each function below gives the licensed results of one rule's move, as
+# (results, why): every result the rule licenses — or, for the two rules that
+# license an unbounded family, the one member the step's own result shows — and,
+# where there is none, why not. ``h`` is the result being judged; only those
+# two read it.
 
-    IT+ has ONE licensed result since 2026-11-26: the copy of the whole
-    subgraph the selection generates, every vertex of it included (Def 15.2,
-    p.166). Until then each vertex the selection left out could also be reused
-    by the copy, per vertex; the author ruled that form conformed (R11)."""
-    exp = expected(g, m)
-    if exp is None:
-        return None
-    if m.rule == "CONSTANT_IDENTITY" and len(set(m.selection)) == 2:
-        # The rule's hypothesis is symmetric in v and w, so the link may be
-        # scribed either way round.
-        v, w = dict.fromkeys(m.selection)
-        return [exp, add_identity_link(g, w, v, m.target)]
-    if m.rule == "ITERATE_VERTEX":
-        # "an identity edge between v and w" (p.164) names no orientation.
-        return [exp, iterate_vertex(g, m.selection[0], m.target, outward=False)]
-    return [exp]
+def _removed(g, m, h):
+    return [remove(g, expand(g, m.selection))], ""
+
+
+def _constant_existence_forms(g, m, h):
+    return [remove(g, m.selection) if m.selection else add_vertex(g, m.target, m.content)], ""
+
+
+def _constant_identity_forms(g, m, h):
+    sel = tuple(dict.fromkeys(m.selection))
+    if len(sel) == 1:
+        return [remove(g, sel)], ""
+    # The rule's hypothesis is symmetric in v and w, so the link may be scribed
+    # either way round.
+    v, w = sel
+    return [add_identity_link(g, v, w, m.target), add_identity_link(g, w, v, m.target)], ""
+
+
+def _iterate_vertex_forms(g, m, h):
+    # "an identity edge between v and w" (p.164) names no orientation.
+    return [iterate_vertex(g, m.selection[0], m.target),
+            iterate_vertex(g, m.selection[0], m.target, outward=False)], ""
+
+
+def _move_branches_forms(g, m, h):
+    """One result per hook Lemma 16.1 lets move: the lemma names the two
+    vertices and "an edge e", so the move does not say which hook, nor which
+    of the two it leaves. The side condition is ``_move_branches``'s."""
+    va, vb = m.selection
+    return [move_branch(g, e, i, dst)
+            for src, dst in ((va, vb), (vb, va))
+            for e in edges_on(g, src) if theta(g, src, dst, without=e)
+            for i, x in enumerate(g.nu[e]) if x == src], ""
+
+
+def _retract_forms(g, m, h):
+    """Lemma 16.3 says "let w0 ∈ W". A named vertex is the only one that may
+    stay (Def 24.10, p.270: no name is erased); among generic vertices of one
+    context every choice gives the same graph, so one is built."""
+    W = _ligature_vertices(g, m, 2)
+    w0 = next((w for w in W if _named(g, w)), W[0])
+    return [retract_ligature(g, W, w0)], ""
+
+
+def _split_forms(g, m, h):
+    v = m.selection[0]
+    forms = [split_vertex(g, v, m.hooks, m.target)]
+    if _named(g, v):
+        forms.append(split_vertex(g, v, m.hooks, m.target, named=True))
+    return forms, ""
+
+
+def _merge_forms(g, m, h):
+    v1, v2, e = tuple(dict.fromkeys(m.selection))
+    return [merge_into(g, v1, v2, e)], ""
+
+
+def _ids(g: G):
+    return {v.id for v in g.V}, set(g.nu), {c.id for c in g.Cut}
+
+
+def _extension_shown(g, m, h):
+    """Lemma 16.2 (p.172) licenses any network of fresh vertices and fresh
+    identity edges, so the move names where and the result shows which. The
+    fresh elements are read off ``h``, held to the lemma's conditions — "all
+    fresh vertices and edges are placed in the context ctx(v), and all fresh
+    edges are identity edges between the vertices of {v} ∪ V′ such that we
+    have vΘv′ for each v′ ∈ V′" — and that member is then built from ``g``, to
+    be compared like any other licensed result."""
+    v = m.selection[0]
+    c = g.get_context(v)
+    (gv, ge, gc), (hv, he, hc) = _ids(g), _ids(h)
+    if not (gv <= hv and ge <= he and gc == hc):
+        return [], "an extension keeps every element of the source (p.172: ν′ ⊇ ν, Cut′ := Cut)"
+    fresh_v, fresh_e = sorted(hv - gv), sorted(he - ge)
+    if not fresh_v and not fresh_e:
+        return [], "nothing was added"
+    number = {v: 0, **{x: k for k, x in enumerate(fresh_v, 1)}}
+    for x in fresh_v:
+        if _named(h, x) or h.get_context(x) != c:
+            return [], "a fresh vertex is generic and is placed in ctx(v) (p.172)"
+    for e in fresh_e:
+        if h.rel.get(e) != "=" or len(h.nu[e]) != 2 or not set(h.nu[e]) <= set(number) \
+                or h.get_context(e) != c:
+            return [], "a fresh edge is an identity edge in ctx(v) between vertices of {v} ∪ V′ (p.172)"
+    links = [(number[a], number[b]) for a, b in (h.nu[e] for e in fresh_e)]
+    if not _joined(range(len(number)), links):
+        return [], "vΘv′ fails for a fresh vertex (p.172)"
+    return [extend_ligature(g, v, len(fresh_v), links)], ""
+
+
+def _rearrangement_shown(g, m, h):
+    """Def 16.4 (p.174) replaces (W, F) by any new ligature (W′, F′) placed in
+    the same context, each hook that stood on a vertex of W now standing on a
+    vertex of W′; Cor 16.5 (p.175): "a ligature in a context may be arbitrarily
+    changed, as long as it keeps connected". So the move names (W, F) and the
+    result shows (W′, F′), read off ``h`` and held to those conditions; the
+    member is then built from ``g`` and compared. A vertex of W that ``h``
+    keeps is a vertex of W′.
+
+    The constants of W′ are those of W, each as often as before — stricter
+    than §24.4's "as long as we do not change the set of its labels" (p.275),
+    and nothing rearranges otherwise."""
+    W = set(_ligature_vertices(g, m, 2))
+    c = g.get_context(next(iter(W)))
+    F = set(_ligature_edges(g, W, c))
+    (gv, ge, gc), (hv, he, hc) = _ids(g), _ids(h)
+    if (gv - hv) - W or (ge - he) - F or gc != hc:
+        return [], "something outside the ligature was removed (Def 16.4, p.174)"
+    new = sorted((W & hv) | (hv - gv))
+    if not new or any(h.get_context(w) != c for w in new):
+        return [], "the new ligature is placed in the context of the old (Def 16.4, p.174)"
+    if sorted(str(_constant_of(g, w)) for w in W if _named(g, w)) != \
+            sorted(str(_constant_of(h, w)) for w in new if _named(h, w)):
+        return [], "the ligature's names changed (§24.4, p.275)"
+    number = {w: k for k, w in enumerate(new)}
+    links = [(number[a], number[b]) for a, b in (h.nu[e] for e in _ligature_edges(h, new, c))]
+    if (he - ge) - set(_ligature_edges(h, new, c)):
+        return [], "a fresh edge is not an identity edge of the new ligature (Def 16.4, p.174)"
+    if not _joined(range(len(new)), links):
+        return [], "the new ligature is not connected (Cor 16.5, p.175)"
+    hooks = {}
+    for e, seq in g.nu.items():
+        if e in F:
+            continue
+        if e not in h.nu or len(h.nu[e]) != len(seq):
+            return [], "an edge outside the ligature changed (Def 16.4, p.174)"
+        for i, x in enumerate(seq):
+            if x in W:
+                if h.nu[e][i] not in number:
+                    return [], "a hook left the ligature (Def 16.4, p.174: it is now " \
+                               "connected to a vertex w′ ∈ W′)"
+                hooks[(e, i)] = number[h.nu[e][i]]
+    return [rearrange_ligature(g, W, [_constant_of(h, w) for w in new], links, hooks)], ""
+
+
+# One builder per rule the kernel judges; ``tests`` hold the two sets equal.
+LICENSED = {
+    "ERA": _removed, "VERTEX_ERA": _removed, "IT-": _removed,
+    "CONSTANT_EXISTENCE": _constant_existence_forms,
+    "CONSTANT_IDENTITY": _constant_identity_forms,
+    "INS": lambda g, m, h: ([insert(g, m.target, m.content)], ""),
+    "INS_EDGE": lambda g, m, h: ([add_edge(g, m.content, m.selection, m.target)], ""),
+    "DC+": lambda g, m, h: ([double_cut(g, m.selection, m.target)], ""),
+    "DC-": lambda g, m, h: ([erase_double_cut(g, m.selection[0])], ""),
+    "VERTEX_INS": lambda g, m, h: ([add_vertex(g, m.target)], ""),
+    # IT+ has ONE licensed result since 2026-11-26: the copy of the whole
+    # subgraph the selection generates, every vertex of it included (Def 15.2,
+    # p.166). Until then each vertex the selection left out could also be
+    # reused by the copy; the author ruled that form conformed (R11).
+    "IT+": lambda g, m, h: ([iterate(g, completed(g, m.selection), m.target, m.links)], ""),
+    "ITERATE_VERTEX": _iterate_vertex_forms,
+    "MOVE_BRANCHES": _move_branches_forms,
+    "EXTEND_LIGATURE": _extension_shown,
+    "RETRACT_LIGATURE": _retract_forms,
+    "REARRANGE_LIGATURE": _rearrangement_shown,
+    "SPLIT_VERTEX": _split_forms,
+    "MERGE_VERTICES": _merge_forms,
+}
+
+# The two rules whose licensed results are an unbounded family: the member is
+# read from the result being judged, so there is none to give without one.
+SHOWN_BY_THE_RESULT = frozenset({"EXTEND_LIGATURE", "REARRANGE_LIGATURE"})
+
+
+def licensed(g: G, m: Move, h: Optional[G] = None) -> Tuple[Optional[List[G]], str]:
+    """The licensed results of a legal move, and — where there is none — why.
+    None for a rule nothing builds, and for the two rules of
+    ``SHOWN_BY_THE_RESULT`` when no result is given."""
+    if m.rule not in LICENSED or (h is None and m.rule in SHOWN_BY_THE_RESULT):
+        return None, ""
+    return LICENSED[m.rule](g, m, h)
+
+
+def acceptable(g: G, m: Move, h: Optional[G] = None) -> Optional[List[G]]:
+    """Every licensed result of a legal move (see ``licensed``)."""
+    return licensed(g, m, h)[0]
+
+
+def expected(g: G, m: Move) -> Optional[G]:
+    """The first licensed result, or None where none is built without the
+    step's own result."""
+    forms = acceptable(g, m)
+    return forms[0] if forms else None
 
 
 def maps_carried(g: G, h: G) -> List[str]:
@@ -1108,138 +1368,7 @@ def maps_carried(g: G, h: G) -> List[str]:
     return out
 
 
-# The six rules with no expected form (the four ligature rules, split, merge)
-# re-plumb identity and nothing else, so the non-identity-relations postcondition
-# holds for all of them, and each (save REARRANGE_LIGATURE) carries its own
-# element-count delta. Dau: Lemmas 16.1-16.3 and Def 16.4 (p.169-175) rewire a
-# ligature; Def 16.6 (p.175-176) splits and merges. None of them adds, drops or
-# re-relates a non-identity edge.
-#
-# REARRANGE_LIGATURE is not held to "the result differs from the source": Def
-# 16.4 (p.174) replaces (W,F) with a new (W',F') realizing the SAME partition,
-# and Cor 16.5 (p.175) states only that the two graphs are syntactically
-# equivalent — never that F' differs from F. With a 2-vertex ligature there is
-# exactly one tree connecting them, so the rearrangement is necessarily
-# isomorphic to the source; that is a licensed degenerate instance of Def 16.4,
-# not a no-op defect (test_rearrange_ligature_may_choose_the_same_shape). Nor
-# is it held to a count delta: Def 16.4 (p.174) lets |W'|/|F'| differ from
-# |W|/|F| (this engine happens to keep them equal, but nothing in Dau requires
-# it) — see _rearrange_ligature_ok below for what IS required.
-_IDENTITY = "="
-
-
-def _relation_multiset(g: G):
-    return sorted((g.rel[e], len(g.nu[e])) for e in g.nu if g.rel[e] != _IDENTITY)
-
-
-def _counts(g: G):
-    ids = sum(1 for e in g.nu if g.rel[e] == _IDENTITY)
-    return len(g.V), ids
-
-
-def _rearrange_ligature_ok(g: G, m: Move, h: G) -> List[str]:
-    """Def 16.4 (p.174) touches one ligature (W,F) in one context and leaves
-    the rest of the graph alone; Cor 16.5 (p.175) licenses any reshape of it
-    "as long as it keeps connected" — not "must differ" (exempted above) and
-    not "same counts" (Def 16.4 lets |W'|/|F'| differ). What IS required, and
-    checked here independently of the engine's own partition self-check
-    (ligature_manipulation_rules.py:708-720, "the instrument's job" per
-    review): the whole-graph co-denotation partition (Dau's ligatures, as
-    connected components of identity edges) is unchanged, and every
-    non-identity hook that sat on a vertex of the touched ligature still sits
-    on a vertex of it (Def 16.4: an edge on w "is now connected to a vertex
-    w' of the new ligature" — some vertex of it, not necessarily the same
-    one, since every vertex of a ligature co-denotes)."""
-    problems: List[str] = []
-    g_partition = frozenset(frozenset(c) for c in g.get_ligatures())
-    h_partition = frozenset(frozenset(c) for c in h.get_ligatures())
-    if g_partition != h_partition:
-        problems.append("rearrangement changed the co-denotation partition (Def 16.4, "
-                        "p.174; Cor 16.5, p.175: 'as long as it keeps connected')")
-        return problems
-    if not m.selection:
-        return problems
-    v0 = m.selection[0]
-    W = next((c for c in g_partition if v0 in c), frozenset())
-    stray = [e for e in g.nu if g.rel.get(e) != _IDENTITY and any(v in W for v in g.nu[e])
-             and not (e in h.nu and any(v in W for v in h.nu[e]))]
-    if stray:
-        problems.append(f"rearrangement moved {len(stray)} non-identity hook"
-                        + ("s" if len(stray) > 1 else "") +
-                        " off the ligature (Def 16.4, p.174: a hook on the ligature "
-                        "lands on a vertex of the new one)")
-    return problems
-
-
-def _split_twin_ok(g: G, m: Move, h: G) -> List[str]:
-    """What the vertex a split adds may carry. Def 16.6 (p.175) inserts "a new
-    vertex v′": a nameless one. Where v carries a constant, v′ may carry that
-    same constant — the inverse of the merge Def 16.6 allows of two vertices
-    carrying one name (ruling R2 of 2026-11-25; §24.4, p.275, carries Chapter
-    16 over "as long as we do not change the set of its labels"), and the form
-    ``deiterate_joined`` needs, since the copy of a named vertex is a named
-    vertex. Any other name on v′ would assert an identity between two names.
-
-    Ruled by the author on 2026-11-28: a named vertex may be split into two
-    carrying its name. R2 was ruled for the merge; this is its inverse."""
-    gained = sorted(v.label for v in h.V if not v.is_generic)
-    lost = []
-    for label in sorted(v.label for v in g.V if not v.is_generic):
-        (gained.remove if label in gained else lost.append)(label)
-    own = _constant_of(g, m.selection[0]) if m.selection else None
-    if lost or (gained and gained != [own]):
-        return ["the vertex a split adds is nameless or carries the split vertex's own "
-                "constant (Def 16.6, p.175; Def 24.10, p.270)"]
-    return []
-
-
-def postconditions(g: G, m: Move, h: G) -> List[str]:
-    """What must hold of a rule whose licensed result the suite does not build.
-    Returns the problems; empty means the result satisfies every one."""
-    problems: List[str] = []
-    if m.rule != "REARRANGE_LIGATURE" and same_graph(g, h):
-        problems.append("the move reports success and changes nothing")
-    if _relation_multiset(g) != _relation_multiset(h):
-        problems.append("the non-identity relations changed: these rules re-plumb "
-                        "identity only (Lemmas 16.1-16.3, Def 16.4, Def 16.6)")
-    (v0, i0), (v1, i1) = _counts(g), _counts(h)
-    if m.rule == "SPLIT_VERTEX" and (v1 - v0, i1 - i0) != (1, 1):
-        problems.append(f"split must add +1 vertex and +1 identity edge (Def 16.6, p.175), "
-                        f"got {v1 - v0:+d} vertex and {i1 - i0:+d} identity edge")
-    if m.rule == "SPLIT_VERTEX":
-        problems += _split_twin_ok(g, m, h)
-    if m.rule == "MERGE_VERTICES" and (v1 - v0, i1 - i0) != (-1, -1):
-        problems.append(f"merge must drop 1 vertex and 1 identity edge (Def 16.6, p.176), "
-                        f"got {v1 - v0:+d} vertex and {i1 - i0:+d} identity edge")
-    if m.rule == "MOVE_BRANCHES" and (v1, i1) != (v0, i0):
-        problems.append(f"moving a branch changes no counts (Lemma 16.1, p.169), "
-                        f"got {v1 - v0:+d} vertex and {i1 - i0:+d} identity edge")
-    # Lemma 16.3 (p.173) admits the degenerate case W = {w0} (nothing to
-    # retract); Lemma 16.2 (p.172) admits V' = ∅ with a loop added instead of
-    # a fresh vertex. Neither is reachable through this engine today
-    # (RetractLigatureRule refuses fewer than 2 selected vertices;
-    # ExtendRestrictLigatureRule always adds exactly 2 vertices and 2 identity
-    # edges), so a future engine change implementing either is not to be read
-    # as failing these clauses without revisiting them.
-    if m.rule == "RETRACT_LIGATURE" and not (v1 < v0 and i1 < i0):
-        problems.append(f"retraction collapses a ligature to one vertex (Lemma 16.3, p.173): "
-                        f"fewer vertices and fewer identity edges, got {v1 - v0:+d} and {i1 - i0:+d}")
-    if m.rule == "EXTEND_LIGATURE" and not (v1 > v0 and i1 > i0):
-        problems.append(f"extension adds vertices and identity edges (Lemma 16.2, p.172), "
-                        f"got {v1 - v0:+d} and {i1 - i0:+d}")
-    if m.rule == "REARRANGE_LIGATURE":
-        problems += _rearrange_ligature_ok(g, m, h)
-    return problems
-
-
 # -- checking one step (calculus-conformance specification §3.2) ---------------
-
-# The rules whose licensed result is not built, so ``postconditions`` carries
-# the check instead.
-POSTCONDITION_RULES = frozenset({
-    "MOVE_BRANCHES", "EXTEND_LIGATURE", "RETRACT_LIGATURE", "REARRANGE_LIGATURE",
-    "SPLIT_VERTEX", "MERGE_VERTICES",
-})
 
 ACCEPTED, REJECTED, UNJUDGED = "accepted", "rejected", "unjudged"
 
@@ -1253,12 +1382,16 @@ class StepCheck:
 def check_step(g: G, m: Move, h: G) -> StepCheck:
     """Is ``h`` what Dau's rule ``m`` makes of ``g``?
 
-    ACCEPTED iff ``legal(g, m)`` holds and ``h`` is ``same_graph`` to one of the
-    licensed results — or, for the six rules whose result is not built,
-    ``postconditions(g, m, h)`` finds nothing. REJECTED when the move is not
+    ACCEPTED iff ``legal(g, m)`` holds and ``h`` is ``same_graph`` to a result
+    the rule licenses, built here from ``g``. REJECTED when the move is not
     legal or the result is not a licensed one. UNJUDGED when the kernel cannot
-    say: ``legal`` abstains, or no check of the result exists for the rule. An
+    say: ``legal`` abstains, or nothing builds a result for the rule. An
     unjudged step is not a certified one.
+
+    For two rules the licensed results are an unbounded family — an extension
+    may add any connected network, a rearrangement any connected ligature — so
+    which member is meant is read from ``h``, held to the lemma's conditions,
+    and that member built from ``g`` (``SHOWN_BY_THE_RESULT``).
     """
     verdict, why = legal(g, m)
     if verdict is None:
@@ -1270,15 +1403,14 @@ def check_step(g: G, m: Move, h: G) -> StepCheck:
         problems.append("the result is not an EGI (Def 12.5)")
     problems += maps_carried(g, h)
     try:
-        forms = acceptable(g, m)
+        forms, why_none = licensed(g, m, h)
     except ValueError as exc:
         return StepCheck(UNJUDGED, f"not judged: {exc}")
     if forms is None:
-        if m.rule not in POSTCONDITION_RULES:
-            return StepCheck(UNJUDGED, f"not judged: no licensed result is built for {m.rule}")
-        problems += postconditions(g, m, h)
-    elif not any(same_graph(f, h) for f in forms):
-        problems.append("the result differs from the licensed change")
+        return StepCheck(UNJUDGED, f"not judged: no licensed result is built for {m.rule}")
+    if not any(same_graph(f, h) for f in forms):
+        problems.append("the result differs from the licensed change"
+                        + (f": {why_none}" if why_none else ""))
     if problems:
         return StepCheck(REJECTED, "; ".join(problems))
     return StepCheck(ACCEPTED, why)

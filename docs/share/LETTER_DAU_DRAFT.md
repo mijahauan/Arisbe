@@ -1,14 +1,18 @@
 # Letter draft — Frithjof Dau
 
-**Status: HELD — NOT TO BE SENT (author's ruling, 2026-11-25): no outreach until the
-calculus conforms to Dau and every move carries a kernel-checked certificate. See
-[the calculus-conformance specification](../superpowers/specs/2026-11-25-calculus-conformance.md)
-(§8 defines done).** The text below is unchanged and predates the September 2026 findings;
-its claims are corrected in that arc's Phase 5, not before.
+**Status: HELD — NOT TO BE SENT.** The author's ruling of 2026-11-25 held this letter "until
+the calculus conforms to Dau and every move carries a kernel-checked certificate". Whether
+that condition is now met is the author's to say:
+[the calculus-conformance specification](../superpowers/specs/2026-11-25-calculus-conformance.md),
+§8a–§8c, reports each criterion as met or not. Nothing here goes out without the author's
+revision and hand.
 
-**Earlier status: internal draft in the author's voice (2026-07-28), built from
-[LETTER_DAU_SKELETON](LETTER_DAU_SKELETON.md). Not for sending until the
-author revises and signs.**
+**Revised 2026-11-29, on the author's instruction** ("review and revision of the Dau letter"),
+against [SOUNDNESS_BOUNDARY](../SOUNDNESS_BOUNDARY.md) as it stood once the six Chapter 16
+rules were held to built results. The draft of 2026-07-28, built from
+[LETTER_DAU_SKELETON](LETTER_DAU_SKELETON.md), predated the September findings; what changed
+and why is listed under the letter, with the test or page each sentence about the calculus
+rests on. That list is not part of the letter.
 
 ---
 
@@ -19,68 +23,208 @@ graphs, and your *Mathematical Logic with Diagrams* serves as its bedrock —
 not as an influence among others, but as the mathematics the whole system
 stands on. That makes you the one reader best placed to refute it, which
 gives me two reasons to write: to acknowledge the debt, and to ask for the
-refutation.
+refutation. I cite the book throughout in its version of 23 January 2008,
+the "(nearly) final" one you made available online; every page number below
+follows it.
 
-The calculus in the engine remains yours, deliberately unimproved: erasure,
-insertion, iteration and de-iteration, the double cut, Beta-aware, over your
-graph-with-cuts structure. Where the system says "the picture never lies," it
-can say so only because your formalization makes that a theorem rather than a
-hope. A protected core of tests — the rules, closure, isomorphism, the Beta
-proof exercises — must pass on every change, and a failure there counts as a
-mathematical defect, never as noise. As far as we could find, no
-machine-checked formalization of your calculus exists in Coq, Lean, or
-Isabelle; our executable suite comes closest among what we located, and we
-offer it for your inspection as exactly that — an operational guarantor, not
-a proof. A true mechanization would serve the field, and we would welcome
-your involvement in one.
+The calculus remains yours, deliberately unimproved. One small program now
+stands guard over it: some 780 lines of code, written from your book with
+the page beside each clause, importing nothing from the engine it judges. For
+every inferential step the system takes it asks your question — may this rule
+apply here? — builds the graph your rule licenses, and compares that graph
+with the one the engine produced. A step it rejects never reaches the user.
+Every inference in the recorded proofs carries its certificate, and the
+checker reads each one again whenever a proof loads.
 
-Three claims stand where your judgment would weigh most.
+We did not begin there. Years of passing tests had persuaded me that the
+engine followed your rules. In September we began to enumerate instead —
+every graph of up to four elements over a small vocabulary, every candidate
+move on each — and the ledger of departures we then kept ran to twenty-nine
+entries. Iteration reused a vertex where your Definition 15.2 copies it.
+Deiteration erased what no single iteration could have inserted. Erasure
+took a vertex along with its last edge. We conformed each to your page, or
+split it into a recorded sequence of your rules, and the ledger now stands
+empty: of some 880,000 candidate moves the engine applies none that your
+rules forbid and refuses none that they allow. Then, this week, tightening
+the check on your Chapter 16 lemmas turned up a step the checker itself had
+passed and should not have — a rearrangement that joined a line to a
+ligature on the sheet, where the graph had joined them only inside a cut. I
+tell you this because a letter that asks for refutation while hiding its own
+would deserve none.
 
-First, the correspondence invariant. Your Chapter 18 translations anchor the
-linear side; we claim the drawn side now carries equal standing. Every pair
-the system serves — the graph as drawn, the graph as written — passes a
-runtime check that reads containment, incidence, and each ligature's
-crossings off the drawn shape, and refuses any pair whose forms fail to
-denote one object. Not proved once; attested at every request.
+So the claim has a definite shape. Between any two acts of choice, the
+inferential steps of a certified history form a derivation in your calculus,
+and your Theorem 17.4 does the rest. The claim rests on one condition: that
+the checker reads your rules as you wrote them. Tests examine that
+condition. Nothing proves it. As far as we could find, no machine-checked
+formalization of your calculus exists in Coq, Lean, or Isabelle; a checker
+proved correct against one would turn our condition into a theorem, and the
+certificates already have the form such a checker would read.
 
-Second, the examined departures. In three places we depart from Peirce as
-you and the tradition read him, and each departure has survived an
-adversarial examination only with amendment: the treatment of convergence
-and "the real"; the rule that nothing contingent stands derived at the sheet
-level; and the choice to draw no modal mark at all, letting the branching
-history serve as the frame — adequacy claimed, completeness not. We also
-concede a loss outright: identity as a spot where Peirce had the line. You
-may judge any of these wrongly taken. The record of the examinations exists
-so that you can.
+Where your text admitted two readings, we chose one and wrote the choice
+down. You can settle each of these in a sentence, and no one else can.
 
-Third, the one opening of the core. In July we added a second-order device —
-a sort on the incidence and a quotation area, mention never use — and made
-all six rules preserve it while refusing to operate inside it. The standing
+1. Definition 12.4 (p. 123) calls each oddly enclosed cut a positive
+   context. We read the area of an outermost cut as negative, as
+   the calculus requires. A slip in the print, or in our reading?
+2. Iteration (Def. 15.2, p. 164) copies every vertex of the subgraph. We
+   copy each vertex that stands in the subgraph's own context, and leave an
+   edge hooked to a line from an *enclosing* context on that same line. Your
+   definition would copy that vertex as well and join the copy back — by
+   your rule for adding a vertex to a ligature, which we have not built.
+   Does our shortcut stay inside your calculus?
+3. Deiteration erases what iteration could have inserted, and we take that
+   strictly. A copy hooked onto the very line its original stands on does
+   not go in one step: we split the vertex, deiterate, merge, and record all
+   three. Too strict?
+4. Definition 16.6 (p. 173), read with §24.4: we let two vertices carrying
+   one object name merge, and let a split give the new vertex the name of
+   the old. The definition's closing sentence — "derived from G by merging
+   v₁ into v₂ … by splitting v₁" — seems to run the wrong way round beside
+   the rule that follows it; we read v₂ as the vertex that vanishes and v₁
+   as the one that keeps its hooks, as that rule says.
+5. Lemma 16.1 (p. 167) speaks of "an edge e". Your proof deiterates against
+   a join v_a Θ v_b that must survive the move, so we refuse to move a hook
+   that sits on the join's only identity edge. Does the lemma intend that?
+
+Three further claims stand where your judgment would weigh.
+
+The correspondence invariant. Every pair the system serves — the graph as
+drawn, the graph as written — passes a runtime check that reads containment,
+incidence, and each ligature's crossings off the drawn shape, and refuses
+any pair whose forms fail to denote one object. Not proved once; attested at
+each request. (One collapsed overview attests its collapsed form instead.)
+Your Φ and Ψ we have implemented and not yet put under a test that can fail,
+so we claim nothing from them; a one-way translation into first-order logic
+we do check, against an SMT solver.
+
+The examined departures. In three places we depart from Peirce as you and
+the tradition read him, and each departure has survived an adversarial
+examination only with amendment: the treatment of convergence and "the
+real"; the rule that nothing contingent stands derived at the sheet level;
+and the choice to draw no modal mark at all, letting the branching history
+serve as the frame — adequacy claimed, completeness not. We also concede a
+loss outright: identity as a spot where Peirce had the line. You may judge
+any of these wrongly taken. The record of the examinations exists so that
+you can.
+
+The one opening of the core. In July we added a second-order device — a
+sort on the incidence and a quotation area, mention never use — and made
+every rule preserve it while refusing to operate inside it. The standing
 invariant we claim: conservativity over your calculus. A three-tier gate
 tests it — corpus-wide invisibility, an erasure projection under which a
-quoted law licenses nothing, restraint of every rule at the boundary.
-"Dau remains the guarantor" names a testable claim in this system, not a
-posture, and we would rather you test it than take our word.
+quoted law licenses nothing, restraint of every rule at the boundary. The
+checker, for its part, declines to judge any move that touches the device,
+and the record says so: such a step counts as unjudged, never as certified.
 
-So, the questions:
+So, three questions beyond the five readings:
 
-1. Does the implementation read to you as your calculus? Any divergence you
-   find counts as our defect by definition — the bedrock stays
-   non-negotiable.
-2. Does conservativity state the right invariant for the second-order
+6. Does conservativity state the right invariant for the second-order
    opening — or can you construct a leak?
-3. On identity-as-spot: does our concession state the loss honestly, or did
+7. On identity-as-spot: does our concession state the loss honestly, or did
    we miss a line-of-identity treatment we should have found?
-4. Would a machine-checked mechanization of your calculus interest you, as a
+8. Would a machine-checked mechanization of your calculus interest you, as a
    joint or supervised effort?
 
-Behind this letter stand the documents and suites you would need: the
-correspondence contract, the fidelity examinations with the departures
-argued, the conservativity briefs, and a short page of exact commands — the
-core suite, the conservativity gate, a worked chain replayed end to end — so
+Behind this letter stand the pages you would need: one that says on what
+each guarantee rests and what remains incomplete; one that lists exactly
+what a reader must trust — six modules, the checker among them; the
+correspondence contract; the fidelity examinations with the departures
+argued; the conservativity briefs; and a short page of exact commands, so
 that breaking it costs you an afternoon, not a month. If it breaks, we want
 to know more than anyone.
 
 With respect and gratitude,
 
 Michael Hauan
+
+---
+
+## Not part of the letter — what changed, and what each sentence rests on
+
+**Withdrawn from the July draft.**
+
+- *"Where the system says 'the picture never lies,' it can say so only because your
+  formalization makes that a theorem rather than a hope."* No theorem of Dau's states the
+  correspondence between a graph and Arisbe's drawing of it. The correspondence is attested at
+  runtime ([SOUNDNESS_BOUNDARY](../SOUNDNESS_BOUNDARY.md), second matrix), and the letter now
+  says that and no more.
+- *"A protected core of tests … must pass on every change."* The protected core was retired as
+  a guarantee on 2026-09-21 (CLAUDE.md, "The Calculus Map"). What guards the calculus is the
+  kernel and the door, and the letter now names those.
+- *"Your Chapter 18 translations anchor the linear side."* No test reaches
+  `chapter18_fopl_translation.py`; SOUNDNESS_BOUNDARY withdrew the two-way claim on 2026-11-28.
+  The letter says the translations are implemented and untested.
+- *"made all six rules preserve it"* reads "every rule" now: the engine has more than six entry
+  points, and each refuses the quotation apparatus (`tests/test_rules_second_order.py`).
+
+**Added, with its support.**
+
+| Sentence | Rests on |
+|---|---|
+| The checker's size; that it imports nothing from the engine | `docs/TRUSTED_BASE.md` (generated; `tests/test_trusted_base.py`), `tests/test_dau_kernel.py` |
+| It builds the graph the rule licenses and compares, for every rule it judges | `tests/test_kernel_builds_ligature_results.py::test_no_rule_is_accepted_on_counts` |
+| A rejected step never reaches the user | `tests/test_calculus_certify.py` (the door raises) and `tests/test_certify_paths.py` (no other road to the engine). One route, `POST /api/transform/apply`, certifies and enforces but stores no certificate |
+| Every inference in the recorded proofs carries its certificate, re-read on load | `tests/test_chain_certificates.py` (62 primitive and 10 derived steps of the corpus) |
+| The ledger ran to twenty-nine entries and stands empty | `tests/calculus_ledger.json`; CLAUDE.md's calculus-suite paragraph gives the history |
+| The three departures named | Specification §7: R11 (iteration reused a vertex), R13 (deiteration), and Phase 3 item 2 (§3.3d, erasure) |
+| No move applied that the rules forbid, none refused that they allow | `tests/calculus_extent.json`, `exhaustive:refusal` → `tests/test_calculus_refusal.py -m exhaustive` |
+| The step the checker had passed | Specification §3.3n; reproduced in `tests/test_kernel_builds_ligature_results.py::test_a_rearrangement_touches_only_the_ligature_named` |
+| The shape of the claim; its one condition | SOUNDNESS_BOUNDARY, "The soundness claim, stated once" |
+| No mechanization found | [CONTRIBUTION_AND_PRIOR_ART](../CONTRIBUTION_AND_PRIOR_ART.md), the mechanization gap. A literature search, not a proof of absence |
+| Reading 1 (Def 12.4) | `dau_kernel.positive`; the sentence stands unchanged in both versions (2006 p.125, 2008 p.123) |
+| Reading 2 (the enclosing line) | R11, clause 5; `tests/test_deiteration_of_a_joined_copy.py::test_a_line_from_a_context_enclosing_the_original_is_another_matter` |
+| Reading 3 (strict deiteration) | R13; `tests/test_deiteration_of_a_joined_copy.py` |
+| Reading 4 (one name; which vertex vanishes) | R2 and R16; `dau_kernel._merge_vertices`, `split_vertex`. The closing sentence stands in both versions (2006 p.175, 2008 p.173). The informal merging rule read the wrong way round in 2006 ("e\|ᵢ = v₁ is replaced by e\|ᵢ = v₂", p.176) and is corrected in 2008 (p.174), which confirms the reading the kernel already had |
+| Reading 5 (the join's only edge) | `dau_kernel._move_branches`; `tests/test_move_branches_either_way.py` |
+| The overview's exception | SOUNDNESS_BOUNDARY, second matrix; `tests/test_overview_routes.py` |
+| The one-way translation checked by an SMT solver | `tests/test_egi_to_fol.py` (skipped where Z3 is absent) |
+| The checker declines to judge the device | `tests/test_calculus_certify.py` (the unjudged rows); the author's ruling of 2026-11-28 (R15) |
+| "A short page of exact commands" | [GETTING_STARTED](../GETTING_STARTED.md), the logician's door, "How to try to break it" |
+
+**Not examined in this revision.** The paragraph on the examined departures and questions 6
+and 7 stand as the July draft had them: they concern Peirce and the second-order opening, and
+rest on [FIDELITY_AND_DEPARTURES](../FIDELITY_AND_DEPARTURES.md) and
+`tests/test_second_order_conservativity.py`, which this arc did not touch.
+
+**The version cited, and the one the code was written to.** The author's instruction of
+2026-11-29: "We need to clarify that we reference his 23 January 2008 (nearly) final version,
+found online." The letter now cites that version and its page numbers. **The repository does
+not yet.** `docs/references/mathematical_logic_with_diagrams.pdf` is the version whose
+disclaimer is dated 13 September 2006 (345 pages), and every page number in the kernel, the
+tests and the documents follows it. The 2008 version (343 pages) keeps the number of every definition,
+lemma and theorem in Chapters 12, 15–18, 23 and 24 (Chapters 13 and 19 are renumbered in part)
+and runs about two pages earlier through the chapters the kernel implements
+(Def 12.4: 125 → 123; Def 15.1: 163 → 161; iteration's formal clause: 166 → 164; Lemma 16.1:
+169 → 167; Def 16.6: 175 → 173; Def 24.10: 270 → 268; §24.4's "set of its labels": 275 → 273).
+A word-by-word comparison of the passages the kernel implements (Def 12.1–12.14, Def 15.1–15.2,
+Lemma 16.1 to Def 16.6, Def 24.9–24.10) found these differences of substance:
+
+1. **The identity edge iteration adds runs the other way.** 2006 (p.166):
+   ν′(e_{v,w}) = ((w, 1), (v, 2)) — from the vertex already in the target to the copy. 2008
+   (p.164): ((v, 2), (w, 1)) — from the copy to the vertex already there. The kernel and the
+   engine follow 2006 (`dau_kernel.iterate`; a link "turned the other way" is rejected, and a
+   deiteration does not read it back). **Ruled by the author on 2026-11-29: the 2008 version
+   governs and the edge is conformed to it (specification §3.3o, R18–R20). Not yet built.** Until
+   it is, the letter's sentence that the checker "builds the
+   graph your rule licenses" is true of the 2006 text at this one point and not of the 2008.
+2. The informal rule for merging is corrected in 2008 (see reading 4). It agrees with the
+   kernel.
+3. Iteration's informal clause: 2006 has "if w ∈ V₀ with ctx(w) = c", which cannot be meant;
+   2008 has "w ∈ V". The kernel already read it so.
+4. Vocabulary: "constant" becomes "object" throughout Chapter 24 ("object identity rule",
+   "existence of objects rule"), "alphabet" becomes "vocabulary" in Def 12.6, and
+   "syntactically equivalent" becomes "provably equivalent" in the Chapter 16 lemmas. The
+   letter says "object name" in reading 4 for that reason. Arisbe's code and documents say
+   "constant" and CONSTANT_IDENTITY / CONSTANT_EXISTENCE.
+5. Lemma 16.2 is restated with V⁺ and E⁺ for the fresh vertices and edges, and its proof is
+   repaired; the statement is the same.
+
+Nothing else in those passages changed beyond wording. The comparison was made on text
+extracted from the two PDFs.
+
+**For the author.** The five readings are the ones a sentence from Dau would settle. Two of
+them ask about what look like slips in the book (readings 1 and 4); both stand in the 2008
+version as quoted, and both quotations were read from text extracted from the PDF and should be
+checked against the page before the letter goes. Five further readings were taken on 2026-11-29 in building the Chapter 16 results
+and are not in the letter because the author has not yet ruled on them (specification §3.3n).
