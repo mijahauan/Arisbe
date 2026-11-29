@@ -21,7 +21,7 @@ from web_api.models.api_models import (
 from web_api.services.session_manager import get_session_manager
 from web_api.services.layout_service import generate_layout, layout_dto_to_dict
 
-from calculus_certify import engine_apply
+from calculus_certify import CalculusViolation, engine_apply
 from formal_transformation_rules import FormalTransformationEngine
 from subgraph_closure_validator import SubgraphClosureValidator
 from egif_parser_dau import parse_egif
@@ -282,6 +282,13 @@ async def apply_transform(request: TransformApplyRequest):
                 "can_redo": updated_session.can_redo(),
                 "history_index": updated_session.history_index,
             },
+        )
+    except CalculusViolation as exc:
+        # The kernel rejected the graph the engine returned; the session
+        # holds what it held.
+        return ApiResponse(
+            success=False,
+            error={"code": "CALCULUS_VIOLATION", "message": str(exc)},
         )
     except Exception as exc:
         return ApiResponse(

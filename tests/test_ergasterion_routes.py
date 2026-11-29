@@ -1643,3 +1643,81 @@ def test_it_minus_of_a_line_without_its_edge_is_refused_and_the_closure_offered(
     assert applied["success"] is True, applied.get("error")
     after = isolated_tomos["session_manager"].get_session(sid).current_egi
     assert len(after.V) == 1 and len(after.nu) == 1
+
+
+# -- the door enforces (Phase 4 of the conformance arc, 2026-11-28) ----------
+
+def _kernel_rejects(monkeypatch):
+    import dau_kernel
+    monkeypatch.setattr(dau_kernel, "check_step", lambda *_a, **_k: dau_kernel.StepCheck(
+        dau_kernel.REJECTED, "the result differs from the licensed change (this test's)"))
+
+
+def test_a_step_the_kernel_rejects_is_refused_by_name_and_nothing_is_recorded(
+        client, isolated_tomos, monkeypatch):
+    """The workshop's apply goes through the door, and the door raises when
+    the kernel rejects the engine's result. The route answers
+    ``CALCULUS_VIOLATION`` and the session holds what it held."""
+    sid, egi, _cut, p, _q = _dc_session(client, isolated_tomos, "enforce_1")
+    steps_before = len(isolated_tomos["session_manager"].get_session(sid).chain.steps)
+    _kernel_rejects(monkeypatch)
+    refused = _dc(client, sid, selected_elements=[p], target_area=egi.sheet)
+    assert refused["success"] is False
+    assert refused["error"]["code"] == "CALCULUS_VIOLATION"
+    assert "differs from the licensed change" in refused["error"]["message"]
+    assert _unchanged(isolated_tomos, sid, egi)
+    assert len(isolated_tomos["session_manager"].get_session(sid).chain.steps) == steps_before
+
+
+def test_the_dry_run_reports_a_rejected_step_and_never_raises(
+        client, isolated_tomos, monkeypatch):
+    """A dry run changes nothing, so the door does not raise for it; the rule
+    check still answers for every rule."""
+    sid, egi, _cut, p, _q = _dc_session(client, isolated_tomos, "enforce_2")
+    _kernel_rejects(monkeypatch)
+    check = client.post(f"/ergasterion/sessions/{sid}/rule-check", json={
+        "parameters": {"selected_elements": [p], "target_area": egi.sheet}}).json()
+    assert check["success"] is True
+    verdict = next(v for v in check["data"]["verdicts"] if v["rule"] == "DC+")
+    assert verdict["legal"] is True          # the protocol's answer; had the door raised, False
+    assert _unchanged(isolated_tomos, sid, egi)
+
+
+def test_a_workshop_step_keeps_its_certificate_through_a_draft(client, isolated_scratch):
+    """The move the kernel was asked about is recorded with the step, written
+    with the draft and read back with it. The fixing of the graph is a
+    composition step and carries none."""
+    data = _open_fixed(client, "empty_sheet")
+    sid = data["session_id"]
+    assert _apply(client, sid, "DC+")["success"] is True
+    manager = ergasterion_route.get_ergasterion_session_manager()
+    fixed, dc = manager.get_session(sid).chain.steps
+    assert fixed.certificate is None
+    assert [s["rule"] for s in dc.certificate["steps"]] == ["DC+"]
+    assert dc.certificate["status"] == "accepted" and dc.rule_version == 1
+
+    scid = client.post(f"/ergasterion/sessions/{sid}/save-to-scratch",
+                       json={"name": "kept"}).json()["data"]["scratch_id"]
+    chain, _meta, _deltas = isolated_scratch.load(scid)
+    assert chain.steps[1].certificate == dc.certificate and chain.steps[1].rule_version == 1
+
+
+def test_a_draft_whose_stored_certificate_fails_is_not_opened(client, isolated_scratch):
+    import json as _json
+
+    data = _open_fixed(client, "empty_sheet")
+    sid = data["session_id"]
+    _apply(client, sid, "DC+")
+    scid = client.post(f"/ergasterion/sessions/{sid}/save-to-scratch",
+                       json={"name": "altered"}).json()["data"]["scratch_id"]
+    path = isolated_scratch.root / scid / "chain.jsonl"
+    lines = path.read_text().splitlines()
+    record = _json.loads(lines[-1])
+    record["certificate"]["steps"][0]["rule"] = "ERA"
+    lines[-1] = _json.dumps(record)
+    path.write_text("\n".join(lines) + "\n")
+
+    refused = client.post(f"/ergasterion/scratch/{scid}/open").json()
+    assert refused["success"] is False
+    assert refused["error"]["code"] == "CERTIFICATE_REJECTED"
+    assert "DC+" in refused["error"]["message"]

@@ -85,6 +85,9 @@ class AgonMove:
     resulting_egif: str
     message: str
     timestamp: str
+    # The move as the kernel was asked about it (``certificate_record``),
+    # kept so the contest's persisted chain carries it.
+    certificate: Optional[Dict[str, Any]] = None
 
 
 def _preparation(initial_egi) -> Optional[Dict[str, Any]]:
@@ -241,6 +244,7 @@ class AgonSessionManager:
         parameters: Dict[str, Any],
         message: str,
         new_layout_dto: LayoutDTO,
+        certificate: Optional[Dict[str, Any]] = None,
     ) -> AgonMove:
         """Append a successful move to the episode and advance the layout.
 
@@ -259,6 +263,7 @@ class AgonSessionManager:
             resulting_egif=_safe_egif(game.state.current_egi),
             message=message,
             timestamp=datetime.now(timezone.utc).isoformat(),
+            certificate=certificate,
         )
         game.episode.moves.append(move)
         game.episode.move_egis.append(game.state.current_egi)

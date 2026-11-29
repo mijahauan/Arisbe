@@ -32,6 +32,7 @@ from composition_ops import FIX_CHAIN_STEP, FIX_GRAPH_STEP
 from definitions import DefinitionRegistry
 from egi_core_dau import RelationalGraphWithCuts
 from layout_dto import LayoutDTO
+from certificate_record import RULE_VERSION
 from tomos_service import ChainStep, TransformationChain
 from presentation_deltas import PresentationDelta, merge_inherited
 
@@ -251,8 +252,14 @@ class ErgasterionSessionManager:
         new_layout_dto: LayoutDTO,
         from_state_id: Optional[str] = None,
         user_annotation: Optional[str] = None,
+        certificate: Optional[Dict] = None,
     ) -> Optional[WorkshopSession]:
         """Record a successful rule application, extending or **forking** a line.
+
+        ``certificate`` is the step's stored certificate
+        (``certificate_record``): the move it amounts to, as the kernel was
+        asked about it.  The apply route passes one for a rule application;
+        a composition step, a fold and an unfold have none.
 
         ``from_state_id`` is the state the move was applied *from*:
           * ``None`` or the active line's tip → the move **extends** the active
@@ -285,6 +292,8 @@ class ErgasterionSessionManager:
             parameters=parameters,
             timestamp=datetime.now(timezone.utc).isoformat(),
             user_annotation=user_annotation,
+            rule_version=RULE_VERSION,
+            certificate=certificate,
         )
 
         if from_state_id == active.current_state_id:

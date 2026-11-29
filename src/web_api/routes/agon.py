@@ -64,6 +64,8 @@ from web_api.services.introspection import egi_introspection
 from web_api.services.layout_service import generate_layout, layout_dto_to_dict
 from web_api.services.linear_forms import linear_forms
 
+from calculus_certify import recording
+from certificate_record import from_recording
 from correspondence_attestation import CorrespondenceViolation
 from domain_oracle import CorpusOracle
 from egif_generator_dau import generate_egif
@@ -365,13 +367,15 @@ async def apply_move(game_id: str, request: AgonMoveRequest):
         before = game.state.move_number
 
         # Engine mutates state in place and returns (state, message).
-        _state, message = manager.engine.apply_move(
-            game.state,
-            request.rule,
-            selected,
-            target_area,
-            insert_egif=insert_egif,
-        )
+        played_on = game.state.current_egi
+        with recording() as issued:
+            _state, message = manager.engine.apply_move(
+                game.state,
+                request.rule,
+                selected,
+                target_area,
+                insert_egif=insert_egif,
+            )
 
         if game.state.move_number <= before:
             # No advance → the move was rejected (illegal / precondition).
@@ -391,6 +395,7 @@ async def apply_move(game_id: str, request: AgonMoveRequest):
             parameters=params,
             message=message,
             new_layout_dto=new_dto,
+            certificate=from_recording(issued, played_on, game.current_egi),
         )
         return ApiResponse(success=True, data=_game_payload(game, svg))
 

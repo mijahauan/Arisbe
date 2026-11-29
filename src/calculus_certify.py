@@ -6,11 +6,17 @@ It performs the move by the way in the caller names, and then asks the kernel
 back is what Dau's rule makes of the graph that went in. The answer is a
 ``Certificate``.
 
-**Observe mode (Phase 2 of the conformance arc).** A certificate is computed
-and checked for every applied move, and a failure is *counted, not raised*: no
-caller sees any difference in what the engine does. ``OBSERVED`` holds the
-tally. Phase 4 turns ``MODE`` to ``"enforce"``, and a rejected step then raises
-``CalculusViolation``.
+**The door enforces (Phase 4 of the conformance arc, 2026-11-28).** A
+certificate is computed and checked for every applied move, and a step the
+kernel *rejects* raises ``CalculusViolation``: the caller gets no graph. A step
+the kernel cannot judge, and a kernel that falls over, do not raise; the
+certificate says which it was (specification §3.3: the door raises "when the
+kernel rejects a step"). ``OBSERVED`` holds the tally of every verdict.
+
+**Observe mode** is what the door did from Phase 2 until then, and still does
+when ``ARISBE_CERTIFY=observe`` is set: a rejection is *counted, not raised*,
+and no caller sees any difference in what the engine does. It is for
+measuring a tree, not for running one.
 
 There are several doors because the engine has several ways in, and they do
 not agree with one another (specification §3.3a, finding 1): the interaction
@@ -48,6 +54,7 @@ import os
 import sys
 import time
 from collections import Counter
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, List, Optional, Tuple
 
@@ -63,17 +70,20 @@ from vertex_splitting_merging_rules import (
 
 G = RelationalGraphWithCuts
 
-MODE = os.environ.get("ARISBE_CERTIFY", "observe")      # "observe" | "enforce"
+MODE = os.environ.get("ARISBE_CERTIFY", "enforce")      # "enforce" | "observe"
 KERNEL_CRASHED = "kernel-crashed"
 
 
 class CalculusViolation(Exception):
     """The kernel rejected a step: the engine produced a graph Dau's rule does
-    not license. Raised only in enforce mode."""
+    not license. Raised unless the door is in observe mode."""
 
-    def __init__(self, certificate: "Certificate"):
+    def __init__(self, certificate: Any, message: Optional[str] = None):
+        # A ``Certificate`` when one rule application is rejected; the stored
+        # record (``certificate_record``) when a recorded step's is.
         self.certificate = certificate
-        super().__init__(f"{certificate.way} {certificate.engine_rule}: {certificate.why}")
+        super().__init__(message
+                         or f"{certificate.way} {certificate.engine_rule}: {certificate.why}")
 
 
 class EngineRefusal(AssertionError):
@@ -137,6 +147,26 @@ class Observations:
 
 OBSERVED = Observations()
 _LOG = os.environ.get("ARISBE_CERTIFY_LOG")
+
+# Every recording now open: each is the list ``recording`` handed its caller.
+_RECORDINGS: List[List[Tuple["Certificate", G, G]]] = []
+
+
+@contextmanager
+def recording():
+    """Collect every certificate issued while the block runs, with the graph
+    it was issued on and the graph it vouches for: ``(certificate, g, h)`` in
+    the order issued. This is how a recorded step comes to hold the moves it
+    amounts to (``certificate_record.from_recording``): the caller does not
+    have to be handed each certificate by the code that made it. A dry run
+    changes no graph and is not collected. Recordings nest; each sees
+    everything issued inside it."""
+    seen: List[Tuple[Certificate, G, G]] = []
+    _RECORDINGS.append(seen)
+    try:
+        yield seen
+    finally:
+        _RECORDINGS[:] = [open_ for open_ in _RECORDINGS if open_ is not seen]   # by identity
 
 
 def _log(record: dict) -> None:
@@ -229,6 +259,9 @@ def _observe(way: str, rule: str, g: G, h: G, move: Move, may_raise: bool = True
               "caller": _caller(), "test": os.environ.get("PYTEST_CURRENT_TEST", "")})
     if MODE == "enforce" and may_raise and status == REJECTED:
         raise CalculusViolation(cert)
+    if may_raise:                      # a dry run changed nothing and is not part of any record
+        for seen in _RECORDINGS:
+            seen.append((cert, g, h))
     return cert
 
 

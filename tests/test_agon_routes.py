@@ -294,6 +294,15 @@ def test_asserting_disposition_persists_contest_chain(client, fresh_agon, isolat
     assert len(chain.steps) == 1
     # The dialogical role is recorded in the step.
     assert "(Graphist)" in chain.steps[0].rule_name
+    # And, since 2026-11-28, the move as the kernel was asked about it: the
+    # contest's step carries its certificate into the corpus record, and what
+    # vouches for the step is that certificate, checked again on reading.
+    from certificate_record import CERTIFIED, chain_report
+    step = chain.steps[0]
+    assert step.rule_version == 1
+    assert [s["rule"] for s in step.certificate["steps"]] == ["INS"]
+    assert step.certificate["status"] == "accepted"
+    assert [r.standing for r in chain_report(chain)] == [CERTIFIED]
 
 
 def test_asserting_disposition_refuses_drifted_drawing_cleanly(

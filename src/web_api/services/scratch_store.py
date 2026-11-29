@@ -41,7 +41,9 @@ if str(_src_dir) not in sys.path:
 
 from egi_core_dau import RelationalGraphWithCuts
 from egi_io import load_egi_json, save_egi_json
-from tomos_service import ChainStep, TransformationChain
+from tomos_service import (
+    ChainStep, TransformationChain, chain_step_from_record, chain_step_record, recheck_chain,
+)
 
 
 class ScratchStore:
@@ -97,16 +99,9 @@ class ScratchStore:
                 "initial_state_id": chain.initial_state_id,
             }) + "\n")
             for step in chain.steps:
-                f.write(json.dumps({
-                    "type": "step",
-                    "step_id": step.step_id,
-                    "rule_name": step.rule_name,
-                    "from_state_id": step.from_state_id,
-                    "to_state_id": step.to_state_id,
-                    "parameters": step.parameters,
-                    "timestamp": step.timestamp,
-                    "user_annotation": step.user_annotation,
-                }) + "\n")
+                record = chain_step_record(step)
+                del record["branch_id"]      # a draft's lines are its branches, kept apart
+                f.write(json.dumps(record) + "\n")
 
         meta = {
             "scratch_id": scratch_id,
@@ -166,15 +161,7 @@ class ScratchStore:
                 if obj.get("type") == "initial":
                     initial_state_id = obj["initial_state_id"]
                 elif obj.get("type") == "step":
-                    steps.append(ChainStep(
-                        step_id=obj["step_id"],
-                        rule_name=obj["rule_name"],
-                        from_state_id=obj["from_state_id"],
-                        to_state_id=obj["to_state_id"],
-                        parameters=obj.get("parameters", {}),
-                        timestamp=obj["timestamp"],
-                        user_annotation=obj.get("user_annotation"),
-                    ))
+                    steps.append(chain_step_from_record(obj))
         if initial_state_id is None:
             return None
 
@@ -203,12 +190,16 @@ class ScratchStore:
             except (json.JSONDecodeError, OSError):
                 deltas = {}  # a broken deltas file just means no nudges restored
 
+        chain = TransformationChain(
+            initial_state_id=initial_state_id,
+            steps=steps,
+            states=states,
+        )
+        # Certificates are re-checked wherever a chain is read: a draft whose
+        # stored certificate the kernel rejects raises ``CertificateRejected``.
+        recheck_chain(chain)
         return (
-            TransformationChain(
-                initial_state_id=initial_state_id,
-                steps=steps,
-                states=states,
-            ),
+            chain,
             meta,
             deltas,
         )

@@ -91,6 +91,14 @@ class ChainStep:
     # a line of development in the derivation-DAG view.  ``None`` ⇒ the single
     # (linear) line, the whole existing corpus.
     branch_id: Optional[str] = None
+    # Which reading of Dau's rules the step was made under
+    # (``certificate_record.RULE_VERSION``).  0 ⇒ recorded before the
+    # calculus-conformance arc's certificates were (2026-11-28).
+    rule_version: int = 0
+    # The moves the step amounts to, as the kernel was asked about them when
+    # the step was made (``certificate_record``).  ``None`` ⇒ none is stored:
+    # a version-0 step, or an act of a class no certificate is asked of.
+    certificate: Optional[Dict[str, Any]] = None
 
 
 @dataclass
@@ -264,6 +272,64 @@ class TomosIndex:
             universes=universes,
             last_updated=last_updated,
         )
+
+
+def chain_step_record(step: ChainStep) -> Dict[str, Any]:
+    """One step as its line of ``chain.jsonl``.  ``rule_version`` and
+    ``certificate`` are written only when the step has them, so a chain
+    recorded before they existed is written back byte for byte."""
+    record: Dict[str, Any] = {
+        "type": "step",
+        "step_id": step.step_id,
+        "rule_name": step.rule_name,
+        "from_state_id": step.from_state_id,
+        "to_state_id": step.to_state_id,
+        "parameters": step.parameters,
+        "timestamp": step.timestamp,
+        "user_annotation": step.user_annotation,
+        "branch_id": step.branch_id,
+    }
+    if step.rule_version:
+        record["rule_version"] = step.rule_version
+    if step.certificate is not None:
+        record["certificate"] = step.certificate
+    return record
+
+
+def chain_step_from_record(obj: Dict[str, Any]) -> ChainStep:
+    """The inverse of ``chain_step_record``; a line without the two later
+    keys is a version-0 step with no certificate."""
+    return ChainStep(
+        step_id=obj["step_id"],
+        rule_name=obj["rule_name"],
+        from_state_id=obj["from_state_id"],
+        to_state_id=obj["to_state_id"],
+        parameters=obj.get("parameters", {}),
+        timestamp=obj["timestamp"],
+        user_annotation=obj.get("user_annotation"),
+        branch_id=obj.get("branch_id"),
+        rule_version=obj.get("rule_version", 0),
+        certificate=obj.get("certificate"),
+    )
+
+
+def recheck_chain(chain: "TransformationChain") -> None:
+    """Have the kernel check every certificate the chain stores, on the
+    states it stores (calculus-conformance specification §3.3: certificates
+    are re-checked on load).  Raises ``CertificateRejected`` at the first the
+    kernel rejects.  A step that stores none is passed over — what vouches
+    for it is ``certificate_record.chain_report``'s to say.  No rule-engine
+    code is reached."""
+    from certificate_record import CertificateRejected, recheck
+    from dau_kernel import REJECTED
+
+    for step in chain.steps:
+        if step.certificate is None:
+            continue
+        status, why = recheck(step.certificate, chain.states[step.from_state_id],
+                              chain.states[step.to_state_id])
+        if status == REJECTED:
+            raise CertificateRejected(step.step_id, step.rule_name, why)
 
 
 class TomosService:
@@ -922,22 +988,7 @@ class TomosService:
                 + "\n"
             )
             for step in chain.steps:
-                f.write(
-                    json.dumps(
-                        {
-                            "type": "step",
-                            "step_id": step.step_id,
-                            "rule_name": step.rule_name,
-                            "from_state_id": step.from_state_id,
-                            "to_state_id": step.to_state_id,
-                            "parameters": step.parameters,
-                            "timestamp": step.timestamp,
-                            "user_annotation": step.user_annotation,
-                            "branch_id": step.branch_id,
-                        }
-                    )
-                    + "\n"
-                )
+                f.write(json.dumps(chain_step_record(step)) + "\n")
 
         # Per-state regime-3 presentation deltas (sparse; only nudged states
         # appear).  Written only when non-empty; an overwriting save clears a
@@ -986,7 +1037,7 @@ class TomosService:
             return False
         return (self._entry_path(entry) / "history" / "chain.jsonl").exists()
 
-    def load_chain(self, uod_id: str) -> Optional[TransformationChain]:
+    def load_chain(self, uod_id: str, *, recheck: bool = True) -> Optional[TransformationChain]:
         """Load the transformation chain persisted alongside a UoD.
 
         Returns ``None`` if the UoD is not in the index, has no
@@ -994,8 +1045,15 @@ class TomosService:
         whose snapshot file is missing (a broken chain — we refuse to
         return a half-loaded one).
 
+        Every certificate the chain stores is checked again by the kernel on
+        the states it stores (``recheck_chain``), and a chain with one the
+        kernel rejects is refused with ``CertificateRejected`` — as a record
+        that fails §3.3 is refused by ``load_uod``.  ``recheck=False`` reads
+        such a chain anyway, to look at what is there.
+
         Args:
             uod_id: UoD identifier.
+            recheck: have the kernel check the stored certificates.
 
         Returns:
             The parsed ``TransformationChain``, or ``None``.
@@ -1024,18 +1082,7 @@ class TomosService:
                 if obj_type == "initial":
                     initial_state_id = obj["initial_state_id"]
                 elif obj_type == "step":
-                    steps.append(
-                        ChainStep(
-                            step_id=obj["step_id"],
-                            rule_name=obj["rule_name"],
-                            from_state_id=obj["from_state_id"],
-                            to_state_id=obj["to_state_id"],
-                            parameters=obj.get("parameters", {}),
-                            timestamp=obj["timestamp"],
-                            user_annotation=obj.get("user_annotation"),
-                            branch_id=obj.get("branch_id"),
-                        )
-                    )
+                    steps.append(chain_step_from_record(obj))
 
         if initial_state_id is None:
             return None
@@ -1055,11 +1102,14 @@ class TomosService:
                 return None
             states[sid] = load_egi_json(snap_path)
 
-        return TransformationChain(
+        chain = TransformationChain(
             initial_state_id=initial_state_id,
             steps=steps,
             states=states,
         )
+        if recheck:
+            recheck_chain(chain)
+        return chain
 
     # ===== Bibliographic provenance (imports) =====
 

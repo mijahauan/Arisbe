@@ -167,29 +167,76 @@ def _misnamed(g):
     return Act("protocol", "DC+", (edge,), g.sheet, dau_rule="ERA")
 
 
-def test_observe_mode_counts_a_rejection_and_changes_nothing():
-    """The engine's result comes back untouched; the certificate says the
-    kernel did not accept it as the move named."""
+def test_observe_mode_counts_a_rejection_and_changes_nothing(monkeypatch):
+    """What the door did from Phase 2 until Phase 4, and still does when
+    ``ARISBE_CERTIFY=observe`` is set: the engine's result comes back
+    untouched; the certificate says the kernel did not accept it as the move
+    named."""
     g = parse_egif("(P *x)")
     key = ("protocol", "DC+", "ERA", REJECTED)
     before = calculus_certify.OBSERVED.counts[key]
+    monkeypatch.setattr(calculus_certify, "MODE", "observe")
     h, cert = certify(g, _misnamed(g))
     assert cert.status == REJECTED and cert.steps[0].rule == "ERA"
     assert len(h.Cut) == 2                      # the engine did what it was asked
     assert calculus_certify.OBSERVED.counts[key] == before + 1
 
 
-def test_enforce_mode_raises_on_the_same_move(monkeypatch):
-    """The switch Phase 4 throws. Shown working now, so that throwing it is a
-    one-line change whose effect is already known."""
+def test_the_door_enforces_unless_it_is_told_to_observe():
+    """Phase 4 of the conformance arc (2026-11-28): enforcing is what the door
+    does when nothing says otherwise. Read from a fresh interpreter, so the
+    answer does not depend on how this suite was started."""
+    import os
+    import subprocess
+    import sys
+
+    def mode(**extra):
+        env = {k: v for k, v in os.environ.items() if k != "ARISBE_CERTIFY"}
+        env.update(extra)
+        out = subprocess.run(
+            [sys.executable, "-c", "import calculus_certify; print(calculus_certify.MODE)"],
+            env=env, capture_output=True, text=True, check=True,
+            cwd=os.path.dirname(os.path.abspath(calculus_certify.__file__)))
+        return out.stdout.strip()
+
+    assert mode() == "enforce"
+    assert mode(ARISBE_CERTIFY="observe") == "observe"
+
+
+def test_enforce_mode_raises_on_a_rejected_step(monkeypatch):
+    """The kernel rejects, the door raises, and the caller gets no graph. An
+    accepted move passes as before."""
     g = parse_egif("(P *x)")
     edge, _vertex = _ids(g)
     monkeypatch.setattr(calculus_certify, "MODE", "enforce")
+    key = ("protocol", "DC+", "ERA", REJECTED)
+    before = calculus_certify.OBSERVED.counts[key]
     with pytest.raises(CalculusViolation) as caught:
         certify(g, _misnamed(g))
     assert caught.value.certificate.status == REJECTED
-    h, cert = certify(g, Act("protocol", "DC+", (edge,), g.sheet))     # an accepted move still passes
+    assert calculus_certify.OBSERVED.counts[key] == before + 1      # counted before it is raised
+    h, cert = certify(g, Act("protocol", "DC+", (edge,), g.sheet))
     assert cert.accepted
+
+
+def test_enforce_mode_raises_on_a_rejection_only(monkeypatch):
+    """Specification 3.3: the door raises "when the kernel rejects a step". A
+    step the kernel cannot judge, and a kernel that falls over, are recorded
+    in the certificate and reach the caller with the engine's graph."""
+    g = parse_egif("(P *x)")
+    edge, _ = _ids(g)
+    monkeypatch.setattr(calculus_certify, "MODE", "enforce")
+    monkeypatch.setattr(dau_kernel, "check_step",
+                        lambda *_a, **_k: dau_kernel.StepCheck(UNJUDGED, "not judged: by this test"))
+    h, cert = certify(g, Act("protocol", "DC+", (edge,), g.sheet))
+    assert cert.status == UNJUDGED and len(h.Cut) == 2
+
+    def broken(*_a, **_k):
+        raise RuntimeError("the judge fell over")
+
+    monkeypatch.setattr(dau_kernel, "check_step", broken)
+    h, cert = certify(g, Act("protocol", "DC+", (edge,), g.sheet))
+    assert cert.status == calculus_certify.KERNEL_CRASHED and len(h.Cut) == 2
 
 
 def test_a_refusal_is_the_engine_s_own_and_carries_no_certificate():

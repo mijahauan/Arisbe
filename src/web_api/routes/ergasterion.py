@@ -114,7 +114,8 @@ from style_loader import load_default_style, load_style
 from eg_reader import assign_order_labels
 from egif_parser_dau import parse_egif
 from subgraph_closure_validator import SubgraphClosureValidator
-from calculus_certify import protocol_apply
+from calculus_certify import CalculusViolation, protocol_apply
+from certificate_record import CertificateRejected, from_recording
 from rule_interaction import (
     RULE_INTERACTIONS,
     StepKind,
@@ -722,6 +723,12 @@ async def open_scratch(scratch_id: str, style: Optional[str] = None):
             ),
         )
         return ApiResponse(success=True, data=_session_payload(session, svg))
+    except CertificateRejected as exc:
+        # A stored certificate the kernel rejects: the draft is not opened.
+        return ApiResponse(
+            success=False,
+            error={"code": "CERTIFICATE_REJECTED", "message": str(exc)},
+        )
     except CorrespondenceViolation as exc:
         return ApiResponse(
             success=False,
@@ -1472,7 +1479,7 @@ async def apply_rule(session_id: str, request: ErgasterionApplyRequest):
                     error["proposed_selection"] = sorted(proposed)
                 return ApiResponse(success=False, error=error)
 
-        apply_result, _ = protocol_apply(
+        apply_result, issued = protocol_apply(
             state,
             selection=parameters.get("selected_elements") or (),
             target=parameters.get("target_area"),
@@ -1511,12 +1518,22 @@ async def apply_rule(session_id: str, request: ErgasterionApplyRequest):
             new_layout_dto=new_dto,
             from_state_id=from_state_id,
             user_annotation=request.user_annotation,
+            # The move as the kernel was asked about it, kept with the step.
+            certificate=from_recording([(issued, from_egi, new_egi)], from_egi, new_egi),
         )
 
         # Refresh session reference (manager mutated it in-place).
         session = manager.get_session(session_id)
         return ApiResponse(success=True, data=_session_payload(session, svg))
 
+    except CalculusViolation as exc:
+        # The kernel rejected the graph the engine returned: nothing was
+        # recorded, and the refusal is named for what it is.
+        return ApiResponse(
+            success=False,
+            error={"code": "CALCULUS_VIOLATION", "message": str(exc),
+                   "rule": request.rule},
+        )
     except CorrespondenceViolation as exc:
         # An unexpected violation at render time within the workshop
         # — surface it loudly rather than hiding behind a generic 500.

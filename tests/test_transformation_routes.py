@@ -223,3 +223,19 @@ def test_it_minus_of_a_copy_beside_its_original(client):
     body = _apply(client, sid, "IT-", selected_elements=[cut], target_area=egi.sheet)
     assert body["success"] is False
     assert _current(sid) == '~[ (Rain) ]'
+
+
+def test_a_step_the_kernel_rejects_is_refused_by_name_and_the_graph_stands(client, monkeypatch):
+    """Phase 4 of the conformance arc (2026-11-28): the door raises when the
+    kernel rejects the engine's result, and this route answers
+    ``CALCULUS_VIOLATION`` over an unchanged graph."""
+    import dau_kernel
+
+    sid, egi = _session('(P "a")')
+    before = _current(sid)
+    monkeypatch.setattr(dau_kernel, "check_step", lambda *_a, **_k: dau_kernel.StepCheck(
+        dau_kernel.REJECTED, "the result differs from the licensed change (this test's)"))
+    body = _apply(client, sid, "DC+", selected_elements=sorted(egi.nu), target_area=egi.sheet)
+    assert body["success"] is False
+    assert body["error"]["code"] == "CALCULUS_VIOLATION"
+    assert _current(sid) == before

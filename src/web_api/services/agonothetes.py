@@ -41,6 +41,7 @@ _src_dir = Path(__file__).parent.parent.parent
 if str(_src_dir) not in sys.path:
     sys.path.insert(0, str(_src_dir))
 
+from certificate_record import RULE_VERSION
 from tomos_service import ChainStep, TomosService, TransformationChain
 from universe_of_discourse import (
     UniverseOfDiscourse,
@@ -182,6 +183,8 @@ def _episode_to_chain(game: AgonGame) -> TransformationChain:
                 parameters=params,
                 timestamp=move.timestamp,
                 user_annotation=move.message,
+                rule_version=RULE_VERSION,
+                certificate=move.certificate,
             )
         )
         prev_id = to_id

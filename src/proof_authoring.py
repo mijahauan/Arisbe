@@ -31,7 +31,11 @@ real friction. The *logic* engine was solid; the *ergonomics* were the gap.
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
-from calculus_certify import Act, certify
+import calculus_certify
+from act_classes import INFERENTIAL_DERIVED, INFERENTIAL_PRIMITIVE, NEUTRAL, act_class
+from calculus_certify import Act, CalculusViolation, certify, recording
+from certificate_record import RULE_VERSION, from_recording, identity_record
+from dau_kernel import REJECTED
 from egif_parser_dau import parse_egif
 from egi_core_dau import RelationalGraphWithCuts
 from rule_interaction import dc_plus_default_enclosure
@@ -93,6 +97,35 @@ def replay_step(
         egif=params.get("egif_content"),
         target=params.get("target_area"),
     )
+
+
+def step_certificate(rule_name: str, seen, source: RelationalGraphWithCuts,
+                     result: RelationalGraphWithCuts) -> Optional[Dict[str, Any]]:
+    """The certificate a step named ``rule_name`` is recorded with
+    (calculus-conformance specification §3.4), from the certificates the door
+    issued while it was made (``calculus_certify.recording``).
+
+    An inference — primitive or derived — records the moves it amounts to, in
+    the chain of custody of ruling R9. A neutral act records that the graph is
+    as it was (R6). An ampliative act, a composition step, an extension and an
+    act no class knows record none.
+
+    Unless the door is in observe mode, a record the kernel's verdicts or the
+    chain of custody reject raises ``CalculusViolation``: such a step is not a
+    sequence of Dau's rules, and is not recorded as one."""
+    try:
+        kind = act_class(rule_name)
+    except KeyError:
+        return None
+    if kind == NEUTRAL:
+        record = identity_record(source, result)
+    elif kind in (INFERENTIAL_PRIMITIVE, INFERENTIAL_DERIVED):
+        record = from_recording(seen, source, result)
+    else:
+        return None
+    if record["status"] == REJECTED and calculus_certify.MODE == "enforce":
+        raise CalculusViolation(record, f"{rule_name}: {record.get('why') or 'a step is rejected'}")
+    return record
 
 
 class ProofChain:
@@ -204,9 +237,9 @@ class ProofChain:
             selection = [selection]
         target = self._resolve(into)
 
-        new_egi = apply_rule(
-            rule, self._current, selection=selection, egif=insert, target=target
-        )
+        new_egi, issued = certify(
+            self._current, Act("protocol", rule, tuple(selection or ()), target, insert))
+        certificate = from_recording([(issued, self._current, new_egi)], self._current, new_egi)
 
         i = len(self._steps)
         from_id, to_id = self._current_id, f"s{i + 1}"
@@ -236,6 +269,8 @@ class ProofChain:
             timestamp=(self._base + timedelta(seconds=i)).isoformat(),
             user_annotation=annotation,
             branch_id=branch,
+            rule_version=RULE_VERSION,
+            certificate=certificate,
         ))
         self._states[to_id] = new_egi
         self._current_id, self._current = to_id, new_egi
@@ -266,7 +301,9 @@ class ProofChain:
         same human label ``apply`` takes — a derived line of development (e.g. a
         course of experience) groups and colours in the DAG lens like any other.
         """
-        new_egi = transform(self._current)
+        with recording() as seen:
+            new_egi = transform(self._current)
+        certificate = step_certificate(rule_name, seen, self._current, new_egi)
         i = len(self._steps)
         from_id, to_id = self._current_id, f"s{i + 1}"
         p: Dict[str, Any] = {"rule": rule_name, "derived": True}
@@ -286,6 +323,8 @@ class ProofChain:
             timestamp=(self._base + timedelta(seconds=i)).isoformat(),
             user_annotation=annotation,
             branch_id=branch,
+            rule_version=RULE_VERSION,
+            certificate=certificate,
         ))
         self._states[to_id] = new_egi
         self._current_id, self._current = to_id, new_egi
@@ -324,4 +363,4 @@ class ProofChain:
         return self.to_chain(), uod
 
 
-__all__ = ["ProofChain", "apply_rule", "replay_step"]
+__all__ = ["ProofChain", "apply_rule", "replay_step", "step_certificate"]
