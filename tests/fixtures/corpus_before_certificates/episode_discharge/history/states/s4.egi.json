@@ -1,0 +1,90 @@
+{
+  "Cut": [
+    {
+      "id": "c_e60ce54f"
+    },
+    {
+      "id": "c_e9a91058"
+    },
+    {
+      "id": "c_fd563dd3"
+    },
+    {
+      "id": "cut_0ea631a5"
+    },
+    {
+      "id": "cut_acfeea9c"
+    }
+  ],
+  "E": [
+    {
+      "id": "e_1c1a4111"
+    },
+    {
+      "id": "e_34d40c72"
+    },
+    {
+      "id": "e_a46c3df9"
+    },
+    {
+      "id": "e_ac12e1aa"
+    }
+  ],
+  "V": [
+    {
+      "id": "v_5ca23e4a",
+      "is_generic": true,
+      "label": null
+    },
+    {
+      "id": "v_87d8bc0d",
+      "is_generic": false,
+      "label": "Rex"
+    }
+  ],
+  "area": {
+    "c_e60ce54f": [
+      "c_fd563dd3",
+      "e_34d40c72",
+      "e_a46c3df9",
+      "v_87d8bc0d"
+    ],
+    "c_e9a91058": [
+      "e_ac12e1aa"
+    ],
+    "c_fd563dd3": [
+      "c_e9a91058",
+      "e_1c1a4111",
+      "v_5ca23e4a"
+    ],
+    "cut_0ea631a5": [],
+    "cut_acfeea9c": [
+      "c_e60ce54f",
+      "cut_0ea631a5"
+    ],
+    "sheet_e63f8d0a": [
+      "cut_acfeea9c"
+    ]
+  },
+  "nu": {
+    "e_1c1a4111": [
+      "v_5ca23e4a"
+    ],
+    "e_34d40c72": [
+      "v_87d8bc0d"
+    ],
+    "e_a46c3df9": [
+      "v_87d8bc0d"
+    ],
+    "e_ac12e1aa": [
+      "v_5ca23e4a"
+    ]
+  },
+  "rel": {
+    "e_1c1a4111": "dog",
+    "e_34d40c72": "mammal",
+    "e_a46c3df9": "dog",
+    "e_ac12e1aa": "mammal"
+  },
+  "sheet": "sheet_e63f8d0a"
+}

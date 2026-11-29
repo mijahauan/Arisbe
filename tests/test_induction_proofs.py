@@ -17,9 +17,15 @@ i.e. "if there is an even number, there is a *least* even number" — the
 least-number principle in action.
 """
 
+# Every deiteration below removes a copy that stands on its original's own
+# lines (an antecedent matched after instantiation, a clause against its
+# lemma). Since R13 (2026-11-28) that is the derived rule DEITERATE_JOINED —
+# split, deiterate, merge — where these proofs wrote one IT-.
 import eg_navigation as nav
 from calculus_certify import Act, certify
-from derived_rules import existential_generalization, instantiate_to_lines, iterate_and_join
+from derived_rules import (
+    deiterate_joined, existential_generalization, instantiate_to_lines, iterate_and_join,
+)
 from eg_navigation import same_graph
 from eg_splice import graft
 from egif_generator_dau import generate_egif
@@ -87,7 +93,7 @@ def test_mechanized_induction_inference_least_even():
             e for e in nav.child_edges(egi, cut) if nav.relation_of(egi, e) == "even"
         ][0]
 
-    chain.apply("IT-", select=inner_even, label="2e", note="Deiterate the matched antecedent.")
+    chain.apply("DEITERATE_JOINED", select=inner_even, label="2e", note="Deiterate the matched antecedent.")
 
     # Step 4 — DC- : remove the freed double cut, releasing the consequent Q.
     chain.apply("DC-", select=_sheet_cut, label="2e", note="Release the consequent.")
@@ -120,7 +126,7 @@ def _detach_least(chain):
         cut = _sheet_cut(egi)
         return [e for e in nav.child_edges(egi, cut) if nav.relation_of(egi, e) == "P"][0]
 
-    chain.apply("IT-", select=inner_P, label="2e", note="Deiterate the matched antecedent.")
+    chain.apply("DEITERATE_JOINED", select=inner_P, label="2e", note="Deiterate the matched antecedent.")
     chain.apply("DC-", select=_sheet_cut, label="2e", note="Release: a least P-element u exists.")
     return chain
 
@@ -162,7 +168,7 @@ def test_least_counterexample_minimum_is_lower_bound():
         cut = _sheet_cut(egi)
         return [e for e in nav.child_edges(egi, cut) if nav.relation_of(egi, e) == "P"][0]
 
-    chain.apply("IT-", select=inner_P_in_min, label="2e", note="Deiterate P(a); leaves ¬(a<u).")
+    chain.apply("DEITERATE_JOINED", select=inner_P_in_min, label="2e", note="Deiterate P(a); leaves ¬(a<u).")
 
     # ⊢ ¬(a < u): the least P-element u is a lower bound for the witness a.
     goal = parse_egif("[*a] (P a) [*u] (P u) ~[ (lt a u) ]")
@@ -240,7 +246,7 @@ def test_totality_base_case():
 
     chain.apply_derived("universal-instantiation", ui_base, label="UI", note="x'/z' := x/o.")
     chain.apply(
-        "IT-",
+        "DEITERATE_JOINED",
         select=lambda egi: _by_rel(egi, _sheet_cut(egi), "zero")[0],
         label="2e", note="Deiterate the zero(o) antecedent.",
     )
@@ -283,7 +289,7 @@ def test_totality_step_case():
     # deiterate the three antecedent relations (copies of the sheet premises)
     for rel, lbl in (("plus", "2e"), ("succ", "2e"), ("succ", "2e")):
         chain.apply(
-            "IT-",
+            "DEITERATE_JOINED",
             select=lambda egi, r=rel: _by_rel(egi, _sheet_cut(egi), r)[0],
             label=lbl, note=f"Deiterate the {rel} antecedent.",
         )
@@ -504,7 +510,7 @@ def test_totality_step_lemma_existential():
         g = egi
         from proof_authoring import apply_rule
         for r in ("plus", "succ", "succ"):
-            g = apply_rule("IT-", g, selection=[_by_rel(g, ps, r)[0]])
+            g = deiterate_joined(g, [_by_rel(g, ps, r)[0]])[0]
         return apply_rule("DC-", g, selection=[ps])
 
     chain.apply_derived("modus-ponens", detach_step, label="2e/2e",
@@ -612,9 +618,9 @@ def test_totality_assembly_parametric():
         return [c for c in nav.child_cuts(egi, _ind_cut(egi))
                 if _by_rel(egi, c, "succ")][0]
 
-    chain.apply("IT-", select=_base_clause, label="2e",
+    chain.apply("DEITERATE_JOINED", select=_base_clause, label="2e",
                 note="Deiterate ~[BASE] against the proven base lemma (cut-IT-).")
-    chain.apply("IT-", select=_step_clause, label="2e",
+    chain.apply("DEITERATE_JOINED", select=_step_clause, label="2e",
                 note="Deiterate ~[STEP] against the proven step lemma (cut-IT-).")
 
     # ⊢ the lemmas survive (deiteration removes the *copies*) and the induction
@@ -768,7 +774,7 @@ def _derive_totality_body(g, ci, x):
     # detach: deiterate the three antecedents, DC- → plus(x,sn,sz).
     ps = _plus_step_copy(g, cin(g))
     for r in ("plus", "succ", "succ"):
-        g = apply_rule("IT-", g, selection=[_by_rel(g, ps, r)[0]])
+        g = deiterate_joined(g, [_by_rel(g, ps, r)[0]])[0]
     g = apply_rule("DC-", g, selection=[ps])
 
     # ∃-generalise the value, erase the spent premises in the proof cut.
@@ -800,10 +806,10 @@ def _derive_totality_body(g, ci, x):
     # ---- assembly (replay of test_totality_assembly_parametric) ------------ #
     base_clause = [c for c in nav.child_cuts(g, edge_free_cut(g))
                    if _by_rel(g, c, "zero")][0]
-    g = apply_rule("IT-", g, selection=[base_clause])
+    g = deiterate_joined(g, [base_clause])[0]
     step_clause = [c for c in nav.child_cuts(g, edge_free_cut(g))
                    if _by_rel(g, c, "succ")][0]
-    g = apply_rule("IT-", g, selection=[step_clause])
+    g = deiterate_joined(g, [step_clause])[0]
 
     # ---- erase the spent lemmas; ci holds exactly G(x) ---------------------- #
     g = apply_rule(

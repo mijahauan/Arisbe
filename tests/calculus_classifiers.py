@@ -115,12 +115,13 @@ REFUSAL: Dict[str, Pred] = {
     # Retired 2026-11-27 (Phase 3, item 7): it-minus-strictly-enclosing-only.
     # IT- looks for the original in the candidate's own area as well as in
     # those enclosing it (Def 15.2, p.164, 166), the two sharing no element.
-    # What that entry leaves at the exhaustive bounds is not the engine's
-    # incompleteness but a question about legal()'s reading, held here until
-    # the author rules on it (R13).
-    "it-minus-source-vertex-is-the-line-the-candidate-shares":
-        lambda r, d: _rule(r, "IT-") and not r.outcome.applied and not r.outcome.crashed
-        and "No isomorphic original found in the candidate's area" in r.outcome.message,
+    # Retired 2026-11-28 (the author's ruling R13, "conform"):
+    # it-minus-source-vertex-is-the-line-the-candidate-shares. The 42 tier-A
+    # moves it held were candidates the kernel matched hook by hook, letting a
+    # candidate's vertex stand for a line the candidate's own edge also hooks.
+    # The kernel now wants what one iteration inserts — every vertex of the
+    # source's own context copied (Def 15.2, p.166) — so it refuses them as
+    # the engine always did, and the ledger is empty.
     "dc-plus-strands-a-vertex":
         lambda r, d: _rule(r, "DC+") and r.outcome.applied and not dominating_nodes(r.outcome.result),
     # Retired 2026-11-27 (Phase 3, item 5): dc-plus-ignores-target. The

@@ -31,6 +31,7 @@ kernel names Dau's rules, never the code that performs them.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import combinations
 from typing import List, Optional, Tuple
 
 from frozendict import frozendict
@@ -360,24 +361,33 @@ def _iterate_vertex(g: G, m: Move) -> Verdict:
 
 def _it_minus(g: G, m: Move) -> Verdict:
     """Def 15.2 deiteration (p.164, 166): a subgraph may be erased if it could
-    have been inserted by iteration — there is a source, disjoint from it, in
-    a context enclosing (or equal to) its own, of which it is a copy: same
-    kinds, relation names and constant labels, same nesting, and each edge
-    reaching either the copy of its source's vertex or the very same vertex
-    (a reused line — the shared-vertex form of the Θ clause).
+    have been inserted by iteration. So the candidate is what ONE iteration
+    inserts into its context c (the author's ruling R13, 2026-11-28, the
+    mirror of R11):
 
-    Not modelled: Def 15.2's Θ clause in its literal form (p.166), where
-    iteration may add identity edges F = {e_{v,w}} from a copy's vertices to
-    a Θ-linked vertex w OUTSIDE the copy, and deiteration erases the copy
-    together with F. A selection containing such an identity edge is left
-    unjudged rather than wrongly refused."""
+    * a copy of a subgraph G0, disjoint from it, standing in a context c1
+      enclosing (or equal to) c — same kinds, relation names and constant
+      labels, same nesting, each edge reaching the copy of its source's
+      vertex. The copy holds a copy of every vertex of G0 (p.166), so an edge
+      of the candidate hooks a vertex outside the candidate only where G0's
+      edge hooks that very vertex and the vertex is no part of G0: it stands
+      in a context that ENCLOSES c1 (Arisbe's reading of such an edge, named
+      under IT+ above);
+    * together with the identity edges the rule itself adds, F = {e_v,w}
+      (p.166): each from a vertex w ∈ area(c) outside the copy to the copy of
+      a vertex v of G0 standing in c1, with wΘv — Θ taken in the graph before
+      the iteration, which is this one without the candidate.
+
+    Until R13 an edge of the candidate could also hook the very vertex its
+    source hooks in c1 itself ("a reused line"), which no single iteration
+    inserts: iteration copies that vertex. That form is iteration, link and
+    merge, and its inverse is the derived rule ``deiterate_joined``. With it
+    went a looser match that let a candidate's vertex stand for a line the
+    candidate's own edge hooks. And a candidate holding an identity edge to a
+    vertex outside it was left unjudged; it is judged now, as F."""
     if not m.selection:
         return False, "empty selection"
     X = expand(g, m.selection)
-    if any(g.rel.get(e) == "=" and any(v not in X for v in g.nu[e])
-           for e in X if e in g.nu):
-        return None, ("not judged: an identity edge links the copy outside it "
-                       "— Def 15.2's Θ clause (p.166) is not modelled")
     c = _one_context(g, X)
     if c is None:
         return False, "the selection spans several contexts"
@@ -389,21 +399,45 @@ def _it_minus(g: G, m: Move) -> Verdict:
     return (True, "a source exists") if found else (False, "no source of which this is a copy")
 
 
+def _link_shaped(g: G, X: set, c: str) -> List[str]:
+    """The identity edges of the candidate that may be iteration's own links:
+    directly in c, ν(e) = (w, v′) with w outside the candidate and v′ in it,
+    both standing in c (Def 15.2, p.166: ν(e_v,w) = ((w,1),(v,2)), e ∈ area(c),
+    w ∈ area(c), ctx(v) = ctx(G0) — so the copy of v stands in c)."""
+    vertices = {v.id for v in g.V}
+    return sorted(e for e in X if e in g.nu and g.rel.get(e) == "=" and len(g.nu[e]) == 2
+                  and g.get_context(e) == c
+                  and g.nu[e][0] in vertices and g.nu[e][0] not in X
+                  and g.nu[e][1] in X and g.nu[e][0] != g.nu[e][1]
+                  and g.get_context(g.nu[e][0]) == c and g.get_context(g.nu[e][1]) == c)
+
+
 def _source_of_copy(g: G, X: set, c: str) -> Optional[bool]:
     vmap = {v.id: v for v in g.V}
     cuts = {k.id for k in g.Cut}
-    order = (sorted((x for x in X if x in cuts), key=lambda x: len(ancestors(g, x)))
-             + sorted(x for x in X if x in vmap) + sorted(x for x in X if x in g.nu))
+    shaped = _link_shaped(g, X, c)
+    before = remove(g, X) if shaped else None      # the graph the iteration was applied to
     budget = [IT_MINUS_BUDGET]
-    for c1 in ancestors(g, c):
-        if _extend(g, X, order, 0, {}, c, c1, vmap, cuts, budget):
-            return True
-        if budget[0] < 0:
-            return None
+    # An identity edge shaped like a link may also be an ordinary edge of the
+    # copy; every reading is tried, the one with the most links first.
+    for n in range(len(shaped), -1, -1):
+        for links in combinations(shaped, n):
+            body = X - set(links)
+            order = (sorted((x for x in body if x in cuts), key=lambda x: len(ancestors(g, x)))
+                     + sorted(x for x in body if x in vmap) + sorted(x for x in body if x in g.nu))
+
+            def joined(f, links=links):
+                return all(theta(before, g.nu[e][0], f[g.nu[e][1]]) for e in links)
+
+            for c1 in ancestors(g, c):
+                if _extend(g, X, body, order, 0, {}, c, c1, vmap, cuts, budget, joined):
+                    return True
+                if budget[0] < 0:
+                    return None
     return False
 
 
-def _same_kind(g, x, y, vmap, cuts, X, f) -> bool:
+def _same_kind(g, x, y, vmap, cuts, body, f, c1) -> bool:
     if x in cuts:
         return y in cuts
     if x in vmap:
@@ -412,15 +446,20 @@ def _same_kind(g, x, y, vmap, cuts, X, f) -> bool:
     if y not in g.nu or g.rel[x] != g.rel[y] or len(g.nu[x]) != len(g.nu[y]):
         return False
     for v, w in zip(g.nu[x], g.nu[y]):
-        if (f.get(v) != w) if v in X else (v != w):
+        if v in body:
+            if f.get(v) != w:
+                return False
+        elif v != w or g.get_context(v) == c1:
+            # the very same vertex, and one iteration does not copy: it stands
+            # in a context enclosing the source's, so it is no part of G0
             return False
     return True
 
 
-def _extend(g, X, order, i, f, c, c1, vmap, cuts, budget) -> bool:
+def _extend(g, X, body, order, i, f, c, c1, vmap, cuts, budget, joined) -> bool:
     if i == len(order):
         return all(set(g.area.get(f[x], ())) == {f[y] for y in g.area.get(x, ())}
-                   for x in order if x in cuts)
+                   for x in order if x in cuts) and joined(f)
     x = order[i]
     px = g.get_context(x)
     py = c1 if px == c else f.get(px)
@@ -431,10 +470,10 @@ def _extend(g, X, order, i, f, c, c1, vmap, cuts, budget) -> bool:
         budget[0] -= 1
         if budget[0] < 0:
             return False
-        if y in X or y in used or not _same_kind(g, x, y, vmap, cuts, X, f):
+        if y in X or y in used or not _same_kind(g, x, y, vmap, cuts, body, f, c1):
             continue
         f[x] = y
-        if _extend(g, X, order, i + 1, f, c, c1, vmap, cuts, budget):
+        if _extend(g, X, body, order, i + 1, f, c, c1, vmap, cuts, budget, joined):
             return True
         del f[x]
     return False
@@ -1132,6 +1171,28 @@ def _rearrange_ligature_ok(g: G, m: Move, h: G) -> List[str]:
     return problems
 
 
+def _split_twin_ok(g: G, m: Move, h: G) -> List[str]:
+    """What the vertex a split adds may carry. Def 16.6 (p.175) inserts "a new
+    vertex v′": a nameless one. Where v carries a constant, v′ may carry that
+    same constant — the inverse of the merge Def 16.6 allows of two vertices
+    carrying one name (ruling R2 of 2026-11-25; §24.4, p.275, carries Chapter
+    16 over "as long as we do not change the set of its labels"), and the form
+    ``deiterate_joined`` needs, since the copy of a named vertex is a named
+    vertex. Any other name on v′ would assert an identity between two names.
+
+    Ruled by the author on 2026-11-28: a named vertex may be split into two
+    carrying its name. R2 was ruled for the merge; this is its inverse."""
+    gained = sorted(v.label for v in h.V if not v.is_generic)
+    lost = []
+    for label in sorted(v.label for v in g.V if not v.is_generic):
+        (gained.remove if label in gained else lost.append)(label)
+    own = _constant_of(g, m.selection[0]) if m.selection else None
+    if lost or (gained and gained != [own]):
+        return ["the vertex a split adds is nameless or carries the split vertex's own "
+                "constant (Def 16.6, p.175; Def 24.10, p.270)"]
+    return []
+
+
 def postconditions(g: G, m: Move, h: G) -> List[str]:
     """What must hold of a rule whose licensed result the suite does not build.
     Returns the problems; empty means the result satisfies every one."""
@@ -1145,6 +1206,8 @@ def postconditions(g: G, m: Move, h: G) -> List[str]:
     if m.rule == "SPLIT_VERTEX" and (v1 - v0, i1 - i0) != (1, 1):
         problems.append(f"split must add +1 vertex and +1 identity edge (Def 16.6, p.175), "
                         f"got {v1 - v0:+d} vertex and {i1 - i0:+d} identity edge")
+    if m.rule == "SPLIT_VERTEX":
+        problems += _split_twin_ok(g, m, h)
     if m.rule == "MERGE_VERTICES" and (v1 - v0, i1 - i0) != (-1, -1):
         problems.append(f"merge must drop 1 vertex and 1 identity edge (Def 16.6, p.176), "
                         f"got {v1 - v0:+d} vertex and {i1 - i0:+d} identity edge")

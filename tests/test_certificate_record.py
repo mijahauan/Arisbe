@@ -99,8 +99,9 @@ def test_the_recheck_reads_the_stored_graphs_and_calls_no_engine(monkeypatch):
 def test_the_module_that_rechecks_imports_no_engine_code():
     """What a re-check rests on: the kernel, the data model's reader, and the
     act classes (which import the kernel only). The engine is reached by one
-    function, ``legacy_record``, which imports the door inside its own body —
-    it replays a step recorded before certificates were, and says so."""
+    function, ``legacy_record``, which imports the door — and, for the one old
+    move that expands (R13), the derived rule — inside its own body: it
+    replays a step recorded before certificates were, and says so."""
     tree = ast.parse(Path(certificate_record.__file__).read_text())
     top = set()
     for node in tree.body:
@@ -112,7 +113,7 @@ def test_the_module_that_rechecks_imports_no_engine_code():
     inside = {node.module if isinstance(node, ast.ImportFrom) else node.names[0].name
               for fn in ast.walk(tree) if isinstance(fn, ast.FunctionDef)
               for node in ast.walk(fn) if isinstance(node, (ast.Import, ast.ImportFrom))}
-    assert inside == {"calculus_certify"}
+    assert inside == {"calculus_certify", "derived_rules"}
     (owner,) = {fn.name for fn in ast.walk(tree) if isinstance(fn, ast.FunctionDef)
                 for node in ast.walk(fn) if isinstance(node, (ast.Import, ast.ImportFrom))}
     assert owner == "legacy_record"

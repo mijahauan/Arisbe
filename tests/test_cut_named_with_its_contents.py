@@ -108,7 +108,12 @@ def test_the_normaliser_agrees_with_the_kernel_s_reading():
 
 ERASABLE = '(P "a") ~[ (Q "b") (T "e") ~[ (R "c") ] ]'
 ITERABLE = '~[ (Q "b") (T "e") ~[ (R "c") ] ] ~[ (S "d") ]'
-DEITERABLE = '~[ (Q "b") (T "e") ] ~[ (S "d") ~[ (Q "b") (T "e") ] ]'
+# The copy stands on lines of its own. With names in it — ``~[ (Q "b") (T "e") ]``
+# twice, as this read until 2026-11-28 — the two cuts hook the one "b" and the
+# one "e" on the sheet, the original's own area, and that is not what one
+# iteration inserts (R13): see ``JOINED`` and the test that holds it below.
+DEITERABLE = '~[ (Q *x) (T x) ] ~[ (S "d") ~[ (Q *y) (T y) ] ]'
+JOINED = '~[ (Q "b") (T "e") ] ~[ (S "d") ~[ (Q "b") (T "e") ] ]'
 
 
 def _case(rule):
@@ -196,6 +201,26 @@ def test_a_deiteration_judges_the_whole_cut_not_the_part_named(way):
     for selection in ([inner], [inner, _edge(g, "Q", inner)], [inner] + _inside(g, inner)):
         assert legal(g, Move("IT-", tuple(selection)))[0] is False
         _refused(g, way, "IT-", selection)
+
+
+def test_a_cut_standing_on_its_original_s_own_lines_goes_by_the_derived_rule():
+    """R13 (2026-11-28). The two cuts of ``JOINED`` hook the one "b" and the
+    one "e", which stand on the sheet with the original. One iteration of that
+    cut copies both names, so the candidate is not one deiteration, however it
+    is named; ``deiterate_joined`` takes it the same way however it is named."""
+    import derived_rules
+
+    g = parse_egif(JOINED)
+    outer = _cut_holding(g, "S")
+    cut = next(x for x in g.area[outer] if x in g.area)
+    for label, selection in _variants(g, cut).items():
+        assert legal(g, Move("IT-", tuple(selection)))[0] is False, label
+        for way in WAYS:
+            assert "DEITERATE_JOINED" in _refused(g, way, "IT-", selection), (label, way)
+        h, derivation = derived_rules.deiterate_joined(g, selection)
+        assert derivation == ["SPLIT_VERTEX"] * 4 + ["IT-"] + ["MERGE_VERTICES"] * 2, label
+        # the two names stay on the sheet, where the original's cut hooks them
+        assert same_graph(h, parse_egif('"b" "e" ~[ (Q "b") (T "e") ] ~[ (S "d") ]')), label
 
 
 def test_the_engine_s_own_way_deiterates_a_cut_named_alone():

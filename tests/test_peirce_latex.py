@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 from egif_parser_dau import parse_egif
 from eg_reader import read_drawing, reading_matches_egi
 from layout_dto import Point
-from peirce_latex import export_peirce_latex
+from peirce_latex import _tex_escape, export_peirce_latex
 from presentation_deltas import PresentationDelta
 from tomos_service import TomosService
 from web_api.services import export_service
@@ -298,7 +298,7 @@ def test_scroll_glyph_compiles(tmp_path):
 # Worked-chain document (a reasoning episode in print)                         #
 # --------------------------------------------------------------------------- #
 
-_CHAIN_UOD = "beta_modus_ponens"  # a small canonical chain (IT- then DC-)
+_CHAIN_UOD = "beta_modus_ponens"  # a small canonical chain (DEITERATE_JOINED then DC-)
 
 
 def test_chain_document_assembles(tomos):
@@ -317,7 +317,11 @@ def test_chain_document_assembles(tomos):
     assert doc.count("% authentic Peirce EG") == 1 + len(chain.steps)
     for k, step in enumerate(chain.steps, start=1):
         assert f"Step {k}:" in doc
-        assert step.rule_name in doc
+        # The name as TeX prints it. Since the corpus was regenerated on
+        # 2026-11-28 the first step is DEITERATE_JOINED, and an underscore is
+        # escaped in the document; "IT-" had nothing to escape, so the raw
+        # name passed here until then.
+        assert f"Step {k}: {_tex_escape(step.rule_name)}" in doc
 
 
 @pytest.mark.skipif(not _HAS_PDFLATEX, reason="pdflatex not installed")

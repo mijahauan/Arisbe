@@ -314,7 +314,12 @@ CERTIFIED_DEFAULT = {
     # refused are applied and accepted. Six more are applied and not judged:
     # one of two identity loops on one vertex (`*x (= x x) (= x x)`), where
     # the kernel does not model Def 15.2's Θ clause.
-    "IT-:accepted": 70, "IT-:unjudged": 6,
+    # R13 (2026-11-28): the candidate is what one iteration inserts. Eleven
+    # deiterations of a copy standing on its original's own line are refused
+    # now (the derived rule DEITERATE_JOINED performs them), and so are the
+    # six loops, which the kernel judges since it models the Θ clause. IT- has
+    # no unjudged row.
+    "IT-:accepted": 59,
     "MERGE_VERTICES:accepted": 33,
     "MOVE_BRANCHES:accepted": 1,
     "REARRANGE_LIGATURE:accepted": 10,
@@ -359,7 +364,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 16647, UNJUDGED: 80}
+    assert by_status == {ACCEPTED: 16636, UNJUDGED: 74}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():

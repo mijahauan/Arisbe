@@ -149,9 +149,11 @@ def test_barbara_full_payload_round_trips(tomos):
 
 def test_group_identity_reaches_conclusion():
     chain, uod = build_group_identity_chain()
-    # Three universal-instantiation moves, then detachment, then tidy-up.
+    # Three universal-instantiation moves, then detachment, then tidy-up. The
+    # two deiterations remove copies standing on the sheet's own e and f lines,
+    # which since R13 (2026-11-28) is the derived rule and not one IT-.
     assert [s.rule_name for s in chain.steps] == [
-        "UI", "UI", "UI", "IT-", "IT-", "DC-", "ERA", "ERA"
+        "UI", "UI", "UI", "DEITERATE_JOINED", "DEITERATE_JOINED", "DC-", "ERA", "ERA"
     ]
     # The conclusion is the bare equality e = f (a single = ligature on the
     # sheet); the = relation is off the EGIF surface, so we pin it structurally.

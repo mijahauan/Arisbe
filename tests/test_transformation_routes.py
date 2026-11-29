@@ -181,12 +181,27 @@ def test_it_minus_of_a_cut_judges_everything_in_it(client):
         assert body["success"] is False
         assert _current(sid) == before
 
-    sid, egi = _session('~[ (Q "b") ] ~[ (S "d") ~[ (Q "b") ] ]')
+    sid, egi = _session('~[ (Q *x) ] ~[ (S "d") ~[ (Q *y) ] ]')
     outer = _cut_holding(egi, "S")
     inner = next(x for x in egi.area[outer] if x in egi.area)
     body = _apply(client, sid, "IT-", selected_elements=[inner], target_area=outer)
     assert body["success"] is True, body.get("error")
     assert len(get_session_manager().get_session(sid).current_egi.Cut) == 2
+
+
+def test_it_minus_of_a_copy_on_its_original_s_own_line_is_refused_by_name(client):
+    """R13 (2026-11-28). The two cuts hook the one "b", which stands on the
+    sheet with the original: one iteration would have copied the name, so
+    this is not one deiteration. Until the ruling the route erased the cut.
+    The refusal names the derived rule that performs the move; this route
+    does not offer it."""
+    sid, egi = _session('~[ (Q "b") ] ~[ (S "d") ~[ (Q "b") ] ]')
+    outer = _cut_holding(egi, "S")
+    inner = next(x for x in egi.area[outer] if x in egi.area)
+    before = _current(sid)
+    body = _apply(client, sid, "IT-", selected_elements=[inner], target_area=outer)
+    assert body["success"] is False and "DEITERATE_JOINED" in body["error"]["message"]
+    assert _current(sid) == before
 
 
 def test_it_plus_of_elements_in_two_areas_is_refused(client):

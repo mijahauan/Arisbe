@@ -110,7 +110,9 @@ NEUTRAL_RULES = frozenset({"PEEL", "QUOTE", "TRACE_ALTERNATIVES"})
 # upon the diagram". DISCHARGE_TO_M (IT-·IT-·DC-) and ABANDON_EPISODE (ERA)
 # expand to content-preserving moves only — transparent, never opaque.
 THEOREMATIC_RULES = frozenset({"ENTERTAIN"})
-TRANSPARENT_DERIVED = frozenset({"DISCHARGE_TO_M", "ABANDON_EPISODE"})
+# DEITERATE_JOINED (R13, 2026-11-28) records its expansion — split, deiterate,
+# merge — and each removes a copy or re-plumbs identity: nothing is scribed.
+TRANSPARENT_DERIVED = frozenset({"DISCHARGE_TO_M", "ABANDON_EPISODE", "DEITERATE_JOINED"})
 
 COROLLARIAL = "corollarial"
 THEOREMATIC = "theorematic"

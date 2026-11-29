@@ -392,7 +392,11 @@ class TestEpisode:
         g, _ = self._entertained()
         g, derivation = discharge_episode(g, self.P)
         drawn = derivation[:derivation.index("DC-") + 1]
-        assert all(d == "IT-" for d in drawn[:-1]) and len(drawn) >= 3
+        # each copy of M deiterated — by one IT-, or, where it stands on M's
+        # own line, by DEITERATE_JOINED's split, deiteration and merge (R13)
+        from derived_rules import DEITERATE_JOINED_RULES
+        assert set(drawn[:-1]) <= DEITERATE_JOINED_RULES and drawn.count("IT-") >= 3
+        assert drawn[-2] == "IT-"                 # the rider, against the hold
         # what follows the double cut joins P's line for an individual to the
         # line M already stands on, by rule
         assert set(derivation[len(drawn):]) <= CONSTANT_JOIN_RULES
@@ -491,9 +495,13 @@ class TestDischargeNormalizesConstants:
 
     def test_the_join_is_in_the_record_of_what_was_done(self):
         """Drawn modus ponens — the copies of M deiterated, the rider
-        deiterated, the double cut erased — and then the two Rex lines joined."""
+        deiterated, the double cut erased — and then the two Rex lines joined.
+        The copy of the fact stands on M's own Rex line, so since R13 its
+        deiteration is split, split, deiterate, merge; the law's copy is a
+        closed cut and goes by one IT-."""
         _, _, derivation = self._episode()
-        assert derivation == ["IT-", "IT-", "IT-", "DC-",
+        assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "IT-", "MERGE_VERTICES",
+                              "IT-", "IT-", "DC-",
                               "CONSTANT_IDENTITY", "MERGE_VERTICES"]
 
     def test_the_graph_is_the_one_the_old_normaliser_reached(self, monkeypatch):

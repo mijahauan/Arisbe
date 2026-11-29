@@ -96,12 +96,17 @@ def test_discharge_returns_the_graph_its_last_certificate_vouched_for(monkeypatc
     """Was KNOWN_DEPARTURES["discharge-normalises-constants-unrecorded"],
     retired 2026-11-26: the discharge ran a normaliser after its last rule, so
     the graph it returned was not the graph any certificate covered. The join
-    is now two more certified steps, and the chain of custody holds end to end."""
+    is now two more certified steps, and the chain of custody holds end to end.
+
+    Since R13 (2026-11-28) the M′ copy, which stands on M's own line, is
+    deiterated by ``deiterate_joined`` — split, split, deiterate, merge —
+    where one IT- stood; the rider's IT- and the rest are as they were."""
     resident, _scroll = world_scroll.wrap_m(parse_egif('(bird "Rex")'))
     entertained, _ = world_scroll.entertain_episode(resident, '(flies "Rex")')
     recorder = _Recorder(monkeypatch)
     discharged, derivation = world_scroll.discharge_episode(entertained, '(flies "Rex")')
-    assert derivation == ["IT-", "IT-", "DC-", "CONSTANT_IDENTITY", "MERGE_VERTICES"]
+    assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "IT-", "MERGE_VERTICES",
+                          "IT-", "DC-", "CONSTANT_IDENTITY", "MERGE_VERTICES"]
     assert [(c.steps[0].rule, c.status) for c, _g, _h in recorder.seen] == [
         (rule, ACCEPTED) for rule in derivation]
     assert _in_custody(recorder.seen, entertained, discharged)
@@ -213,23 +218,30 @@ def _primitive_steps():
 
 
 def test_every_primitive_step_the_corpus_records_replays_to_an_accepted_certificate():
-    """66 steps across the corpus's chains — DC+ 16, DC- 8, ERA 17, INS 12,
-    IT+ 5, IT- 8. Each is replayed from its recorded source state through the
-    door; each reproduces its recorded result, and the kernel accepts each as
-    the Dau move it is recorded as. So none of the corpus's primitive steps is
-    one of the fused moves the ledger describes, and none needs a legacy
-    expansion to be certified as it stands."""
+    """62 steps across the corpus's chains — DC+ 16, DC- 8, ERA 17, INS 12,
+    IT+ 5, IT- 4 — each replayed from its recorded source state through the
+    door. Each reproduces its recorded result as the one Dau move it is
+    recorded as, and the kernel accepts it.
+
+    There were 66 until the corpus was regenerated on 2026-11-28. Four were an
+    IT- of a copy standing on its original's own line, which is not one
+    deiteration since R13; the regeneration re-recorded them as
+    DEITERATE_JOINED with the expansion ``deiterate_joined`` earns on the
+    stored states (ruling R5's legacy expansion). What the tool does to such a
+    step is held on the frozen chains of
+    ``tests/test_regenerate_corpus_certificates.py``."""
     by_rule, problems = Counter(), []
     for uod, record, states in _primitive_steps():
         params = record["parameters"]
         g = egi_io.load_egi_json(states / f"{record['from_state_id']}.egi.json")
         recorded = egi_io.load_egi_json(states / f"{record['to_state_id']}.egi.json")
-        h, cert = certify(g, Act("protocol", params["rule"], tuple(params.get("selection") or ()),
-                                 params.get("target_area"), params.get("egif_content")))
+        selection = tuple(params.get("selection") or ())
         by_rule[params["rule"]] += 1
-        if not cert.accepted:
+        h, cert = certify(g, Act("protocol", params["rule"], selection,
+                                 params.get("target_area"), params.get("egif_content")))
+        if cert.status != ACCEPTED:
             problems.append((uod, record["step_id"], cert.status, cert.why))
-        elif not dau_kernel.same_graph(h, recorded):
+        if not dau_kernel.same_graph(h, recorded):
             problems.append((uod, record["step_id"], "replay differs from the recorded state", ""))
     assert problems == []
-    assert by_rule == {"DC+": 16, "DC-": 8, "ERA": 17, "INS": 12, "IT+": 5, "IT-": 8}
+    assert by_rule == {"DC+": 16, "DC-": 8, "ERA": 17, "INS": 12, "IT+": 5, "IT-": 4}

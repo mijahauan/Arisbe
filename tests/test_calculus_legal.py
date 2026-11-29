@@ -7,6 +7,7 @@ this reading of Dau, never about an unstated assumption.
 import pytest
 
 from calculus_rules import DAU_RULES, UNIMPLEMENTED
+import dau_kernel
 from dau_kernel import Move, legal
 from egif_parser_dau import parse_egif
 
@@ -130,16 +131,38 @@ def test_it_plus_never_outward():
 
 
 def test_it_minus_finds_the_source_it_was_copied_from():
-    g = parse_egif("(P *x) ~[ (P x) ]")
+    """A copy holds a copy of every vertex of its source (Def 15.2, p.166)."""
+    g = parse_egif("(P *x) ~[ (P *y) ]")
     inner = next(e for e in g.nu if g.get_context(e) != g.sheet)
-    assert ok(g, Move("IT-", (inner,))) is True
+    assert ok(g, Move("IT-", (inner, g.nu[inner][0]))) is True
     h = parse_egif("(P *x) ~[ (Q x) ]")
     assert ok(h, Move("IT-", (_edge(h, "Q"),))) is False
 
 
 def test_it_minus_in_the_same_context():
-    g = parse_egif("(P *x) (P x)")
-    assert ok(g, Move("IT-", (sorted(g.nu)[0],))) is True
+    g = parse_egif("(P *x) (P *y)")
+    edge = sorted(g.nu)[0]
+    assert ok(g, Move("IT-", (edge, g.nu[edge][0]))) is True
+
+
+def test_it_minus_of_an_edge_on_its_source_s_own_line_is_not_one_step():
+    """R13 (2026-11-28). ``(P *x) ~[ (P x) ]`` and ``(P *x) (P x)``: the edge
+    hooks the very vertex its source hooks, and that vertex stands in the
+    source's own context, where one iteration copies it. Both were legal here
+    until the ruling."""
+    g = parse_egif("(P *x) ~[ (P x) ]")
+    inner = next(e for e in g.nu if g.get_context(e) != g.sheet)
+    assert ok(g, Move("IT-", (inner,))) is False
+    h = parse_egif("(P *x) (P x)")
+    assert ok(h, Move("IT-", (sorted(h.nu)[0],))) is False
+
+
+def test_it_minus_shares_a_line_from_a_context_enclosing_the_source():
+    """That vertex is no part of the subgraph (Def 12.10), so the copy hooks
+    it as the source does — Arisbe's reading, named under IT+."""
+    g = parse_egif("*x ~[ (P x) ~[ (P x) ] ]")
+    inner = max((e for e in g.nu), key=lambda e: len(dau_kernel.ancestors(g, g.get_context(e))))
+    assert ok(g, Move("IT-", (inner,))) is True
 
 
 # Isolated vertices — Def 15.2, p.164, 166: ANY context
@@ -319,13 +342,17 @@ def test_era_of_a_plain_cut_containing_an_oval_is_not_judged():
 
 
 # The Θ clause (p.166) is not modelled — fix round 1, Finding 2
-def test_it_minus_identity_edge_reaching_outside_the_copy_is_not_judged():
+def test_it_minus_judges_the_identity_edge_iteration_adds():
+    """Def 15.2's Θ clause (p.166): the copy of v may be joined to a vertex w
+    in the target with wΘv, by an edge ν = ((w,1),(v,2)), and deiteration
+    erases the copy with it. Left unjudged until R13 (2026-11-28)."""
     g = parse_egif("(P *x) (P *y) (= x y)")
     eq = next(e for e in g.nu if g.rel[e] == "=")
     xv, yv = g.nu[eq]
     p_of_y = next(e for e in g.nu if g.rel[e] == "P" and g.nu[e] == (yv,))
-    verdict, why = legal(g, Move("IT-", (yv, p_of_y, eq)))
-    assert verdict is None and why.startswith("not judged: an identity edge")
+    p_of_x = next(e for e in g.nu if g.rel[e] == "P" and g.nu[e] == (xv,))
+    assert legal(g, Move("IT-", (yv, p_of_y, eq)))[0] is True        # y the copy, linked from x
+    assert legal(g, Move("IT-", (xv, p_of_x, eq)))[0] is False       # the edge runs the other way
 
 
 def test_legal_never_consults_the_engine():
