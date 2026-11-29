@@ -112,9 +112,12 @@ questions were put:**
   failed (`test_memory_stability`, the documented flake), 10 deselected, 66 min; 5,968 = 5,955
   + 13, reconciled by `suite_census.py --against`. Certificates in the suite's own process:
   62,698 issued, 62,594 accepted, 94 unjudged, 8 rejected and 2 crashed in the kernel — the
-  last ten are test cases built for it. Exhaustive calculus: not re-measured here. A pass under the enforcing door was started on this tree on
-  2026-11-28 and had not reported when this was written; item 10's figure (10 passed, 3 h 32
-  min) is the last one measured, and Phase 5 runs it on the frozen tree.
+  last ten are test cases built for it. Exhaustive calculus: measured after this was first written, on the tree of `498c53e` under the
+  enforcing door: 10 passed, 13 skipped, 5,955 deselected, 3 h 36 min on a machine shared
+  throughout. 219,160 certificates were issued — 218,700 accepted, 460 unjudged, none
+  rejected — so enforcement raises nowhere at the exhaustive bounds. The unjudged are 364 on
+  Arisbe's quotation apparatus and 96 deiterations on Def 15.2's Θ clause, which R13's
+  conformance (§3.3m) has the kernel judge. Phase 5 runs the pass again on the frozen tree.
 
 **If an exhaustive pass runs far past 3¾ hours, `sample <pid>` at once** (CLAUDE.md, standing
 caution 9; the repair block below is what waiting cost). The same holds for any read of
