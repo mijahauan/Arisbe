@@ -19,9 +19,11 @@ rests on. That list is not part of the letter.
 Dear Dr. Dau,
 
 I have spent several years building an environment for Peirce's existential
-graphs, and your *Mathematical Logic with Diagrams* serves as its bedrock —
-not as an influence among others, but as the mathematics the whole system
-stands on. That makes you the one reader best placed to refute it, which
+graphs. I call it Arisbe, after his house. In it one reasons by transforming
+the graphs themselves — on a screen, as drawings — rather than by writing
+formulas about them, and your *Mathematical Logic with Diagrams* serves as its
+bedrock: not as an influence among others, but as the mathematics the whole
+system stands on. That makes you the one reader best placed to refute it, which
 gives me two reasons to write: to acknowledge the debt, and to ask for the
 refutation. I cite the book throughout in its version of 23 January 2008,
 the "(nearly) final" one you made available online; every page number below
@@ -89,14 +91,25 @@ down. You can settle each of these in a sentence, and no one else can.
 
 Three further claims stand where your judgment would weigh.
 
-The correspondence invariant. Every pair the system serves — the graph as
-drawn, the graph as written — passes a runtime check that reads containment,
-incidence, and each ligature's crossings off the drawn shape, and refuses
-any pair whose forms fail to denote one object. Not proved once; attested at
-each request. (One collapsed overview attests its collapsed form instead.)
-Your Φ and Ψ we have implemented and not yet put under a test that can fail,
-so we claim nothing from them; a one-way translation into first-order logic
-we do check, against an SMT solver.
+The correspondence invariant — our term, and it needs a word of
+explanation. Arisbe keeps one mathematical object for each graph: your EGI.
+No user touches that object directly. They write it and read it in a linear
+notation — three are supported: Sowa's EGIF, the conceptual-graph
+interchange form, and Common Logic — or they see it and work on it as a
+drawing, in Peirce's manner or in yours. By *correspondence* I mean that
+every one of these written and drawn forms denotes that one EGI and no other:
+that the picture on the screen is, in the sense of your §12.2, a diagram of
+exactly the graph the calculus operates on. Layout stays free; meaning does
+not. For the drawings, every picture the system serves passes a runtime
+check that reads containment, incidence, and each ligature's crossings off
+the drawn shape, and refuses a drawing that is not a diagram of its EGI.
+Not proved once; attested at each request. (One collapsed overview attests
+its collapsed form instead.) For the written forms we measure: over our
+corpus, 144 of 147 trips out to a notation and back return the same graph,
+and the three that do not are named and held to a weaker test. Your Φ and Ψ
+we have implemented and not yet put under a test that can fail, so we claim
+nothing from them; a one-way translation into first-order logic we do
+check, against an SMT solver.
 
 The examined departures. In three places we depart from Peirce as you and
 the tradition read him, and each departure has survived an adversarial
@@ -177,6 +190,8 @@ Michael Hauan
 | Reading 3 (strict deiteration) | R13; `tests/test_deiteration_of_a_joined_copy.py` |
 | Reading 4 (one name; which vertex vanishes) | R2 and R16; `dau_kernel._merge_vertices`, `split_vertex`. The closing sentence stands in both versions (2006 p.175, 2008 p.173). The informal merging rule read the wrong way round in 2006 ("e\|ᵢ = v₁ is replaced by e\|ᵢ = v₂", p.176) and is corrected in 2008 (p.174), which confirms the reading the kernel already had |
 | Reading 5 (the join's only edge) | `dau_kernel._move_branches`; `tests/test_move_branches_either_way.py` |
+| What "correspondence" means; the runtime check on every served drawing | [LINEAR_GRAPHICAL_CORRESPONDENCE](../LINEAR_GRAPHICAL_CORRESPONDENCE.md) §3.3; `tests/test_correspondence_attestation.py`, `tests/test_layout_service_attestation.py`; the drawing read back to its EGI in both styles, `tests/test_eg_reader.py`. Dau's own account of a diagram of an EGI is his §12.2 (2008 pp.124–131) |
+| 144 of 147 round trips; three by a weaker test | `tests/test_tomos_parsing.py` (three notations × 49 graphs; nine more refused as the second-order limit, which the letter does not mention) |
 | The overview's exception | SOUNDNESS_BOUNDARY, second matrix; `tests/test_overview_routes.py` |
 | The one-way translation checked by an SMT solver | `tests/test_egi_to_fol.py` (skipped where Z3 is absent) |
 | The checker declines to judge the device | `tests/test_calculus_certify.py` (the unjudged rows); the author's ruling of 2026-11-28 (R15) |
@@ -189,24 +204,25 @@ rest on [FIDELITY_AND_DEPARTURES](../FIDELITY_AND_DEPARTURES.md) and
 
 **The version cited, and the one the code was written to.** The author's instruction of
 2026-11-29: "We need to clarify that we reference his 23 January 2008 (nearly) final version,
-found online." The letter now cites that version and its page numbers. **The repository does
-not yet.** `docs/references/mathematical_logic_with_diagrams.pdf` is the version whose
-disclaimer is dated 13 September 2006 (345 pages), and every page number in the kernel, the
-tests and the documents follows it. The 2008 version (343 pages) keeps the number of every definition,
-lemma and theorem in Chapters 12, 15–18, 23 and 24 (Chapters 13 and 19 are renumbered in part)
-and runs about two pages earlier through the chapters the kernel implements
-(Def 12.4: 125 → 123; Def 15.1: 163 → 161; iteration's formal clause: 166 → 164; Lemma 16.1:
-169 → 167; Def 16.6: 175 → 173; Def 24.10: 270 → 268; §24.4's "set of its labels": 275 → 273).
-A word-by-word comparison of the passages the kernel implements (Def 12.1–12.14, Def 15.1–15.2,
-Lemma 16.1 to Def 16.6, Def 24.9–24.10) found these differences of substance:
+found online"; and, ruling the same day, "Let's transition to referencing the 2008 version as
+that comes from Dr. Dau's own website." The letter cites that version and its page numbers,
+and so, since 2026-11-29, do the kernel, the tests and the documents
+(`docs/references/Dau_Mathematical_Logic_with_Diagrams.pdf`, 343 pages). Until then the code
+was written to the version whose disclaimer is dated 13 September 2006
+(`docs/references/mathematical_logic_with_diagrams-2006.pdf`, 345 pages). The 2008 version keeps
+the number of every definition, lemma and theorem in Chapters 12, 15–18, 23 and 24 (Chapters 13
+and 19 are renumbered in part) and runs about two pages earlier through the chapters the kernel
+implements (Def 12.4: 125 → 123; Def 15.1: 163 → 161; iteration's formal clause: 166 → 164;
+Lemma 16.1: 169 → 167; Def 16.6: 175 → 173; Def 24.10: 270 → 268; §24.4's "set of its labels":
+275 → 273). A word-by-word comparison of the passages the kernel implements (Def 12.1–12.14,
+Def 15.1–15.2, Lemma 16.1 to Def 16.6, Def 24.9–24.10) found these differences of substance:
 
 1. **The identity edge iteration adds runs the other way.** 2006 (p.166):
    ν′(e_{v,w}) = ((w, 1), (v, 2)) — from the vertex already in the target to the copy. 2008
    (p.164): ((v, 2), (w, 1)) — from the copy to the vertex already there. The kernel and the
    engine follow 2006 (`dau_kernel.iterate`; a link "turned the other way" is rejected, and a
-   deiteration does not read it back). **Ruled by the author on 2026-11-29: the 2008 version
-   governs and the edge is conformed to it (specification §3.3o, R18–R20). Not yet built.** Until
-   it is, the letter's sentence that the checker "builds the
+   deiteration does not read it back). **Ruled by the author on 2026-11-29: the edge is conformed
+   to 2008 (specification §3.3o, R20). Not yet built.** Until it is, the letter's sentence that the checker "builds the
    graph your rule licenses" is true of the 2006 text at this one point and not of the 2008.
 2. The informal rule for merging is corrected in 2008 (see reading 4). It agrees with the
    kernel.
@@ -222,6 +238,12 @@ Lemma 16.1 to Def 16.6, Def 24.9–24.10) found these differences of substance:
 
 Nothing else in those passages changed beyond wording. The comparison was made on text
 extracted from the two PDFs.
+
+**Explained for a reader who has not seen Arisbe** (the author, 2026-11-29: "Dau knows nothing
+about Arisbe. The 'correspondence' used in the letter has a meaning in Arisbe that Dau may not
+appreciate."): the opening now names Arisbe and says what one does in it, and the paragraph on
+the correspondence invariant says what the word means here — one EGI, several linear forms,
+any style of drawing, all denoting that EGI — before it claims anything.
 
 **For the author.** The five readings are the ones a sentence from Dau would settle. Two of
 them ask about what look like slips in the book (readings 1 and 4); both stand in the 2008

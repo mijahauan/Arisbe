@@ -25,7 +25,7 @@ from calculus_run import ENGINE_PATTERN_CEILING, MODES, Mode, Record, _tiers, gr
 from canonical_signature import compute_canonical_signatures
 from dau_kernel import ACCEPTED, Move, check_step, expand, legal
 
-# Lemma 16.2 (p.172) licenses any network of fresh vertices and identity edges
+# Lemma 16.2 (p.170) licenses any network of fresh vertices and identity edges
 # joined to v. These are the ones walked: (fresh vertices, links), a link
 # naming its ends by number, 0 being v. The engine builds the sixth.
 EXTENSIONS: Tuple[Tuple[int, Tuple[Tuple[int, int], ...]], ...] = (
@@ -49,7 +49,7 @@ def _star(n):
 
 
 def rearrangements(g, m: Move) -> Iterator:
-    """Def 16.4 (p.174) licenses any connected ligature in place of (W, F).
+    """Def 16.4 (p.172) licenses any connected ligature in place of (W, F).
     These are the ones walked: W′ as small as the names allow, the size of W,
     and one vertex larger; joined as a path, a star, and a path turned round;
     the hooks all on the first vertex, all on the last, and dealt out in turn."""

@@ -96,7 +96,7 @@ def _find_edge_by_rel(egi, area_id, rel_name):
 
 def _copy_with_its_lines(egi, edge_id):
     """An edge together with the lines standing in its own area: the subgraph
-    iteration inserts when it copies that edge (Dau Def 15.2, p.166), and so
+    iteration inserts when it copies that edge (Dau Def 15.2, p.164), and so
     the candidate a deiteration names to take it back. Named alone the edge
     is a copy only of an edge on the very same lines; until 2026-11-27 the
     protocol added the lines unasked, a larger erasure than the one named."""

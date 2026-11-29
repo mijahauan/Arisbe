@@ -89,7 +89,7 @@ def build_beta_modus_ponens_chain() -> Tuple[TransformationChain, UniverseOfDisc
                     "(same line of identity). The copy stands on its original's "
                     "own line, so the line is split off, the copy deiterated "
                     "with its link, and the line merged back (Dau Def 16.6; "
-                    "Def 15.2, p.166).")
+                    "Def 15.2, p.164).")
         .apply("DC-", select=_double_cut, label="3e",
                note="Erase the resulting double cut, landing Q(x) on the sheet.")
     )

@@ -229,9 +229,9 @@ class TestAConstantsPositionIsWritable:
 
 
 class TestTheSurvivorIsPlacedLawfully:
-    """The ruling is Dau's (Def 24.10's Constant Identity rule, p.271, licenses
+    """The ruling is Dau's (Def 24.10's Constant Identity rule, p.269, licenses
     the merge), but the survivor must still dominate every use it inherits
-    (Def 12.5, p.125). Keeping it where it sat gave a non-EGI."""
+    (Def 12.5, p.123). Keeping it where it sat gave a non-EGI."""
 
     def _two_spots_in_sibling_cuts(self, first, second):
         from frozendict import frozendict

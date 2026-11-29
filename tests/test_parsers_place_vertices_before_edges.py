@@ -1,4 +1,4 @@
-"""A parser builds only EGIs on its way to one (Dau Def 12.5, p.125).
+"""A parser builds only EGIs on its way to one (Dau Def 12.5, p.123).
 
 All three linear-form parsers used to scribe each edge the moment they met it,
 with its vertex still where it was first mentioned, and place the vertex at the
@@ -6,7 +6,7 @@ least common area of its uses only after the walk. They returned EGIs, but a
 constant mentioned in two cuts that do not nest put an edge outside its own
 vertex's area, and every graph built between that edge and the final hoist was
 not an EGI: Def 12.5 requires ctx(e) ≤ ctx(v) for every edge e and every vertex
-v that e hooks. Ψ (p.207) places a line's vertex where it encloses every hook
+v that e hooks. Ψ (p.205) places a line's vertex where it encloses every hook
 before anything hooks it; the parsers now do the same, placing vertices on a
 graph with no edges and scribing the edges afterwards.
 
@@ -26,7 +26,7 @@ PARSE = {"EGIF": parse_egif, "CLIF": parse_clif, "CGIF": parse_cgif}
 
 
 def _encloses(g, outer, inner):
-    """``inner ≤ outer`` (Def 12.2, p.125): ``outer`` is ``inner`` or encloses it."""
+    """``inner ≤ outer`` (Def 12.2, p.123): ``outer`` is ``inner`` or encloses it."""
     current = inner
     while True:
         if current == outer:

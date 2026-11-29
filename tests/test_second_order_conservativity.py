@@ -463,7 +463,7 @@ class TestClosureGuardOnExpandedSet:
     unrefused, the oval would survive with its quoting-name entry silently
     pruned: a mention demoted to an asserted negation. The guard refused it.
 
-    ERA now takes an edge without its vertices (Dau Def 15.2, p.165), so that
+    ERA now takes an edge without its vertices (Dau Def 15.2, p.163), so that
     erasure no longer reaches the name at all: the edge goes and the mention
     stands whole. What the docket protects is held by the outcome — the name
     is still bound to its oval — and the deiteration path keeps its refusal."""

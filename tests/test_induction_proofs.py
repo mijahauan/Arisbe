@@ -47,8 +47,8 @@ def _sheet_cut(egi):
 
 def _erase_isolated_lines(egi, area):
     """Erase every line of identity in ``area`` that no edge reaches, each by
-    the vertex rule (Dau Def 15.2, p.166) as its own certified step. Erasing an
-    edge leaves its vertices (p.165), so a proof that spends a premise must
+    the vertex rule (Dau Def 15.2, p.163) as its own certified step. Erasing an
+    edge leaves its vertices (p.163), so a proof that spends a premise must
     say what becomes of the line the premise alone was holding."""
     g = egi
     for v in sorted(nav.child_vertices(egi, area)):
@@ -444,7 +444,7 @@ def test_totality_step_lemma_existential():
     def cin(egi):
         return nav.child_cuts(egi, _cout(egi))[0]
 
-    # Iteration copies every vertex (Dau Def 15.2, p.166), so the copy of
+    # Iteration copies every vertex (Dau Def 15.2, p.164), so the copy of
     # plus(x,n,z) would stand on lines of its own; the proof needs it on x, n
     # and z, which is the derived rule ITERATE_AND_JOIN.
     def _copy_onto_its_lines(relation):

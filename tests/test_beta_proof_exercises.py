@@ -9,7 +9,7 @@ level, going beyond the Alpha-graph (propositional) exercises.
 Key Beta semantics tested:
 
   - ERA on an edge whose vertex lives in an ancestor area (free vertex)
-  - IT+ copying every vertex of what it copies (Dau Def 15.2, p.166), and
+  - IT+ copying every vertex of what it copies (Dau Def 15.2, p.164), and
     the derived rule ITERATE_AND_JOIN extending a line of identity into a
     deeper area by recorded steps (until 2026-11-26 IT+ did that in one)
   - IT- deiterating an edge whose isomorphic original shares the same
@@ -69,7 +69,7 @@ def _find_edge_by_rel(egi, area_id, rel_name):
 
 def _copy_with_its_lines(egi, edge_id):
     """An edge together with the lines standing in its own area: the subgraph
-    iteration inserts when it copies that edge (Dau Def 15.2, p.166), and so
+    iteration inserts when it copies that edge (Dau Def 15.2, p.164), and so
     the candidate a deiteration names to take it back. Named alone the edge
     is a copy only of an edge on the very same lines; until 2026-11-27 the
     protocol added the lines unasked, a larger erasure than the one named."""
@@ -212,7 +212,7 @@ class TestBetaERA(unittest.TestCase):
 
 class TestBetaITPlus(unittest.TestCase):
     """IT+ on Beta graphs copies every vertex of the subgraph (Dau Def 15.2,
-    p.166: V′ := V×{1} ∪ V0×{2}); extending the line instead is the derived
+    p.164: V′ := V×{1} ∪ V0×{2}); extending the line instead is the derived
     rule ITERATE_AND_JOIN.
 
     Until 2026-11-26 these tests held the engine to the fused move: the copy
@@ -228,7 +228,7 @@ class TestBetaITPlus(unittest.TestCase):
         Result: ~[ (P *x) ~[ (P *y) (Q x) ] ]
 
         The subgraph an edge generates holds the edge's vertex (Def 12.10,
-        p.134), and the copy holds a copy of it.
+        p.132), and the copy holds a copy of it.
         """
         egi = parse_egif("~[ (P *x) ~[ (Q x) ] ]")
         outer_cut = _elements_in_area(egi, egi.sheet)["cuts"][0]

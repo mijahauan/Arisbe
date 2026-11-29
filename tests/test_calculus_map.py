@@ -62,7 +62,7 @@ CALCULUS_MAP: dict[str, tuple[tuple[str, ...], str]] = {
     "egi_core_dau.py": (
         ("test_second_order_core.py", "test_calculus_structure.py"),
         "the immutable EGI, its builders and B-min maps; Def 12.5 enforced at "
-        "construction, and has_dominating_nodes held to Dau p.125",
+        "construction, and has_dominating_nodes held to Dau p.123",
     ),
     "egi_io.py": (
         ("test_second_order_conservativity.py",),
@@ -137,7 +137,7 @@ CALCULUS_MAP: dict[str, tuple[tuple[str, ...], str]] = {
     ),
     "single_object_ligature_detector.py": (
         ("test_single_object_ligature_detector.py",),
-        "Dau Def 16.8 (p.180): each of the three conditions on a worked "
+        "Dau Def 16.8 (p.178): each of the three conditions on a worked "
         "fixture, a cycle within one context accepted as the definition "
         "requires, and `<` held to the context tree's partial order rather "
         "than a depth comparison",

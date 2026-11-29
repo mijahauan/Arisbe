@@ -117,7 +117,7 @@ def test_era_of_a_line_hooked_inside_a_cut_is_refused_and_nothing_changes(client
     """Until 2026-11-26 this route answered success and ``~[ ]``: naming the
     line of ``(P *x) ~[ (Q x) ]`` erased P, the line, and Q from inside the
     cut — a satisfiable graph made a contradiction. A vertex named without
-    its edges is refused now (Phase 3 item 4; Dau Def 12.10, p.134)."""
+    its edges is refused now (Phase 3 item 4; Dau Def 12.10, p.132)."""
     sid, egi = _session('(P *x) ~[ (Q x) ]')
     vertex = next(iter(egi.V)).id
     before = _current(sid)
@@ -154,7 +154,7 @@ def _cut_holding(egi, rel):
 def test_dc_plus_of_a_cut_named_with_its_contents_is_the_cut(client):
     """Until 2026-11-27 this route refused the selection ("contains elements
     not in target area"): a cut named with some of its contents names the cut
-    (Dau Def 12.10, p.134)."""
+    (Dau Def 12.10, p.132)."""
     sid, egi = _session('(P "a") ~[ (Q "b") ]')
     cut = _cut_holding(egi, "Q")
     inside = next(x for x in egi.area[cut] if egi.rel.get(x) == "Q")
@@ -226,7 +226,7 @@ def test_it_minus_of_a_copy_beside_its_original(client):
     """Until 2026-11-27 this route refused to deiterate a copy standing beside
     its original ("No structurally identical subgraph found in nest of cuts"):
     it searched the areas enclosing the candidate and not the candidate's own
-    (Dau Def 15.2, p.164, 166). A subgraph is still not its own original."""
+    (Dau Def 15.2, p.162, 164). A subgraph is still not its own original."""
     sid, egi = _session('~[ (Rain) ] ~[ (Rain) ]')
     cut = sorted(c.id for c in egi.Cut)[0]
     body = _apply(client, sid, "IT-", selected_elements=[cut], target_area=egi.sheet)

@@ -78,7 +78,7 @@ def build_beta_converse_chain() -> Tuple[TransformationChain, UniverseOfDiscours
                     "sheet (same two lines of identity). The copy stands on its "
                     "original's own lines, so each is split off, the copy "
                     "deiterated with its links, and the lines merged back (Dau "
-                    "Def 16.6; Def 15.2, p.166).")
+                    "Def 16.6; Def 15.2, p.164).")
         .apply("DC-", select=_double_cut, label="3e",
                note="Erase the resulting double cut, landing S(y,x) on the "
                     "sheet — its two lines cross R's.")

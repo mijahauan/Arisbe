@@ -253,7 +253,7 @@ class ErgasterionClosureRequest(BaseModel):
     is named: this lets the workshop show what a selection covers, and what
     its closure would add, before applying a rule.  ``for_erasure`` is the
     closure ERA is held to: a selected vertex requires every edge referencing
-    it, and a selected edge takes none of its vertices (Dau Def 15.2, p.165 —
+    it, and a selected edge takes none of its vertices (Dau Def 15.2, p.163 —
     the vertex stays).  ``rule`` says which rule the preview is for: ERA
     refuses a selection its closure enlarges, IT+ iterates it as named, and
     both are offered the closure (the author's rulings R3 and R12).

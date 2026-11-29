@@ -26,7 +26,7 @@ def test_the_unimplemented_dau_rules_are_exactly_these():
 
 
 def test_the_ins_protocol_cannot_perform_edge_insertion_directly():
-    """A recorded fact, not a pass: Dau p.165 defines erasing an edge e from
+    """A recorded fact, not a pass: Dau p.163 defines erasing an edge e from
     ctx(e) with V^(e) := V — the edge goes, its vertices stay — and inserting
     e into c as its inverse, so in a negative context an edge may be inserted
     onto vertices already there: *x ~[ ] -> *x ~[ (P x) ]. The protocol's INS
@@ -121,7 +121,7 @@ def test_a_ligature_selection_is_one_move_whatever_order_it_arrives_in():
 
 
 def test_retraction_refuses_a_ligature_whose_edge_is_deeper_than_its_vertices():
-    """Lemma 16.3 (p.173) requires ctx(w) = c = ctx(f) for every vertex AND
+    """Lemma 16.3 (p.171) requires ctx(w) = c = ctx(f) for every vertex AND
     every identity edge. `*x *y ~[ (= x y) ]` says two things differ; retracting
     it gave `*x ~[ ]`, which is false."""
     from calculus_apply import apply_move
@@ -131,7 +131,7 @@ def test_retraction_refuses_a_ligature_whose_edge_is_deeper_than_its_vertices():
 
 
 def test_the_ligature_rules_refuse_constant_vertices():
-    """Def 24.10 (p.270-272) states them for generic vertices; joining
+    """Def 24.10 (p.268-270) states them for generic vertices; joining
     constants is the Constant Identity rule, which requires the same name."""
     from calculus_apply import apply_move
     g = parse_egif('(= "a" "b")')
@@ -140,8 +140,8 @@ def test_the_ligature_rules_refuse_constant_vertices():
 
 
 def test_merging_refuses_a_constant_vertex_and_still_merges_generic_ones():
-    """Def 24.10 (p.270-272) again, at the other entry point: merging erases v2
-    (Def 16.6, p.176), and with it the name a constant vertex carries. The
+    """Def 24.10 (p.268-270) again, at the other entry point: merging erases v2
+    (Def 16.6, p.174), and with it the name a constant vertex carries. The
     generic merge is left alone — the condition is about names, not about
     merging."""
     from calculus_apply import apply_move
@@ -157,7 +157,7 @@ def test_merging_refuses_a_constant_vertex_and_still_merges_generic_ones():
 
 
 def test_a_lawful_move_over_a_constant_anchor_applies():
-    """Def 24.10 (p.270) restricts genericity to the vertex ADDED or REMOVED:
+    """Def 24.10 (p.268) restricts genericity to the vertex ADDED or REMOVED:
     "Let v ∈ V be a vertex which is attached to a hook (e,i) … a new GENERIC
     vertex v′ and a new identity-edge between v and v′ is inserted". So a
     constant may anchor an extension, and a generic vertex may be merged INTO
@@ -182,7 +182,7 @@ def test_a_lawful_move_over_a_constant_anchor_applies():
 
 def test_merging_an_unordered_mixed_pair_removes_the_generic_vertex():
     """Which vertex a merge removes must be a function of the graph, and on a
-    mixed pair Def 24.10 (p.270) decides it outright: the vertex removed must
+    mixed pair Def 24.10 (p.268) decides it outright: the vertex removed must
     be generic, so the generic one goes and the constant stays.
 
     This pins the CHOICE, not merely its stability: a rule that deterministically
@@ -210,7 +210,7 @@ def test_merging_an_unordered_mixed_pair_removes_the_generic_vertex():
 def test_a_merge_that_would_erase_the_name_is_still_refused():
     """The other direction of the same move, which the narrowing must keep out:
     merging the constant INTO the generic vertex erases "a", and with it the
-    only thing the graph says about that object by name (Def 24.10, p.270 —
+    only thing the graph says about that object by name (Def 24.10, p.268 —
     the vertex removed must be generic)."""
     from calculus_apply import apply_move
     g = parse_egif('(= "a" *y) (P y)')
@@ -235,7 +235,7 @@ def test_the_survivor_does_not_depend_on_the_hash_seed():
 
 
 def test_move_branches_refuses_to_move_the_edge_that_witnesses_the_link():
-    """Lemma 16.1 (p.169-171) needs v_aΘv_b to hold in the graph without the
+    """Lemma 16.1 (p.167-169) needs v_aΘv_b to hold in the graph without the
     hook being moved; its proof's deiteration step is otherwise unlicensed.
     Here the identity edge is the only hook v_a carries, so there is no hook
     to move that the lemma licenses."""
@@ -246,7 +246,7 @@ def test_move_branches_refuses_to_move_the_edge_that_witnesses_the_link():
 
 
 def test_move_branches_still_moves_a_hook_the_lemma_licenses():
-    """The other half of Lemma 16.1 (p.169): the side condition is about the
+    """The other half of Lemma 16.1 (p.167): the side condition is about the
     ONE hook being moved, not about every edge on v_a. Each vertex here
     carries a relation hook beside the identity edge that joins them, so
     whichever vertex the engine takes as v_a, moving that relation hook
@@ -264,7 +264,7 @@ def test_move_branches_still_moves_a_hook_the_lemma_licenses():
 
 
 def test_the_engine_refuses_iteration_into_its_own_selection():
-    """Dau Def 15.2 (p.164, 166): the destination must satisfy c <= ctx(G0) AND
+    """Dau Def 15.2 (p.162, 164): the destination must satisfy c <= ctx(G0) AND
     c not in Cut0. Without the second half, `~[ ~[ ] ]` (true in every
     structure) becomes `~[ ~[ ~[ ] ] ]` (false in every structure)."""
     from calculus_apply import apply_move

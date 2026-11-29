@@ -271,7 +271,7 @@ def test_k3_ratio_one_when_all_derived_no_explicit():
 
 
 # ---------------------------------------------------------------------------
-# A line's AREA is its quantification (Ψ/Φ, Dau p.207–208)
+# A line's AREA is its quantification (Ψ/Φ, Dau p.205–206)
 #
 # In the scroll ``~[ B ~[ H ] ]`` only a line whose area is the antecedent cut
 # is universally quantified by the enclosing negation — that is a rule

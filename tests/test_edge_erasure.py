@@ -1,7 +1,7 @@
 """Erasing an edge removes the edge only — worked cases.
 
 The hand-built complement to the enumerated calculus suite for the conformance
-arc's Phase 3, item 2. Dau Def 15.2 (p.165) states the edge clause of erasure
+arc's Phase 3, item 2. Dau Def 15.2 (p.163) states the edge clause of erasure
 with V^(e) := V: the vertices stay, even when the edge was a vertex's last.
 Until 2026-11-26 the engine's erasure closure added each vertex the erasure
 would isolate and erased it too.
@@ -48,7 +48,7 @@ def _ids(g):
 @pytest.mark.parametrize("way", WAYS)
 @pytest.mark.parametrize("text", ['(P *x)', '(P "a")', '(R *x "a")'])
 def test_erasing_a_vertex_s_last_edge_leaves_the_vertex(way, text):
-    """Def 15.2 (p.165): V^(e) := V."""
+    """Def 15.2 (p.163): V^(e) := V."""
     g = parse_egif(text)
     edge = next(iter(g.nu))
     h, certificate = _apply(g, way, "ERA", [edge], g.sheet)
@@ -74,7 +74,7 @@ def test_the_vertex_left_standing_is_erased_by_its_own_rule(way):
 
 @pytest.mark.parametrize("way", WAYS)
 def test_an_edge_named_with_its_vertex_goes_as_one_closed_subgraph(way):
-    """Def 15.2 (p.164): a closed subgraph may be erased from a positive
+    """Def 15.2 (p.162): a closed subgraph may be erased from a positive
     context — when the selection names it."""
     g = parse_egif('(P *x) (Q *y)')
     edge = _edge(g, "P")
@@ -128,9 +128,9 @@ def test_an_edge_on_a_quoting_name_is_erased_and_the_quotation_stands(way):
 @pytest.mark.parametrize("way", WAYS)
 @pytest.mark.parametrize("text", ['(P *x)', '(P *x) (Q x)', '(R *x "a")'])
 def test_a_vertex_named_without_its_edges_is_refused(way, text):
-    """Def 15.2 (p.164-165) erases an edge, an isolated vertex or a closed
+    """Def 15.2 (p.162-163) erases an edge, an isolated vertex or a closed
     subgraph; a vertex with an edge the selection leaves out is none of them
-    (Def 12.10, p.134). Until 2026-11-26 the engine erased the closure instead
+    (Def 12.10, p.132). Until 2026-11-26 the engine erased the closure instead
     — a larger move than the one named (the author's ruling R3)."""
     g = parse_egif(text)
     vertex = next(v.id for v in g.V if v.is_generic)

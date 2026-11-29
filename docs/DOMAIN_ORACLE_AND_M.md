@@ -267,7 +267,7 @@ an honest **skip-report** of the rules left unmaterialized.
   → would demand a new individual; skolemization is the contest game's business). A
   bare fact (no scroll) is already in M′.
 - **Which lines are the rule's variables — a line's area *is* its quantification**
-  (Ψ/Φ, Dau p.207–208). The universally quantified lines of `~[ B ~[ H ] ]` are exactly
+  (Ψ/Φ, Dau p.205–206). The universally quantified lines of `~[ B ~[ H ] ]` are exactly
   those whose **area is the antecedent cut**: those, and only those, are the ones the
   enclosing negation turns into ∀. A line lying *outside* the scroll is a top-level
   existential — **one fixed individual** — so the scroll is a *ground* rule about it and

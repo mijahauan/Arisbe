@@ -157,17 +157,16 @@ the splits and merges they do name re-check under the built results
   identity edges a named ligature holds, that a rearrangement keeps each name as often as it
   stood, which vertex a retraction keeps, and that one application moves one hook
   ([specification](superpowers/specs/2026-11-25-calculus-conformance.md) §3.3n).
-- **The book is cited in its version of 13 September 2006, and a later one exists.** The copy
-  in `docs/references/` carries that date, and every page number here, in the kernel and in
-  the tests follows it. Dau's version of 23 January 2008 keeps the definition and theorem
-  numbers of the chapters the kernel implements, runs about two pages earlier, and differs in substance at one place the kernel
-  implements: the identity edge iteration adds between a copy and a vertex already in the
-  target runs ν(e) = ((w, 1), (v, 2)) in 2006 (p.166) and ((v, 2), (w, 1)) in 2008 (p.164). The
-  kernel and the engine follow 2006. The author ruled on 2026-11-29 that the 2008 version
-  governs and that the edge is to be conformed to it; neither is built yet
-  ([specification](superpowers/specs/2026-11-25-calculus-conformance.md) §3.3o). The
-  2008 version also corrects the informal rule for merging, in the direction the kernel
-  already read it.
+- **The book was read in an earlier version until 2026-11-29.** Every citation here, in the
+  kernel and in the tests is to Dau's version of 23 January 2008, the one on his own site
+  (`docs/references/Dau_Mathematical_Logic_with_Diagrams.pdf`). The code was written to the
+  version of 13 September 2006 (kept beside it), whose pages run about two later. The two were
+  compared word by word over the passages the kernel implements
+  ([specification](superpowers/specs/2026-11-25-calculus-conformance.md) §3.3o). They differ
+  in substance at one place: the identity edge iteration adds between a copy and a vertex
+  already in the target runs ν(e) = ((w, 1), (v, 2)) in 2006 and ((v, 2), (w, 1)) in 2008
+  (p.164). **The kernel and the engine still build the 2006 form.** The author ruled that it
+  be conformed; that is not yet built.
 - **One reading is Arisbe's and not Dau's letter.** An iterated edge hooked to a line that
   stands in a context *enclosing* its original's is copied onto that same line, and deiteration
   reads it back so. Dau's formal definition copies every vertex of the subgraph and links the

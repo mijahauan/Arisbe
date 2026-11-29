@@ -29,8 +29,8 @@ def ok(g, m):
     return legal(g, m)[0]
 
 
-# ERA — Def 15.2, p.164-165
-def test_era_single_edge_needs_no_closure():            # p.165, the edge rule
+# ERA — Def 15.2, p.162-163
+def test_era_single_edge_needs_no_closure():            # p.163, the edge rule
     g = parse_egif("(P *x) (Q x)")
     assert ok(g, Move("ERA", (_edge(g, "Q"),))) is True
 
@@ -45,12 +45,12 @@ def test_era_refused_in_a_negative_context():
     assert ok(g, Move("ERA", (_edge(g, "P"),))) is False
 
 
-def test_era_of_a_cut_on_an_outer_line():               # p.166-167, Dau's own remark
+def test_era_of_a_cut_on_an_outer_line():               # p.164-165, Dau's own remark
     g = parse_egif("(P *x) ~[ (Q x) ]")
     assert ok(g, Move("ERA", (_cuts_by_depth(g)[0],))) is True
 
 
-# INS — Def 15.2, p.164-165
+# INS — Def 15.2, p.162-163
 def test_ins_into_a_negative_context_only():
     g = parse_egif("~[ ]")
     c = _cuts_by_depth(g)[0]
@@ -59,14 +59,14 @@ def test_ins_into_a_negative_context_only():
 
 
 def test_ins_edge_is_legal_onto_an_existing_line_in_a_negative_context():
-    """Dau p.165: erasing an edge keeps its vertices (V^(e) := V), and insertion
+    """Dau p.163: erasing an edge keeps its vertices (V^(e) := V), and insertion
     is its inverse, so `*x ~[ ]` may become `*x ~[ (P x) ]`."""
     g = parse_egif("*x ~[ ]")
     c = _cuts_by_depth(g)[0]
     v = _vertex(g)
     assert ok(g, Move("INS_EDGE", (v,), c, "P")) is True
     assert ok(g, Move("INS_EDGE", (v,), g.sheet, "P")) is False   # positive context
-    # The selection is ν(e): any arity, a vertex may recur (p.165 says "an edge").
+    # The selection is ν(e): any arity, a vertex may recur (p.163 says "an edge").
     assert ok(g, Move("INS_EDGE", (v, v), c, "R")) is True
     assert ok(g, Move("INS_EDGE", (), c, "P")) is False             # no vertex: INS's
     assert ok(g, Move("INS_EDGE", (v,), c, None)) is False          # no relation name
@@ -74,8 +74,8 @@ def test_ins_edge_is_legal_onto_an_existing_line_in_a_negative_context():
 
 
 def test_ins_edge_keeps_the_result_an_egi():
-    """Def 12.5 (p.125): the edge's context lies within each vertex's. Def
-    12.6-12.7 (p.126): a relation name has one arity."""
+    """Def 12.5 (p.123): the edge's context lies within each vertex's. Def
+    12.6-12.7 (p.124): a relation name has one arity."""
     g = parse_egif("(P *x) ~[ [*y] ] ~[ ]")
     x = next(iter(g.nu[next(iter(g.nu))]))
     y = next(v.id for v in g.V if v.id != x)
@@ -87,7 +87,7 @@ def test_ins_edge_keeps_the_result_an_egi():
     assert ok(g, Move("INS_EDGE", (x, y), holds_y, "P")) is False   # P is unary here
 
 
-# DC+ / DC- — Def 15.2, p.164
+# DC+ / DC- — Def 15.2, p.162, 164
 def test_dc_plus_empty_anywhere():
     g = parse_egif("~[ ]")
     assert ok(g, Move("DC+", (), g.sheet)) is True
@@ -101,7 +101,7 @@ def test_dc_plus_moves_a_vertex_inward_only_with_its_edges():   # Def 12.5 on th
     assert ok(g, Move("DC+", (v, _edge(g, "P"), _edge(g, "Q")), g.sheet)) is True
 
 
-def test_dc_plus_a_cut_named_with_its_contents_is_the_cut():   # Def 12.10, p.134
+def test_dc_plus_a_cut_named_with_its_contents_is_the_cut():   # Def 12.10, p.132
     # A subgraph holding a cut holds its whole area, so {c, e in c} is the
     # subgraph {c}: its top element is directly in the sheet.
     g = parse_egif("~[ (P *x) ]")
@@ -117,7 +117,7 @@ def test_dc_minus_needs_exactly_one_inner_cut():
     assert ok(h, Move("DC-", (_cuts_by_depth(h)[0],))) is False
 
 
-# IT+ / IT- — Def 15.2, p.164, 166
+# IT+ / IT- — Def 15.2, p.162, 164
 def test_it_plus_into_the_same_or_a_nested_context():   # c <= ctx(G0) includes equality
     g = parse_egif("(P *x) ~[ ]")
     p = _edge(g, "P")
@@ -131,7 +131,7 @@ def test_it_plus_never_outward():
 
 
 def test_it_minus_finds_the_source_it_was_copied_from():
-    """A copy holds a copy of every vertex of its source (Def 15.2, p.166)."""
+    """A copy holds a copy of every vertex of its source (Def 15.2, p.164)."""
     g = parse_egif("(P *x) ~[ (P *y) ]")
     inner = next(e for e in g.nu if g.get_context(e) != g.sheet)
     assert ok(g, Move("IT-", (inner, g.nu[inner][0]))) is True
@@ -165,7 +165,7 @@ def test_it_minus_shares_a_line_from_a_context_enclosing_the_source():
     assert ok(g, Move("IT-", (inner,))) is True
 
 
-# Isolated vertices — Def 15.2, p.164, 166: ANY context
+# Isolated vertices — Def 15.2, p.162, 164: ANY context
 def test_vertex_rules_ignore_polarity():
     g = parse_egif("~[ [*x] ]")
     assert ok(g, Move("VERTEX_ERA", (_vertex(g),))) is True
@@ -200,7 +200,7 @@ def test_only_the_entry_point_less_rules_are_unjudged():
     assert sorted(r.name for r in DAU_RULES if not r.judged) == sorted(UNIMPLEMENTED)
 
 
-# Lemma 16.2, p.172 — extension needs only a vertex; Dau requires no existing
+# Lemma 16.2, p.170 — extension needs only a vertex; Dau requires no existing
 # ligature ("Let a EGI be given with a vertex v"), a lone vertex being one.
 def test_extend_wants_exactly_one_vertex():
     g = parse_egif("(P *x)")
@@ -208,7 +208,7 @@ def test_extend_wants_exactly_one_vertex():
     assert ok(g, Move("EXTEND_LIGATURE", (sorted(g.nu)[0],), g.sheet)) is False
 
 
-# Lemma 16.3, p.173 — "ctx(w) = c = ctx(f) for all w in W and f in F"
+# Lemma 16.3, p.171 — "ctx(w) = c = ctx(f) for all w in W and f in F"
 def test_retract_wants_a_connected_ligature_in_one_context():
     g = parse_egif('*x *y (= x y) (P x) (Q y)')
     W = tuple(sorted(v.id for v in g.V))
@@ -221,13 +221,13 @@ def test_retract_wants_a_connected_ligature_in_one_context():
 
 
 def test_retract_refuses_when_the_identity_edge_is_deeper_than_its_vertices():
-    """The clause an earlier arc found the engine ignoring (p.173)."""
+    """The clause an earlier arc found the engine ignoring (p.171)."""
     g = parse_egif('*x *y (P x) (Q y) ~[ (= x y) ]')
     W = tuple(sorted(v.id for v in g.V))
     assert ok(g, Move("RETRACT_LIGATURE", W, g.sheet)) is False
 
 
-# Def 16.6 merging, p.176 — "ctx(v1) >= ctx(e) = ctx(v2)"
+# Def 16.6 merging, p.174 — "ctx(v1) >= ctx(e) = ctx(v2)"
 def test_merge_wants_the_edge_in_the_merged_vertex_context():
     g = parse_egif('*x *y (= x y) (P x) (Q y)')
     e = next(x for x in g.nu if g.rel.get(x) == "=")
@@ -239,30 +239,30 @@ def test_merge_wants_the_edge_in_the_merged_vertex_context():
     assert ok(h, Move("MERGE_VERTICES", (hv1, hv2, he))) is False
 
 
-# MOVE_BRANCHES — Lemma 16.1, p.169-171; Theta is Def 15.1, p.163
+# MOVE_BRANCHES — Lemma 16.1, p.167-169; Theta is Def 15.1, p.161
 def _two_vertices(g):
     return tuple(sorted(v.id for v in g.V))
 
 
-def test_move_branches_wants_two_vertices():            # p.169, "two vertices va, vb"
+def test_move_branches_wants_two_vertices():            # p.167, "two vertices va, vb"
     g = parse_egif("*x *y (= x y) (P x) (Q y)")
     assert ok(g, Move("MOVE_BRANCHES", (_vertex(g),), g.sheet)) is False
     assert ok(g, Move("MOVE_BRANCHES", (_edge(g, "="), _vertex(g)), g.sheet)) is False
 
 
-def test_move_branches_wants_one_context():             # p.169, "c := ctx(va) = ctx(vb)"
+def test_move_branches_wants_one_context():             # p.167, "c := ctx(va) = ctx(vb)"
     g = parse_egif("*x (P x) ~[ *y (= x y) (Q y) ]")
     assert ok(g, Move("MOVE_BRANCHES", _two_vertices(g), g.sheet)) is False
 
 
-def test_move_branches_theta_holds_in_one_context():    # p.163 clause 3, satisfied
+def test_move_branches_theta_holds_in_one_context():    # p.161 clause 3, satisfied
     g = parse_egif("*x *y (= x y) (P x) (Q y)")
     assert ok(g, Move("MOVE_BRANCHES", _two_vertices(g), g.sheet)) is True
 
 
 def test_move_branches_theta_fails_when_the_join_is_deeper():
-    """Def 15.1 clause 3 (p.163): ctx(e_i) = ctx(v_i+1). An identity edge may
-    lawfully sit deeper than the vertices it joins (Def 12.5, p.125), but
+    """Def 15.1 clause 3 (p.161): ctx(e_i) = ctx(v_i+1). An identity edge may
+    lawfully sit deeper than the vertices it joins (Def 12.5, p.123), but
     under a cut it ASSERTS an identity rather than wiring a ligature, so Theta
     fails and Lemma 16.1 licenses nothing. `*x *y (P x) (Q y) ~[ (= x y) ]` is
     the shape: moving (P x)'s hook to y turns a true graph false."""
@@ -272,7 +272,7 @@ def test_move_branches_theta_fails_when_the_join_is_deeper():
 
 
 def test_move_branches_theta_is_not_transitive():
-    """Dau, p.163: the vertex in the cut is in Theta-relation with each of the
+    """Dau, p.161: the vertex in the cut is in Theta-relation with each of the
     two vertices on the sheet, but those two are not in Theta-relation."""
     g = parse_egif('(P "a") (Q "b") ~[ *z (= "a" z) (= "b" z) ]')
     by_name = {v.label: v.id for v in g.V if not v.is_generic}
@@ -281,22 +281,22 @@ def test_move_branches_theta_is_not_transitive():
     assert ok(g, Move("MOVE_BRANCHES", (a, b), g.sheet)) is False   # not transitive
     for outer in (a, b):
         # ...and each outer vertex is not in ONE context with z either, so
-        # Lemma 16.1 is out of reach from both directions (p.169).
+        # Lemma 16.1 is out of reach from both directions (p.167).
         assert ok(g, Move("MOVE_BRANCHES", (outer, z), g.sheet)) is False
 
 
 def test_move_branches_needs_a_hook_that_is_not_the_only_witness():
-    """Lemma 16.1's proof (p.170-171) deiterates a copy of vb against a
+    """Lemma 16.1's proof (p.168-169) deiterates a copy of vb against a
     vaTHETAvb that must survive the move, so the hook moved may not sit on the
     join's only witness. Two vertices joined by nothing but their identity
     edge carry no other hook."""
     g = parse_egif("*x *y (= x y)")
     verdict, why = legal(g, Move("MOVE_BRANCHES", _two_vertices(g), g.sheet))
-    assert verdict is False and "p.170-171" in why
+    assert verdict is False and "p.168-169" in why
 
 
 def test_a_non_egi_source_cannot_be_built():
-    """Dau Def 12.5 (p.125): ctx(e) ≤ ctx(v). Task 10 enforces it at
+    """Dau Def 12.5 (p.123): ctx(e) ≤ ctx(v). Task 10 enforces it at
     construction, so a non-EGI source never reaches legal(): the core refuses
     to build one. (Before, legal() was shown to abstain on it.)"""
     from frozendict import frozendict
@@ -341,9 +341,9 @@ def test_era_of_a_plain_cut_containing_an_oval_is_not_judged():
     assert verdict is None and "quotation" in why
 
 
-# The Θ clause (p.166) is not modelled — fix round 1, Finding 2
+# The Θ clause (p.164) is not modelled — fix round 1, Finding 2
 def test_it_minus_judges_the_identity_edge_iteration_adds():
-    """Def 15.2's Θ clause (p.166): the copy of v may be joined to a vertex w
+    """Def 15.2's Θ clause (p.164): the copy of v may be joined to a vertex w
     in the target with wΘv, by an edge ν = ((w,1),(v,2)), and deiteration
     erases the copy with it. Left unjudged until R13 (2026-11-28)."""
     g = parse_egif("(P *x) (P *y) (= x y)")
@@ -381,7 +381,7 @@ def test_legal_never_consults_the_engine():
 
 
 def test_ins_refuses_a_name_at_another_arity():
-    """Def 12.6 (p.126): a relation name has one arity; Def 12.7 (p.126):
+    """Def 12.6 (p.124): a relation name has one arity; Def 12.7 (p.124):
     |e| = ar(κ(e)) for every edge. Inserting (R x y) where the host's own edges
     make R unary yields no EGI over one alphabet (Task 10, tier B:
     dau_2006_p112_ligature).
@@ -394,7 +394,7 @@ def test_ins_refuses_a_name_at_another_arity():
     corpus graph the ledger entry was actually about, whose ink — not a
     declaration — is what makes R unary, and whose unconstrained name is P."""
     REFUSED = (False,
-               "the content uses a relation name at another arity (Def 12.6-12.7, p.126)")
+               "the content uses a relation name at another arity (Def 12.6-12.7, p.124)")
     g = parse_egif("~[ (R *x) ]")
     c = next(iter(g.Cut)).id
     assert legal(g, Move("INS", (), c, "(R *x *y)")) == REFUSED

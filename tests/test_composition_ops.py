@@ -276,7 +276,7 @@ class TestMoveToArea:
 
     def test_move_edge_outward_past_its_line_refused(self):
         # (Human x) with its line inside a cut, the relation dragged out onto
-        # the sheet: the line no longer encloses it (Def 12.5, p.125). Refused
+        # the sheet: the line no longer encloses it (Def 12.5, p.123). Refused
         # in the op's own words before any graph is built.
         r1 = co.add_cut(empty())
         cut = r1.created["cut"]

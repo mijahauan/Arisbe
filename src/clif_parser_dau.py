@@ -221,11 +221,11 @@ class CLIFParser:
         self._binder_area: Dict[str, str] = {}
         # **Which line each name currently denotes.** A quantifier binds only
         # the occurrences in its OWN formula — FV(∃α.f) = FV(f)\{α} (Dau
-        # Def 18.1, p.197), ∀α.f := ¬∃α.¬f (p.198) — and renaming a bound
-        # variable changes nothing (α-conversion, Def 18.3, p.199). Ψ builds
+        # Def 18.1, p.195), ∀α.f := ¬∃α.¬f (p.196) — and renaming a bound
+        # variable changes nothing (α-conversion, Def 18.3, p.198). Ψ builds
         # this in: its existential step replaces the α-vertices of Ψ(f), the
         # formula being quantified, by ONE fresh vertex, so a later ∃α over a
-        # different formula cannot reach them (p.207).
+        # different formula cannot reach them (p.205).
         #
         # Keying the vertex by the name alone made two binders that happen to
         # reuse a name share one line, so `(forall (x) (P x)) (forall (x) (Q x))`
@@ -330,9 +330,9 @@ class CLIFParser:
         # Scribing each edge as it was met hooked a vertex whose area did not
         # yet enclose the edge — a constant first mentioned in one cell and
         # used again in a sibling — and every graph built from then until the
-        # hoist was not an EGI (Def 12.5, p.125). Placed first, each vertex
+        # hoist was not an EGI (Def 12.5, p.123). Placed first, each vertex
         # encloses all its edges before any of them exists, as Ψ puts a line's
-        # vertex where it encloses every hook (p.207).
+        # vertex where it encloses every hook (p.205).
         egi = hoist_vertices_to_lca(egi, self._pending_occurrences())
         for edge, vertex_ids, relation, area_id in self._pending_edges:
             egi = egi.with_edge(edge, vertex_ids, relation, context_id=area_id)

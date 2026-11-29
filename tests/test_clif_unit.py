@@ -25,7 +25,7 @@ def test_clif_quoted_constants_roundtrip():
 
 
 def test_clif_generator_arity_validation_raises():
-    """One relation name, one arity (Def 12.6, p.126: ``ar`` is a function) —
+    """One relation name, one arity (Def 12.6, p.124: ``ar`` is a function) —
     and where the violation now has to come from.
 
     This used to hand the constructor a graph whose *declared* alphabet said

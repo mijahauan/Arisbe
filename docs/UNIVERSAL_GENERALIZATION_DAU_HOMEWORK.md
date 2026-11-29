@@ -17,8 +17,10 @@ with `[*x] … ~[ [*Y] ~[ [*z](plus x Y z) ] ]` — a sheet graph whose `x` is a
 "derived universal-generalization rule, the dual of `existential_generalization`"
 the way to do it?
 
-Source consulted: F. Dau, *Mathematical Logic with Diagrams* (the on-disk copy,
-`docs/references/mathematical_logic_with_diagrams.pdf`). Page indices below are
+Source consulted: F. Dau, *Mathematical Logic with Diagrams* (the on-disk copy of the day,
+`docs/references/mathematical_logic_with_diagrams-2006.pdf` — the version of 13 September 2006;
+since 2026-11-29 the project cites the version of 23 January 2008, about two pages earlier, and
+this note's page numbers are left as they were read). Page indices below are
 0-based PDF page indices (the tool's numbering), with Dau's printed page in
 parentheses where shown.
 

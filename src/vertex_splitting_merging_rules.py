@@ -348,8 +348,8 @@ class VertexMergingRule(FormalTransformationRule):
         ):
             return False, "Both selected elements must be vertices"
 
-        # Def 16.6 (p.176) erases v2 and keeps v1, so Def 24.10's genericity
-        # condition (p.270) falls on v2 alone: merging a generic vertex INTO a
+        # Def 16.6 (p.174) erases v2 and keeps v1, so Def 24.10's genericity
+        # condition (p.268) falls on v2 alone: merging a generic vertex INTO a
         # constant keeps the name and is an equivalence; merging the constant
         # away loses it. v2 is the vertex this rule's apply_transformation
         # erases (both take it from the same list of the same selection).
@@ -422,7 +422,7 @@ class VertexMergingRule(FormalTransformationRule):
         """(v1 kept, v2 removed) — decided by the graph, never by the iteration
         order of the selection's frozenset.
 
-        Def 24.10 (p.270) requires the vertex REMOVED to be generic, and on a
+        Def 24.10 (p.268) requires the vertex REMOVED to be generic, and on a
         mixed pair that settles it outright: the generic vertex goes and the
         constant stays, which is also the merge that keeps what the graph says
         by name. Where the pair is symmetric in that respect — both generic —
@@ -449,7 +449,7 @@ class VertexMergingRule(FormalTransformationRule):
     def _refuse_constant_vertices(
         self, egi: RelationalGraphWithCuts, vertex_ids
     ) -> Optional[str]:
-        """Def 24.10 (p.270): the vertex a ligature rule ERASES must be generic.
+        """Def 24.10 (p.268): the vertex a ligature rule ERASES must be generic.
         ``vertex_ids`` is therefore the erased vertex, never the whole selection.
         Shared with the Chapter 16 ligature rules so the refusal reads the same
         wherever it comes from (imported inside the method: the two modules are
@@ -465,8 +465,8 @@ class VertexMergingRule(FormalTransformationRule):
         it. A generic v2 has none. A constant v2 loses nothing when v1 carries
         the *same* constant: the merge is then the second half of joining two
         lines of one name, after the Constant Identity Rule has linked them
-        (Def 24.10, p.271; the author's ruling of 2026-11-25 that Def 16.6's
-        merge covers two vertices carrying one constant — §24.4, p.275, carries
+        (Def 24.10, p.269; the author's ruling of 2026-11-25 that Def 16.6's
+        merge covers two vertices carrying one constant — §24.4, p.273, carries
         Chapter 16 over "as long as we do not change the set of its labels").
         Any other constant v2 is refused as before."""
         by_id = {v.id: v for v in egi.V}
@@ -486,13 +486,13 @@ class VertexMergingRule(FormalTransformationRule):
         v2_id: ElementID,
         identity_edge_id: Optional[ElementID] = None,
     ) -> TransformationResult:
-        """Def 16.6 merging (p.176) with v1 and v2 named IN ORDER: v2 is merged
+        """Def 16.6 merging (p.174) with v1 and v2 named IN ORDER: v2 is merged
         into v1, so which vertex survives is part of the move rather than of
         the iteration order of a set.
 
         The conditions checked are Dau's own: e = (v1, v2) is an identity edge
-        with ctx(v1) ≥ ctx(e) = ctx(v2) (p.176), and v2's name is not lost
-        (Def 24.10, p.270-272 — merging a constant vertex away erases its name,
+        with ctx(v1) ≥ ctx(e) = ctx(v2) (p.174), and v2's name is not lost
+        (Def 24.10, p.268-270 — merging a constant vertex away erases its name,
         which is part of what the graph says, unless v1 carries the same one:
         ``_refuse_losing_a_name``).
 
@@ -500,8 +500,8 @@ class VertexMergingRule(FormalTransformationRule):
         selection and cannot express this; ``_apply_vertex_merge`` performs the
         operation and checks nothing. This is the ordered, checked entry point.
         """
-        # Only v2 — the vertex merging erases (Def 16.6, p.176; Def 24.10,
-        # p.270). v1 survives with whatever name it carries.
+        # Only v2 — the vertex merging erases (Def 16.6, p.174; Def 24.10,
+        # p.268). v1 survives with whatever name it carries.
         refusal = self._refuse_losing_a_name(egi, v1_id, v2_id)
         if refusal:
             return TransformationResult(False, None, refusal, {})

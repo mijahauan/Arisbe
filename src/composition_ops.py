@@ -158,7 +158,7 @@ def _validate_context_condition(
     Used by the move ops, where a single relocation can break the condition
     for edges far from the moved element (e.g. moving a cut whose interior
     edges reach an ambient line). The condition is Dau's dominating nodes
-    (Def 12.5, p.125), which the core enforces at construction, so it has to
+    (Def 12.5, p.123), which the core enforces at construction, so it has to
     be checked on the map first: building the candidate and inspecting it
     would construct a non-EGI, and the core would refuse in its own words
     rather than the op's."""
@@ -624,7 +624,7 @@ def move_to_area(
         work = egi
     else:
         # Check the relocation on the proposed area map, then build: every
-        # graph constructed here is an EGI (Def 12.5, p.125).
+        # graph constructed here is an EGI (Def 12.5, p.123).
         new_area_map = dict(egi.area)
         new_area_map[old_area] = new_area_map[old_area] - {element_id}
         new_area_map[area] = new_area_map.get(area, frozenset()) | {

@@ -2135,7 +2135,7 @@ async def preview_closure(session_id: str, request: ErgasterionClosureRequest):
                 },
             )
         # The client sets for_erasure for ERA alone, and ERA takes an edge
-        # without its vertices (Def 15.2, p.165) — so the preview must too,
+        # without its vertices (Def 15.2, p.163) — so the preview must too,
         # or it would show a vertex going that the rule leaves standing.
         if request.rule == "IT-" and selection:
             # IT- takes its candidate as named (since 2026-11-27) and offers

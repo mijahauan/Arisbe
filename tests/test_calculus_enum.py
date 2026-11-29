@@ -108,7 +108,7 @@ def test_the_stress_tier_makes_move_branches_apply_somewhere():
     applies at all — every candidate was refused — so the layers measured the
     rule's refusals and nothing else, and it took the exhaustive run over the
     corpus to find the rule unsound. A rule whose every move is refused is a
-    rule nothing is testing. Here Θ genuinely holds (Def 15.1, p.163: x, y and
+    rule nothing is testing. Here Θ genuinely holds (Def 15.1, p.161: x, y and
     the identity edge joining them share one context, so clause 3's
     ctx(e_i) = ctx(v_{i+1}) is satisfied), the engine applies the move, legal()
     judges it legal, and it is an equivalence."""
@@ -178,8 +178,8 @@ def test_tier_b_covers_every_uod_and_every_chain_state():
 
 
 def test_every_corpus_graph_is_an_egi():
-    """Task 10 ruling: a standing guard. Dau Def 12.7 (p.126) makes dominating
-    nodes (Def 12.5, p.125) part of what an EGI is; every tier-B source — each
+    """Task 10 ruling: a standing guard. Dau Def 12.7 (p.124) makes dominating
+    nodes (Def 12.5, p.123) part of what an EGI is; every tier-B source — each
     UoD's current graph and every chain state — is held to it, and the known
     violators are ledgered.
 

@@ -21,7 +21,7 @@ the rules merely fill out the world.
   forward-chained to a fixpoint (termination guaranteed: function-free,
   range-restricted rules coin no new individuals — Datalog).
 
-  A line's **area is its quantification** (Ψ/Φ, Dau p.207–208), and the rule's
+  A line's **area is its quantification** (Ψ/Φ, Dau p.205–206), and the rule's
   variables are exactly the lines whose area is the antecedent cut — those are the
   ones the enclosing negation turns into ∀.  A line lying *outside* the scroll is a
   top-level existential: **one fixed individual**, so the scroll is a *ground* rule
@@ -59,7 +59,7 @@ from egi_core_dau import (
     create_empty_graph,
 )
 
-# An individual key.  A line's **area is its quantification** (Ψ/Φ, Dau p.207–208),
+# An individual key.  A line's **area is its quantification** (Ψ/Φ, Dau p.205–206),
 # so the tag records which of the three a line is:
 #   ("c", label)      a named constant
 #   ("i", vertex_id)  a generic line that is a *fixed individual* — a top-level
@@ -276,7 +276,7 @@ def _extract(
     edge_ids = {e.id for e in egi.E}
     cut_ids = {c.id for c in egi.Cut}
 
-    # Ψ/Φ (Dau p.207–208): a line's **area is its quantification**.  In the scroll
+    # Ψ/Φ (Dau p.205–206): a line's **area is its quantification**.  In the scroll
     # ``~[ B ~[ H ] ]`` only a line whose area is the antecedent cut is universally
     # quantified by the enclosing negation — that, and only that, is a rule
     # variable.  A line lying anywhere else is a top-level existential: ONE fixed

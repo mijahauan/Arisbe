@@ -52,10 +52,10 @@ def test_the_iterate_helper_keeps_a_vertex_outside_the_copy():
 
 
 def test_iteration_within_its_context_has_one_licensed_form():
-    """{e1} is not a Def 12.10 subgraph (p.134: V_e ⊆ V′); its completion
-    {e1, v1} is, and iteration copies every vertex of it (Def 15.2, p.166:
+    """{e1} is not a Def 12.10 subgraph (p.132: V_e ⊆ V′); its completion
+    {e1, v1} is, and iteration copies every vertex of it (Def 15.2, p.164:
     V′ := V×{1} ∪ V0×{2}). Until 2026-11-26 the reuse form — W_v = {v1}
-    followed by a merge (Def 16.6, p.175) — was accepted as the same step;
+    followed by a merge (Def 16.6, p.173) — was accepted as the same step;
     the author ruled it conformed (R11). It is two steps now."""
     g = parse_egif("*x (P x)")
     m = Move("IT+", (next(iter(g.nu)),), g.sheet)
@@ -77,7 +77,7 @@ def test_iteration_copies_every_vertex_not_some():
 
 
 def test_iteration_with_a_link_has_the_link_in_its_licensed_form():
-    """Def 15.2 (p.166): for w ∈ W_v a fresh identity edge ((w, 1), (v, 2)) in
+    """Def 15.2 (p.164): for w ∈ W_v a fresh identity edge ((w, 1), (v, 2)) in
     the target. Without the edge, or hung the wrong way round, it differs."""
     g = parse_egif("*x (P x) (Q x)")           # Q tells the original from its copy
     (x,) = (v.id for v in g.V)
@@ -108,7 +108,7 @@ def test_expected_results_carry_the_maps():
 
 def test_double_cut_of_a_cut_named_with_its_contents():
     """Task 7 review: naming a cut with some of its contents names the cut
-    alone (Def 12.10, p.134); the raw selection built an invalid graph."""
+    alone (Def 12.10, p.132); the raw selection built an invalid graph."""
     from dau_kernel import double_cut
     g = parse_egif("~[ (P *x) ]")
     c = next(iter(g.Cut)).id
@@ -190,7 +190,7 @@ def test_structure_extent_exhaustive():
 # verdict legal() gives it and the layer compares the result with a built form.
 # Two of the old fixtures did not survive that: a retraction of
 # ``(= "a" "b")`` to ``"a"`` had been held up as "a real retraction", and it
-# erases a name (Def 24.10, p.270) — legal() refuses it, and the counts never
+# erases a name (Def 24.10, p.268) — legal() refuses it, and the counts never
 # noticed. ``tests/test_kernel_builds_ligature_results.py`` holds the kernel
 # itself, rule by rule.
 
@@ -222,7 +222,7 @@ def test_a_ligature_move_that_drops_a_relation_is_a_failure():
 
 
 def test_a_split_adds_one_vertex_and_one_identity_edge():
-    """Two fresh vertices and two identity edges where Def 16.6 (p.175)
+    """Two fresh vertices and two identity edges where Def 16.6 (p.173)
     licenses exactly one of each."""
     g = parse_egif("(P *x) (Q x)")
     bad = parse_egif("(P *x) (Q x) (= x *y) (= x *z)")
@@ -250,8 +250,8 @@ def test_a_retraction_that_erases_a_name_is_not_a_legal_move():
 
 
 def test_rearrange_ligature_may_choose_the_same_shape():
-    """Def 16.4 (p.174) replaces a ligature (W,F) with a FRESH (W',F'); Cor
-    16.5 (p.175) says only that the result is syntactically equivalent, never
+    """Def 16.4 (p.172) replaces a ligature (W,F) with a FRESH (W',F'); Cor
+    16.5 (p.173) says only that the result is syntactically equivalent, never
     that F' differs from F. With a 2-vertex ligature there is exactly one tree
     connecting them, so a genuine rearrangement is necessarily isomorphic to
     the source — licensed, not a no-op defect. Pinned to the engine's own
@@ -266,10 +266,10 @@ def test_rearrange_ligature_may_choose_the_same_shape():
 
 def test_rearrange_ligature_reshape_keeps_the_ligature_and_its_hooks():
     """A 3-vertex path ligature carrying a hook, rearranged by the engine and
-    held to Def 16.4 (p.174) / Cor 16.5 (p.175) by the kernel's built form.
+    held to Def 16.4 (p.172) / Cor 16.5 (p.173) by the kernel's built form.
 
     A CONSTANT path: rearrangement adds and removes no vertex, so Def 24.10's
-    genericity condition (p.270) does not reach it — Def 24.9 (p.269) lets a
+    genericity condition (p.268) does not reach it — Def 24.9 (p.267) lets a
     ligature mix generic and constant vertices. The whole ligature is named:
     until 2026-11-29 the engine rearranged the whole identity component
     whatever part of it was selected."""
@@ -283,7 +283,7 @@ def test_rearrange_ligature_reshape_keeps_the_ligature_and_its_hooks():
 
 
 def test_rearrange_ligature_split_in_two_is_reported():
-    """Cor 16.5 (p.175): a rearranged ligature must 'keep connected'. Built by
+    """Cor 16.5 (p.173): a rearranged ligature must 'keep connected'. Built by
     hand: the b-c identity edge of an a-b-c ligature silently dropped,
     splitting one 3-vertex ligature into {a,b} and {c}."""
     g = parse_egif('(= "a" "b") (= "b" "c")')
@@ -317,7 +317,7 @@ def test_core_dominating_nodes_check_agrees_with_dau():
 
 
 def test_the_core_check_now_agrees_with_dau():
-    """Def 12.5 (p.125): ctx(e) <= ctx(v). The helper tested the relation
+    """Def 12.5 (p.123): ctx(e) <= ctx(v). The helper tested the relation
     backwards and passed any edge on the sheet. Since Task 10 the core also
     enforces it at construction, so the unlawful graph cannot be built."""
     from frozendict import frozendict
@@ -345,7 +345,7 @@ def test_the_core_check_says_no_when_given_a_graph_that_violates_def_12_5(monkey
 
     The seam is the one `test_parsers_place_vertices_before_edges` already uses
     — suppress construction-time validation, build the violator underneath it,
-    and ask the helper directly. Dau Def 12.5 (p.125) requires ctx(e) ≤ ctx(v)
+    and ask the helper directly. Dau Def 12.5 (p.123) requires ctx(e) ≤ ctx(v)
     for every vertex the edge hooks; here the edge sits on the sheet while its
     only vertex is inside a cut, so the edge is *not* dominated.
     """
@@ -369,7 +369,7 @@ def test_the_core_check_says_no_when_given_a_graph_that_violates_def_12_5(monkey
 
 
 def test_a_lawful_hook_move_is_accepted():
-    """Def 12.9 (p.128): a hook may be replaced by a vertex whose context
+    """Def 12.9 (p.126): a hook may be replaced by a vertex whose context
     encloses the edge's. The inverted helper refused exactly this."""
     g = parse_egif("[*x] ~[ [*y] (Q y) ]")
     outer = next(v.id for v in g.V if g.get_context(v.id) == g.sheet)

@@ -299,7 +299,7 @@ CERTIFIED_DEFAULT = {
     # that reused a vertex of the source area in a deeper target; the engine
     # copies it now. The 390 left are a vertex selection closed over its edges
     # (it-plus-auto-closes-a-vertex-selection), which is item 4's. The accepted
-    # row grew by the moves a link adds to the enumeration (Def 15.2, p.166).
+    # row grew by the moves a link adds to the enumeration (Def 15.2, p.164).
     # Phase 3, item 4 (the same day): the protocol iterates a selection as
     # named (the author's ruling R12), so those 390 are accepted and IT+ has
     # no rejected row. The unjudged row fell from 35 to 23: twelve linked

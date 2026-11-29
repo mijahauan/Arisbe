@@ -345,7 +345,7 @@ class TestEGICoreComprehensive:
         
         # Test 2: generic vertices map to ∗, and ρ is TOTAL on V.
         #
-        # Dau Def 24.1 (p.250): "ρ : V → {∗} ∪ C is a mapping", with
+        # Dau Def 24.1 (p.258): "ρ : V → {∗} ∪ C is a mapping", with
         # V* := {v ∈ V | ρ(v) = ∗} the generic vertices. So ρ is total and a
         # generic vertex has an entry — the marker ∗, which this encoding spells
         # None (the field is typed Optional[str] for exactly that reason).

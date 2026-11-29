@@ -31,7 +31,7 @@ symmetry was the finding: no linear form had a defect left, and what remained
 sat upstream of all of them. ``bfo_core`` and
 ``colore_field`` were stored with a generic vertex placed in one cut while
 edges in *sibling* cuts used it, so neither graph dominated its own edges
-(Dau Def 12.5, p.125) and neither was an EGI. Generating and re-parsing
+(Dau Def 12.5, p.123) and neither was an EGI. Generating and re-parsing
 *repaired* them — which is exactly why the graph that came back was not the
 graph that went out. They were repaired in place by
 ``tools/repair_non_egi_corpus_graphs.py``.
@@ -84,7 +84,7 @@ SECOND_ORDER = {"forcing_forces", "peirce_law_commentary", "swan_third_tense"}
 #
 # bfo_core and colore_field were not linear-form failures at all: each stored a
 # generic vertex in one cut while edges in sibling cuts used it, so the graph
-# did not dominate its own edges (Dau Def 12.5, p.125) and was never an EGI.
+# did not dominate its own edges (Dau Def 12.5, p.123) and was never an EGI.
 # The round trip *repaired* them, which is why what came back differed. The
 # stored graphs were repaired in place — each such vertex hoisted to the least
 # common area of its uses, the reading every parser already applies — by
@@ -183,7 +183,7 @@ def test_the_round_trip_guarantee_is_stated_at_its_true_extent():
     # Pinned exactly, never floored: a floor of 90 against a measured 141 let
     # 51 regressions land unseen. A moved count is read, then re-pinned. The
     # last move, 141 -> 147, was earned: the six were the two graphs that were
-    # not EGIs (Def 12.5, p.125), and repairing the stored graphs is what made
+    # not EGIs (Def 12.5, p.123), and repairing the stored graphs is what made
     # their round trips hold — no check here was weakened to reach it.
     assert (total, second_order, broken, holding) == (156, 9, 0, 147), (
         f"the round-trip extent moved: {total} checks, {second_order} refused as "

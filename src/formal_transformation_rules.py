@@ -255,7 +255,7 @@ class TransformationContext:
     insertion_egif: Optional[str] = None
     # IT+ only: pairs (v, w). The copy of v — a vertex of the iterated subgraph
     # standing directly in its context — is joined by a fresh identity edge to
-    # w, a vertex already in the target context with wΘv (Dau Def 15.2, p.166:
+    # w, a vertex already in the target context with wΘv (Dau Def 15.2, p.164:
     # the sets W_v and the edges F).
     links: Tuple[Tuple[ElementID, ElementID], ...] = ()
     # INS_EDGE only: the vertices the new edge hooks, in argument order — ν(e).
@@ -333,11 +333,11 @@ class DoubleCutInsertionRule(FormalTransformationRule):
     Preconditions (Dau §14.3):
         - The target area must exist in the EGI.
         - The selection's top elements must live directly in the target
-          area. A cut names everything in it (Def 12.10, p.134), so an
+          area. A cut names everything in it (Def 12.10, p.132), so an
           element inside a selected cut may be named too and changes nothing;
           an element inside a cut that is not selected is refused.
-        - The result must be an EGI (Def 15.2, p.164), so dominating nodes
-          (Def 12.5, p.125) must survive: a vertex may move inside the double
+        - The result must be an EGI (Def 15.2, p.162), so dominating nodes
+          (Def 12.5, p.123) must survive: a vertex may move inside the double
           cut only together with all of its edges, each one selected or
           inside a selected cut.
 
@@ -355,7 +355,7 @@ class DoubleCutInsertionRule(FormalTransformationRule):
         DC+ can be applied in any area to enclose a subgraph (including empty),
         provided the target area exists, the selection lies directly in it, the
         B-min quotation boundary allows it, and the result is an EGI (Def 15.2,
-        p.164): dominating nodes (Def 12.5, p.125) must survive, so a vertex
+        p.162): dominating nodes (Def 12.5, p.123) must survive, so a vertex
         may move inside the double cut only together with all of its edges,
         each one selected or inside a selected cut.
         """
@@ -364,7 +364,7 @@ class DoubleCutInsertionRule(FormalTransformationRule):
             return False, f"Target area {context.target_area} does not exist"
 
         # Verify the selection stands in the target area. A cut names
-        # everything in it (Def 12.10, p.134), so what a selected cut already
+        # everything in it (Def 12.10, p.132), so what a selected cut already
         # brings is dropped first: until 2026-11-27 a cut named with some of
         # its contents was refused here.
         selected = top_elements(context.source_egi, context.selected_subgraph)
@@ -382,8 +382,8 @@ class DoubleCutInsertionRule(FormalTransformationRule):
         if refusal:
             return False, refusal
 
-        # Def 15.2 double cuts (p.164) insert c1, c2 only where the result is an
-        # EGI, and Def 12.5 (p.125) needs ctx(e) <= ctx(v) for every edge e on
+        # Def 15.2 double cuts (p.162, 164) insert c1, c2 only where the result is an
+        # EGI, and Def 12.5 (p.123) needs ctx(e) <= ctx(v) for every edge e on
         # every vertex v. A vertex may therefore move inside the double cut only
         # together with all of its edges: each one selected, or inside a
         # selected cut.
@@ -398,7 +398,7 @@ class DoubleCutInsertionRule(FormalTransformationRule):
             if edge_id not in moved and any(v in moved for v in sequence):
                 return False, (
                     f"DC+ would move a vertex inside the double cut while its edge "
-                    f"{edge_id} stays outside (Dau Def 15.2, p.164; Def 12.5, p.125)"
+                    f"{edge_id} stays outside (Dau Def 15.2, p.162, 164; Def 12.5, p.123)"
                 )
 
         return True, None
@@ -848,7 +848,7 @@ class ErasureRule(FormalTransformationRule):
           edge in the subgraph has an endpoint outside the subgraph.
         - The selection's top elements must reside directly in the target
           area; a selected cut may be named with any of its contents
-          (Def 12.10, p.134).
+          (Def 12.10, p.132).
 
     Result: the selected closed subgraph (including any cuts and their
     recursive contents) is removed from the EGI.
@@ -875,7 +875,7 @@ class ErasureRule(FormalTransformationRule):
 
         # Verify the selected subgraph is rooted at the target area: its top
         # elements — the selection without what its own cuts already bring
-        # (Def 12.10, p.134) — must sit directly in ``target_area``. This
+        # (Def 12.10, p.132) — must sit directly in ``target_area``. This
         # admits a cut named with any of its contents, at any depth, while
         # still rejecting a selection that reaches into an unselected cut.
         # (Until 2026-11-27 only an element DIRECTLY inside a selected cut was
@@ -904,7 +904,7 @@ class ErasureRule(FormalTransformationRule):
         # edge (regardless of area) — otherwise erasure would leave
         # descendant-area edges dangling. See issue #9.
         # edges_alone=True: a selected edge takes none of its vertices
-        # (Def 15.2, p.165: V^(e) := V). A vertex the erasure isolates stays,
+        # (Def 15.2, p.163: V^(e) := V). A vertex the erasure isolates stays,
         # and is erased by its own rule — VERTEX_ERA or CONSTANT_EXISTENCE.
         if selected:
             validator = SubgraphClosureValidator(context.source_egi)
@@ -1042,7 +1042,7 @@ class ErasureRule(FormalTransformationRule):
 
 
 class IterationRule(FormalTransformationRule):
-    """IT+ (Dau Def 15.2, p.164, 166): Iteration Rule.
+    """IT+ (Dau Def 15.2, p.162, 164): Iteration Rule.
 
     A subgraph in area A may be copied into any area B that is enclosed by A
     (i.e., B is a descendant of A in the cut hierarchy, or B == A).
@@ -1053,7 +1053,7 @@ class IterationRule(FormalTransformationRule):
         - ``context.selected_subgraph`` must be non-empty.
         - ``context.target_area`` must exist in the EGI.
         - The selection's top elements — what is left when the contents a
-          selected cut already brings are dropped (Def 12.10, p.134) — must
+          selected cut already brings are dropped (Def 12.10, p.132) — must
           stand in ONE area, the source area. Elements standing in several
           are refused: iteration copies a subgraph of one context.
         - The destination area must be enclosed by (or equal to) the source
@@ -1063,8 +1063,8 @@ class IterationRule(FormalTransformationRule):
     UUID-based IDs and the copy is added to ``context.target_area``. That
     subgraph holds every selected element, the whole interior of each selected
     cut, and each vertex of the source area that a copied edge reaches (Def
-    12.10, p.134: an edge's vertices belong to its subgraph). **Every vertex
-    of it is copied** — V′ := V×{1} ∪ V0×{2} (p.166) — whether the destination
+    12.10, p.132: an edge's vertices belong to its subgraph). **Every vertex
+    of it is copied** — V′ := V×{1} ∪ V0×{2} (p.164) — whether the destination
     is the source area or deeper. Until 2026-11-26 a source-area vertex was
     reused when the destination was deeper, and a vertex the selection left
     out was reused always; that join is now ``derived_rules.iterate_and_join``,
@@ -1072,7 +1072,7 @@ class IterationRule(FormalTransformationRule):
 
     ``context.links`` joins the copy of a source-area vertex v to a vertex w
     already in the destination, by a fresh identity edge there (the W_v and F
-    of p.166). w must be Θ-related to v.
+    of p.164). w must be Θ-related to v.
 
     Not Dau's: an edge whose vertex stands in an area that ENCLOSES the source
     area is copied hooked to that same vertex. Def 12.10 puts such an edge in
@@ -1092,7 +1092,7 @@ class IterationRule(FormalTransformationRule):
         """The one area the selection's top elements stand in, or None when
         they stand in several (or one of them is not in the graph).
 
-        Dau's iteration copies a subgraph of one context (Def 15.2, p.166).
+        Dau's iteration copies a subgraph of one context (Def 15.2, p.164).
         Until 2026-11-27 this returned the area holding the MOST named
         elements: for a cut named with enough of its contents that was the
         cut's own interior, and for elements standing in two areas the rule
@@ -1104,7 +1104,7 @@ class IterationRule(FormalTransformationRule):
         return next(iter(areas))
 
     _SEVERAL_AREAS = (
-        "IT+ copies a subgraph of one context (Dau Def 15.2, p.166): the "
+        "IT+ copies a subgraph of one context (Dau Def 15.2, p.164): the "
         "selected elements must stand in one area, a cut bringing its contents."
     )
 
@@ -1264,7 +1264,7 @@ class IterationRule(FormalTransformationRule):
                 f"Source: {source_area}, Destination: {context.target_area}"
             )
 
-        # Dau Def 15.2 (p.164, 166): the destination c must satisfy both
+        # Dau Def 15.2 (p.162, 164): the destination c must satisfy both
         # c <= ctx(G0) *and* c ∉ Cut0 — a cut being copied may not receive the
         # copy. Without the second half, iterating the inner cut of ~[ ~[ ] ]
         # into itself gives ~[ ~[ ~[ ] ] ]: true becomes false.
@@ -1279,7 +1279,7 @@ class IterationRule(FormalTransformationRule):
         if context.target_area in expanded:
             return False, (
                 f"IT+ may not copy into the selection's own cut "
-                f"(Dau Def 15.2, p.166: c ∉ Cut₀). Destination "
+                f"(Dau Def 15.2, p.164: c ∉ Cut₀). Destination "
                 f"{context.target_area} lies inside the selected subgraph."
             )
 
@@ -1315,20 +1315,20 @@ class IterationRule(FormalTransformationRule):
                     return False, (
                         f"IT+ can link only the copy of a vertex of the iterated "
                         f"subgraph in its own area; {v} is not one "
-                        f"(Dau Def 15.2, p.166: v ∈ W0)"
+                        f"(Dau Def 15.2, p.164: v ∈ W0)"
                     )
                 if w not in egi.area.get(context.target_area, frozenset()) or not any(
                     x.id == w for x in egi.V
                 ):
                     return False, (
                         f"IT+ can link a copy only to a vertex in the destination "
-                        f"area; {w} is not one (Dau Def 15.2, p.166: w ∈ area(c))"
+                        f"area; {w} is not one (Dau Def 15.2, p.164: w ∈ area(c))"
                     )
                 if not _theta(egi, w, v):
                     return False, (
                         f"IT+ can link a copy only to a vertex Θ-related to its "
                         f"original; {w} and {v} are not "
-                        f"(Dau Def 15.1, p.163; Def 15.2, p.166)"
+                        f"(Dau Def 15.1, p.161; Def 15.2, p.164)"
                     )
 
         return True, None
@@ -1341,7 +1341,7 @@ class IterationRule(FormalTransformationRule):
     ) -> Set[ElementID]:
         """The vertices of the generated subgraph that stand directly in the
         source area: those selected, and those a copied edge reaches (Def
-        12.10, p.134: V_e ⊆ V′ for every edge of a subgraph)."""
+        12.10, p.132: V_e ⊆ V′ for every edge of a subgraph)."""
         source_direct = egi.area.get(source_area, frozenset())
         vertex_ids = {v.id for v in egi.V}
         copied = set(selected_subgraph & source_direct)
@@ -1405,7 +1405,7 @@ class IterationRule(FormalTransformationRule):
             # Every vertex of the generated subgraph that stands in the source
             # area is copied, and copied first, so each copied edge — at the
             # top or inside a copied cut — finds its vertex's copy in
-            # ``element_mapping`` (Def 15.2, p.166: V′ := V×{1} ∪ V0×{2}).
+            # ``element_mapping`` (Def 15.2, p.164: V′ := V×{1} ∪ V0×{2}).
             by_id = {v.id: v for v in egi.V}
             for elem_id in sorted(
                 self._top_vertices(egi, selected, source_area)
@@ -1466,7 +1466,7 @@ class IterationRule(FormalTransformationRule):
                         element_mapping.get(vid, vid) for vid in egi.nu[orig_e_id]
                     )
 
-            # Dau's F (p.166): a fresh identity edge from w to the copy of v,
+            # Dau's F (p.164): a fresh identity edge from w to the copy of v,
             # in the destination.
             link_ids = []
             for n, (v, w) in enumerate(getattr(context, "links", ()) or ()):
@@ -1522,7 +1522,7 @@ class IterationRule(FormalTransformationRule):
 
 
 def _theta_in(egi, w, v) -> bool:
-    """wΘv in ``egi`` (Def 15.1, p.163); nothing is Θ-related to no vertex."""
+    """wΘv in ``egi`` (Def 15.1, p.161); nothing is Θ-related to no vertex."""
     if v is None:
         return False
     from ligature_manipulation_rules import _theta
@@ -1537,19 +1537,19 @@ class DeiterationRule(FormalTransformationRule):
     isomorphic copy of it exists in the same area or in any enclosing area
     (i.e., the subgraph could have been placed there by IT+).  Logically this
     removes a redundant repeated assertion, preserving truth.  The same area
-    is searched since 2026-11-27 (Dau Def 15.2, p.164, 166: iteration copies
+    is searched since 2026-11-27 (Dau Def 15.2, p.162, 164: iteration copies
     into any c <= ctx(G0), c = ctx(G0) included); the original shares no
     element with the candidate.
 
     **The candidate is what ONE iteration inserts (the author's ruling R13,
-    2026-11-28).** Iteration copies every vertex of the subgraph (p.166), so
+    2026-11-28).** Iteration copies every vertex of the subgraph (p.164), so
     a candidate edge hooked onto the very line its original stands on, in the
     original's own area, is refused: that is the inverse of iterate, link and
     merge, and ``derived_rules.deiterate_joined`` performs it by recorded
     steps. A vertex standing in an area that ENCLOSES the original's is still
     shared, as under IT+. And the candidate may hold the identity edges
     iteration itself adds — each from a vertex w already in the candidate's
-    area to the copy of v, with wΘv (p.166) — which are erased with it; until
+    area to the copy of v, with wΘv (p.164) — which are erased with it; until
     then the engine could not undo its own linked IT+.
 
     Polarity: IT- may be applied in any polarity area (unlike ERA, which is
@@ -1561,7 +1561,7 @@ class DeiterationRule(FormalTransformationRule):
           target area or in an enclosing area (the "nest of cuts").
           Structural identity is checked via ``IsomorphismValidator``.
           The subgraph is the selection with the WHOLE contents of every
-          cut in it (Def 12.10, p.134), however much of them is named.
+          cut in it (Def 12.10, p.132), however much of them is named.
 
     Result: the selected subgraph is erased, delegating to ``ErasureRule``
     with the polarity constraint overridden.
@@ -1617,7 +1617,7 @@ class DeiterationRule(FormalTransformationRule):
         """Check deiteration validity: a structural match in the nest of cuts
         that is also a *copy*.
 
-        Dau Def 15.2 (p.166): iteration copies G0's own vertices (V0 × {2}) and
+        Dau Def 15.2 (p.164): iteration copies G0's own vertices (V0 × {2}) and
         reaches a vertex outside the copy only through an identity edge
         e_{v,w} with wΘv — the same line. So a candidate whose edge hooks an
         outside vertex is a copy only if the original hooks *that very vertex*
@@ -1627,7 +1627,7 @@ class DeiterationRule(FormalTransformationRule):
         """
         egi = context.source_egi
         # The candidate is the selection WITH the whole contents of every cut
-        # in it (Def 12.10, p.134): a cut is a copy only if everything in it
+        # in it (Def 12.10, p.132): a cut is a copy only if everything in it
         # is. Until 2026-11-27 the match ran over the elements named, so the
         # engine's own way refused a cut named alone and, given a cut with
         # part of its contents, matched the part and erased the whole.
@@ -1637,7 +1637,7 @@ class DeiterationRule(FormalTransformationRule):
         if any(x not in here
                for x in top_elements(egi, context.selected_subgraph)):
             return False, (
-                "IT- erases a subgraph of one context (Dau Def 15.2, p.166): the "
+                "IT- erases a subgraph of one context (Dau Def 15.2, p.164): the "
                 "candidate does not stand in the area named for it.")
         if self.find_originals(egi, selected, context.target_area):
             return True, None
@@ -1648,7 +1648,7 @@ class DeiterationRule(FormalTransformationRule):
     # make instead.
     JOINED = (
         "The candidate hooks a line that stands in its original's own area. One "
-        "iteration copies that line with the subgraph (Dau Def 15.2, p.166), so "
+        "iteration copies that line with the subgraph (Dau Def 15.2, p.164), so "
         "this is not one deiteration but the inverse of iterate, link and merge: "
         "the derived rule DEITERATE_JOINED (derived_rules.deiterate_joined) "
         "performs it by recorded steps."
@@ -1664,7 +1664,7 @@ class DeiterationRule(FormalTransformationRule):
             return "No structurally identical subgraph found in nest of cuts"
         return (
             "No isomorphic original found whose edges reach the same lines: a copy "
-            "hooks an outside vertex only along that same line (Dau Def 15.2, p.166)"
+            "hooks an outside vertex only along that same line (Dau Def 15.2, p.164)"
         )
 
     _LINK_READINGS = 6
@@ -1677,7 +1677,7 @@ class DeiterationRule(FormalTransformationRule):
         The candidate's own area is searched, then each area enclosing it. An
         original shares no element with the candidate, which is left out of
         what is searched. ``links`` are the candidate's identity edges read as
-        the ones iteration adds (Def 15.2, p.166: from w ∈ area(c) to the copy
+        the ones iteration adds (Def 15.2, p.164: from w ∈ area(c) to the copy
         of v, wΘv); the rest of the candidate is matched to the original.
 
         ``joined=True`` is the wider question ``deiterate_joined`` and the
@@ -1747,7 +1747,7 @@ class DeiterationRule(FormalTransformationRule):
         image of a selected vertex or the very same outside vertex — and, given
         ``source_area``, that vertex must not stand in it: a vertex in the
         original's own area is part of the subgraph, and iteration copies it
-        (Def 15.2, p.166; R13). Without ``source_area`` the joined form passes."""
+        (Def 15.2, p.164; R13). Without ``source_area`` the joined form passes."""
         for edge_id in selected:
             if edge_id not in egi.nu:
                 continue
@@ -2049,7 +2049,7 @@ class DeiterationRule(FormalTransformationRule):
 
 
 class HeavyDotInsertionRule(FormalTransformationRule):
-    """Dau Def 15.2, inserting a vertex (p.164, 166): "An isolated vertex may
+    """Dau Def 15.2, inserting a vertex (p.162, 163): "An isolated vertex may
     be inserted in arbitrary contexts." The vertex is generic, has no edge and
     stands in the target area. An equivalence, and not an insertion in the
     one-way sense of INS: a heavy dot alone says that something exists.
@@ -2170,7 +2170,7 @@ def _without_isolated_vertex(
 
 
 class VertexErasureRule(FormalTransformationRule):
-    """Dau Def 15.2, erasing a vertex (p.164, 166): "An isolated vertex may be
+    """Dau Def 15.2, erasing a vertex (p.162, 163): "An isolated vertex may be
     erased from arbitrary contexts." An equivalence, with no polarity
     condition — unlike ERA, which is the positive-context rule and was this
     engine's only way to erase a vertex until 2026-11-26.
@@ -2178,7 +2178,7 @@ class VertexErasureRule(FormalTransformationRule):
     The vertex named is the whole move. One with edges is refused, and the
     refusal says which edges stand in the way: erasing them is ERA's business
     (a positive context) and is a separate step. A constant vertex is refused
-    too and sent to CONSTANT_EXISTENCE, the rule Def 24.10 (p.271) gives for
+    too and sent to CONSTANT_EXISTENCE, the rule Def 24.10 (p.269) gives for
     a vertex "with ρ(v) = C"."""
 
     def get_rule_name(self) -> str:
@@ -2194,7 +2194,7 @@ class VertexErasureRule(FormalTransformationRule):
         if _is_constant(vertex):
             return False, (
                 f"{vertex.id} carries the constant {vertex.label!r}: it is erased "
-                "by CONSTANT_EXISTENCE (Def 24.10, p.271), not by the vertex rule"
+                "by CONSTANT_EXISTENCE (Def 24.10, p.269), not by the vertex rule"
             )
         edges = _edges_on(egi, vertex.id)
         if edges:
@@ -2228,7 +2228,7 @@ class VertexErasureRule(FormalTransformationRule):
 
 
 class ConstantExistenceRule(FormalTransformationRule):
-    """Dau Def 24.10, Existence of Constants Rule (p.271): "Let C be a
+    """Dau Def 24.10, Existence of Constants Rule (p.269): "Let C be a
     constant name. In each context c, we may add a fresh vertex v with
     ρ(v) = C. Vice versa, if v is an isolated vertex with ρ(v) = C v may be
     erased from c." An equivalence in any context: a name always denotes.
@@ -2253,7 +2253,7 @@ class ConstantExistenceRule(FormalTransformationRule):
             if not _is_constant(vertex):
                 return False, (
                     f"{vertex.id} carries no constant: a generic vertex is "
-                    "erased by VERTEX_ERA (Def 15.2, p.166)"
+                    "erased by VERTEX_ERA (Def 15.2, p.163)"
                 )
             edges = _edges_on(egi, vertex.id)
             if edges:
@@ -2315,7 +2315,7 @@ class ConstantExistenceRule(FormalTransformationRule):
 
 
 class ConstantIdentityRule(FormalTransformationRule):
-    """Dau Def 24.10, Constant Identity Rule (p.271), with the text the
+    """Dau Def 24.10, Constant Identity Rule (p.269), with the text the
     author ruled on 2026-11-25 (the print carries "(ve, vf)" and "into d"
     over from the rule above it): "Let C ∈ C be a constant name. Let v, w be
     vertices with ρ(v) = ρ(w) = C. Let c be a context with c ≤ ctx(v) and
@@ -2364,14 +2364,14 @@ class ConstantIdentityRule(FormalTransformationRule):
         if None in names or len(names) != 1:
             return False, (
                 "Both vertices must carry the same constant name "
-                "(Def 24.10, p.271: ρ(v) = ρ(w) = C)"
+                "(Def 24.10, p.269: ρ(v) = ρ(w) = C)"
             )
         if link is None:
             for x in ends:
                 if not self._encloses(egi, egi.get_context(x), area):
                     return False, (
                         f"Target area {area} is not enclosed by the context of "
-                        f"{x} (Def 24.10, p.271: c ≤ ctx(v) and c ≤ ctx(w))"
+                        f"{x} (Def 24.10, p.269: c ≤ ctx(v) and c ≤ ctx(w))"
                     )
         refusal = _refuse_quotation_boundary(egi, area, context.selected_subgraph)
         if refusal:
@@ -2441,7 +2441,7 @@ class ConstantIdentityRule(FormalTransformationRule):
 
 
 class EdgeInsertionRule(FormalTransformationRule):
-    """Dau Def 15.2, inserting an edge (p.165). Erasing an edge e from ctx(e)
+    """Dau Def 15.2, inserting an edge (p.163). Erasing an edge e from ctx(e)
     leaves every vertex standing (V^(e) := V), and "G is derived from G^(e) by
     inserting the edge e into the context c"; the rule allows it when c is
     negative. So an edge may be inserted onto vertices already in the graph:
@@ -2450,8 +2450,8 @@ class EdgeInsertionRule(FormalTransformationRule):
     ``target_area`` is the context c, ``edge_vertices`` the vertices in
     argument order (a vertex may recur), and ``insertion_egif`` the bare
     relation name; ``=`` is the identity relation. The result must be an EGI,
-    so each vertex's context must enclose the target (Def 12.5, p.125) and
-    the name must keep the arity it already has (Def 12.6-12.7, p.126).
+    so each vertex's context must enclose the target (Def 12.5, p.123) and
+    the name must keep the arity it already has (Def 12.6-12.7, p.124).
 
     Until 2026-11-27 nothing performed this move: INS takes content that
     stands alone, and standalone content cannot name a line of the host (the
@@ -2471,7 +2471,7 @@ class EdgeInsertionRule(FormalTransformationRule):
         if context.area_polarity != AreaPolarity.NEGATIVE:
             return False, (
                 "An edge is inserted only into a negative context "
-                "(Dau Def 15.2, p.165: odd nesting depth)"
+                "(Dau Def 15.2, p.163: odd nesting depth)"
             )
         hooks = tuple(context.edge_vertices)
         if not hooks:
@@ -2500,7 +2500,7 @@ class EdgeInsertionRule(FormalTransformationRule):
                 return False, (
                     f"Vertex {hook} stands in {egi.get_context(hook)}, which does "
                     f"not enclose {target}: an edge's context must lie within "
-                    f"each of its vertices' contexts (Dau Def 12.5, p.125)"
+                    f"each of its vertices' contexts (Dau Def 12.5, p.123)"
                 )
         arity = {"=": 2}
         for edge_id, ends in egi.nu.items():
@@ -2509,7 +2509,7 @@ class EdgeInsertionRule(FormalTransformationRule):
             return False, (
                 f"{relation} has arity {arity[relation]} and {len(hooks)} "
                 f"vertices were named: a relation name has one arity "
-                f"(Dau Def 12.6-12.7, p.126)"
+                f"(Dau Def 12.6-12.7, p.124)"
             )
         return True, None
 
@@ -2547,7 +2547,7 @@ class EdgeInsertionRule(FormalTransformationRule):
 
 
 class VertexIterationRule(FormalTransformationRule):
-    """Dau Def 15.2, iteration, second clause (p.164): "If v ∈ V is a vertex,
+    """Dau Def 15.2, iteration, second clause (p.162): "If v ∈ V is a vertex,
     and if c ≤ ctx(v) is a cut, then a new vertex w and an identity edge
     between v and w may be inserted into c." An equivalence in any context;
     the author ruled it a rule in its own right on 2026-11-25 (R2, option A).
@@ -2556,7 +2556,7 @@ class VertexIterationRule(FormalTransformationRule):
     generic, and the identity edge runs from v to it. This is the only rule
     that carries a line standing above a cut into that cut, and so the first
     step of ``derived_rules.iterate_and_join`` into a deeper area. Its inverse
-    is a merge of w into v (Def 16.6, p.176)."""
+    is a merge of w into v (Def 16.6, p.174)."""
 
     def get_rule_name(self) -> str:
         return "ITERATE_VERTEX (Iteration, second clause)"
@@ -2571,14 +2571,14 @@ class VertexIterationRule(FormalTransformationRule):
         if context.target_area not in {c.id for c in egi.Cut}:
             return False, (
                 f"Target area {context.target_area} is not a cut "
-                f"(Dau Def 15.2, p.164: c is a cut)"
+                f"(Dau Def 15.2, p.162: c is a cut)"
             )
         if not ConstantIdentityRule._encloses(
             egi, egi.get_context(vertex.id), context.target_area
         ):
             return False, (
                 f"Target area {context.target_area} is not enclosed by the "
-                f"context of {vertex.id} (Dau Def 15.2, p.164: c ≤ ctx(v))"
+                f"context of {vertex.id} (Dau Def 15.2, p.162: c ≤ ctx(v))"
             )
         refusal = _refuse_quotation_boundary(
             egi, context.target_area, context.selected_subgraph,

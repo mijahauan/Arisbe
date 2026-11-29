@@ -37,7 +37,7 @@ class TestGraphIsomorphismEngine(unittest.TestCase):
         v3 = Vertex(id="v3", label=None, is_generic=True)
         v4 = Vertex(
             id="v4", label=None, is_generic=True
-        )  # e3's second argument; same context as v3 (Def 12.5, p.125:
+        )  # e3's second argument; same context as v3 (Def 12.5, p.123:
         # a relation's context must be dominated by each vertex it hooks, so
         # both of e3's arguments live where e3 does — cut2, not a sibling cut)
         v5 = Vertex(id="v5", label="Plato", is_generic=False)  # Different from v1
@@ -84,7 +84,7 @@ class TestGraphIsomorphismEngine(unittest.TestCase):
                 }
             ),
         )
-        # Def 12.5 (p.125): a structure without dominating nodes is not an
+        # Def 12.5 (p.123): a structure without dominating nodes is not an
         # EGI. Assert it here so a future edit to this fixture cannot
         # silently reintroduce the defect even if construction-time
         # enforcement is ever relaxed.

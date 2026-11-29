@@ -20,9 +20,11 @@ specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calcul
    **Ruled (R18–R20, specification §3.3o): 2008 governs; Def 12.4's sentence is Dau's slip and
    the kernel's reading stands; the link is conformed strictly ("A") — flip it, implement the
    rule that turns an identity edge round, regenerate the six stored certificates that hold
-   such a link, re-measure.** Not yet built: the tree still follows 2006 at every point. Next, in order — the
-   2008 PDF and the page citations, with no change of behaviour; then the link, the
-   orientation rule (Def 12.14, 2008 p.137) and the regeneration; then both measurements.
+   such a link, re-measure.** Built so far: the 2008 PDF is in `docs/references/` and every page citation
+   in the code and the living documents is re-set, with nothing but page numbers changed
+   (specification §3.3o has the concordance; dated records keep their 2006 pages). **Next: the
+   link, the orientation rule (Def 12.14, p.137) and the regeneration; then both
+   measurements.** Until the link is built the kernel and engine still make 2006's.
 1. *The finding.* On `*x *y *u (= x y) ~[ (= x u) ]`, rearranging the ligature {x, y}, the
    engine scribed `u = x` on the sheet, where it had stood only under the cut; the result holds
    on no structure, and the kernel had accepted the step. Six elements — no tier held the shape.

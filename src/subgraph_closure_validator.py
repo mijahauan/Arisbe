@@ -135,7 +135,7 @@ class SubgraphClosureValidator:
                 and edges in non-matching areas of the vertex are treated
                 as independent. See issue #9.
             edges_alone: If True, a selected edge requires none of its
-                vertices: the edge clause of Dau's erasure (Def 15.2, p.165)
+                vertices: the edge clause of Dau's erasure (Def 15.2, p.163)
                 sets V^(e) := V, so a vertex stays even when the edge was its
                 last. ERA passes this. When False (default) an edge carries
                 each vertex that the selection would otherwise leave
@@ -170,7 +170,7 @@ class SubgraphClosureValidator:
                 if elem_id in self._edge_ids:
                     # Edge closure: all vertices in ν mapping must be included
                     # (Beta: vertices in ancestor areas are free) — unless the
-                    # caller erases edges alone (Def 15.2, p.165).
+                    # caller erases edges alone (Def 15.2, p.163).
                     edge_violations = [] if edges_alone else self._check_edge_closure(
                         elem_id, current_subgraph, context_area)
                     if edge_violations:
@@ -235,7 +235,7 @@ class SubgraphClosureValidator:
     def named_by(self, selection) -> Set[ElementID]:
         """``selection`` with the whole contents of every cut in it — what the
         selection names. A cut is named with everything it encloses (Dau
-        Def 12.10, p.134: the subgraph's cuts bring their areas); nothing else
+        Def 12.10, p.132: the subgraph's cuts bring their areas); nothing else
         brings anything."""
         out, stack = set(), list(selection)
         while stack:
@@ -296,7 +296,7 @@ class SubgraphClosureValidator:
             offer = (f"To {verb} the closed subgraph this selection generates "
                      f"({len(analysis.closed_subgraph)} elements), name it: add "
                      f"{', '.join(sorted(analysis.enlargement))} to the selection.")
-        return (f"The selection is not a closed subgraph (Dau Def 12.10, p.134): "
+        return (f"The selection is not a closed subgraph (Dau Def 12.10, p.132): "
                 f"{what}. {offer}")
     
     def _vertex_has_external_connections(
@@ -557,7 +557,7 @@ class SubgraphClosureValidator:
         
         # Analyze closure. ERA must pull in every referencing edge to avoid
         # leaving dangling references after vertex removal; INS does not.
-        # ERA also erases an edge without its vertices (Def 15.2, p.165).
+        # ERA also erases an edge without its vertices (Def 15.2, p.163).
         analysis = self.analyze_closure(selection, allow_expansion=True,
                                         context_area=context_area,
                                         for_erasure=(rule_name == "ERA"),
@@ -588,7 +588,7 @@ def top_elements(egi: RelationalGraphWithCuts, selection) -> FrozenSet[ElementID
     """``selection`` without what its own cuts already bring.
 
     A subgraph that contains a cut contains the cut's whole area (Dau
-    Def 12.10, p.134), so a cut named together with some of its contents names
+    Def 12.10, p.132), so a cut named together with some of its contents names
     the same subgraph as the cut alone. This is the one reading of a selection
     every rule that takes one starts from, by the protocol and by the engine's
     own way alike: an element standing anywhere inside a named cut is dropped,

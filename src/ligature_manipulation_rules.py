@@ -42,17 +42,17 @@ def _canonical_vertex_order(
 def _refuse_constant_vertices(
     egi: RelationalGraphWithCuts, vertex_ids
 ) -> Optional[str]:
-    """Def 24.10 (p.270) restricts genericity to the vertex ADDED or REMOVED.
+    """Def 24.10 (p.268) restricts genericity to the vertex ADDED or REMOVED.
 
     "adding a generic vertex to a ligature: Let v ∈ V be a vertex which is
     attached to a hook (e, i) … In c, a new GENERIC vertex v′ and a new
     identity-edge between v and v′ is inserted" — v may be any vertex,
     constant included; only v′ must be generic. "removing a generic vertex
     from a ligature" is that rule reversed, so it is again v′ — the vertex
-    that goes — that must be generic. p.272's "only generic vertices are
+    that goes — that must be generic. p.270's "only generic vertices are
     considered" is about those two rules' own v′, not about every vertex of
-    the ligature: Def 24.9 (p.269) deliberately lets a ligature mix generic
-    and constant vertices, and Deseparating (p.271) works on constant ones.
+    the ligature: Def 24.9 (p.267) deliberately lets a ligature mix generic
+    and constant vertices, and Deseparating (p.269) works on constant ones.
 
     So ``vertex_ids`` is the vertices the caller is about to ERASE (or add),
     never the whole selection. The first form of this guard passed the whole
@@ -63,7 +63,7 @@ def _refuse_constant_vertices(
 
     A constant vertex's name is part of what the graph says, so erasing one is
     not a ligature move at all; the rule that joins constants is the Constant
-    Identity Rule (p.271), which requires ρ(v) = ρ(w). Returns a refusal, or None.
+    Identity Rule (p.269), which requires ρ(v) = ρ(w). Returns a refusal, or None.
     """
     by_id = {v.id: v for v in egi.V}
     named = sorted(
@@ -71,7 +71,7 @@ def _refuse_constant_vertices(
     )
     if named:
         return (
-            f"The ligature rules move generic vertices only (Def 24.10, p.270-272); "
+            f"The ligature rules move generic vertices only (Def 24.10, p.268-270); "
             f"{named[0]} carries a constant name"
         )
     return None
@@ -80,10 +80,10 @@ def _refuse_constant_vertices(
 def _refuse_edges_in_another_context(
     egi: RelationalGraphWithCuts, vertex_ids, contexts
 ) -> Optional[str]:
-    """Lemma 16.3 (p.173) and Def 16.4 (p.174) both take a ligature (W, F)
+    """Lemma 16.3 (p.171) and Def 16.4 (p.172) both take a ligature (W, F)
     *placed in* a context c — "ctx(w) = c = ctx(f) for all w ∈ W and f ∈ F" —
     so every identity edge of the ligature sits in c too, not only its
-    vertices; Θ itself says the same (Def 24.9, p.269: ctx(e_i) = ctx(v_{i+1})).
+    vertices; Θ itself says the same (Def 24.9, p.267: ctx(e_i) = ctx(v_{i+1})).
     Without this, `*x *y ~[ (= x y) ]` retracts to `*x ~[ ]`: true becomes
     false, because that edge was an assertion under a negation, not wiring.
 
@@ -107,7 +107,7 @@ def _refuse_edges_in_another_context(
         ):
             return (
                 f"The ligature's identity edges must lie in the same context as its "
-                f"vertices (Lemma 16.3, p.173): {edge_id} sits in "
+                f"vertices (Lemma 16.3, p.171): {edge_id} sits in "
                 f"{egi.get_context(edge_id)}, the vertices in {ligature_context}"
             )
     return None
@@ -118,7 +118,7 @@ def _encloses(
 ) -> bool:
     """``outer`` >= ``inner`` in Dau's order on contexts: outer is inner, or
     encloses it. Dau writes the sheet as the maximum and reads inward as
-    smaller (Def 15.2's iteration, p.164: "let c <= ctx(G0)" copies inward)."""
+    smaller (Def 15.2's iteration, p.162: "let c <= ctx(G0)" copies inward)."""
     current = inner
     while True:
         if current == outer:
@@ -152,7 +152,7 @@ def _theta(
     w_id: ElementID,
     excluded_edge: Optional[ElementID] = None,
 ) -> bool:
-    """Def 15.1 (Θ, p.163), as Dau states it — NOT bare `=`-connectivity.
+    """Def 15.1 (Θ, p.161), as Dau states it — NOT bare `=`-connectivity.
 
     "vΘw iff there exist vertices v1, ..., vn with 1. either v = v1 and vn = w,
     or w = v1 and vn = v, 2. ctx(v1) >= ctx(v2) >= ... >= ctx(vn), and 3. for
@@ -160,12 +160,12 @@ def _theta(
     ctx(ei) = ctx(vi+1)."
 
     Clause 3 is the one this module kept losing. An identity edge may lawfully
-    sit DEEPER than the vertices it joins (Def 12.5's dominating nodes, p.125,
+    sit DEEPER than the vertices it joins (Def 12.5's dominating nodes, p.123,
     asks only that each vertex's context enclose the edge's) — but then it is
     an assertion made under a cut, not wiring, and Θ does not hold. That is
-    exactly what the iteration rule needs Θ for (Def 15.2, p.164): vΘw is what
+    exactly what the iteration rule needs Θ for (Def 15.2, p.162): vΘw is what
     licenses inserting an identity edge between v and w INTO the target
-    context c, which is the step Lemma 16.1's proof (p.170-171) takes.
+    context c, which is the step Lemma 16.1's proof (p.168-169) takes.
 
     Walk clause 1's two orientations separately: clause 2 makes a chain
     monotone INWARD, so a chain from v to w and one from w to v are different
@@ -221,7 +221,7 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
     Lemma 16.1: Moving Branches along a Ligature in a Context
     Allows repositioning vertices along the same ligature while preserving identity.
 
-    The selection is an unordered pair and Θ is symmetric (Def 15.1, p.163),
+    The selection is an unordered pair and Θ is symmetric (Def 15.1, p.161),
     so the lemma licenses the move when a hook on EITHER vertex qualifies.
     ``_move_to_make`` settles which vertex is v_a: the first in canonical
     order that carries a hook the lemma lets move. Until 2026-11-28 only the
@@ -266,8 +266,8 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
         if not va or not vb:
             return False, "Selected elements must be vertices"
 
-        # No genericity condition here: Lemma 16.1 (p.169) moves a hook and
-        # adds or removes no vertex, so Def 24.10's generic v′ (p.270) has
+        # No genericity condition here: Lemma 16.1 (p.167) moves a hook and
+        # adds or removes no vertex, so Def 24.10's generic v′ (p.268) has
         # nothing to bind to. v_aΘv_b makes the two denote one object, so
         # moving a hook between them is sound whatever names they carry.
 
@@ -278,18 +278,18 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
         if va_context != vb_context:
             return False, "Vertices must be in the same context for branch moving"
 
-        # Lemma 16.1's own premise (p.169): "let va, vb be two vertices with
-        # c := ctx(va) = ctx(vb) and vaΘvb". Θ is Def 15.1 (p.163) — a chain
+        # Lemma 16.1's own premise (p.167): "let va, vb be two vertices with
+        # c := ctx(va) = ctx(vb) and vaΘvb". Θ is Def 15.1 (p.161) — a chain
         # running inward whose every identity edge sits in the context of the
         # vertex it reaches. With ctx(va) = ctx(vb) that forces the whole chain,
-        # edges included, into c: the same reading Lemma 16.3 (p.173) and Def
-        # 16.4 (p.174) get from _refuse_edges_in_another_context. Counting any
+        # edges included, into c: the same reading Lemma 16.3 (p.171) and Def
+        # 16.4 (p.172) get from _refuse_edges_in_another_context. Counting any
         # `=` edge wherever it sits made the rule move a hook across an
         # identity that a cut ASSERTS rather than wires, and changed meaning.
         if not self._vertices_on_same_ligature(egi, va_id, vb_id):
             return False, self._theta_refusal(egi, va_id, vb_id)
 
-        # Lemma 16.1 (p.169-171): the lemma moves ONE hook (e, i) on v_a, and
+        # Lemma 16.1 (p.167-169): the lemma moves ONE hook (e, i) on v_a, and
         # its proof deiterates v3/e4/e1 as a copy of v2 — which needs v_aΘv_b
         # to hold in the graph *without* the hook being moved. So the side
         # condition is about the hook actually moved, not about every edge on
@@ -300,7 +300,7 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
             return False, (
                 f"Every hook on {va_id} and on {vb_id} sits on an identity edge "
                 f"that witnesses the link itself, so moving one would take the "
-                f"witness with it (Lemma 16.1, p.169-171)"
+                f"witness with it (Lemma 16.1, p.167-169)"
             )
 
         return True, None
@@ -316,7 +316,7 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
         try:
             egi = context.source_egi
 
-            # The orientation and the one hook Lemma 16.1 (p.169) licenses
+            # The orientation and the one hook Lemma 16.1 (p.167) licenses
             # moving — the very move check_preconditions vouched for, so the
             # condition it checks and the hook this moves can never come apart.
             move = self._move_to_make(egi, context.selected_subgraph)
@@ -379,7 +379,7 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
         to, and the hook — or None when the lemma licenses no move.
 
         Lemma 16.1 names v_a and v_b; the selection does not, and Θ is
-        symmetric (Def 15.1, p.163), so either vertex may be v_a. The
+        symmetric (Def 15.1, p.161), so either vertex may be v_a. The
         canonical order is asked first, so every move this rule made when it
         asked only that orientation it still makes, on the same hook. The
         other orientation is taken only where the first has no hook to move.
@@ -397,12 +397,12 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
     ) -> Optional[Tuple[ElementID, int]]:
         """The one hook (e, i) on v_a that this rule moves, or None.
 
-        Lemma 16.1 (p.169) is stated for *an* edge e whose hook (e, i) is
+        Lemma 16.1 (p.167) is stated for *an* edge e whose hook (e, i) is
         attached to v_a; the rule is not told which, so the engine chooses.
         The choice is a function of the graph (canonical signature order), and
         it is a hook whose move the lemma licenses: a hook on the only identity
         edge witnessing v_aΘv_b is passed over, since the lemma's proof
-        (p.170-171) deiterates against a v_aΘv_b that survives the move.
+        (p.168-169) deiterates against a v_aΘv_b that survives the move.
         """
         from canonical_signature import compute_canonical_signatures
 
@@ -431,7 +431,7 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
     def _vertices_on_same_ligature(
         self, egi: RelationalGraphWithCuts, va_id: ElementID, vb_id: ElementID
     ) -> bool:
-        """Whether v_aΘv_b — Def 15.1 (p.163), not bare `=`-connectivity."""
+        """Whether v_aΘv_b — Def 15.1 (p.161), not bare `=`-connectivity."""
         return _theta(egi, va_id, vb_id)
 
     def _theta_refusal(
@@ -446,12 +446,12 @@ class MoveBranchesAlongLigatureRule(FormalTransformationRule):
                 f"{egi.get_context(edge_id)}, deeper than the vertices in "
                 f"{egi.get_context(va_id)}: enclosed by a cut it ASSERTS that the two "
                 f"denote one thing rather than wiring them into one ligature, so "
-                f"v_aΘv_b fails (Def 15.1, p.163, clause 3: ctx(e_i) = ctx(v_i+1)) "
-                f"and Lemma 16.1 (p.169-171) licenses no move"
+                f"v_aΘv_b fails (Def 15.1, p.161, clause 3: ctx(e_i) = ctx(v_i+1)) "
+                f"and Lemma 16.1 (p.167-169) licenses no move"
             )
         return (
             f"No ligature joins {va_id} to {vb_id} within their own context, so "
-            f"v_aΘv_b fails (Def 15.1, p.163) and Lemma 16.1 (p.169-171), which is "
+            f"v_aΘv_b fails (Def 15.1, p.161) and Lemma 16.1 (p.167-169), which is "
             f"stated for v_aΘv_b, licenses no move"
         )
 
@@ -494,12 +494,12 @@ class ExtendRestrictLigatureRule(FormalTransformationRule):
         if not any(v.id == vertex_id for v in egi.V):
             return False, "Selected element must be a vertex"
 
-        # No genericity condition on the anchor: Def 24.10 (p.270) is explicit
+        # No genericity condition on the anchor: Def 24.10 (p.268) is explicit
         # that the vertex an extension hangs from is any "v ∈ V" and only the
         # ADDED vertex v′ is generic — which the ones this rule creates are,
         # by construction (Vertex(id) with no label).
         #
-        # And no *ligature* condition either (2026-09-21). Lemma 16.2 (p.172)
+        # And no *ligature* condition either (2026-09-21). Lemma 16.2 (p.170)
         # reads: "Let a EGI 𝔊 be given with a vertex v. Let V′ be a set of fresh
         # vertices and E′ be a set of fresh edges ... placed in the context
         # ctx(v), and all fresh edges are identity edges between the vertices of
@@ -656,8 +656,8 @@ class RetractLigatureRule(FormalTransformationRule):
             if not any(v.id == vertex_id for v in egi.V):
                 return False, f"Selected element {vertex_id} is not a vertex"
 
-        # Lemma 16.3 (p.173) keeps w0 and ERASES W\{w0}, so Def 24.10's
-        # condition (p.270) falls on the erased vertices only: w0 may carry a
+        # Lemma 16.3 (p.171) keeps w0 and ERASES W\{w0}, so Def 24.10's
+        # condition (p.268) falls on the erased vertices only: w0 may carry a
         # name — retracting `(= "a" *y)` onto "a" keeps it — while erasing one
         # would take a name the graph asserts with it. selected_vertices[0] is
         # w0 (the canonical order this rule's apply_transformation also uses).
@@ -697,7 +697,7 @@ class RetractLigatureRule(FormalTransformationRule):
 
         try:
             egi = context.source_egi
-            # Lemma 16.3 (p.173) retracts to *a* vertex w0 ∈ W and does not say
+            # Lemma 16.3 (p.171) retracts to *a* vertex w0 ∈ W and does not say
             # which; the engine must choose, and the choice must be a function
             # of the graph, not of the process (see _canonical_vertex_order).
             ligature_vertices = _canonical_vertex_order(egi, context.selected_subgraph)
@@ -707,7 +707,7 @@ class RetractLigatureRule(FormalTransformationRule):
             vertices_to_remove = set(ligature_vertices[1:])
 
             # F: the identity edges of the ligature, which stand in its context
-            # (Lemma 16.3, p.173: ctx(f) = c for all f ∈ F). An identity loop on
+            # (Lemma 16.3, p.171: ctx(f) = c for all f ∈ F). An identity loop on
             # a vertex of W that stands in another context is not one of them;
             # it stays, and the redirection below puts it on w0.
             ligature_context = self._get_vertex_context(egi, target_vertex_id)
@@ -885,7 +885,7 @@ class LigatureRearrangementRule(FormalTransformationRule):
         # No genericity condition: this rule replaces (W, F) by (W', F') with
         # W' = W — it rewires identity edges and adds or removes no vertex
         # (apply_transformation below keeps egi.V untouched), so Def 24.10's
-        # generic v′ (p.270) has nothing to bind to. Def 24.9 (p.269) lets a
+        # generic v′ (p.268) has nothing to bind to. Def 24.9 (p.267) lets a
         # ligature mix generic and constant vertices, and rearranging one
         # changes no name.
 
@@ -932,7 +932,7 @@ class LigatureRearrangementRule(FormalTransformationRule):
 
             # The ligature rearranged is the one named: W is the selection,
             # which check_preconditions has held to one connected ligature
-            # placed in one context (Def 16.4, p.174). Until 2026-11-29 this
+            # placed in one context (Def 16.4, p.172). Until 2026-11-29 this
             # took every vertex of the selection's whole identity component
             # that stood in the context — a vertex joined to W only by an
             # identity edge under a cut included — and the star below then

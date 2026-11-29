@@ -34,7 +34,7 @@ request — never from what the engine did with it:
   is the edge's argument order and is not sorted away;
 - ``ERA`` of a single vertex with no edge on it is erasing a vertex:
   ``VERTEX_ERA`` for a generic one, ``CONSTANT_EXISTENCE`` for one carrying a
-  constant (Def 24.10, p.271). Every other erasure is ``ERA``;
+  constant (Def 24.10, p.269). Every other erasure is ``ERA``;
 - ``DC+`` with no spot is read as the engine reads it — around the selection in
   the selection's own context, or around the whole sheet when nothing is
   selected (ruling R4: kept, and recorded);

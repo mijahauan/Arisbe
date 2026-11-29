@@ -1,7 +1,7 @@
 """Deiterating a copy that shares a line with its original — worked cases.
 
 The author's ruling R13 (2026-11-28, "conform"), the mirror of R11. One
-iteration copies every vertex of the subgraph (Dau Def 15.2, p.166), so what a
+iteration copies every vertex of the subgraph (Dau Def 15.2, p.164), so what a
 single iteration inserts beside ``*x (P x)`` is ``(P x′)`` on a line of its
 own, joined to ``x`` — if at all — by an identity edge the rule itself adds
 (the sets W_v). Deiteration erases what iteration "could have inserted". So a
@@ -80,7 +80,7 @@ def test_a_copy_on_its_original_s_own_line_is_not_one_deiteration():
     verdict, why = legal(g, Move("IT-", tuple(candidate)))
     assert verdict is False, why
     said = _refused_both_ways(g, candidate)
-    assert "DEITERATE_JOINED" in said and "p.166" in said
+    assert "DEITERATE_JOINED" in said and "p.164" in said
 
 
 def test_nor_is_it_one_deiteration_from_a_deeper_context():
@@ -147,7 +147,7 @@ def _iterated_with_a_link():
 
 
 def test_deiteration_erases_what_iteration_with_a_link_inserted():
-    """Def 15.2 (p.166): iteration may join the copy of v to a vertex w in the
+    """Def 15.2 (p.164): iteration may join the copy of v to a vertex w in the
     target with wΘv, by an identity edge it adds; "G is derived from G′ by
     deiterating". The candidate is the copy with that edge. Until R13 the
     kernel left it unjudged and the engine could not undo its own move."""
@@ -186,7 +186,7 @@ def test_a_link_to_a_vertex_that_is_not_theta_related_is_no_copy():
 
 
 def test_a_link_is_scribed_from_the_vertex_already_there_to_the_copy():
-    """ν(e) = ((w, 1), (v, 2)) (p.166). The edge the other way round is not
+    """ν(e) = ((w, 1), (v, 2)) (p.164). The edge the other way round is not
     what the rule inserts; nothing here turns an identity edge round."""
     g = parse_egif("*x (P x)")
     x = next(v.id for v in g.V)

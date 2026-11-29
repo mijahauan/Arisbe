@@ -5,7 +5,14 @@ rule be applied to this graph at this place, by Dau's stated precondition? And
 ``licensed(g, move, h)`` — is ``h`` a result Dau's rule licenses? Every rule
 the kernel judges has its licensed results built here (``LICENSED``) and a
 step's result is compared with them; none is accepted on counts (2026-11-29).
-Every citation is to *Mathematical Logic with Diagrams* by definition and page.
+Every citation is to *Mathematical Logic with Diagrams* by definition and page,
+in Dau's version of 23 January 2008
+(``docs/references/Dau_Mathematical_Logic_with_Diagrams.pdf``; the author's
+ruling of 2026-11-29). Until that day the kernel was written to the version of
+13 September 2006, whose pages run about two later; the quotations below are
+the 2008 wording. Chapter 24 of that version says "object" where 2006 said
+"constant" — "the object identity rule", "the existence of objects rule" —
+and the names here keep "constant".
 
 **This module imports no engine code**, and ``tests/test_dau_kernel.py`` fails
 if it ever does. Its only imports from this repository are the data model
@@ -88,35 +95,35 @@ class Rule:
 
 
 RULE_TABLE: Tuple[Rule, ...] = (
-    Rule("ERA", "Def 15.2 erasure, p.164-165: positive contexts", "one-way", True),
+    Rule("ERA", "Def 15.2 erasure, p.162-163: positive contexts", "one-way", True),
     # INS is the insertion of standalone content — a closed subgraph (an isolated
     # vertex included) — which is what the protocol's INS performs. Inserting an
-    # edge onto vertices already present (p.165: erasing an edge keeps its
+    # edge onto vertices already present (p.163: erasing an edge keeps its
     # vertices, V^(e) := V, and insertion is its inverse) is INS_EDGE, below.
-    Rule("INS", "Def 15.2 insertion of a closed subgraph, p.164-165: negative contexts", "one-way", True),
-    Rule("INS_EDGE", "Def 15.2 insertion of an edge onto existing vertices, p.165: negative contexts", "one-way", True),
-    Rule("IT+", "Def 15.2 iteration, p.164, 166: no polarity condition", "equivalence", True),
-    # The second clause of the iteration rule (p.164), a rule in its own right
+    Rule("INS", "Def 15.2 insertion of a closed subgraph, p.162-163: negative contexts", "one-way", True),
+    Rule("INS_EDGE", "Def 15.2 insertion of an edge onto existing vertices, p.163: negative contexts", "one-way", True),
+    Rule("IT+", "Def 15.2 iteration, p.162, 164: no polarity condition", "equivalence", True),
+    # The second clause of the iteration rule (p.162), a rule in its own right
     # by the author's ruling of 2026-11-25 (R2, option A): the only place the
     # text links a vertex above a cut to one inside it.
-    Rule("ITERATE_VERTEX", "Def 15.2 iteration, second clause, p.164: a new vertex w and an "
+    Rule("ITERATE_VERTEX", "Def 15.2 iteration, second clause, p.162: a new vertex w and an "
          "identity edge between v and w, into a cut c <= ctx(v)", "equivalence", True),
-    Rule("IT-", "Def 15.2 deiteration, p.164, 166", "equivalence", True),
-    Rule("DC+", "Def 15.2 double cuts, p.164: any context", "equivalence", True),
-    Rule("DC-", "Def 15.2 double cuts, p.164: any context", "equivalence", True),
-    Rule("VERTEX_INS", "Def 15.2 inserting a vertex, p.164, 166: any context", "equivalence", True),
-    Rule("VERTEX_ERA", "Def 15.2 erasing a vertex, p.164, 166: any context", "equivalence", True),
-    Rule("MOVE_BRANCHES", "Lemma 16.1, p.169", "equivalence", True),
-    Rule("EXTEND_LIGATURE", "Lemma 16.2, p.172", "equivalence", True),
-    Rule("RETRACT_LIGATURE", "Lemma 16.3, p.173", "equivalence", True),
-    Rule("REARRANGE_LIGATURE", "Def 16.4, Cor 16.5, p.174-175", "equivalence", True),
-    Rule("SPLIT_VERTEX", "Def 16.6, Lemma 16.7, p.175-178", "equivalence", True),
-    Rule("MERGE_VERTICES", "Def 16.6 merging, p.176", "equivalence", True),
-    Rule("ORIENT_IDENTITY", "Def 12.14 orientation of an identity edge, p.138", "equivalence", False),
-    Rule("LIGATURE_VERTEX", "Def 12.14 adding/removing a vertex, p.138", "equivalence", False),
-    Rule("CONSTANT_IDENTITY", "Def 24.10 constant identity rule, p.271", "equivalence", True),
-    Rule("CONSTANT_EXISTENCE", "Def 24.10 existence of constants, p.271", "equivalence", True),
-    Rule("SEPARATE_CONSTANT", "Def 24.6, Def 24.10, p.265-271", "equivalence", False),
+    Rule("IT-", "Def 15.2 deiteration, p.162, 164", "equivalence", True),
+    Rule("DC+", "Def 15.2 double cuts, p.162, 164: any context", "equivalence", True),
+    Rule("DC-", "Def 15.2 double cuts, p.162, 164: any context", "equivalence", True),
+    Rule("VERTEX_INS", "Def 15.2 inserting a vertex, p.162, 163: any context", "equivalence", True),
+    Rule("VERTEX_ERA", "Def 15.2 erasing a vertex, p.162, 163: any context", "equivalence", True),
+    Rule("MOVE_BRANCHES", "Lemma 16.1, p.167", "equivalence", True),
+    Rule("EXTEND_LIGATURE", "Lemma 16.2, p.170", "equivalence", True),
+    Rule("RETRACT_LIGATURE", "Lemma 16.3, p.171", "equivalence", True),
+    Rule("REARRANGE_LIGATURE", "Def 16.4, Cor 16.5, p.172-173", "equivalence", True),
+    Rule("SPLIT_VERTEX", "Def 16.6, Lemma 16.7, p.173-176", "equivalence", True),
+    Rule("MERGE_VERTICES", "Def 16.6 merging, p.174", "equivalence", True),
+    Rule("ORIENT_IDENTITY", "Def 12.14 orientation of an identity edge, p.137", "equivalence", False),
+    Rule("LIGATURE_VERTEX", "Def 12.14 adding/removing a vertex, p.137", "equivalence", False),
+    Rule("CONSTANT_IDENTITY", "Def 24.10 constant identity rule, p.269", "equivalence", True),
+    Rule("CONSTANT_EXISTENCE", "Def 24.10 existence of constants, p.269", "equivalence", True),
+    Rule("SEPARATE_CONSTANT", "Def 24.6, Def 24.10, p.263-269", "equivalence", False),
 )
 RULES = {r.name: r for r in RULE_TABLE}
 
@@ -129,7 +136,7 @@ class Move:
     content: Optional[str] = None
     hooks: Tuple[Tuple[str, int], ...] = ()   # SPLIT_VERTEX: (edge id, 0-based position)
     # IT+: (v, w) — the copy of v is linked to w, a vertex already in the target
-    # context with wΘv (Def 15.2, p.166: the sets W_v and the fresh edges F).
+    # context with wΘv (Def 15.2, p.164: the sets W_v and the fresh edges F).
     links: Tuple[Tuple[str, str], ...] = ()
 
 
@@ -210,7 +217,7 @@ def legal(g: G, m: Move) -> Verdict:
         return False, "the target is not a context"
     if m.rule in ("IT+", "IT-", "ITERATE_VERTEX") and (g.quotation or g.sort):
         # Iteration/deiteration compare structure across two contexts (Def
-        # 15.2, p.164, 166); a quotation-bearing graph makes that comparison
+        # 15.2, p.162, 164); a quotation-bearing graph makes that comparison
         # cross the B-min opacity boundary (Arisbe's, not Dau's) no matter
         # which elements are selected, so the whole rule is left unjudged
         # rather than checked selection-by-selection.
@@ -221,13 +228,13 @@ def legal(g: G, m: Move) -> Verdict:
 
 
 def _era(g: G, m: Move) -> Verdict:
-    """Def 15.2 erasure (p.164-165): in a positive context, any directly
+    """Def 15.2 erasure (p.162-163): in a positive context, any directly
     enclosed edge, isolated vertex, or closed subgraph may be erased.
 
     Shared-vertex reading: an edge may go without its vertex — Dau's edge
-    rule carries no closure condition (p.165) — and a selection holding an
+    rule carries no closure condition (p.163) — and a selection holding an
     edge on an outer line is Dau's own worked derivation (add a vertex to the
-    ligature, erase, erase; p.166-167). A multi-element selection is a run of
+    ligature, erase, erase; p.164-165). A multi-element selection is a run of
     erasures in one context, so it must sit in one positive context and leave
     no edge without its vertex."""
     if not m.selection:
@@ -244,13 +251,13 @@ def _era(g: G, m: Move) -> Verdict:
 
 
 def _ins(g: G, m: Move) -> Verdict:
-    """Def 15.2 insertion (p.164-165): in a negative context, any edge,
+    """Def 15.2 insertion (p.162-163): in a negative context, any edge,
     isolated vertex, or closed subgraph may be inserted. The content is a
     standalone graph, so it is closed and has dominating nodes.
 
     The result must still be an EGI over one alphabet: a relation name has ONE
-    arity ar(R) (Def 12.6, p.126) and every edge carries it, |e| = ar(κ(e))
-    (Def 12.7, p.126). So the content may not use a name at an arity the host's
+    arity ar(R) (Def 12.6, p.124) and every edge carries it, |e| = ar(κ(e))
+    (Def 12.7, p.124). So the content may not use a name at an arity the host's
     own edges already give it (Task 10: tier B's dau_2006_p112_ligature,
     ``*x (P x) ~[ (Q x) (R x) ]``, uses R unary).
 
@@ -268,17 +275,17 @@ def _ins(g: G, m: Move) -> Verdict:
     for e, seq in g.nu.items():
         arity.setdefault(g.rel[e], len(seq))
     if any(arity.get(h.rel[e], len(seq)) != len(seq) for e, seq in h.nu.items()):
-        return False, "the content uses a relation name at another arity (Def 12.6-12.7, p.126)"
+        return False, "the content uses a relation name at another arity (Def 12.6-12.7, p.124)"
     return True, "negative context"
 
 
 def _dc_plus(g: G, m: Move) -> Verdict:
-    """Def 15.2 double cuts (p.164): area(c1) = {c2}, in any context.
+    """Def 15.2 double cuts (p.162, 164): area(c1) = {c2}, in any context.
     Insertion reverses erasure, so c1 enters the target and c2 receives some
     of the target's direct contents. A vertex may move inward only with all
     its edges, or the result breaks dominating nodes (Def 12.5). A cut named
     with some of its contents is the subgraph of the cut alone (Def 12.10,
-    p.134), so it is the selection's TOP elements that must be in the target."""
+    p.132), so it is the selection's TOP elements that must be in the target."""
     if m.target is None:
         return False, "no target"
     X = expand(g, m.selection)
@@ -290,7 +297,7 @@ def _dc_plus(g: G, m: Move) -> Verdict:
 
 
 def _dc_minus(g: G, m: Move) -> Verdict:
-    """Def 15.2 double cuts (p.164): two cuts with area(c1) = {c2} may be erased, any context."""
+    """Def 15.2 double cuts (p.162, 164): two cuts with area(c1) = {c2} may be erased, any context."""
     cuts = {c.id for c in g.Cut}
     if len(m.selection) != 1 or m.selection[0] not in cuts:
         return False, "select exactly the outer cut"
@@ -301,20 +308,20 @@ def _dc_minus(g: G, m: Move) -> Verdict:
 
 
 def _it_plus(g: G, m: Move) -> Verdict:
-    """Def 15.2 iteration (p.164, 166): a (not necessarily closed) subgraph in
+    """Def 15.2 iteration (p.162, 164): a (not necessarily closed) subgraph in
     context c0 may be copied into any context c <= c0, c not inside it; no
     polarity condition, and c = c0 is allowed.
 
-    The subgraph is the one the selection generates (Def 12.10, p.134: each
+    The subgraph is the one the selection generates (Def 12.10, p.132: each
     edge's vertices belong to it), and the copy holds a copy of every one of
-    its vertices: V′ := V×{1} ∪ V0×{2} (p.166). Until 2026-11-26 a vertex the
+    its vertices: V′ := V×{1} ∪ V0×{2} (p.164). Until 2026-11-26 a vertex the
     selection left out was also accepted reused — the copied edge hooked onto
     the original — as one step; the author ruled that form conformed (R11).
     Reuse is now iteration with a link, then a merge (Def 16.6).
 
     ``links``: for a vertex v of the subgraph standing directly in c0, the copy
     of v may be joined by a fresh identity edge to a vertex w with wΘv and
-    w ∈ area(c) — Dau's W_v and F (p.166).
+    w ∈ area(c) — Dau's W_v and F (p.164).
 
     Arisbe's reading, not Dau's: a selected edge may hook a vertex standing in
     a context that ENCLOSES c0. By Def 12.10 such an edge is in no subgraph of
@@ -343,26 +350,26 @@ def _it_plus(g: G, m: Move) -> Verdict:
             if w not in vertices or g.get_context(w) != m.target:
                 return False, "a link ends at no vertex in the target context"
             if not theta(g, w, v):
-                return False, "a link joins two vertices that are not Θ-related (Def 15.1, p.163)"
+                return False, "a link joins two vertices that are not Θ-related (Def 15.1, p.161)"
         return True, "target within the source context; each link reaches a Θ-related vertex there"
     return True, "target within the source context"
 
 
 def _iterate_vertex(g: G, m: Move) -> Verdict:
-    """Def 15.2 iteration, second clause (p.164): "If v ∈ V is a vertex, and
+    """Def 15.2 iteration, second clause (p.162): "If v ∈ V is a vertex, and
     if c ≤ ctx(v) is a cut, then a new vertex w and an identity edge between
     v and w may be inserted into c." No polarity condition."""
     if len(m.selection) != 1 or m.selection[0] not in {v.id for v in g.V}:
         return False, "the second iteration clause names one vertex"
     if m.target is None or m.target == g.sheet:
-        return False, "the target must be a cut (p.164: c is a cut)"
+        return False, "the target must be a cut (p.162: c is a cut)"
     if g.get_context(m.selection[0]) not in ancestors(g, m.target):
         return False, "the target is not within the vertex's context"
     return True, "a cut within the vertex's context"
 
 
 def _it_minus(g: G, m: Move) -> Verdict:
-    """Def 15.2 deiteration (p.164, 166): a subgraph may be erased if it could
+    """Def 15.2 deiteration (p.162, 164): a subgraph may be erased if it could
     have been inserted by iteration. So the candidate is what ONE iteration
     inserts into its context c (the author's ruling R13, 2026-11-28, the
     mirror of R11):
@@ -370,13 +377,13 @@ def _it_minus(g: G, m: Move) -> Verdict:
     * a copy of a subgraph G0, disjoint from it, standing in a context c1
       enclosing (or equal to) c — same kinds, relation names and constant
       labels, same nesting, each edge reaching the copy of its source's
-      vertex. The copy holds a copy of every vertex of G0 (p.166), so an edge
+      vertex. The copy holds a copy of every vertex of G0 (p.164), so an edge
       of the candidate hooks a vertex outside the candidate only where G0's
       edge hooks that very vertex and the vertex is no part of G0: it stands
       in a context that ENCLOSES c1 (Arisbe's reading of such an edge, named
       under IT+ above);
     * together with the identity edges the rule itself adds, F = {e_v,w}
-      (p.166): each from a vertex w ∈ area(c) outside the copy to the copy of
+      (p.164): each from a vertex w ∈ area(c) outside the copy to the copy of
       a vertex v of G0 standing in c1, with wΘv — Θ taken in the graph before
       the iteration, which is this one without the candidate.
 
@@ -404,7 +411,7 @@ def _it_minus(g: G, m: Move) -> Verdict:
 def _link_shaped(g: G, X: set, c: str) -> List[str]:
     """The identity edges of the candidate that may be iteration's own links:
     directly in c, ν(e) = (w, v′) with w outside the candidate and v′ in it,
-    both standing in c (Def 15.2, p.166: ν(e_v,w) = ((w,1),(v,2)), e ∈ area(c),
+    both standing in c (Def 15.2, p.164: ν(e_v,w) = ((w,1),(v,2)), e ∈ area(c),
     w ∈ area(c), ctx(v) = ctx(G0) — so the copy of v stands in c)."""
     vertices = {v.id for v in g.V}
     return sorted(e for e in X if e in g.nu and g.rel.get(e) == "=" and len(g.nu[e]) == 2
@@ -482,14 +489,14 @@ def _extend(g, X, body, order, i, f, c, c1, vmap, cuts, budget, joined) -> bool:
 
 
 def _vertex_ins(g: G, m: Move) -> Verdict:
-    """Def 15.2 inserting a vertex (p.164, 166): an isolated vertex may be inserted in ANY context."""
+    """Def 15.2 inserting a vertex (p.162, 163): an isolated vertex may be inserted in ANY context."""
     return (True, "any context") if m.target is not None else (False, "no target")
 
 
 def _vertex_era(g: G, m: Move) -> Verdict:
-    """Def 15.2 erasing a vertex (p.164, 166): an isolated vertex may be
+    """Def 15.2 erasing a vertex (p.162, 163): an isolated vertex may be
     erased from ANY context. This is the GENERIC vertex's rule. An isolated
-    constant vertex goes by Def 24.10's Existence of Constants rule (p.271),
+    constant vertex goes by Def 24.10's Existence of Constants rule (p.269),
     which says so of a vertex "with ρ(v) = C" and is judged by
     ``_constant_existence``; until 2026-11-26 this judge passed both, and its
     own docstring said it should not."""
@@ -497,7 +504,7 @@ def _vertex_era(g: G, m: Move) -> Verdict:
         return False, "not a single vertex"
     if _constant_of(g, m.selection[0]) is not None:
         return False, ("a constant vertex is erased by the Existence of Constants "
-                       "rule (Def 24.10, p.271), not by the vertex rule")
+                       "rule (Def 24.10, p.269), not by the vertex rule")
     if edges_on(g, m.selection[0]):
         return False, "the vertex is not isolated"
     return True, "an isolated vertex, any context"
@@ -510,7 +517,8 @@ def _constant_of(g: G, vid: str) -> Optional[str]:
 
 
 def _constant_existence(g: G, m: Move) -> Verdict:
-    """Def 24.10, Existence of Constants Rule (p.271).
+    """Def 24.10, the existence of objects rule (p.269; "Existence of Constants
+    Rule" in the version of 2006).
 
     "Let C be a constant name. In each context c, we may add a fresh vertex v
     with ρ(v) = C. Vice versa, if v is an isolated vertex with ρ(v) = C v may
@@ -521,29 +529,29 @@ def _constant_existence(g: G, m: Move) -> Verdict:
     constant name) is the insertion. No polarity condition either way."""
     if m.selection:
         if len(m.selection) != 1 or m.selection[0] not in {v.id for v in g.V}:
-            return False, "the erasure names one vertex (p.271)"
+            return False, "the erasure names one vertex (p.269)"
         v = m.selection[0]
         if _constant_of(g, v) is None:
-            return False, "ρ(v) is not a constant name; a generic vertex goes by Def 15.2 (p.166)"
+            return False, "ρ(v) is not a constant name; a generic vertex goes by Def 15.2 (p.164)"
         if edges_on(g, v):
-            return False, "the vertex is not isolated (p.271)"
-        return True, "an isolated vertex with ρ(v) = C, any context (p.271)"
+            return False, "the vertex is not isolated (p.269)"
+        return True, "an isolated vertex with ρ(v) = C, any context (p.269)"
     if m.target is None:
-        return False, "the insertion names a context (p.271)"
+        return False, "the insertion names a context (p.269)"
     if not m.content:
-        return False, "the insertion names a constant C (p.271)"
-    return True, "a fresh vertex with ρ(v) = C, any context (p.271)"
+        return False, "the insertion names a constant C (p.269)"
+    return True, "a fresh vertex with ρ(v) = C, any context (p.269)"
 
 
 def _constant_identity(g: G, m: Move) -> Verdict:
-    """Def 24.10, Constant Identity Rule (p.271), as the author ruled its
-    text on 2026-11-25 (the print has "ν(id) = (ve, vf)" and "into d", carried
-    over from the Functional Property Rule above it):
+    """Def 24.10, the object identity rule (p.269; "Constant Identity Rule" in
+    the version of 2006), as the author ruled its text on 2026-11-25 — both
+    versions print "ν(id) = (ve, vf)" and "into d", carried over from the
+    functional property rule above it:
 
-    "Let C ∈ C be a constant name. Let v, w be vertices with ρ(v) = ρ(w) = C.
-    Let c be a context with c ≤ ctx(v) and c ≤ ctx(w). Then arbitrary
-    identity-links id with ν(id) = (v, w) may be inserted into c or erased
-    from c."
+    "Let v, w be vertices with ρ(v) = ρ(w) = C ∈ C. Let c be a context with
+    c ≤ ctx(v) and c ≤ ctx(w). Then arbitrary identity-edges id with
+    ν(id) = (v, w) may be inserted into c or erased from c."
 
     Two selected vertices and a target context is the insertion; one selected
     identity link is the erasure. Read with v ≠ w: the rule joins two
@@ -556,26 +564,26 @@ def _constant_identity(g: G, m: Move) -> Verdict:
     if len(sel) == 1 and sel[0] in g.nu:
         e = sel[0]
         if g.rel.get(e) != "=" or len(set(g.nu[e])) != 2:
-            return False, "not an identity link between two vertices (p.271)"
+            return False, "not an identity link between two vertices (p.269)"
         names = {_constant_of(g, x) for x in g.nu[e]}
         if None in names or len(names) != 1:
-            return False, "ρ(v) = ρ(w) = C fails for the link's ends (p.271)"
-        return True, "an identity link between two vertices named C (p.271)"
+            return False, "ρ(v) = ρ(w) = C fails for the link's ends (p.269)"
+        return True, "an identity link between two vertices named C (p.269)"
     if len(sel) == 2 and set(sel) <= vids:
         v, w = sel
         if _constant_of(g, v) is None or _constant_of(g, v) != _constant_of(g, w):
-            return False, "ρ(v) = ρ(w) = C fails (p.271)"
+            return False, "ρ(v) = ρ(w) = C fails (p.269)"
         if m.target is None:
-            return False, "the insertion names a context c (p.271)"
+            return False, "the insertion names a context c (p.269)"
         if g.get_context(v) not in ancestors(g, m.target) or \
                 g.get_context(w) not in ancestors(g, m.target):
-            return False, "c ≤ ctx(v) and c ≤ ctx(w) fails (p.271)"
-        return True, "ρ(v) = ρ(w) = C and c ≤ ctx(v), ctx(w) (p.271)"
-    return False, "names two vertices and a context, or one identity link (p.271)"
+            return False, "c ≤ ctx(v) and c ≤ ctx(w) fails (p.269)"
+        return True, "ρ(v) = ρ(w) = C and c ≤ ctx(v), ctx(w) (p.269)"
+    return False, "names two vertices and a context, or one identity link (p.269)"
 
 
 def _ins_edge(g: G, m: Move) -> Verdict:
-    """Def 15.2 insertion, p.165: erasing an edge keeps its vertices
+    """Def 15.2 insertion, p.163: erasing an edge keeps its vertices
     (V^(e) := V), and "G is derived from G^(e) by inserting the edge e into
     the context c" — so the inverse inserts an edge onto vertices already
     present, in a negative context. The selection is the edge's vertices in
@@ -583,8 +591,8 @@ def _ins_edge(g: G, m: Move) -> Verdict:
     relation name, κ(e).
 
     The result must be an EGI: the edge's context lies within each of its
-    vertices' contexts (Def 12.5, p.125), and a relation name keeps the one
-    arity it has (Def 12.6-12.7, p.126), which for identity is two. Until
+    vertices' contexts (Def 12.5, p.123), and a relation name keeps the one
+    arity it has (Def 12.6-12.7, p.124), which for identity is two. Until
     2026-11-27 this read exactly one vertex and an EGIF edge on the host's
     bound label; nothing could perform the move then."""
     if m.target is None or positive(g, m.target):
@@ -601,12 +609,12 @@ def _ins_edge(g: G, m: Move) -> Verdict:
     for e, seq in g.nu.items():
         arity.setdefault(g.rel[e], len(seq))
     if arity.get(m.content, len(m.selection)) != len(m.selection):
-        return False, "the relation name has another arity (Def 12.6-12.7, p.126)"
+        return False, "the relation name has another arity (Def 12.6-12.7, p.124)"
     return True, "an edge onto existing vertices, negative context"
 
 
 def theta(g: G, v: str, w: str, without: Optional[str] = None) -> bool:
-    """Def 15.1 (Θ, p.163), stated here from the book, not from the engine.
+    """Def 15.1 (Θ, p.161), stated here from the book, not from the engine.
 
     "vΘw iff there exist vertices v1, ..., vn (n ∈ N) with 1. either v = v1
     and vn = w, or w = v1 and vn = v, 2. ctx(v1) ≥ ctx(v2) ≥ ... ≥ ctx(vn),
@@ -614,12 +622,12 @@ def theta(g: G, v: str, w: str, without: Optional[str] = None) -> bool:
     ei = {vi, vi+1} between vi and vi+1 with ctx(ei) = ctx(vi+1)."
 
     Clause 3 is what distinguishes Θ from bare `=`-connectivity: an identity
-    edge may lawfully lie DEEPER than the vertices it joins (Def 12.5, p.125,
+    edge may lawfully lie DEEPER than the vertices it joins (Def 12.5, p.123,
     asks only that each vertex's context enclose the edge's), but there it
     asserts an identity under a cut rather than wiring two spots into one
     ligature, and Θ does not hold. Clause 2 makes each chain run inward, so
     the two orientations of clause 1 are separate claims — Dau notes Θ is
-    reflexive and symmetric but not transitive (p.163).
+    reflexive and symmetric but not transitive (p.161).
 
     ``without`` sets one identity edge aside, which is how Lemma 16.1's side
     condition is asked: does the join survive the hook about to be moved?
@@ -649,19 +657,19 @@ def _theta_one_way(g: G, start: str, goal: str, without: Optional[str]) -> bool:
 
 
 def _move_branches(g: G, m: Move) -> Verdict:
-    """Lemma 16.1 (Moving Branches along a Ligature in a Context, p.169-171).
+    """Lemma 16.1 (Moving Branches along a Ligature in a Context, p.167-169).
 
-    "Let va, vb be two vertices with c := ctx(va) = ctx(vb) and vaΘvb, and let
-    e be an edge such that the hook (e, i) is attached to va. Let G' be
-    obtained from G by replacing va by vb on the hook (e, i). Then G and G'
-    are syntactically equivalent."
+    "Let va, vb ∈ V with vaΘvb and c := ctx(va) = ctx(vb), and let e be an
+    edge such that the hook (e, i) is attached to va. Let G' be obtained from
+    G by replacing va by vb on the hook (e, i) (see Def. 12.9). Then G and G'
+    are provably equivalent."
 
     Three conditions, all on the selection: two vertices, one context, Θ.
     The lemma names no target — the context is fixed by ctx(va) = ctx(vb) —
     so a target cannot make the move illegal, and every target offered for one
     selection reads alike.
 
-    A fourth condition comes from the proof (p.170-171), which deiterates a
+    A fourth condition comes from the proof (p.168-169), which deiterates a
     copy of vb against a vaΘvb that must still hold once the hook has moved:
     the hook moved may not sit on the join's only witness. The lemma says only
     "an edge e", so this asks whether SOME hook on either vertex qualifies —
@@ -670,17 +678,17 @@ def _move_branches(g: G, m: Move) -> Verdict:
     """
     vs = {v.id for v in g.V}
     if len(set(m.selection)) != 2 or not set(m.selection) <= vs:
-        return False, "Lemma 16.1 is stated for two vertices (p.169)"
+        return False, "Lemma 16.1 is stated for two vertices (p.167)"
     va, vb = m.selection
     if g.get_context(va) != g.get_context(vb):
-        return False, "the two vertices are not in one context: c := ctx(va) = ctx(vb) (p.169)"
+        return False, "the two vertices are not in one context: c := ctx(va) = ctx(vb) (p.167)"
     if not theta(g, va, vb):
-        return False, "vaΘvb fails (Def 15.1, p.163: ctx(e_i) = ctx(v_i+1))"
+        return False, "vaΘvb fails (Def 15.1, p.161: ctx(e_i) = ctx(v_i+1))"
     for src, dst in ((va, vb), (vb, va)):
         for e in edges_on(g, src):
             if theta(g, src, dst, without=e):
                 return True, "two vertices, one context, vaΘvb, and a hook to move"
-    return False, "every hook sits on the join's only witness (Lemma 16.1's proof, p.170-171)"
+    return False, "every hook sits on the join's only witness (Lemma 16.1's proof, p.168-169)"
 
 
 # --- the ligature and vertex rules (Lemmas 16.2-16.3, Defs 16.4/16.6) --------
@@ -728,13 +736,13 @@ def _named(g: G, vid: str) -> bool:
 
 
 def _extend_ligature(g: G, m: Move) -> Verdict:
-    """Lemma 16.2 (Extending or Restricting a Ligature in a Context, p.172).
+    """Lemma 16.2 (Extending or Restricting a Ligature in a Context, p.170).
 
-    "Let a EGI 𝔊 be given with a vertex v. Let V' be a set of fresh vertices and
-    E' be a set of fresh edges ... obtained from 𝔊 such that all fresh vertices
-    and edges are placed in the context ctx(v), and all fresh edges are identity
-    edges between the vertices of {v} ⊍ V' such that we have vΘv' for each
-    v' ∈ V'. Then 𝔊 and 𝔊' are syntactically equivalent."
+    "Let an EGI 𝔊 be given with a vertex v. Let V⁺ be a set of fresh vertices
+    and E⁺ be a set of fresh edges ... obtained from 𝔊 such that all vertices
+    v⁺ ∈ V⁺ and all edges e⁺ ∈ E⁺ are placed in the context ctx(v), and all
+    edges e⁺ ∈ E⁺ are identity-edges between the vertices of {v} ∪ V⁺ such that
+    we have vΘv⁺ for each v⁺ ∈ V⁺. Then 𝔊 and 𝔊' are provably equivalent."
 
     The lemma's only precondition on the *source* is that v be a vertex: every
     other clause governs what is built, which is the structure layer's business,
@@ -745,12 +753,12 @@ def _extend_ligature(g: G, m: Move) -> Verdict:
     """
     sel = _ligature_vertices(g, m, 1)
     if sel is None or len(sel) != 1:
-        return False, "Lemma 16.2 extends at one vertex v (p.172)"
-    return True, "a vertex v: fresh material goes in ctx(v) with vΘv' (p.172)"
+        return False, "Lemma 16.2 extends at one vertex v (p.170)"
+    return True, "a vertex v: fresh material goes in ctx(v) with vΘv' (p.170)"
 
 
 def _retract_ligature(g: G, m: Move) -> Verdict:
-    """Lemma 16.3 (Retracting a Ligature in a Context, p.173).
+    """Lemma 16.3 (Retracting a Ligature in a Context, p.171).
 
     "Let (W,F) be a ligature which is placed in a context c, i.e., ctx(w) = c =
     ctx(f) for all w ∈ W and f ∈ F, and let w₀ ∈ W ... all vertices of W\\{w₀}
@@ -761,34 +769,34 @@ def _retract_ligature(g: G, m: Move) -> Verdict:
     *edges included*, which is the clause an earlier arc found the engine
     ignoring (it collapsed along an identity edge deeper than both its vertices).
 
-    A fourth comes from Def 24.10 (p.270-272): W\\{w₀} is *erased*, and these
+    A fourth comes from Def 24.10 (p.268-270): W\\{w₀} is *erased*, and these
     rules never erase a name. The lemma says only "let w₀ ∈ W", so it asks
     whether SOME survivor works — which leaves at most one named vertex in W.
     """
     sel = _ligature_vertices(g, m, 2)
     if sel is None:
-        return False, "Lemma 16.3 retracts a ligature of two or more vertices (p.173)"
+        return False, "Lemma 16.3 retracts a ligature of two or more vertices (p.171)"
     if not _connected_by_identity(g, sel):
-        return False, "the selection is not one connected ligature (p.173)"
+        return False, "the selection is not one connected ligature (p.171)"
     ctxs = {g.get_context(w) for w in sel}
     if len(ctxs) != 1:
-        return False, "the vertices are not in one context: ctx(w) = c (p.173)"
+        return False, "the vertices are not in one context: ctx(w) = c (p.171)"
     c = ctxs.pop()
     for e in _identity_edges_within(g, set(sel)):
         if g.get_context(e) != c:
-            return False, "an identity edge lies outside c: ctx(f) = c fails (p.173)"
+            return False, "an identity edge lies outside c: ctx(f) = c fails (p.171)"
     if sum(1 for w in sel if _named(g, w)) > 1:
-        return False, "no w₀ leaves W\\{w₀} nameless — erasing would take a name (Def 24.10, p.270)"
+        return False, "no w₀ leaves W\\{w₀} nameless — erasing would take a name (Def 24.10, p.268)"
     return True, "a connected ligature, vertices and edges in one context, a lawful w₀"
 
 
 def _rearrange_ligature(g: G, m: Move) -> Verdict:
     """Definition 16.4 / Corollary 16.5 (Rearranging Ligatures in a Context,
-    p.174-175).
+    p.172-173).
 
     "Let (W,F) be a ligature which is placed in a context c, i.e., ctx(w) = c =
     ctx(f) for all w ∈ W and f ∈ F ... The ligature (W,F) is replaced by a new
-    ligature (W',F')." Cor 16.5: the result is syntactically equivalent, and the
+    ligature (W',F')." Cor 16.5: the result is provably equivalent, and the
     text summarises it as "A ligature in a context may be arbitrarily changed,
     as long as it keeps connected."
 
@@ -803,25 +811,25 @@ def _rearrange_ligature(g: G, m: Move) -> Verdict:
     """
     sel = _ligature_vertices(g, m, 2)
     if sel is None:
-        return False, "Def 16.4 rearranges a ligature of two or more vertices (p.174)"
+        return False, "Def 16.4 rearranges a ligature of two or more vertices (p.172)"
     if not _connected_by_identity(g, sel):
-        return False, "the selection is not one connected ligature (p.174)"
+        return False, "the selection is not one connected ligature (p.172)"
     ctxs = {g.get_context(w) for w in sel}
     if len(ctxs) != 1:
-        return False, "the vertices are not in one context: ctx(w) = c (p.174)"
+        return False, "the vertices are not in one context: ctx(w) = c (p.172)"
     c = ctxs.pop()
     for e in _identity_edges_within(g, set(sel)):
         if g.get_context(e) != c:
-            return False, "an identity edge lies outside c: ctx(f) = c fails (p.174)"
-    return True, "a connected ligature wholly placed in one context (p.174)"
+            return False, "an identity edge lies outside c: ctx(f) = c fails (p.172)"
+    return True, "a connected ligature wholly placed in one context (p.172)"
 
 
 def _split_vertex(g: G, m: Move) -> Verdict:
-    """Definition 16.6 (Splitting a Vertex, p.175-176).
+    """Definition 16.6 (Splitting a Vertex, p.173-174).
 
     "Let v be a vertex in the context c₀ attached to hooks (e₁,i₁),…,(eₙ,iₙ),
-    placed in contexts c₁,…,cₙ. Let c be a context such that c₁,…,cₙ ≤ c ≤ c₀.
-    Then ... In c, a new vertex v' and a new identity-link between v and v' is
+    placed in contexts c₁,…,cₙ. Let c be a context such that c₀ ≥ c ≥ c₁,…,cₙ.
+    Then ... In c, a new vertex v' and a new identity-edge between v and v' is
     inserted. On the hooks (e₁,i₁),…,(eₙ,iₙ), v is replaced by v'."
 
     The hooks are "some (not necessarily all)" of v's, so any non-empty subset
@@ -830,59 +838,63 @@ def _split_vertex(g: G, m: Move) -> Verdict:
     (or equal) the context of every hook's edge.
     """
     if len(m.selection) != 1 or m.selection[0] not in {v.id for v in g.V}:
-        return False, "Def 16.6 splits one vertex v (p.175)"
+        return False, "Def 16.6 splits one vertex v (p.173)"
     v = m.selection[0]
     if not m.hooks:
-        return False, "Def 16.6 moves at least one hook (p.175)"
+        return False, "Def 16.6 moves at least one hook (p.173)"
     for e, i in m.hooks:
         if e not in g.nu or i >= len(g.nu[e]) or g.nu[e][i] != v:
-            return False, "a named hook is not attached to v (p.175)"
+            return False, "a named hook is not attached to v (p.173)"
     if m.target is None or m.target not in all_areas(g):
         return False, "the target is not a context"
     if g.get_context(v) not in ancestors(g, m.target):
-        return False, "c ≤ c₀ fails: the target is not enclosed by ctx(v) (p.175)"
+        return False, "c ≤ c₀ fails: the target is not enclosed by ctx(v) (p.173)"
     for e, _i in m.hooks:
         if m.target not in ancestors(g, g.get_context(e)):
-            return False, "cₖ ≤ c fails: a hook's edge is not enclosed by the target (p.175)"
-    return True, "c₁,…,cₙ ≤ c ≤ c₀ — Def 16.6's sandwich holds (p.175)"
+            return False, "cₖ ≤ c fails: a hook's edge is not enclosed by the target (p.173)"
+    return True, "c₁,…,cₙ ≤ c ≤ c₀ — Def 16.6's sandwich holds (p.173)"
 
 
 def _merge_vertices(g: G, m: Move) -> Verdict:
-    """Definition 16.6 (Merging two Vertices, p.176).
+    """Definition 16.6 (Merging two Vertices, p.174).
 
     "Let e ∈ E^id be an identity edge with ν(e) = (v₁, v₂) such that ctx(v₁) ≥
     ctx(e) = ctx(v₂). Then v₂ may be merged into v₁, i.e., v₂ and e are erased
-    and, for every edge e ∈ E, e|ᵢ = v₁ is replaced by e|ᵢ = v₂."
+    and, for every edge e ∈ E, e|ᵢ = v₂ is replaced by e|ᵢ = v₁."
+
+    (The version of 2006 had the last clause the other way round — "e|ᵢ = v₁
+    is replaced by e|ᵢ = v₂" — against its own "v₂ … erased"; 2008 corrects
+    it, in the direction this was always read.)
 
     ``ctx(e) ≤ ctx(v₁)`` is already guaranteed by Def 12.5 for any EGI, so the
     clause that bites is **ctx(e) = ctx(v₂)**: the identity edge must sit in the
     very context of the vertex being merged away. Collapsing along an edge
     deeper than its vertices is what an earlier arc found the engine doing.
 
-    Def 24.10 (p.270-272) again: v₂ is *erased*, so it may not carry a name
+    Def 24.10 (p.268-270) again: v₂ is *erased*, so it may not carry a name
     that would be lost with it. **Where v₁ carries the same constant nothing
     is lost,** and the merge stands (the author's ruling of 2026-11-25, R2:
-    Def 16.6's merge covers two vertices carrying one constant; §24.4, p.275,
+    Def 16.6's merge covers two vertices carrying one constant; §24.4, p.273,
     carries the Chapter 16 results over "as long as we do not change the set
     of its labels"). It is the second half of joining two lines of one name,
     after the Constant Identity Rule has linked them.
     """
     sel = tuple(dict.fromkeys(m.selection))
     if len(sel) != 3:
-        return False, "Def 16.6 merging names v₁, v₂ and the identity edge e (p.176)"
+        return False, "Def 16.6 merging names v₁, v₂ and the identity edge e (p.174)"
     v1, v2, e = sel
     if e not in g.nu or g.rel.get(e) != "=" or len(set(g.nu[e])) != 2:
-        return False, "e is not a two-ended identity edge (p.176)"
+        return False, "e is not a two-ended identity edge (p.174)"
     if {v1, v2} != set(g.nu[e]):
-        return False, "v₁ and v₂ are not e's own ends (p.176)"
+        return False, "v₁ and v₂ are not e's own ends (p.174)"
     if g.get_context(e) != g.get_context(v2):
-        return False, "ctx(e) = ctx(v₂) fails — the edge is not in v₂'s context (p.176)"
+        return False, "ctx(e) = ctx(v₂) fails — the edge is not in v₂'s context (p.174)"
     if g.get_context(e) not in ancestors(g, g.get_context(e)) or \
             g.get_context(v1) not in ancestors(g, g.get_context(e)):
-        return False, "ctx(v₁) ≥ ctx(e) fails (p.176)"
+        return False, "ctx(v₁) ≥ ctx(e) fails (p.174)"
     if _named(g, v2) and _constant_of(g, v1) != _constant_of(g, v2):
-        return False, "v₂ is erased and carries a name v₁ does not (Def 24.10, p.270)"
-    return True, "an identity edge with ctx(v₁) ≥ ctx(e) = ctx(v₂) (p.176)"
+        return False, "v₂ is erased and carries a name v₁ does not (Def 24.10, p.268)"
+    return True, "an identity edge with ctx(v₁) ≥ ctx(e) = ctx(v₂) (p.174)"
 
 
 _LEGAL = {"ERA": _era, "INS": _ins, "DC+": _dc_plus, "DC-": _dc_minus, "IT+": _it_plus,
@@ -941,7 +953,7 @@ def insert(g: G, target: str, text: str) -> G:
 
 def double_cut(g: G, S, target: str) -> G:
     # A cut named with some of its contents is the subgraph of the cut alone
-    # (Def 12.10, p.134): only the selection's top elements move inward.
+    # (Def 12.10, p.132): only the selection's top elements move inward.
     S = set(tops(g, expand(g, S)))
     area = {k: set(v) for k, v in g.area.items()}
     area[target] = (area.get(target, set()) - S) | {"dc:outer"}
@@ -969,7 +981,7 @@ def add_vertex(g: G, target: str, constant: Optional[str] = None) -> G:
 
 def add_edge(g: G, relation: str, hooks, target: str) -> G:
     """A fresh edge named ``relation`` in ``target``, on vertices already in
-    ``g``, in the order given: ν(e) = hooks (Def 15.2, p.165)."""
+    ``g``, in the order given: ν(e) = hooks (Def 15.2, p.163)."""
     area = {k: set(x) for k, x in g.area.items()}
     area.setdefault(target, set()).add("ie:new")
     return _g(g, V=g.V, E=[*g.E, Edge("ie:new")], nu={**g.nu, "ie:new": tuple(hooks)},
@@ -987,7 +999,7 @@ def add_identity_link(g: G, v: str, w: str, target: str) -> G:
 def iterate(g: G, S, target: str, links=()) -> G:
     """Copy expand(S) into target; an edge of the copy whose vertex is outside
     it keeps that vertex. Each link (v, w) adds an identity edge from w to the
-    copy of v, in target: ν(e_v,w) = ((w, 1), (v, 2)) (Def 15.2, p.166)."""
+    copy of v, in target: ν(e_v,w) = ((w, 1), (v, 2)) (Def 15.2, p.164)."""
     X = expand(g, S)
     p = "it:{}".format
     vmap = {v.id: v for v in g.V}
@@ -1013,7 +1025,7 @@ def iterate(g: G, S, target: str, links=()) -> G:
 
 def iterate_vertex(g: G, v: str, target: str, outward: bool = True) -> G:
     """A fresh generic vertex in ``target`` and an identity edge joining it to
-    ``v``, also in ``target`` (Def 15.2, second iteration clause, p.164)."""
+    ``v``, also in ``target`` (Def 15.2, second iteration clause, p.162)."""
     area = {k: set(x) for k, x in g.area.items()}
     area.setdefault(target, set()).update({"iv:new", "iv:id"})
     return _g(g, V=[*g.V, Vertex("iv:new")], E=[*g.E, Edge("iv:id")],
@@ -1053,14 +1065,14 @@ def _joined(nodes, pairs) -> bool:
 
 
 def move_branch(g: G, e: str, i: int, vb: str) -> G:
-    """Lemma 16.1 (p.169): v_a replaced by v_b on the hook (e, i)."""
+    """Lemma 16.1 (p.167): v_a replaced by v_b on the hook (e, i)."""
     seq = list(g.nu[e])
     seq[i] = vb
     return _g(g, V=g.V, E=g.E, nu={**g.nu, e: tuple(seq)}, Cut=g.Cut, area=g.area, rel=g.rel)
 
 
 def extend_ligature(g: G, v: str, fresh: int, links) -> G:
-    """Lemma 16.2 (p.172): ``fresh`` new generic vertices and one new identity
+    """Lemma 16.2 (p.170): ``fresh`` new generic vertices and one new identity
     edge per pair in ``links``, all placed in ctx(v). A pair names its ends by
     number: 0 is v, 1…``fresh`` the new vertices."""
     c = g.get_context(v)
@@ -1074,7 +1086,7 @@ def extend_ligature(g: G, v: str, fresh: int, links) -> G:
 
 
 def retract_ligature(g: G, W, w0: str) -> G:
-    """Lemma 16.3 (p.173): W without w0, and F, are removed, and every hook that
+    """Lemma 16.3 (p.171): W without w0, and F, are removed, and every hook that
     stood on a vertex of W stands on w0."""
     W = set(W)
     gone = (W - {w0}) | set(_ligature_edges(g, W, g.get_context(w0)))
@@ -1085,7 +1097,7 @@ def retract_ligature(g: G, W, w0: str) -> G:
 
 
 def rearrange_ligature(g: G, W, new, links, hooks) -> G:
-    """Def 16.4 (p.174): (W, F) replaced by a new ligature (W′, F′) in the
+    """Def 16.4 (p.172): (W, F) replaced by a new ligature (W′, F′) in the
     same context. ``new`` gives W′, one entry per vertex — None for a generic
     vertex, else its constant; ``links`` gives F′ as pairs of positions in
     ``new``; ``hooks`` says, for each hook (e, i) that stood on a vertex of W,
@@ -1109,10 +1121,10 @@ def rearrange_ligature(g: G, W, new, links, hooks) -> G:
 
 
 def split_vertex(g: G, v: str, hooks, target: str, named: bool = False) -> G:
-    """Def 16.6 (p.175): a new vertex v′ and a new identity edge with
+    """Def 16.6 (p.173): a new vertex v′ and a new identity edge with
     ν(e′) = (v, v′), both in ``target``; on each hook named, v′ replaces v.
     v′ is generic — or, with ``named``, carries v's own constant (the author's
-    ruling of 2026-11-28; §24.4, p.275)."""
+    ruling of 2026-11-28; §24.4, p.273)."""
     old = next(x for x in g.V if x.id == v)
     twin = Vertex("sp:new", label=old.label, is_generic=False) if named else Vertex("sp:new")
     nu = {e: list(s) for e, s in g.nu.items()}
@@ -1127,7 +1139,7 @@ def split_vertex(g: G, v: str, hooks, target: str, named: bool = False) -> G:
 
 
 def merge_into(g: G, v1: str, v2: str, e: str) -> G:
-    """Def 16.6 (p.176): v2 and the identity edge e are erased, and v1 stands
+    """Def 16.6 (p.174): v2 and the identity edge e are erased, and v1 stands
     on every hook v2 stood on."""
     gone = {v2, e}
     return _g(g, V=[x for x in g.V if x.id != v2], E=[x for x in g.E if x.id != e],
@@ -1138,7 +1150,7 @@ def merge_into(g: G, v1: str, v2: str, e: str) -> G:
 
 def completed(g: G, S) -> set:
     """S with every vertex in ctx(S) that an edge of expand(S) reaches — the
-    Def 12.10 (p.134) subgraph S generates (V_e ⊆ V′)."""
+    Def 12.10 (p.132) subgraph S generates (V_e ⊆ V′)."""
     X = expand(g, S)
     c0 = g.get_context(tops(g, X)[0])
     return set(S) | {v for e in X if e in g.nu for v in g.nu[e] if g.get_context(v) == c0}
@@ -1169,7 +1181,7 @@ def _constant_identity_forms(g, m, h):
 
 
 def _iterate_vertex_forms(g, m, h):
-    # "an identity edge between v and w" (p.164) names no orientation.
+    # "an identity edge between v and w" (p.162) names no orientation.
     return [iterate_vertex(g, m.selection[0], m.target),
             iterate_vertex(g, m.selection[0], m.target, outward=False)], ""
 
@@ -1187,7 +1199,7 @@ def _move_branches_forms(g, m, h):
 
 def _retract_forms(g, m, h):
     """Lemma 16.3 says "let w0 ∈ W". A named vertex is the only one that may
-    stay (Def 24.10, p.270: no name is erased); among generic vertices of one
+    stay (Def 24.10, p.268: no name is erased); among generic vertices of one
     context every choice gives the same graph, so one is built."""
     W = _ligature_vertices(g, m, 2)
     w0 = next((w for w in W if _named(g, w)), W[0])
@@ -1212,75 +1224,75 @@ def _ids(g: G):
 
 
 def _extension_shown(g, m, h):
-    """Lemma 16.2 (p.172) licenses any network of fresh vertices and fresh
+    """Lemma 16.2 (p.170) licenses any network of fresh vertices and fresh
     identity edges, so the move names where and the result shows which. The
     fresh elements are read off ``h``, held to the lemma's conditions — "all
-    fresh vertices and edges are placed in the context ctx(v), and all fresh
-    edges are identity edges between the vertices of {v} ∪ V′ such that we
-    have vΘv′ for each v′ ∈ V′" — and that member is then built from ``g``, to
-    be compared like any other licensed result."""
+    vertices v⁺ ∈ V⁺ and all edges e⁺ ∈ E⁺ are placed in the context ctx(v),
+    and all edges e⁺ ∈ E⁺ are identity-edges between the vertices of {v} ∪ V⁺
+    such that we have vΘv⁺ for each v⁺ ∈ V⁺" — and that member is then built
+    from ``g``, to be compared like any other licensed result."""
     v = m.selection[0]
     c = g.get_context(v)
     (gv, ge, gc), (hv, he, hc) = _ids(g), _ids(h)
     if not (gv <= hv and ge <= he and gc == hc):
-        return [], "an extension keeps every element of the source (p.172: ν′ ⊇ ν, Cut′ := Cut)"
+        return [], "an extension keeps every element of the source (p.170: ν′ ⊇ ν, Cut′ := Cut)"
     fresh_v, fresh_e = sorted(hv - gv), sorted(he - ge)
     if not fresh_v and not fresh_e:
         return [], "nothing was added"
     number = {v: 0, **{x: k for k, x in enumerate(fresh_v, 1)}}
     for x in fresh_v:
         if _named(h, x) or h.get_context(x) != c:
-            return [], "a fresh vertex is generic and is placed in ctx(v) (p.172)"
+            return [], "a fresh vertex is generic and is placed in ctx(v) (p.170)"
     for e in fresh_e:
         if h.rel.get(e) != "=" or len(h.nu[e]) != 2 or not set(h.nu[e]) <= set(number) \
                 or h.get_context(e) != c:
-            return [], "a fresh edge is an identity edge in ctx(v) between vertices of {v} ∪ V′ (p.172)"
+            return [], "a fresh edge is an identity edge in ctx(v) between vertices of {v} ∪ V′ (p.170)"
     links = [(number[a], number[b]) for a, b in (h.nu[e] for e in fresh_e)]
     if not _joined(range(len(number)), links):
-        return [], "vΘv′ fails for a fresh vertex (p.172)"
+        return [], "vΘv′ fails for a fresh vertex (p.170)"
     return [extend_ligature(g, v, len(fresh_v), links)], ""
 
 
 def _rearrangement_shown(g, m, h):
-    """Def 16.4 (p.174) replaces (W, F) by any new ligature (W′, F′) placed in
+    """Def 16.4 (p.172) replaces (W, F) by any new ligature (W′, F′) placed in
     the same context, each hook that stood on a vertex of W now standing on a
-    vertex of W′; Cor 16.5 (p.175): "a ligature in a context may be arbitrarily
+    vertex of W′; Cor 16.5 (p.173): "a ligature in a context may be arbitrarily
     changed, as long as it keeps connected". So the move names (W, F) and the
     result shows (W′, F′), read off ``h`` and held to those conditions; the
     member is then built from ``g`` and compared. A vertex of W that ``h``
     keeps is a vertex of W′.
 
     The constants of W′ are those of W, each as often as before — stricter
-    than §24.4's "as long as we do not change the set of its labels" (p.275),
+    than §24.4's "as long as we do not change the set of its labels" (p.273),
     and nothing rearranges otherwise."""
     W = set(_ligature_vertices(g, m, 2))
     c = g.get_context(next(iter(W)))
     F = set(_ligature_edges(g, W, c))
     (gv, ge, gc), (hv, he, hc) = _ids(g), _ids(h)
     if (gv - hv) - W or (ge - he) - F or gc != hc:
-        return [], "something outside the ligature was removed (Def 16.4, p.174)"
+        return [], "something outside the ligature was removed (Def 16.4, p.172)"
     new = sorted((W & hv) | (hv - gv))
     if not new or any(h.get_context(w) != c for w in new):
-        return [], "the new ligature is placed in the context of the old (Def 16.4, p.174)"
+        return [], "the new ligature is placed in the context of the old (Def 16.4, p.172)"
     if sorted(str(_constant_of(g, w)) for w in W if _named(g, w)) != \
             sorted(str(_constant_of(h, w)) for w in new if _named(h, w)):
-        return [], "the ligature's names changed (§24.4, p.275)"
+        return [], "the ligature's names changed (§24.4, p.273)"
     number = {w: k for k, w in enumerate(new)}
     links = [(number[a], number[b]) for a, b in (h.nu[e] for e in _ligature_edges(h, new, c))]
     if (he - ge) - set(_ligature_edges(h, new, c)):
-        return [], "a fresh edge is not an identity edge of the new ligature (Def 16.4, p.174)"
+        return [], "a fresh edge is not an identity edge of the new ligature (Def 16.4, p.172)"
     if not _joined(range(len(new)), links):
-        return [], "the new ligature is not connected (Cor 16.5, p.175)"
+        return [], "the new ligature is not connected (Cor 16.5, p.173)"
     hooks = {}
     for e, seq in g.nu.items():
         if e in F:
             continue
         if e not in h.nu or len(h.nu[e]) != len(seq):
-            return [], "an edge outside the ligature changed (Def 16.4, p.174)"
+            return [], "an edge outside the ligature changed (Def 16.4, p.172)"
         for i, x in enumerate(seq):
             if x in W:
                 if h.nu[e][i] not in number:
-                    return [], "a hook left the ligature (Def 16.4, p.174: it is now " \
+                    return [], "a hook left the ligature (Def 16.4, p.172: it is now " \
                                "connected to a vertex w′ ∈ W′)"
                 hooks[(e, i)] = number[h.nu[e][i]]
     return [rearrange_ligature(g, W, [_constant_of(h, w) for w in new], links, hooks)], ""
@@ -1298,7 +1310,7 @@ LICENSED = {
     "VERTEX_INS": lambda g, m, h: ([add_vertex(g, m.target)], ""),
     # IT+ has ONE licensed result since 2026-11-26: the copy of the whole
     # subgraph the selection generates, every vertex of it included (Def 15.2,
-    # p.166). Until then each vertex the selection left out could also be
+    # p.164). Until then each vertex the selection left out could also be
     # reused by the copy; the author ruled that form conformed (R11).
     "IT+": lambda g, m, h: ([iterate(g, completed(g, m.selection), m.target, m.links)], ""),
     "ITERATE_VERTEX": _iterate_vertex_forms,

@@ -21,7 +21,7 @@ IT+ "quietly drops" (it copies the line as fresh instead of joining it).  The
 join is performed here as a **merge**, which rewrites incidence directly.  (An
 earlier note here said ``replace_vertex_on_hook`` "rightly refuses a deep hook →
 shallow line — that *is* Dau's constraint".  It was not Dau's constraint but an
-inverted dominating-nodes test, since corrected: Def 12.9, p.128, *licenses*
+inverted dominating-nodes test, since corrected: Def 12.9, p.126, *licenses*
 replacing a hook by a vertex whose context encloses the edge's.  The merge stays
 the move this rule makes.)
 
@@ -38,21 +38,21 @@ instantiated scroll for an implication) with the primitive rules.
 
 **`iterate_and_join`** — the fused move the engine's IT+ performed until
 2026-11-26, now a recorded sequence of Dau's rules (R8; R11): iteration copies
-every vertex of the subgraph (Def 15.2, p.166), and a copy is joined back to
+every vertex of the subgraph (Def 15.2, p.164), and a copy is joined back to
 its original by iteration's own identity links and Def 16.6's merge — after
-the second iteration clause (p.164) has carried the line into the cut, where
+the second iteration clause (p.162) has carried the line into the cut, where
 the target is deeper.
 
 **`deiterate_joined`** — its inverse (the author's ruling R13, 2026-11-28): a
 copy standing on the very line of its original is not what one iteration
 inserts, so it is not one deiteration. The line is split off the copy (Def
 16.6), the copy deiterated together with the identity edge that then joins it
-(Def 15.2, p.166), and — where the copy stood deeper than its original — the
+(Def 15.2, p.164), and — where the copy stood deeper than its original — the
 vertex the split left behind is merged back.
 
 **`join_constant_lines`** — several vertices carrying one constant become one
-line, as a recorded sequence of Dau's own rules (Def 24.10, p.271, and Def
-16.6, p.176): the Existence of Constants rule where no vertex yet stands at
+line, as a recorded sequence of Dau's own rules (Def 24.10, p.269, and Def
+16.6, p.174): the Existence of Constants rule where no vertex yet stands at
 their least common area, then the Constant Identity Rule and a merge per
 vertex.  Every step goes through the door and is certified.
 
@@ -91,7 +91,7 @@ def universal_instantiation(
     not single-line (multi-line instantiation — e.g. a functionality axiom —
     is a later extension), and ``EngineRefusal`` (an ``AssertionError``) when
     the copy's own area is positive: the join is an edge inserted there (Def
-    15.2, p.165), so a universal is not instantiated into a negative area.
+    15.2, p.163), so a universal is not instantiated into a negative area.
     """
     before = {v.id for v in egi.V}
     # A line standing beside the universal that its ink reaches (a constant on
@@ -111,10 +111,10 @@ def _join_by_inserted_identity(
     g: RelationalGraphWithCuts, *, survivor: ElementID, merged: ElementID,
 ) -> RelationalGraphWithCuts:
     """Join ``merged`` to ``survivor`` by two of Dau's rules, each through the
-    door: an identity edge inserted in ``merged``'s context (Def 15.2, p.165 —
+    door: an identity edge inserted in ``merged``'s context (Def 15.2, p.163 —
     an insertion, so that context must be negative, and ``survivor`` must
     dominate it, Def 12.5), then Def 16.6's merge of ``merged`` into
-    ``survivor`` along that edge (p.176)."""
+    ``survivor`` along that edge (p.174)."""
     edges = set(g.nu)
     g, _ = certify(g, Act("engine", "INS_EDGE", (survivor, merged), nav.area_of(g, merged), "="))
     (link,) = set(g.nu) - edges
@@ -219,14 +219,14 @@ def existential_generalization(
     # weakening (a = a' ↦ a' existential).
     identity_edge_id = f"id_{v}_{new_vertex_id}"
     g = apply_rule("ERA", g, selection=[identity_edge_id])
-    # ERA takes the edge only (Def 15.2, p.165). Where the detached hook was the
+    # ERA takes the edge only (Def 15.2, p.163). Where the detached hook was the
     # old line's last, that line now stands isolated and is erased by its own
     # rule — until 2026-11-26 the erasure above took it along.
     return erase_if_isolated(g, v, target_context)[0]
 
 
 # What erases a vertex that an edge's erasure has left isolated: Def 15.2
-# (p.166) for a line, Def 24.10 (p.271) for a name.
+# (p.164) for a line, Def 24.10 (p.269) for a name.
 VERTEX_ERASURE_RULES = frozenset({"VERTEX_ERA", "CONSTANT_EXISTENCE"})
 
 
@@ -237,8 +237,8 @@ def erase_if_isolated(
 
     The step that follows an edge's erasure when the caller means the line to
     go with its last edge. A generic vertex goes by the vertex rule (Def 15.2,
-    p.166: "an isolated vertex may be erased from arbitrary contexts"), a
-    constant by Existence of Constants (Def 24.10, p.271); both are
+    p.163: "an isolated vertex may be erased from arbitrary contexts"), a
+    constant by Existence of Constants (Def 24.10, p.269); both are
     equivalences, and the step is certified through the door.
 
     A vertex some edge still reaches is left alone, and so is one standing
@@ -354,25 +354,25 @@ def iterate_and_join(
     its original — ITERATE_AND_JOIN, a derived rule (the author's rulings R8
     and R11; calculus-conformance specification §4.1, §7a).
 
-    Dau's iteration copies every vertex of the subgraph (Def 15.2, p.166), so
+    Dau's iteration copies every vertex of the subgraph (Def 15.2, p.164), so
     the copy of ``(P x)`` is ``(P x′)`` on a line of its own. This rule makes
     it ``(P x)`` again, by rules that each say what they do. For each vertex v
     of the subgraph standing in the selection's own area (``joins`` narrows
     which; default all of them):
 
     * target deeper than that area —
-      1. **ITERATE_VERTEX** (the second iteration clause, p.164): a new vertex
+      1. **ITERATE_VERTEX** (the second iteration clause, p.162): a new vertex
          w in the target, joined to v;
       2. **IT+** with the copy v′ linked to w, which is in the target and
-         Θ-related to v (p.166: the sets W_v);
-      3. **MERGE_VERTICES** (Def 16.6, p.176): w into v′;
+         Θ-related to v (p.164: the sets W_v);
+      3. **MERGE_VERTICES** (Def 16.6, p.174): w into v′;
       4. **MERGE_VERTICES**: v′ into v, along the edge step 1 scribed.
     * target the same area — **IT+** with v′ linked to v itself (Θ is
       reflexive), then one **MERGE_VERTICES**, v′ into v.
 
     The two merges run in the order that works for a constant too: w, which
     is generic, is merged into the copy, and the copy into its namesake, so no
-    name is ever erased (Def 24.10, p.270). The order reproduced by hand in
+    name is ever erased (Def 24.10, p.268). The order reproduced by hand in
     ``tests/test_conformance_expansions.py`` — v′ into w, then w into v —
     reaches the same graph for a generic line.
 
@@ -456,7 +456,7 @@ def deiterate_joined(
     calculus-conformance specification §3.3m). The inverse of
     :func:`iterate_and_join`.
 
-    One iteration copies every vertex of the subgraph (Dau Def 15.2, p.166),
+    One iteration copies every vertex of the subgraph (Dau Def 15.2, p.164),
     so beside ``*x (P x)`` it inserts ``(P x′)`` on a line of its own, joined
     to x — if at all — by an identity edge the rule adds. A candidate ``(P x)``
     is that copy after a merge. This rule undoes the merge first. For each
@@ -464,7 +464,7 @@ def deiterate_joined(
     hooks:
 
     * candidate beside its original —
-      1. **SPLIT_VERTEX** (Def 16.6, p.175): v into v and v′, the candidate's
+      1. **SPLIT_VERTEX** (Def 16.6, p.173): v into v and v′, the candidate's
          hooks moved to v′ and the two joined by an identity edge;
       2. **IT-**: the candidate, v′ and that edge — what iterating the original
          with v′ linked to v inserts (Θ is reflexive).
@@ -472,12 +472,12 @@ def deiterate_joined(
       1. **SPLIT_VERTEX**: v into v and w, w in the candidate's area;
       2. **SPLIT_VERTEX**: w into w and v′, the candidate's hooks on v′;
       3. **IT-**: the candidate, v′ and the edge from w, which stands in the
-         candidate's area and is Θ-related to v (p.166: the sets W_v);
-      4. **MERGE_VERTICES** (Def 16.6, p.176): w, now idle, into v.
+         candidate's area and is Θ-related to v (p.164: the sets W_v);
+      4. **MERGE_VERTICES** (Def 16.6, p.174): w, now idle, into v.
 
     A named v is split into vertices carrying its name, so the copy of a named
     vertex is a named vertex and no name is erased on the way (Def 24.10,
-    p.270). With no such vertex this is one IT- and nothing else. A vertex
+    p.268). With no such vertex this is one IT- and nothing else. A vertex
     standing in an area that ENCLOSES the original's is none of this rule's
     business: IT- shares it as IT+ does.
 
@@ -571,12 +571,12 @@ def join_constant_lines(
        members' contexts — ``prefer`` if it stands there, else the first by
        canonical signature and then id. Where no member stands there (two
        mentions in sibling cuts), **CONSTANT_EXISTENCE** adds a fresh vertex of
-       that name at that area (Def 24.10, p.271: "In each context c, we may
+       that name at that area (Def 24.10, p.269: "In each context c, we may
        add a fresh vertex v with ρ(v) = C");
     2. each other member w is linked to the hub by **CONSTANT_IDENTITY**, the
-       link scribed in ctx(w), which both vertices enclose (p.271:
+       link scribed in ctx(w), which both vertices enclose (p.269:
        c ≤ ctx(v) and c ≤ ctx(w));
-    3. w is merged into the hub by **MERGE_VERTICES** (Def 16.6, p.176:
+    3. w is merged into the hub by **MERGE_VERTICES** (Def 16.6, p.174:
        ctx(v₁) ≥ ctx(e) = ctx(v₂)), the hub inheriting w's hooks — all inside
        ctx(w), which the hub encloses.
 

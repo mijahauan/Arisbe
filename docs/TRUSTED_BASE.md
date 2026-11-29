@@ -21,13 +21,13 @@ out blank lines, comments and docstrings.
 
 | Module | Lines | Lines of code | Trusted for |
 |---|---:|---:|---|
-| `dau_kernel.py` | 1,416 | 778 | Dau's rules as a judge of one step: may this rule be applied here, and is this graph a result it licenses |
+| `dau_kernel.py` | 1,428 | 778 | Dau's rules as a judge of one step: may this rule be applied here, and is this graph a result it licenses |
 | `canonical_signature.py` | 279 | 154 | the colours the isomorphism search starts from |
 | `egi_core_dau.py` | 1,613 | 1,066 | the graph itself: what an EGI is (Def 12.1–12.7), refused at construction when it is not one; the context order and polarity |
 | `egif_parser_dau.py` | 1,101 | 613 | reading the EGIF an insertion names as its content (INS only) |
 | `graph_isomorphism_engine.py` | 521 | 287 | `same_graph`, by which a result is held to a licensed one, and the search for the original of a deiteration |
 | `hierarchical_index.py` | 214 | 127 | the nesting levels every graph builds, which polarity is read from |
-| **6 modules** | **5,144** | **3,025** | |
+| **6 modules** | **5,156** | **3,025** | |
 
 **What re-checking a stored certificate adds**
 
@@ -113,8 +113,8 @@ Everything else in the repository lies outside. In particular:
 ## What a certificate does not cover
 
 - **Every member of a family.** An extension may add any connected network of fresh vertices
-  and identity edges (Lemma 16.2, p.172) and a rearrangement may put any connected ligature in
-  place of the old (Def 16.4, p.174). A certificate for one of these covers the member that was
+  and identity edges (Lemma 16.2, p.170) and a rearrangement may put any connected ligature in
+  place of the old (Def 16.4, p.172). A certificate for one of these covers the member that was
   made: the kernel reads it off the result, holds it to the lemma's conditions, builds it and
   compares. That every member keeps meaning is Dau's lemma; the kernel-only walk evaluates a
   catalogue of members, not all.

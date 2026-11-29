@@ -13,9 +13,9 @@ only under the cut, and the kernel accepted the step.
 Every graph a case expects is built here by hand, from the data model's own
 constructors, and never by the kernel's: the kernel is what is being held.
 
-Dau, *Mathematical Logic with Diagrams*: Lemma 16.1 (p.169), Lemma 16.2
-(p.172), Lemma 16.3 (p.173), Def 16.4 and Cor 16.5 (p.174-175), Def 16.6
-(p.175-176); §24.4 (p.275) carries them over to graphs with constants "as long
+Dau, *Mathematical Logic with Diagrams*: Lemma 16.1 (p.167), Lemma 16.2
+(p.170), Lemma 16.3 (p.171), Def 16.4 and Cor 16.5 (p.172-173), Def 16.6
+(p.173-174); §24.4 (p.273) carries them over to graphs with constants "as long
 as we do not change the set of its labels".
 """
 from frozendict import frozendict
@@ -95,7 +95,7 @@ def test_no_rule_is_accepted_on_counts():
     assert set(dau_kernel.LICENSED) == judged
 
 
-# -- merging two vertices (Def 16.6, p.176) --------------------------------------
+# -- merging two vertices (Def 16.6, p.174) --------------------------------------
 
 def test_a_merge_puts_the_hooks_of_v2_on_v1():
     g, x, y, _z, e = _three()
@@ -111,7 +111,7 @@ def test_a_merge_that_puts_a_hook_on_a_third_vertex_is_rejected():
     assert _status(g, Move("MERGE_VERTICES", (x, y, e)), h) == REJECTED
 
 
-# -- splitting a vertex (Def 16.6, p.175) ----------------------------------------
+# -- splitting a vertex (Def 16.6, p.173) ----------------------------------------
 
 def _split_case():
     g = parse_egif("*x (P x) (Q x)")
@@ -134,7 +134,7 @@ def test_a_split_that_moves_another_hook_is_rejected():
 
 
 def test_a_split_links_the_old_vertex_to_the_new_in_that_order():
-    """ν′(e′) = (v, v′), as the definition has it (p.175)."""
+    """ν′(e′) = (v, v′), as the definition has it (p.173)."""
     g, x, move = _split_case()
     h = _edit(g, vertices=[("n", None, g.sheet)], edges=[("i", "=", ("n", x), g.sheet)],
               hooks={(_edge(g, "P"), 0): "n"})
@@ -156,7 +156,7 @@ def test_a_split_s_new_vertex_may_carry_the_split_vertex_s_own_name_and_no_other
     assert _status(g, move, twin("b")) == REJECTED
 
 
-# -- moving a branch (Lemma 16.1, p.169) -----------------------------------------
+# -- moving a branch (Lemma 16.1, p.167) -----------------------------------------
 
 def test_a_branch_moves_from_one_vertex_of_the_pair_to_the_other():
     g = parse_egif("*x *y *z (= x y) (P x) (Q z)")
@@ -170,7 +170,7 @@ def test_a_branch_moves_from_one_vertex_of_the_pair_to_the_other():
 
 
 def test_one_application_moves_one_hook():
-    """"Replacing v_a by v_b on the hook (e, i)" (p.169): one hook."""
+    """"Replacing v_a by v_b on the hook (e, i)" (p.167): one hook."""
     g = parse_egif("*x *y (= x y) (P x) (Q x)")
     x, e = _on(g, "P"), _edge(g, "=")
     (y,) = set(g.nu[e]) - {x}
@@ -178,7 +178,7 @@ def test_one_application_moves_one_hook():
     assert _status(g, Move("MOVE_BRANCHES", (x, y), g.sheet), both) == REJECTED
 
 
-# -- retracting a ligature (Lemma 16.3, p.173) -----------------------------------
+# -- retracting a ligature (Lemma 16.3, p.171) -----------------------------------
 
 def test_a_retraction_leaves_one_vertex_carrying_every_hook():
     g, x, y, _z, e = _three()
@@ -206,7 +206,7 @@ def test_a_retraction_keeps_the_name():
     assert _status(g, move, lost) == REJECTED
 
 
-# -- extending a ligature (Lemma 16.2, p.172) ------------------------------------
+# -- extending a ligature (Lemma 16.2, p.170) ------------------------------------
 
 def _extend_case():
     g = parse_egif("*x *z (P x) (Q z)")
@@ -215,7 +215,7 @@ def _extend_case():
 
 
 def test_an_extension_may_take_any_connected_shape():
-    """"A new, arbitrarily connected network of LoIs" (p.172)."""
+    """"A new, arbitrarily connected network of LoIs" (p.170)."""
     g, x, _z, move = _extend_case()
     s = g.sheet
     one = _edit(g, vertices=[("n1", None, s)], edges=[("i1", "=", (x, "n1"), s)])
@@ -272,7 +272,7 @@ def test_an_extension_adds_something_and_moves_nothing():
     assert _status(g, move, moved) == REJECTED
 
 
-# -- rearranging a ligature (Def 16.4, Cor 16.5, p.174-175) ----------------------
+# -- rearranging a ligature (Def 16.4, Cor 16.5, p.172-173) ----------------------
 
 def _under_a_cut():
     """``x = y`` on the sheet; ``x = u`` only under a cut."""
@@ -310,7 +310,7 @@ def test_a_rearrangement_may_turn_an_edge_round():
 
 def test_a_rearrangement_may_replace_the_ligature_by_a_larger_or_a_smaller_one():
     """"The ligature (W,F) is replaced by a new ligature (W′,F′)" — any
-    connected one, every hook landing on a vertex of it (p.174)."""
+    connected one, every hook landing on a vertex of it (p.172)."""
     g, x, y, _z, e = _three()
     move = Move("REARRANGE_LIGATURE", (x, y), g.sheet)
     s = g.sheet
@@ -335,7 +335,7 @@ def test_a_rearrangement_keeps_the_ligature_connected():
 
 
 def test_a_rearrangement_keeps_the_names():
-    """§24.4 (p.275): "as long as we do not change the set of its labels"."""
+    """§24.4 (p.273): "as long as we do not change the set of its labels"."""
     g = parse_egif('*x (= x "a") (P x)')
     x, e = _on(g, "P"), _edge(g, "=")
     (a,) = set(g.nu[e]) - {x}
@@ -354,7 +354,7 @@ def test_a_rearrangement_may_leave_the_shape_as_it_was():
 
 def test_an_identity_loop_under_a_cut_is_no_part_of_the_ligature():
     """A ligature (W, F) is placed in a context c "i.e., ctx(w) = c = ctx(f) for
-    all w ∈ W and f ∈ F" (p.173, p.174). A loop on x that stands under a cut
+    all w ∈ W and f ∈ F" (p.171, p.172). A loop on x that stands under a cut
     is not one of F's edges: it is an edge outside the ligature, incident
     with it, and stays. Until 2026-11-29 the engine counted it as an edge of
     the ligature in the wrong context and refused both moves — a lawful move

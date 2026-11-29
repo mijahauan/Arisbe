@@ -41,7 +41,7 @@ def _extend(egi, vertex_id):
 
 
 # --------------------------------------------------------------------------- #
-# Lemma 16.2 — Extending or Restricting a Ligature in a Context (p.172)
+# Lemma 16.2 — Extending or Restricting a Ligature in a Context (p.170)
 #
 #   "Let a EGI 𝔊 be given with a vertex v. Let V′ be a set of fresh vertices and
 #    E′ be a set of fresh edges ... placed in the context ctx(v), and all fresh
@@ -74,7 +74,7 @@ class TestLemma162Extension:
         assert len(after.V) > len(egi.V), "no fresh vertex was added"
 
     def test_the_fresh_material_lands_in_the_anchors_context(self):
-        """"...placed in the context ctx(v)" (p.172) — including inside a cut."""
+        """"...placed in the context ctx(v)" (p.170) — including inside a cut."""
         egi = parse_egif('~[ (P *x) ]')
         v = _only_vertex(egi)
         cut = sorted(c.id for c in egi.Cut)[0]
@@ -90,7 +90,7 @@ class TestLemma162Extension:
                 f"{x} landed in {after.get_context(x)}, not ctx(v)={cut}")
 
     def test_every_fresh_edge_is_an_identity_edge(self):
-        """"...all fresh edges are identity edges" (p.172)."""
+        """"...all fresh edges are identity edges" (p.170)."""
         egi = parse_egif('(P *x)')
         after = _extend(egi, _only_vertex(egi)).result_egi
         fresh = {e for e in after.nu} - set(egi.nu)

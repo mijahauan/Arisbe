@@ -1559,7 +1559,7 @@ tree does not reproduce (three more stress graphs, wider ligature selections, a 
 commit. One pass over the present extent was started on 2026-11-29 in a separate copy of these
 files; its figures are pinned with a later commit.
 
-### 3.3o Which version of the book (2026-11-29) — ruled the same day; not yet built
+### 3.3o Which version of the book (2026-11-29) — ruled the same day
 
 Found while revising the Dau letter, on the author's instruction that "we reference his 23
 January 2008 (nearly) final version, found online".
@@ -1619,9 +1619,65 @@ original; `derived_rules.deiterate_joined`, whose split scribes ν = (v, v′), 
 2006's iteration adds and the reverse of 2008's, so the expansion gains a step that turns the
 edge; six of the corpus's ten derived certificates; and the exhaustive extents.
 
-**Not yet built.** The tree this section is committed with still follows 2006 at every point:
-pages, the PDF, the link. The transition is the next work, in that order — the citations and
-the PDF first, with no change of behaviour; then A.
+**Built, first part (2026-11-29): the citations and the PDF, with no change of behaviour.**
+
+- The 2008 PDF is `docs/references/Dau_Mathematical_Logic_with_Diagrams.pdf`; the 2006 copy is
+  kept as `docs/references/mathematical_logic_with_diagrams-2006.pdf`, for the record of this
+  comparison. The names are the author's.
+- 610 page citations in `src/`, `tests/` and `tools/` and 50 in CLAUDE.md, README,
+  TRUSTED_BASE, CAPABILITY_MAP and DOMAIN_ORACLE_AND_M were re-set by rule, page by page, with
+  context where one 2006 page falls across two 2008 pages. With page numbers masked, the
+  syntax tree of each of the 82 Python files changed is what it was: nothing but page numbers
+  in strings and comments moved. Citations of Roberts, Peirce and Sowa are untouched.
+- The kernel's quotations of Lemma 16.1, Lemma 16.2, Def 16.6 and the two object rules of Def
+  24.10 are the 2008 wording, and its module docstring states the version.
+- **Dated records are left as written**: this specification above this section, CURRENT_PLAN's
+  log, the earlier plans and specifications, `runs/`, and the kernel's reason strings inside
+  certificates stored before this day. A page number in any of them is a 2006 page. So is the
+  page in the name of the corpus graph `dau_2006_p112_ligature`.
+
+The concordance, for the items the code cites (printed pages; each located by its own words in
+both texts):
+
+| Item | 2006 | 2008 |
+|---|---|---|
+| Def 12.1 | 124 | 122 |
+| Def 12.4, Def 12.5 | 125 | 123 |
+| Def 12.6, Def 12.7 | 126 | 124 |
+| Def 12.9 | 128 | 126 |
+| Def 12.10 | 134 | 132 |
+| Def 12.14 | 138 | 137 |
+| Def 15.1 (Θ) | 163 | 161 |
+| Def 15.2, the rules stated informally | 164 | 162 |
+| Def 15.2, erasing and inserting, formally; an edge erased keeps its vertices | 165 | 162–163 |
+| Def 15.2, the isolated vertex, formally | 166 | 163 |
+| Def 15.2, iteration and deiteration, formally | 166 | 164 |
+| Def 15.2, double cuts, formally | 164 | 164 |
+| Lemma 16.1 and its proof | 169–171 | 167–169 |
+| Lemma 16.2 | 172 | 170 |
+| Lemma 16.3 | 173 | 171 |
+| Def 16.4 | 174 | 172 |
+| Cor 16.5, Def 16.6 | 175 | 173 |
+| Def 16.6, splitting and merging stated informally | 176 | 174 |
+| Lemma 16.7 | 176 | 175 |
+| Def 16.8 | 180 | 178 |
+| Theorem 17.4 | 196 | 194 |
+| Def 18.1 | 197 | 195 |
+| Def 18.3 | 199 | 198 |
+| Theorem 18.7 | 203 | 201 |
+| Def 23.1, Def 23.2 | 245, 246 | 243, 244 |
+| Def 24.1 | 260 | 258 |
+| Def 24.6 | 265 | 263 |
+| Def 24.9 | 269 | 267 |
+| Def 24.10; its object rules | 270; 271 | 268; 269 |
+| Theorem 24.11 | 272 | 270 |
+| §24.4, "the set of its labels" | 275 | 273 |
+
+One citation was wrong in both: the code gave Def 24.1 as p.250. It is p.260 in 2006 and p.258
+in 2008, and reads 258 now.
+
+**Not yet built: R20.** The link iteration adds still runs as 2006 has it. That, the rule that
+turns an identity edge round and the regeneration are the second part.
 
 ### 3.4 Which acts the soundness claim covers
 

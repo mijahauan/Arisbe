@@ -115,7 +115,7 @@ def test_clif_imported_names_with_hyphens_do_not_break():
     # and CGIF key a generic vertex by the variable's *name*, so two foralls
     # reusing one name come back as a SINGLE line of identity on the sheet
     # (`*x ~[ … ] ~[ … ]`) instead of one line inside each antecedent.  Dau binds
-    # a quantifier to the occurrences in its own formula (Def 18.1 p.197), so that
+    # a quantifier to the occurrences in its own formula (Def 18.1 p.195), so that
     # reading is wrong, and it is held by the strict xfails in
     # ``tests/test_linear_form_binder_scoping.py``.  This test used to pass with a
     # reused name only because materialization ALSO misread a sheet-level line as
@@ -177,7 +177,7 @@ def test_foaf_typing_chains_through_subsumption(tomos):
 
 
 # ---------------------------------------------------------------------------
-# A line's AREA is its quantification (Ψ/Φ, Dau p.207–208)
+# A line's AREA is its quantification (Ψ/Φ, Dau p.205–206)
 #
 # `_as_universal_horn` is a private re-implementation of the materializer's Horn
 # classification, and it carried the same defect independently: it checked for

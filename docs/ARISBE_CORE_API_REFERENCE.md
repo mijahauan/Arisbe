@@ -1,6 +1,6 @@
 # Arisbe Core API Reference
 
-**Last Generated**: 2026-11-26T13:26:35-06:00  
+**Last Generated**: 2026-11-29T11:20:44-06:00  
 **Source of truth**: `tools/core_protection_system.py` (`protected_modules`)  
 **Module count**: 14
 
@@ -371,7 +371,7 @@ Create new vertex with unique ID.
 
 Read the alphabet Σ = (C, F, R, ar) a graph's own ink implies.
 
-Dau's Def 12.6-12.7 (p.126) gives each name **one** arity, so a graph using
+Dau's Def 12.6-12.7 (p.124) gives each name **one** arity, so a graph using
 one name at two arities has no alphabet and this refuses rather than
 inventing one. It used to take the *maximum* of the arities seen, which
 produced an alphabet no graph satisfied and surfaced later, in validation,
@@ -600,7 +600,7 @@ Each rule has clear preconditions, transformations, and postconditions.
 
 #### `ConstantExistenceRule`
 
-Dau Def 24.10, Existence of Constants Rule (p.271): "Let C be a
+Dau Def 24.10, Existence of Constants Rule (p.269): "Let C be a
 constant name. In each context c, we may add a fresh vertex v with
 ρ(v) = C. Vice versa, if v is an isolated vertex with ρ(v) = C v may be
 erased from c." An equivalence in any context: a name always denotes.
@@ -626,7 +626,7 @@ isolated constant.
 
 #### `ConstantIdentityRule`
 
-Dau Def 24.10, Constant Identity Rule (p.271), with the text the
+Dau Def 24.10, Constant Identity Rule (p.269), with the text the
 author ruled on 2026-11-25 (the print carries "(ve, vf)" and "into d"
 over from the rule above it): "Let C ∈ C be a constant name. Let v, w be
 vertices with ρ(v) = ρ(w) = C. Let c be a context with c ≤ ctx(v) and
@@ -658,7 +658,21 @@ IT- (Dau §14.4): Deiteration Rule.
 The inverse of Iteration: a subgraph may be erased from an area if an
 isomorphic copy of it exists in the same area or in any enclosing area
 (i.e., the subgraph could have been placed there by IT+).  Logically this
-removes a redundant repeated assertion, preserving truth.
+removes a redundant repeated assertion, preserving truth.  The same area
+is searched since 2026-11-27 (Dau Def 15.2, p.162, 164: iteration copies
+into any c <= ctx(G0), c = ctx(G0) included); the original shares no
+element with the candidate.
+
+**The candidate is what ONE iteration inserts (the author's ruling R13,
+2026-11-28).** Iteration copies every vertex of the subgraph (p.164), so
+a candidate edge hooked onto the very line its original stands on, in the
+original's own area, is refused: that is the inverse of iterate, link and
+merge, and ``derived_rules.deiterate_joined`` performs it by recorded
+steps. A vertex standing in an area that ENCLOSES the original's is still
+shared, as under IT+. And the candidate may hold the identity edges
+iteration itself adds — each from a vertex w already in the candidate's
+area to the copy of v, with wΘv (p.164) — which are erased with it; until
+then the engine could not undo its own linked IT+.
 
 Polarity: IT- may be applied in any polarity area (unlike ERA, which is
 positive-only).
@@ -668,6 +682,8 @@ Preconditions (Dau §14.4):
     - A structurally isomorphic copy of the subgraph must exist in the
       target area or in an enclosing area (the "nest of cuts").
       Structural identity is checked via ``IsomorphismValidator``.
+      The subgraph is the selection with the WHOLE contents of every
+      cut in it (Def 12.10, p.132), however much of them is named.
 
 Result: the selected subgraph is erased, delegating to ``ErasureRule``
 with the polarity constraint overridden.
@@ -680,12 +696,16 @@ with the polarity constraint overridden.
   Calculate the polarity and nesting depth of an area.
 - `check_preconditions(self, context: formal_transformation_rules.TransformationContext) -> Tuple[bool, Optional[str]]`
   IT- requires a selected subgraph to delete if there is an identical
+- `find_originals(self, egi, selected, area, *, joined: bool = False)`
+  The originals ``selected`` — standing in ``area``, every cut's
 - `get_rule_name(self) -> str`
   Get the name of this transformation rule.
 - `is_closed_subgraph(self, egi: egi_core_dau.RelationalGraphWithCuts, subgraph: FrozenSet[str]) -> bool`
   Check if subgraph is closed per Dau's Definition (no external connections).
 - `is_valid(self, egi: egi_core_dau.RelationalGraphWithCuts, selected_subgraph: FrozenSet[str]) -> bool`
   Check if deiteration is valid for the selected subgraph.
+- `why_no_original(self, egi, selected, area) -> str`
+  The refusal for a candidate ``find_originals`` finds nothing for.
 
 #### `DoubleCutErasureRule`
 
@@ -728,10 +748,12 @@ cancel — the rule is truth-preserving in all polarities.
 
 Preconditions (Dau §14.3):
     - The target area must exist in the EGI.
-    - Every element of the selected subgraph must live directly in the
-      target area (not inside a nested cut within that area).
-    - The result must be an EGI (Def 15.2, p.164), so dominating nodes
-      (Def 12.5, p.125) must survive: a vertex may move inside the double
+    - The selection's top elements must live directly in the target
+      area. A cut names everything in it (Def 12.10, p.132), so an
+      element inside a selected cut may be named too and changes nothing;
+      an element inside a cut that is not selected is refused.
+    - The result must be an EGI (Def 15.2, p.162), so dominating nodes
+      (Def 12.5, p.123) must survive: a vertex may move inside the double
       cut only together with all of its edges, each one selected or
       inside a selected cut.
 
@@ -751,6 +773,38 @@ target_area, I lives inside O, and the selected subgraph moves inside I.
 - `is_closed_subgraph(self, egi: egi_core_dau.RelationalGraphWithCuts, subgraph: FrozenSet[str]) -> bool`
   Check if subgraph is closed per Dau's Definition (no external connections).
 
+#### `EdgeInsertionRule`
+
+Dau Def 15.2, inserting an edge (p.163). Erasing an edge e from ctx(e)
+leaves every vertex standing (V^(e) := V), and "G is derived from G^(e) by
+inserting the edge e into the context c"; the rule allows it when c is
+negative. So an edge may be inserted onto vertices already in the graph:
+``*x ~[ ]`` becomes ``*x ~[ (P x)]``. One-way, as INS is.
+
+``target_area`` is the context c, ``edge_vertices`` the vertices in
+argument order (a vertex may recur), and ``insertion_egif`` the bare
+relation name; ``=`` is the identity relation. The result must be an EGI,
+so each vertex's context must enclose the target (Def 12.5, p.123) and
+the name must keep the arity it already has (Def 12.6-12.7, p.124).
+
+Until 2026-11-27 nothing performed this move: INS takes content that
+stands alone, and standalone content cannot name a line of the host (the
+calculus suite's ``ins-edge-has-no-entry-point``). An edge together with
+a vertex of its own is not this rule — insert the vertex first.
+
+**Methods**:
+
+- `apply_transformation(self, context: formal_transformation_rules.TransformationContext) -> formal_transformation_rules.TransformationResult`
+  Apply the transformation rule to create a new EGI.
+- `calculate_area_polarity(self, egi: egi_core_dau.RelationalGraphWithCuts, area_id: str) -> Tuple[egi_core_dau.AreaPolarity, int]`
+  Calculate the polarity and nesting depth of an area.
+- `check_preconditions(self, context: formal_transformation_rules.TransformationContext) -> Tuple[bool, Optional[str]]`
+  Check if the rule can be applied in the given context.
+- `get_rule_name(self) -> str`
+  Get the name of this transformation rule.
+- `is_closed_subgraph(self, egi: egi_core_dau.RelationalGraphWithCuts, subgraph: FrozenSet[str]) -> bool`
+  Check if subgraph is closed per Dau's Definition (no external connections).
+
 #### `ErasureRule`
 
 ERA (Dau §14.1): Erasure Rule.
@@ -764,7 +818,9 @@ Preconditions (Dau §14.1):
       including the sheet of assertion at depth 0).
     - The subgraph to erase must be *closed* per Dau's definition: no
       edge in the subgraph has an endpoint outside the subgraph.
-    - All selected elements must reside directly in the target area.
+    - The selection's top elements must reside directly in the target
+      area; a selected cut may be named with any of its contents
+      (Def 12.10, p.132).
 
 Result: the selected closed subgraph (including any cuts and their
 recursive contents) is removed from the EGI.
@@ -790,7 +846,7 @@ Engine for applying formal EG transformation rules.
 
 - `__init__(self)`
   Initialize self.  See help(type(self)) for accurate signature.
-- `apply_rule(self, rule_name: str, source_egi: egi_core_dau.RelationalGraphWithCuts, target_area: str, selected_subgraph: FrozenSet[str], insertion_egif: Optional[str] = None, links: Tuple[Tuple[str, str], ...] = ()) -> formal_transformation_rules.TransformationResult`
+- `apply_rule(self, rule_name: str, source_egi: egi_core_dau.RelationalGraphWithCuts, target_area: str, selected_subgraph: FrozenSet[str], insertion_egif: Optional[str] = None, links: Tuple[Tuple[str, str], ...] = (), edge_vertices: Tuple[str, ...] = ()) -> formal_transformation_rules.TransformationResult`
   Apply a transformation rule to an EGI.
 - `describe_rule(self, rule_name: str) -> str`
   Get description of a transformation rule.
@@ -816,16 +872,25 @@ Abstract base class for formal EG transformation rules.
 
 #### `HeavyDotInsertionRule`
 
-Heavy Dot Insertion Rule - Insert individual vertex in negative context
+Dau Def 15.2, inserting a vertex (p.162, 163): "An isolated vertex may
+be inserted in arbitrary contexts." The vertex is generic, has no edge and
+stands in the target area. An equivalence, and not an insertion in the
+one-way sense of INS: a heavy dot alone says that something exists.
+
+Until 2026-11-27 this refused every positive context, the sheet included
+(the calculus suite's ``heavy-dot-negative-only``), and gave every vertex
+it inserted the id ``heavy_dot_vertex``, so a second insertion into the
+same area reported success and added nothing. Erasing the vertex is
+``VertexErasureRule``.
 
 **Methods**:
 
 - `apply_transformation(self, context: formal_transformation_rules.TransformationContext) -> formal_transformation_rules.TransformationResult`
-  Apply heavy dot insertion by adding a single vertex to the negative area.
+  Add one fresh generic vertex to the target area.
 - `calculate_area_polarity(self, egi: egi_core_dau.RelationalGraphWithCuts, area_id: str) -> Tuple[egi_core_dau.AreaPolarity, int]`
   Calculate the polarity and nesting depth of an area.
 - `check_preconditions(self, context: formal_transformation_rules.TransformationContext) -> Tuple[bool, Optional[str]]`
-  Heavy dot insertion requires a negatively-enclosed area.
+  Any context of the graph, by Dau; not a quotation area, by B-min.
 - `get_rule_name(self) -> str`
   Get the name of this transformation rule.
 - `is_closed_subgraph(self, egi: egi_core_dau.RelationalGraphWithCuts, subgraph: FrozenSet[str]) -> bool`
@@ -862,7 +927,7 @@ is added to the negative target area.
 
 #### `IterationRule`
 
-IT+ (Dau Def 15.2, p.164, 166): Iteration Rule.
+IT+ (Dau Def 15.2, p.162, 164): Iteration Rule.
 
 A subgraph in area A may be copied into any area B that is enclosed by A
 (i.e., B is a descendant of A in the cut hierarchy, or B == A).
@@ -872,15 +937,19 @@ deeper in the graph — which is truth-preserving.
 Preconditions:
     - ``context.selected_subgraph`` must be non-empty.
     - ``context.target_area`` must exist in the EGI.
+    - The selection's top elements — what is left when the contents a
+      selected cut already brings are dropped (Def 12.10, p.132) — must
+      stand in ONE area, the source area. Elements standing in several
+      are refused: iteration copies a subgraph of one context.
     - The destination area must be enclosed by (or equal to) the source
-      area that directly contains the selected elements.
+      area.
 
 Result: the subgraph the selection generates is deep-copied with fresh
 UUID-based IDs and the copy is added to ``context.target_area``. That
 subgraph holds every selected element, the whole interior of each selected
 cut, and each vertex of the source area that a copied edge reaches (Def
-12.10, p.134: an edge's vertices belong to its subgraph). **Every vertex
-of it is copied** — V′ := V×{1} ∪ V0×{2} (p.166) — whether the destination
+12.10, p.132: an edge's vertices belong to its subgraph). **Every vertex
+of it is copied** — V′ := V×{1} ∪ V0×{2} (p.164) — whether the destination
 is the source area or deeper. Until 2026-11-26 a source-area vertex was
 reused when the destination was deeper, and a vertex the selection left
 out was reused always; that join is now ``derived_rules.iterate_and_join``,
@@ -888,7 +957,7 @@ a recorded sequence of rules.
 
 ``context.links`` joins the copy of a source-area vertex v to a vertex w
 already in the destination, by a fresh identity edge there (the W_v and F
-of p.166). w must be Θ-related to v.
+of p.164). w must be Θ-related to v.
 
 Not Dau's: an edge whose vertex stands in an area that ENCLOSES the source
 area is copied hooked to that same vertex. Def 12.10 puts such an edge in
@@ -913,7 +982,7 @@ Context information for applying a transformation.
 
 **Methods**:
 
-- `__init__(self, source_egi: egi_core_dau.RelationalGraphWithCuts, target_area: str, selected_subgraph: FrozenSet[str], area_polarity: egi_core_dau.AreaPolarity, nesting_depth: int, enclose_empty: bool = False, insertion_egif: Optional[str] = None, links: Tuple[Tuple[str, str], ...] = ()) -> None`
+- `__init__(self, source_egi: egi_core_dau.RelationalGraphWithCuts, target_area: str, selected_subgraph: FrozenSet[str], area_polarity: egi_core_dau.AreaPolarity, nesting_depth: int, enclose_empty: bool = False, insertion_egif: Optional[str] = None, links: Tuple[Tuple[str, str], ...] = (), edge_vertices: Tuple[str, ...] = ()) -> None`
   Initialize self.  See help(type(self)) for accurate signature.
 - `__repr__(self)`
   Return repr(self).
@@ -931,7 +1000,7 @@ Result of applying a transformation rule.
 
 #### `VertexErasureRule`
 
-Dau Def 15.2, erasing a vertex (p.164, 166): "An isolated vertex may be
+Dau Def 15.2, erasing a vertex (p.162, 163): "An isolated vertex may be
 erased from arbitrary contexts." An equivalence, with no polarity
 condition — unlike ERA, which is the positive-context rule and was this
 engine's only way to erase a vertex until 2026-11-26.
@@ -939,7 +1008,7 @@ engine's only way to erase a vertex until 2026-11-26.
 The vertex named is the whole move. One with edges is refused, and the
 refusal says which edges stand in the way: erasing them is ERA's business
 (a positive context) and is a separate step. A constant vertex is refused
-too and sent to CONSTANT_EXISTENCE, the rule Def 24.10 (p.271) gives for
+too and sent to CONSTANT_EXISTENCE, the rule Def 24.10 (p.269) gives for
 a vertex "with ρ(v) = C".
 
 **Methods**:
@@ -957,7 +1026,7 @@ a vertex "with ρ(v) = C".
 
 #### `VertexIterationRule`
 
-Dau Def 15.2, iteration, second clause (p.164): "If v ∈ V is a vertex,
+Dau Def 15.2, iteration, second clause (p.162): "If v ∈ V is a vertex,
 and if c ≤ ctx(v) is a cut, then a new vertex w and an identity edge
 between v and w may be inserted into c." An equivalence in any context;
 the author ruled it a rule in its own right on 2026-11-25 (R2, option A).
@@ -966,7 +1035,7 @@ One selected vertex and ``target_area`` (the cut c). The new vertex is
 generic, and the identity edge runs from v to it. This is the only rule
 that carries a line standing above a cut into that cut, and so the first
 step of ``derived_rules.iterate_and_join`` into a deeper area. Its inverse
-is a merge of w into v (Def 16.6, p.176).
+is a merge of w into v (Def 16.6, p.174).
 
 **Methods**:
 
@@ -1033,7 +1102,7 @@ Implements Dau's requirements for structural identity:
 
 **Methods**:
 
-- `find_isomorphic_subgraphs(self, egi: egi_core_dau.RelationalGraphWithCuts, target_subgraph: FrozenSet[str], search_areas: List[str]) -> List[Tuple[str, FrozenSet[str], graph_isomorphism_engine.IsomorphismMapping]]`
+- `find_isomorphic_subgraphs(self, egi: egi_core_dau.RelationalGraphWithCuts, target_subgraph: FrozenSet[str], search_areas: List[str], *, disjoint: bool = False) -> List[Tuple[str, FrozenSet[str], graph_isomorphism_engine.IsomorphismMapping]]`
   Find all subgraphs isomorphic to target_subgraph within specified areas.
 - `test_cross_egi_isomorphism(self, egi1: egi_core_dau.RelationalGraphWithCuts, subgraph1: FrozenSet[str], egi2: egi_core_dau.RelationalGraphWithCuts, subgraph2: FrozenSet[str]) -> graph_isomorphism_engine.IsomorphismResult`
   Test isomorphism between subgraphs in different EGIs.
@@ -1214,6 +1283,14 @@ Replaces ligature (W,F) with new ligature (W',F') in same context.
 
 Lemma 16.1: Moving Branches along a Ligature in a Context
 Allows repositioning vertices along the same ligature while preserving identity.
+
+The selection is an unordered pair and Θ is symmetric (Def 15.1, p.161),
+so the lemma licenses the move when a hook on EITHER vertex qualifies.
+``_move_to_make`` settles which vertex is v_a: the first in canonical
+order that carries a hook the lemma lets move. Until 2026-11-28 only the
+first in canonical order was asked, and the rule refused where the other
+vertex had the hook (the calculus suite's
+``move-branches-tries-one-direction-only``).
 
 **Methods**:
 
@@ -1816,7 +1893,14 @@ Two optional steps, following the Spot/Subject grammar:
   area (``enclose_empty``).
 
 With neither step provided, DC+ falls back to the convenience default:
-enclose every element currently on the sheet.
+enclose every element currently on the sheet (the author's ruling R4:
+kept, and the recorded step names what it enclosed — see
+``dc_plus_default_enclosure``).
+
+A Subject and a Spot together must agree: Dau Def 15.2 (p.162) inserts the
+double cut in the context whose contents it encloses, so a Spot that is
+not the Subject's own area names no move and is refused. Until 2026-11-27
+the Spot was ignored and the double cut went in the Subject's area.
 
 **Methods**:
 
@@ -1866,6 +1950,23 @@ elements into the target area.
 #### `ITMinusInteraction`
 
 IT- (Deiteration): select candidate copy; engine verifies isomorphism.
+
+The original is looked for in the candidate's own area and in every area
+enclosing it (Dau Def 15.2, p.162, 164: iteration copies into any context
+c <= ctx(G0), c = ctx(G0) included, so a copy may stand beside its
+original), and it shares no element with the candidate. Until 2026-11-27
+only strictly enclosing areas were searched.
+
+The candidate is taken as named (the author's ruling R3): an edge goes
+without its vertices, and a vertex named without all its edges is refused
+with its closure offered, as ERA refuses it. Until 2026-11-27 the closure
+was deiterated in its place — a larger erasure than the one named.
+
+The candidate is what one iteration inserts (R13, 2026-11-28): a copy on
+the very line of its original, in the original's own area, is refused and
+the refusal names the derived rule that performs it; a copy with the
+identity edges iteration added is deiterated with them. What counts as an
+original is ``DeiterationRule.find_originals``' to say, here and at apply.
 
 **Methods**:
 
@@ -1944,7 +2045,7 @@ Validated result of one interaction step.
 
 **Methods**:
 
-- `__init__(self, step_id: str, valid: bool, data: Any = None, message: str = '', expanded_selection: Optional[FrozenSet[str]] = None) -> None`
+- `__init__(self, step_id: str, valid: bool, data: Any = None, message: str = '', expanded_selection: Optional[FrozenSet[str]] = None, proposed_selection: Optional[FrozenSet[str]] = None) -> None`
   Initialize self.  See help(type(self)) for accurate signature.
 - `__repr__(self)`
   Return repr(self).
@@ -1965,6 +2066,14 @@ Apply the rule after all interaction steps are complete.
 #### `begin_interaction(rule_name: str, egi: egi_core_dau.RelationalGraphWithCuts) -> rule_interaction.InteractionState`
 
 Start a new interaction session for a rule.
+
+#### `dc_plus_default_enclosure(egi: egi_core_dau.RelationalGraphWithCuts, selection, target) -> Optional[List[str]]`
+
+What a DC+ given neither subject nor spot encloses: everything on the
+sheet. ``None`` when either was given, since the move then names its own
+subject or spot. A recorder adds this to the step it records, so that the
+one move nobody named is recorded with what it did (the author's ruling
+R4, 2026-11-25).
 
 #### `get_interaction(rule_name: str) -> rule_interaction.RuleInteraction`
 
@@ -2072,7 +2181,7 @@ Result of analyzing subgraph closure.
 
 **Methods**:
 
-- `__init__(self, is_closed: bool, original_selection: FrozenSet[str], closed_subgraph: FrozenSet[str], violations: List[subgraph_closure_validator.ClosureViolation], added_elements: Set[str]) -> None`
+- `__init__(self, is_closed: bool, original_selection: FrozenSet[str], closed_subgraph: FrozenSet[str], violations: List[subgraph_closure_validator.ClosureViolation], added_elements: Set[str], enlargement: FrozenSet[str] = frozenset()) -> None`
   Initialize self.  See help(type(self)) for accurate signature.
 - `__repr__(self)`
   Return repr(self).
@@ -2108,8 +2217,14 @@ A closed subgraph must satisfy:
   Initialize self.  See help(type(self)) for accurate signature.
 - `analyze_closure(self, selection: FrozenSet[str], allow_expansion: bool = True, context_area: Optional[str] = None, for_erasure: bool = False, edges_alone: bool = False) -> subgraph_closure_validator.ClosureAnalysis`
   Analyze if selection forms a closed subgraph.
+- `describe_enlargement(self, analysis: subgraph_closure_validator.ClosureAnalysis, verb: str = 'erase') -> str`
+  The refusal a rule gives a selection whose closure is larger than
 - `get_expansion_description(self, analysis: subgraph_closure_validator.ClosureAnalysis) -> str`
   Get detailed description of what was added to achieve closure.
+- `named_by(self, selection) -> Set[str]`
+  ``selection`` with the whole contents of every cut in it — what the
+- `proposed_selection(self, analysis: subgraph_closure_validator.ClosureAnalysis) -> Optional[FrozenSet[str]]`
+  The closure of an enlarged selection, in the form a caller can name
 - `validate_for_transformation(self, selection: FrozenSet[str], rule_name: str, context_area: Optional[str] = None) -> Tuple[bool, str, FrozenSet[str]]`
   Validate selection for INS/ERA transformation.
 
@@ -2118,6 +2233,25 @@ A closed subgraph must satisfy:
 #### `create_validator(egi: egi_core_dau.RelationalGraphWithCuts) -> subgraph_closure_validator.SubgraphClosureValidator`
 
 Factory function to create a closure validator.
+
+#### `top_elements(egi: egi_core_dau.RelationalGraphWithCuts, selection) -> FrozenSet[str]`
+
+``selection`` without what its own cuts already bring.
+
+A subgraph that contains a cut contains the cut's whole area (Dau
+Def 12.10, p.132), so a cut named together with some of its contents names
+the same subgraph as the cut alone. This is the one reading of a selection
+every rule that takes one starts from, by the protocol and by the engine's
+own way alike: an element standing anywhere inside a named cut is dropped,
+and what is left are the selection's outermost elements. Nothing is added,
+and an element inside a cut that is NOT named is kept where it stands — so
+a selection whose top elements stand in two areas still names no subgraph
+of one context, and the rules still refuse it.
+
+Until 2026-11-27 each rule read such a selection its own way: the protocol
+refused it for all four rules, and the engine's own way took it for ERA,
+refused it for DC+, and for IT+ and IT- performed moves other than the one
+named (specification 2026-11-25, section 3.3h).
 
 ---
 

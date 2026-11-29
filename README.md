@@ -358,7 +358,7 @@ print(generate_egif(egi))  # ~[ *x (Human x) ~[ (Mortal x) ] ]
 from rule_interaction import begin_interaction, advance_interaction, apply_interaction
 
 # IT+: iterate (Human x) from outer cut into inner cut. One iteration copies
-# every vertex of the subgraph (Dau Def 15.2, p.166), so the copy brings a line of its own.
+# every vertex of the subgraph (Dau Def 15.2, p.164), so the copy brings a line of its own.
 state = begin_interaction("IT+", egi)
 result1 = advance_interaction(state, [human_edge_id])  # select source
 result2 = advance_interaction(state, inner_cut_id)      # select destination
