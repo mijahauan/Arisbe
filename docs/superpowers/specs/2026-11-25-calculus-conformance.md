@@ -130,6 +130,9 @@ The certificate is stored with the step in the UoD's history. On load, certifica
 by the kernel. Engine replay (`proof_authoring.replay_step`) stays as a reproducibility check; it is
 no longer the soundness evidence, because it trusts the engine it replays.
 
+*Built 2026-11-28 (Phase 4): §5a says what the door raises on, what is stored with a step and
+how it is re-checked.*
+
 ### 3.3a The map of paths (Phase 0, 2026-11-25)
 
 > **How this was made.** At HEAD `af3abb5`, whose code is `655a88c`'s. The knowledge graph was
@@ -448,7 +451,7 @@ retired and held as a positive test. Outside the calculus suite the full suite's
 certificates fell from 218 to 7, and `retract_from_m` issued 204 of the former and none of the
 latter. The seven are three tests that reproduce a known departure on purpose, one workshop dry
 run, and three unjudged steps of `entertain_episode` and `discharge_episode` on quotation-bearing
-graphs. `ui-scribes-its-identity-edge-by-no-rule` remains.
+graphs. `ui-scribes-its-identity-edge-by-no-rule` remains. *(Retired 2026-11-28, with Phase 4: §5a.)*
 
 **The gate's correspondence clause.** `tests/test_edge_erasure.py` erases each positive-context
 edge of four graphs, lays the result out with ELK, attests it and reads it back from the drawing;
@@ -566,7 +569,8 @@ Arisbe's reading in their docstrings. Point 5 of the implementing session's read
 - `proof_character` does not know the two new names and reads them as opaque (it rides with Q3,
   the depth measure).
 - The last production departure, `ui-scribes-its-identity-edge-by-no-rule`, stands until item 9
-  gives INS_EDGE an entry point. Item 3 did not bring that forward.
+  gives INS_EDGE an entry point. Item 3 did not bring that forward. *(Item 9 gave it one and
+  did not use it; the departure was retired on 2026-11-28, with Phase 4: §5a.)*
 - The IT− mirror (a deiteration whose candidate shares a line with its original) is untouched
   and goes to the author with measurements at item 7.
 - Stored corpus derivations keep the short `DC+ · IT+ · INS` for an entertained episode. They
@@ -1500,6 +1504,162 @@ amounted to — the ledger's measurements say what each was (`orphans_erased`, t
 copy-extend-merge triple, the closed subgraph). The 52 corpus universes are then regenerated so the
 exemplars show conforming proofs, with `same_graph` asserted per file before each rewrite (the
 discipline the 2026-09-24 alphabet migration used). Ruling required (§7, R5).
+
+### 5a What Phase 4 built, up to the corpus (2026-11-28)
+
+The directive gives Phase 4 three sentences. This section says what was built from them, what
+each choice was, and where the work stopped: before the corpus is regenerated, which waits for
+the author.
+
+**The last production departure went first.** `ui-scribes-its-identity-edge-by-no-rule` was to
+stand "until item 9 gives INS_EDGE an entry point" (§3.3e). Item 9 gave it one and did not use
+it. `derived_rules.universal_instantiation` and `instantiate_to_lines` now join by two rules
+through the door — an edge insertion (Def 15.2, p.165) and the checked merge (Def 16.6, p.176) —
+where they scribed the identity edge with the data model's own `with_edge` and merged by the
+operation that checks nothing. `KNOWN_DEPARTURES` is empty, and no production module calls
+`merge_unchecked`.
+- *What the insertion refuses.* An edge is inserted only into a negative context. The join's
+  edge stands in the copy's own area, so instantiating a universal into a negative area — where
+  that area is positive — is now refused. Until this change the edge was scribed there unasked,
+  and the step was an assertion made in a positive context: from ¬∀x φ(x) it produced ¬φ(s).
+- *A test was passing because of it* (CLAUDE.md, standing caution 3).
+  `test_universal_instantiation_keeps_a_line_standing_beside_the_universal`, written with item
+  3, instantiated into a single empty cut. Its fixture now instantiates into the inner area of a
+  double cut, and the refused case is held in `tests/test_certify_departures.py`.
+- *The corpus's own uses are unaffected.* The three builders that call the two rules
+  (`build_barbara_chain`, `build_group_identity_chain`, `build_swan_episode`) build, in memory,
+  states `same_graph` to the stored ones — with one exception that is not this change's, below.
+- The `edge_id` and `edge_id_prefix` arguments are gone: the engine mints the edge's id.
+
+**The door enforces.** `calculus_certify.MODE` defaults to `"enforce"`; `ARISBE_CERTIFY=observe`
+restores the counting-only behaviour, for measuring a tree.
+- *Measured before the default was turned.* A full suite on the committed tree of item 10 with
+  the environment variable set to `enforce`: one test failed that did not fail without it,
+  `test_observe_mode_counts_a_rejection_and_changes_nothing` — the test of observe mode itself —
+  and the certificate tally was the observe run's, row for row (in the suite's own process: 62,396
+  accepted, 92 unjudged, 3 rejected, 1 crashed in the kernel).
+- *What raises.* A rejected step, and nothing else: §3.3 says the door raises "when the kernel
+  rejects a step". A step the kernel cannot judge and a kernel that falls over reach the caller
+  with the engine's graph and a certificate that says which it was. Held by test.
+- *The routes.* `POST /ergasterion/sessions/{id}/apply` and `POST /api/transform/apply` answer
+  `CALCULUS_VIOLATION` and leave the session as it was. The workshop's dry run never raises.
+
+**The certificate is stored with the step.** `src/certificate_record.py` (new) holds the stored
+form and its re-check; `tomos_service.ChainStep` gains two fields, `rule_version` and
+`certificate`.
+- *The record.* The moves the step amounts to, in order, each with the kernel's verdict when it
+  was issued; and, where there is more than one move, the graph each but the last produced.
+  With the step's two stored states that is every graph the kernel needs to check the record
+  again without replaying anything.
+- *How a step comes by it.* `calculus_certify.recording()` collects every certificate the door
+  issues while a block runs, with the graph each was issued on and the graph it vouches for.
+  `ProofChain.apply_derived` runs its transform inside one, so a derived rule's record holds
+  its expansion without the rule having to hand its certificates back. `ProofChain.apply`, the
+  workshop's apply route and the contest's move route record the one certificate each issues.
+- *Chain of custody (R9) is checked at the record.* The first certificate must have been issued
+  on the step's source, each next on the graph the one before produced, and the last must have
+  produced the step's result. A record that does not join up is rejected even when each of its
+  certificates is accepted, and — unless the door is in observe mode — the step raises
+  `CalculusViolation` and is not recorded.
+- *By class (§3.4).* An inference, primitive or derived, records its moves. A neutral act
+  records that the graph is as it was (R6), and is refused if it is not. An ampliative act, a
+  composition step and an extension record none.
+- *`rule_version`.* 1 is written on every step recorded from now on: the reading of Dau's rules
+  that Phase 3 left. A step without the field is version 0.
+- *No calculus-map module was changed.* The history a universe of discourse keeps on disk is
+  `tomos_service`'s chain (`history/chain.jsonl`), which is not on the map.
+  `egi_transformation_history` is reached in production only by the contest's in-memory state,
+  and the contest's certificate travels on its own move record instead.
+
+**Certificates are re-checked on load.** `TomosService.load_chain` and the scratch store's
+`load` have the kernel check every stored certificate on the stored states
+(`tomos_service.recheck_chain`), and refuse the chain with `CertificateRejected` at the first
+one the kernel rejects — as `load_uod` refuses a record that fails §3.3. `load_chain(…,
+recheck=False)` reads such a chain anyway.
+- *The re-check reaches no engine code.* Held two ways: `certificate_record`'s imports are read
+  by a test, and a re-check is run with the engine's entry points replaced by functions that
+  raise.
+- *What it catches,* each held by test: a renamed move, a missing step, a stored state altered
+  on disk (the certificate that vouched for it fails), another source or result.
+- *A chain written before certificates were* reads as it did and is written back byte for byte:
+  the two fields are written only where a step has them.
+
+**The legacy expansion (R5), as measured.** §5 proposed that a step recorded before the change
+replay "through a legacy expansion that emits the discrete, kernel-checked steps the old fused
+move amounted to". `certificate_record.legacy_record` replays a version-0 primitive step from
+its stored source through the door, by the parameters it recorded, and returns the replay's
+certificate when the replay reproduces the stored result. `chain_report(chain)` says, step by
+step, what vouches for a chain.
+- *The corpus:* 146 steps in 35 chains, all version 0. The 66 primitive steps and the 34
+  neutral acts stand by today's replay; the 40 ampliative and extension steps are outside the
+  claim; the six derived inferences — four UI, one ENTERTAIN, one DISCHARGE_TO_M — have nothing
+  that vouches for them. They recorded neither an expansion nor the arguments to rebuild one
+  from (a UI step does not say which cut was instantiated to which line), so no legacy
+  expansion can be computed for them; regeneration re-records them. Pinned by
+  `test_what_vouches_for_each_step_the_corpus_records`.
+- *The `runs/` archive:* read whole on 2026-11-28, one state at a time (it is 63 GB). All 2,303
+  chains parse with the Phase 4 reader: 65,677 steps, every one version 0 and none carrying a
+  certificate, so a load has nothing to re-check. 65,669 of the steps are ampliative; the 8
+  primitive steps (7 DC+, 1 INS) each stand by today's replay. **Of the 67,980 states those
+  chains name, 60,804 load and 7,176 do not**, in 476 of the chains — and did not before
+  Phase 4, which changed neither `egi_core_dau` nor `egi_io`. Item 7 below.
+- *What was not built.* The three expansions §5 names — the erasure that also took its orphans,
+  the copy-extend-merge triple, the closed subgraph. No stored primitive step needs one: each
+  replays as the one move it is recorded as. They are left unbuilt and said so; a stored step
+  that does need one is reported as not vouched for, with the reason.
+
+**Left for the author.**
+1. *Regenerating the corpus* — the directive's stop. What it would do, as measured: attach to
+   each of the 66 primitive steps and 34 neutral acts the certificate its replay earns (no
+   state changes), and rebuild the six derived steps through their builders so each records
+   its expansion.
+2. *R13 is best ruled first.* Conforming it changes how the kernel judges four of the corpus's
+   eight recorded IT− steps, and so their certificates; that would be `rule_version` 2 and a
+   second regeneration.
+3. *`build_group_identity_chain` does not build the same chain twice.* Its locators take "the
+   first" of two edges from a set, so which of two symmetric steps comes first follows the
+   process's hash seed: under six seeds, three built a chain whose intermediate states differ
+   from the stored ones (the final state is the same). Found while checking the builders
+   against the corpus; it predates this change, and regeneration with `same_graph` asserted per
+   file needs it settled.
+4. *The contest's stored steps are named by rule and role* (`"INS (Graphist)"`), which no act
+   class knows. Their certificates are stored and re-checked; `chain_report` reports a stored
+   certificate whatever the act's name.
+5. *`POST /api/transform/apply` keeps an undo stack, not a chain,* so its certificates are
+   issued, enforced and not stored.
+6. *An unjudged step is recorded as unjudged and does not raise.* The full suite's 92 are
+   49 on the quotation apparatus (B-min is Arisbe's, not Dau's), 37 iterations and deiterations on a quotation-bearing graph, and 6 deiterations whose copy an identity edge links to ink outside it (Def 15.2's Θ clause, p.166, which the kernel does not model). Whether a certified history may carry one is not said by §3.3 or §8.
+7. *Part of the `runs/` archive does not load, and Phase 4 did not make it so.* The core
+   refuses 7,176 of the 67,980 states the archive's chains name. 6,802 hold a name that is
+   both the constant on a vertex and a binary relation — Wikidata's "author", "publisher",
+   "country": the alphabet derived from the ink since 2026-09-24 puts such a name in C at
+   arity 2, and `_validate_alphabet_and_rho` refuses it. Those files stored no alphabet, so
+   until then nothing was checked. The other 374, in runs 8 and 12, violate Def 12.5, which
+   is enforced at construction since 2026-09-17 (`d20b700`). The runs were written in July.
+   Chains with such a state, by run: run6 207, run5b 188, run5 48, run12 24, run8 7, run1 2.
+   §5 says the archive "must stay loadable"; the alphabet arc's measurement on 2026-09-24
+   was of the 133 corpus graphs and not of the archive. Whether a vertex's constant and a
+   relation of the same name are one name in Dau's alphabet (Def 23.1) is a reading, and the
+   author's. Nothing was changed.
+
+**Measured 2026-11-28 on one tree.** Full suite on the tree this section describes, before the section was written: 5,968
+outcomes = 5,955 selected + 13 module-level skips, reconciled by `suite_census.py --against`;
+5,621 passed, 345 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented
+flake), 10 deselected; 66 min beside the archive read. That is 35 outcomes more than item
+10's 5,933, all new tests: 12 in `test_certificate_record.py`, 14 in
+`test_chain_certificates.py`, 4 in `test_ergasterion_routes.py`, 2 net in each of
+`test_calculus_certify.py` and `test_certify_departures.py`, 1 in
+`test_transformation_routes.py`.
+- *Certificates, in the suite's own process:* 62,698 issued — 62,594 accepted, 94 unjudged, 8
+  rejected, 2 crashed in the kernel. The 8 rejections and the 2 crashes are test cases built
+  to be rejected or to crash, each named in the log by its test; 2 of the 94 are tests'
+  stand-ins and the other 92 are those of item 6 above. The way `merge-unchecked` fell from
+  89 certificates to 1, and that one is a departure built by hand in
+  `test_certificate_record.py`. Eighteen subprocesses the suite starts issued 9,579 more, all
+  accepted.
+- *The exhaustive calculus pass:* not re-measured here. A pass under the enforcing door was started on this tree on
+  2026-11-28 and had not reported when this was written; item 10's figure (10 passed, 3 h 32
+  min) is the last one measured, and Phase 5 runs it on the frozen tree.
 
 ## 6. Out of scope, declared
 

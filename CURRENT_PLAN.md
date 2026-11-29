@@ -1,45 +1,85 @@
 # Current Plan
 
 **Last Updated**: 2026-11-28 — **the calculus-conformance arc: Phases 0, 1, 2 and 3 are done.
-All ten families of Phase 3 are built and measured.**
+Phase 4 is built up to the directive's stop and waits for the author before the corpus is
+regenerated.**
 
 **▶ START HERE — Phase 4 of
-[the calculus-conformance directive](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md):
-enforce.** The specification is
+[the calculus-conformance directive](docs/superpowers/plans/2026-11-25-calculus-conformance-directive.md),
+at its stop: "Stop and ask the author before regenerating the corpus."** The specification is
 [2026-11-25-calculus-conformance.md](docs/superpowers/specs/2026-11-25-calculus-conformance.md);
-read §3.2 and §3.3 (the certificate and the door), §5 (stored histories and rule versions, per
-R5) and §3.3l first. The directive supersedes the
-September block below — docket item 10 (the UoD alphabet) waits behind this arc.
+its §5a is the full account of what Phase 4 built and what it left. The directive supersedes
+the September block below — docket item 10 (the UoD alphabet) waits behind this arc.
 
-**Before Phase 4 starts, the author is owed a report**: R13 (§3.3i, and item 7's block below),
-and what each family left (the "Left by item N" lists below). R13 does not block enforcement — its entry is a refusal, and
-enforce mode raises on a rejection — but it is the one ruling still open, and the ledger's last
-entry is its.
+**The next entry is the author's answer, not a task.** Nothing in the corpus is to be rewritten
+without it. What waits, in the order it blocks:
 
-**What Phase 4 is, from the directive.**
-- `certify` raises `CalculusViolation` (`calculus_certify.MODE = "enforce"`); the UoD history
-  stores each certificate; certificates are re-checked on load.
-- `rule_version` on chain steps, and the legacy expansion (§5, per R5).
-- Then regenerate the corpus exemplars, asserting `same_graph` per file before each rewrite,
-  and confirm the `runs/` archive still loads. **Stop and ask the author before regenerating
-  the corpus.**
+1. **R13** (§3.3i; item 7's block below) — the shared-line IT−. Conforming it changes how the
+   kernel judges four of the corpus's eight recorded IT− steps, so their certificates; that
+   would be `rule_version` 2 and a second regeneration. Best ruled before the first.
+2. **`tools/build_group_identity_chain.py` does not build the same chain twice.** Its locators
+   take "the first" of two edges from a set, so which of two symmetric steps comes first
+   follows `PYTHONHASHSEED`: under six seeds, three built intermediate states that differ from
+   the stored ones (the final state is the same). It predates Phase 4. Regeneration asserts
+   `same_graph` per file before each rewrite, so this is settled first — by making the locators
+   deterministic, or by the author saying which order is the exemplar's.
+3. **The regeneration itself.** As measured (`tests/test_chain_certificates.py`, the corpus
+   pin): attach to each of the 66 primitive steps and 34 neutral acts the certificate its
+   replay earns today (`certificate_record.legacy_record`; no state changes), and rebuild the
+   six derived steps — barbara's UI, `episode_discharge`'s ENTERTAIN and DISCHARGE_TO_M,
+   `group_identity`'s three UI — through their builders, so each records its expansion. No
+   tool for it is written yet; write it test-first, `same_graph` asserted per file before each
+   rewrite, and expect the corpus pin to move from 66/34/6 to all `certified`.
+4. **Part of the `runs/` archive does not load, and did not before Phase 4.** The directive
+   asks to "confirm the `runs/` archive still loads". Measured, one state at a time: all
+   2,303 chains parse with the Phase 4 reader (65,677 steps, all version 0, none with a
+   certificate; the 8 primitive steps stand by replay), and the core refuses 7,176 of the
+   67,980 states they name — 6,802 for a name that is both a vertex's constant and a binary
+   relation (the alphabet derived since 2026-09-24), 374 for Def 12.5 (enforced since
+   2026-09-17). Neither check is Phase 4's, and nothing was changed: whether the first is the
+   right reading of Def 23.1 is the author's (§5a, item 7).
+5. **Whether a certified history may carry an unjudged step.** The door raises on a rejection
+   only (§3.3's words); a step the kernel cannot judge is recorded as unjudged. §3.3 and §8 do
+   not say. The full suite's 92 are all on Arisbe's quotation apparatus (86) or on Def 15.2's
+   Θ clause, which the kernel does not model (6).
+6. **Smaller, in §5a's list:** the contest's stored steps are named by rule and role
+   (`"INS (Graphist)"`), which no act class knows; `POST /api/transform/apply` keeps an undo
+   stack and so enforces its certificates without storing them.
 
-**Where the tree stands for it.**
-- The ledger holds one entry, the provisional
-  `it-minus-source-vertex-is-the-line-the-candidate-shares` (no default instance; R13's).
-- `CERTIFIED_DEFAULT` has no `rejected` row: 16,727 applied moves, 16,647 accepted, 80
-  unjudged. As the door is written, enforce mode raises on a rejection only
-  (`calculus_certify`: `MODE == "enforce" and may_raise and status == REJECTED`); an unjudged
-  step and a kernel crash are counted and not raised. Whether that is what Phase 4 wants of
-  the 80 is to be read from the specification's §3.2 and §3.3, not assumed.
-- The full suite's whole certificate tally: 92 unjudged, 3 rejected and 1 crashed in the
-  kernel. The last four are deliberate test cases (acts misnamed on purpose); read those tests
-  before the mode is turned, since a rejection will then raise wherever the door may raise.
-- `tests/test_certify_departures.py` holds one production departure, reproduced: universal
-  instantiation scribes its identity edge between two accepted certificates.
+**What Phase 4 built (2026-11-28).** Full account in the specification's §5a.
+- **The last production departure is retired.** `derived_rules.universal_instantiation` and
+  `instantiate_to_lines` join by an edge insertion and the checked merge, both through the
+  door. `KNOWN_DEPARTURES` is empty; no production module merges unchecked. Instantiating a
+  universal into a negative area is now refused: the join's edge would stand in a positive
+  context, and until this change it was scribed there by no rule — from ¬∀x φ(x) the step
+  produced ¬φ(s). One test had been passing because of it (standing caution 3); its fixture
+  now instantiates into a positive area and the refusal is held by name.
+- **The door enforces.** `calculus_certify.MODE` defaults to `"enforce"`;
+  `ARISBE_CERTIFY=observe` restores counting only. A rejected step raises `CalculusViolation`;
+  an unjudged step and a kernel crash reach the caller. Both apply routes answer
+  `CALCULUS_VIOLATION` and leave the session as it was.
+- **The certificate is stored with the step** (`src/certificate_record.py`, new;
+  `tomos_service.ChainStep` gains `rule_version` and `certificate`). `ProofChain`, the
+  workshop's apply route and the contest's move route record it; chain of custody (R9) is
+  checked at the record.
+- **Certificates are re-checked on load** by the kernel alone — `TomosService.load_chain` and
+  the scratch store raise `CertificateRejected` at the first the kernel rejects.
+- **The legacy expansion is a replay**, and the three expansions §5 names were not built: no
+  stored primitive step needs one.
+- **No calculus-map module was changed**; the pause marker was never raised.
+- **Measured 2026-11-28 on one tree.** Full suite: 5,621 passed, 345 skipped, 1 xfailed, 1
+  failed (`test_memory_stability`, the documented flake), 10 deselected, 66 min; 5,968 = 5,955
+  + 13, reconciled by `suite_census.py --against`. Certificates in the suite's own process:
+  62,698 issued, 62,594 accepted, 94 unjudged, 8 rejected and 2 crashed in the kernel — the
+  last ten are test cases built for it. Exhaustive calculus: not re-measured here. A pass under the enforcing door was started on this tree on
+  2026-11-28 and had not reported when this was written; item 10's figure (10 passed, 3 h 32
+  min) is the last one measured, and Phase 5 runs it on the frozen tree.
 
 **If an exhaustive pass runs far past 3¾ hours, `sample <pid>` at once** (CLAUDE.md, standing
-caution 9; the repair block below is what waiting cost).
+caution 9; the repair block below is what waiting cost). The same holds for any read of
+`runs/`: the archive is 63 GB and one chain holds nearly 7,000 states of a megabyte each, so
+read it one state at a time — a reader that held a chain's states together stood for an hour
+in swap on 2026-11-28.
 
 **After Phase 4: Phase 5 — measure and say so.** Frozen tree, both suites, the trusted-base
 document, the five documents corrected to what the certificates support (each claim names its
