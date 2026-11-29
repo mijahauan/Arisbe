@@ -69,22 +69,13 @@ REASONS = {
     # Retired 2026-11-27 (the conformance arc's Phase 3, item 7):
     # it-minus-strictly-enclosing-only. IT- finds an original standing in the
     # candidate's own context (tests/test_deiteration_in_its_own_context.py).
-    "it-minus-source-vertex-is-the-line-the-candidate-shares": ("IT-", INCOMPLETE,
-        P + "(ruling R13.) Dau Def 15.2 (p.166): the copy holds a copy of every vertex of G0 "
-        "(V0 × {2}), and a copied edge hooks those copies. legal() finds a source for a candidate "
-        "element by element, and lets each hook of a candidate edge reach either the copy of the "
-        "source's vertex or the very same vertex — hook by hook. So it finds a source for a "
-        "candidate whose vertex stands for a line that the candidate's own edge also hooks "
-        "directly: on `*x *y (P x) (P x)` the candidate {y, one (P x)} has the source "
-        "{x, the other (P x)}. No single iteration inserts that candidate — a copy of "
-        "{x, (P x)} hooks its own vertex — and the engine, which wants the candidate isomorphic "
-        "to its original, refuses it ('No isomorphic original found in the candidate's area or "
-        "the areas enclosing it'). The same graph is reached in two accepted steps: erase the "
-        "isolated vertex, deiterate the edge. Until 2026-11-27 it-minus-strictly-enclosing-only "
-        "held these moves, refused then for not searching the candidate's own context. What is "
-        "left is a question about legal()'s reading and not the engine's incompleteness: the "
-        "same question R13 asks of a deiteration that shares a line with its original. Met only "
-        "at the exhaustive bounds: the smallest instance has four elements."),
+    # Retired 2026-11-28 (the author's ruling R13):
+    # it-minus-source-vertex-is-the-line-the-candidate-shares. legal() matched a
+    # deiteration candidate hook by hook and so found a source for one whose
+    # vertex stands for a line its own edge hooks directly — on
+    # `*x *y (P x) (P x)`, the candidate {y, one (P x)}. No single iteration
+    # inserts that. The kernel reads a candidate as what one iteration inserts
+    # now (tests/test_deiteration_of_a_joined_copy.py), and refuses it.
     "dc-plus-strands-a-vertex": ("DC+", SEVERE,
         P + "Dau Def 15.2 double cuts (p.164) define DC+ as the inverse of erasing a double cut, "
         "and the graph it yields must be an EGI with dominating nodes (Def 12.5, p.125: "

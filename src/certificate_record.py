@@ -29,8 +29,9 @@ through the door and returns the certificate that replay earns today.
 
 ``RULE_VERSION`` is written on every step recorded from now on. It names the
 reading of Dau's rules the engine and the kernel shared when the step was
-made; 1 is the reading the conformance arc's Phase 3 left. A step without one
-is version 0.
+made; 1 is the reading the conformance arc's Phase 3 left, with ruling R13 of
+2026-11-28 (given the day version 1 was introduced, before any stored chain
+carried it). A step without one is version 0.
 """
 from __future__ import annotations
 
@@ -184,7 +185,13 @@ def legacy_record(step: Any, source: G, result: G) -> Tuple[Optional[Dict[str, A
     the replay reproduces the stored result. A derived step recorded no
     expansion and no parameters to rebuild one from, so it has none
     (specification §3.4: an opaque derived step is not admitted to a certified
-    history). A neutral act needs no replay."""
+    history). A neutral act needs no replay.
+
+    One old move does expand (R13, 2026-11-28): an ``IT-`` of a copy standing
+    on its original's own line was one step when it was recorded and is not
+    one deiteration. It is replayed by ``derived_rules.deiterate_joined``, and
+    the record is that rule's sequence — split, deiterate, merge — marked
+    ``"expanded_from": "IT-"``."""
     try:
         kind = act_class(step.rule_name)
     except KeyError:
@@ -201,16 +208,28 @@ def legacy_record(step: Any, source: G, result: G) -> Tuple[Optional[Dict[str, A
     params = step.parameters or {}
     act = Act("protocol", step.rule_name, tuple(params.get("selection") or ()),
               params.get("target_area"), params.get("egif_content"))
+    expanded = False
     try:
         with calculus_certify.recording() as seen:
             replayed, _cert = calculus_certify.certify(source, act)
     except Exception as exc:               # a refusal, a rejection, or a step the door cannot drive
-        return None, f"the replay did not go through: {type(exc).__name__}: {exc}"
+        if step.rule_name != "IT-" or "DEITERATE_JOINED" not in str(exc):
+            return None, f"the replay did not go through: {type(exc).__name__}: {exc}"
+        from derived_rules import deiterate_joined
+
+        try:
+            with calculus_certify.recording() as seen:
+                replayed, _derivation = deiterate_joined(source, act.selection)
+        except Exception as again:
+            return None, f"the replay did not go through: {type(again).__name__}: {again}"
+        expanded = True
     if not dau_kernel.same_graph(replayed, result):
         return None, "the replay does not reproduce the recorded result"
     # The replay mints its own ids; the record is of the replay, on its graphs.
     record = from_recording(seen, source, replayed)
     record["replayed"] = True
+    if expanded:
+        record["expanded_from"] = "IT-"
     return record, ""
 
 

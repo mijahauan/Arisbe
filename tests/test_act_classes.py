@@ -37,30 +37,48 @@ def test_every_step_the_corpus_records_has_a_class_and_the_counts_are_pinned():
     steps = list(_corpus_steps())
     assert len({path for path, _ in steps}) == 35
     assert Counter(act_class(params["rule"]) for _, params in steps) == {
-        INFERENTIAL_PRIMITIVE: 66, AMPLIATIVE: 35, NEUTRAL: 34, INFERENTIAL_DERIVED: 6,
+        INFERENTIAL_PRIMITIVE: 62, AMPLIATIVE: 35, NEUTRAL: 34, INFERENTIAL_DERIVED: 10,
         EXTENSION: 5,
-    }
+    }       # 66 and 6 until the regeneration of 2026-11-28 re-recorded four IT- (R13)
 
 
-def test_no_derived_inference_in_the_corpus_carries_an_expansion_that_can_be_checked():
+def test_every_derived_inference_in_the_corpus_stores_the_expansion_the_kernel_checks():
     """§3.4: "Opaque derived steps are not admitted to a certified history."
-    Today all six are opaque to the kernel. Four UI steps record no expansion;
-    ENTERTAIN and DISCHARGE_TO_M each record a list of rule *names*, with no
-    selection or target, which cannot be re-applied. Pinned as it stands: the
-    legacy expansion of Phase 4 is what changes it."""
-    derived = Counter()
-    for _path, params in _corpus_steps():
-        if act_class(params["rule"]) == INFERENTIAL_DERIVED:
-            expansion = params.get("derivation")
-            if not expansion:
-                shape = "none"
-            elif all(isinstance(step, str) for step in expansion):
-                shape = "rule names only"
-            else:
-                shape = "steps"
-            derived[(params["rule"], shape)] += 1
-    assert derived == {("UI", "none"): 4, ("ENTERTAIN", "rule names only"): 1,
-                       ("DISCHARGE_TO_M", "rule names only"): 1}
+    Until the corpus was regenerated on 2026-11-28 all six derived inferences
+    were opaque to the kernel: four UI steps recorded no expansion, ENTERTAIN
+    and DISCHARGE_TO_M a list of rule *names* that cannot be re-applied. Each
+    of the ten now stores a certificate — its moves, with selection and
+    target, and the graph between each two — which ``load_chain`` has the
+    kernel re-check. The four re-recorded deiterations make the ten.
+
+    ``parameters.derivation`` is not that expansion. Where a step was not
+    renamed the regeneration left its parameters as recorded, so
+    ``episode_discharge``'s two steps still name the rules of the day they
+    were recorded and their certificates hold today's."""
+    stored = {}
+    for path in sorted((ROOT / "tomos").rglob("chain.jsonl")):
+        for line in path.read_text().splitlines():
+            record = json.loads(line) if line.strip() else {}
+            rule = record.get("parameters", {}).get("rule")
+            if rule is not None and act_class(rule) == INFERENTIAL_DERIVED:
+                certificate = record.get("certificate") or {}
+                assert record.get("rule_version") == 1 and certificate.get("status") == "accepted", \
+                    (path, record["step_id"])
+                moves = certificate["steps"]
+                assert len(certificate["graphs"]) == len(moves) - 1
+                stored[(path.parent.parent.name, record["step_id"], rule)] = len(moves)
+    assert stored == {
+        ("barbara", "step-1", "UI"): 3,
+        ("beta_converse_mp", "step-1", "DEITERATE_JOINED"): 7,
+        ("beta_modus_ponens", "step-1", "DEITERATE_JOINED"): 4,
+        ("episode_discharge", "step-2", "ENTERTAIN"): 7,
+        ("episode_discharge", "step-4", "DISCHARGE_TO_M"): 9,
+        ("group_identity", "step-1", "UI"): 3,
+        ("group_identity", "step-2", "UI"): 3,
+        ("group_identity", "step-3", "UI"): 8,
+        ("group_identity", "step-4", "DEITERATE_JOINED"): 7,
+        ("group_identity", "step-5", "DEITERATE_JOINED"): 7,
+    }
 
 
 def _recordable_names():

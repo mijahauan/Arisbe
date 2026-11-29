@@ -923,6 +923,12 @@ class ITMinusInteraction(RuleInteraction):
     without its vertices, and a vertex named without all its edges is refused
     with its closure offered, as ERA refuses it. Until 2026-11-27 the closure
     was deiterated in its place — a larger erasure than the one named.
+
+    The candidate is what one iteration inserts (R13, 2026-11-28): a copy on
+    the very line of its original, in the original's own area, is refused and
+    the refusal names the derived rule that performs it; a copy with the
+    identity edges iteration added is deiterated with them. What counts as an
+    original is ``DeiterationRule.find_originals``' to say, here and at apply.
     """
 
     rule_name = "IT-"
@@ -986,42 +992,19 @@ class ITMinusInteraction(RuleInteraction):
 
         expanded = analysis.closed_subgraph
 
-        # Verify isomorphism: an original must stand in the candidate's own
-        # area or in one enclosing it, sharing no element with the candidate.
-        from graph_isomorphism_engine import GraphIsomorphismEngine
-        iso_engine = GraphIsomorphismEngine()
-
-        search_areas = [area]
-        if egi.hierarchical_index:
-            search_areas += [
-                a for a in egi.hierarchical_index.get_ancestors(area) if a != area]
-        else:
-            # Fallback: walk up
-            current = area
-            while current != egi.sheet:
-                parent = _find_element_area(egi, current)
-                if parent is None:
-                    break
-                search_areas.append(parent)
-                current = parent
-
+        # An original must stand in the candidate's own area or in one
+        # enclosing it, sharing no element with the candidate, and the
+        # candidate must be what one iteration of it inserts. The rule says
+        # which those are; asking it here keeps the step's answer, and the
+        # original the workshop highlights, the ones the rule will act on.
         rule = self._get_rule()
+        search_areas = rule._get_nesting_hierarchy(egi, area)
 
-        def structural(subgraph):
-            # disjoint: the candidate is not searched for inside itself.
-            return iso_engine.find_isomorphic_subgraphs(
-                egi, subgraph, search_areas, disjoint=True)
+        def originals(subgraph):
+            return [(a, image, mapping)
+                    for a, image, mapping, _links in rule.find_originals(egi, subgraph, area)]
 
-        def originals(subgraph, found):
-            # A structural match is an original only if the candidate is a
-            # COPY of it: each edge reaching the same lines (Def 15.2, p.166).
-            # The rule asks this at apply; asking it here keeps the step's
-            # answer, and the original the workshop highlights, the ones the
-            # rule will act on.
-            return [m for m in found if rule._match_is_a_copy(egi, subgraph, m[2])]
-
-        found = structural(expanded)
-        matches = originals(expanded, found)
+        matches = originals(expanded)
 
         if not matches:
             # An edge named alone is a copy only of an edge on the very same
@@ -1034,8 +1017,7 @@ class ITMinusInteraction(RuleInteraction):
                 for_erasure=True)
             proposal = None
             if (generated.is_closed and generated.closed_subgraph != expanded
-                    and originals(generated.closed_subgraph,
-                                  structural(generated.closed_subgraph))):
+                    and originals(generated.closed_subgraph)):
                 proposal = validator.proposed_selection(generated)
             if proposal is not None:
                 added = sorted(generated.closed_subgraph - expanded)
@@ -1051,21 +1033,12 @@ class ITMinusInteraction(RuleInteraction):
                         "the selection."),
                     proposed_selection=proposal,
                 )
-            if not found:
-                return StepResult(
-                    step_id=step.step_id,
-                    valid=False,
-                    message=f"No isomorphic original found in the candidate's area or "
-                            f"the areas enclosing it {search_areas}. The candidate is "
-                            f"not an iterated copy.",
-                )
-            return StepResult(
-                step_id=step.step_id,
-                valid=False,
-                message="No isomorphic original found whose edges reach the same "
-                        "lines: a copy hooks an outside vertex only along that "
-                        "same line (Dau Def 15.2, p.166)",
-            )
+            why = rule.why_no_original(egi, expanded, area)
+            if why.startswith("No structurally identical"):
+                why = (f"No isomorphic original found in the candidate's area or "
+                       f"the areas enclosing it {search_areas}. The candidate is "
+                       f"not an iterated copy.")
+            return StepResult(step_id=step.step_id, valid=False, message=why)
 
         return StepResult(
             step_id=step.step_id,

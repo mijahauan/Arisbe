@@ -1188,9 +1188,36 @@ def test_transformation_invariance_dc_minus(uod_id, tomos, engine, style):
         f"[{uod_id}] post-DC- drawing fails correspondence:\n" + "\n".join(failures))
 
 
+def _first_deiteration(egi):
+    """The states the first deiterable edge leads through, in stable id order,
+    or ``None``: one state where the edge is what one iteration inserts, and
+    every state of ``derived_rules.deiterate_joined`` where it stands on its
+    original's own line — which since R13 (2026-11-28) is not one IT-, and is
+    the only form the corpus's current graphs hold."""
+    from calculus_certify import recording
+    from derived_rules import deiterate_joined
+    from formal_transformation_rules import FormalTransformationEngine
+
+    elem_area = element_area(egi)
+    t_engine = FormalTransformationEngine()
+    for edge in sorted(egi.E, key=lambda e: e.id):
+        area = elem_area.get(edge.id)
+        if area is None:
+            continue
+        result = t_engine.apply_rule("IT-", egi, area, frozenset([edge.id]))
+        if result.success:
+            return "IT-", [result.result_egi]
+        if "DEITERATE_JOINED" in (result.error_message or ""):
+            with recording() as seen:
+                deiterate_joined(egi, [edge.id])
+            return "DEITERATE_JOINED", [after for _c, _before, after in seen]
+    return None
+
+
 @pytest.mark.parametrize("uod_id", _uod_ids())
 def test_transformation_invariance_deiteration(uod_id, tomos, engine, style):
-    """Deiterating the first erasable copy preserves correspondence.
+    """Deiterating the first erasable copy preserves correspondence — at the
+    result, and at each state the derived rule passes through on its way.
 
     IT- needs an iterated copy to remove, which most corpus graphs do not
     carry, so this skips on all but a few UoDs — named, and counted, like the
@@ -1199,29 +1226,28 @@ def test_transformation_invariance_deiteration(uod_id, tomos, engine, style):
 
     Spec: docs/LINEAR_GRAPHICAL_CORRESPONDENCE.md §4.2, §7 (test shape #2).
     """
-    from formal_transformation_rules import FormalTransformationEngine
-
     egi = tomos.load_uod(uod_id).current_egi
-    elem_area = element_area(egi)
-    t_engine = FormalTransformationEngine()
+    found = _first_deiteration(egi)
+    if found is None:
+        pytest.skip(f"{uod_id} has no deiterable edge")
+    how, states = found
+    assert len(states[-1].E) < len(egi.E), (
+        f"[{uod_id}] {how} reported success without removing ink")
+    for n, post_egi in enumerate(states, 1):
+        failures = check_correspondence(post_egi, engine.generate_layout(post_egi, style))
+        assert not failures, (
+            f"[{uod_id}] the drawing after step {n} of {how} fails correspondence:\n"
+            + "\n".join(failures))
 
-    for edge in sorted(egi.E, key=lambda e: e.id):
-        area = elem_area.get(edge.id)
-        if area is None:
-            continue
-        result = t_engine.apply_rule("IT-", egi, area, frozenset([edge.id]))
-        if result.success:
-            post_egi = result.result_egi
-            assert len(post_egi.E) < len(egi.E), (
-                f"[{uod_id}] IT- reported success without removing ink")
-            failures = check_correspondence(
-                post_egi, engine.generate_layout(post_egi, style))
-            assert not failures, (
-                f"[{uod_id}] post-IT- drawing fails correspondence:\n"
-                + "\n".join(failures))
-            return
 
-    pytest.skip(f"{uod_id} has no deiterable edge")
+def test_the_deiteration_shape_is_not_run_on_nothing(tomos):
+    """Every case above may skip, and a suite of skips is green. R13 showed
+    how: the one universe with a deiterable edge holds a copy on its
+    original's own line, the engine began to refuse that as one IT-, and all
+    52 cases skipped. Held by name so the shape cannot go quiet again."""
+    exercised = {uod_id: found[0] for uod_id in _uod_ids()
+                 for found in [_first_deiteration(tomos.load_uod(uod_id).current_egi)] if found}
+    assert exercised == {"peirce_modus_ponens": "DEITERATE_JOINED"}
 
 
 def _structurally_equal_egi(pre, post):

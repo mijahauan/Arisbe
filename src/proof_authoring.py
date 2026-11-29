@@ -89,14 +89,33 @@ def replay_step(
     The selection / target ids in ``parameters`` index into the step's
     ``from_state`` snapshot, so replay is faithful when ``egi`` is that
     snapshot. Used to verify a loaded chain is a genuine sequence of sound
-    rule applications (each step reproduces its ``to_state``)."""
-    return apply_rule(
-        params["rule"],
-        egi,
-        selection=params.get("selection"),
-        egif=params.get("egif_content"),
-        target=params.get("target_area"),
-    )
+    rule applications (each step reproduces its ``to_state``).
+
+    Two things since R13 (2026-11-28). A ``DEITERATE_JOINED`` step replays by
+    the derived rule, from the candidate it recorded. And an ``IT-`` recorded
+    before that ruling may name a copy standing on its original's own line,
+    which is no longer one deiteration: it replays through the same derived
+    rule — the *legacy expansion* of ruling R5, the recorded sequence of Dau's
+    rules the old move amounted to."""
+    rule = params["rule"]
+    if rule == "DEITERATE_JOINED":
+        from derived_rules import deiterate_joined
+
+        return deiterate_joined(egi, params.get("selection") or ())[0]
+    try:
+        return apply_rule(
+            rule,
+            egi,
+            selection=params.get("selection"),
+            egif=params.get("egif_content"),
+            target=params.get("target_area"),
+        )
+    except AssertionError as refusal:
+        if rule != "IT-" or "DEITERATE_JOINED" not in str(refusal):
+            raise
+        from derived_rules import deiterate_joined
+
+        return deiterate_joined(egi, params.get("selection") or ())[0]
 
 
 def step_certificate(rule_name: str, seen, source: RelationalGraphWithCuts,
@@ -222,7 +241,9 @@ class ProofChain:
         """Apply one rule and record the step. Returns ``self`` for chaining.
 
         Args:
-            rule: One of ``DC+ DC- ERA INS IT+ IT-``.
+            rule: One of ``DC+ DC- ERA INS IT+ IT-``, or ``DEITERATE_JOINED``
+                (``select`` the candidate): the deiteration of a copy standing
+                on its original's own line, by ``derived_rules``.
             select: The selection (source/candidate/outer-cut). An id, a list
                 of ids, or a locator ``callable(egi) -> id|list`` resolved
                 against the current state.
@@ -236,6 +257,21 @@ class ProofChain:
         if isinstance(selection, str):
             selection = [selection]
         target = self._resolve(into)
+
+        if rule == "DEITERATE_JOINED":
+            # A derived rule that takes a selection as a primitive does (R13):
+            # recorded as one step with its expansion, and with the candidate
+            # and the rules applied, so ``replay_step`` can make it again.
+            from derived_rules import deiterate_joined
+
+            made: Dict[str, Any] = {"selection": list(selection or ())}
+
+            def transform(g):
+                h, made["derivation"] = deiterate_joined(g, made["selection"])
+                return h
+
+            return self.apply_derived("DEITERATE_JOINED", transform, label=label,
+                                      note=note, params=made, branch=branch)
 
         new_egi, issued = certify(
             self._current, Act("protocol", rule, tuple(selection or ()), target, insert))

@@ -1,0 +1,24 @@
+{
+  "Cut": [
+    {
+      "id": "cut_c3b10cbe"
+    },
+    {
+      "id": "cut_cd4d28e3"
+    }
+  ],
+  "E": [],
+  "V": [],
+  "area": {
+    "cut_c3b10cbe": [],
+    "cut_cd4d28e3": [
+      "cut_c3b10cbe"
+    ],
+    "sheet_cf6d3289": [
+      "cut_cd4d28e3"
+    ]
+  },
+  "nu": {},
+  "rel": {},
+  "sheet": "sheet_cf6d3289"
+}

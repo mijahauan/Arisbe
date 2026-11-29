@@ -736,9 +736,15 @@ def discharge_episode(
                          f"not {cell!r}")
     g = egi
     derivation: List[str] = []
+    # Each M′ copy was iterated in and joined back to its original's lines
+    # (``entertain_episode``), so it stands on those lines: not what one
+    # iteration inserts, and since R13 (2026-11-28) not one deiteration. The
+    # derived rule splits the line off, deiterates and merges back; a copy
+    # with no line to share is one IT- as before.
+    from derived_rules import deiterate_joined
     for eid in sorted(copies, reverse=True):
-        g = apply_rule("IT-", g, selection=[eid])
-        derivation.append("IT-")
+        g, steps = deiterate_joined(g, [eid])
+        derivation += steps
     g = apply_rule("IT-", g, selection=[rider])
     derivation.append("IT-")
     g = apply_rule("DC-", g, selection=[outer])

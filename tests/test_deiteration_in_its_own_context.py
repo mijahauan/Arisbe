@@ -23,6 +23,7 @@ Two things had to come with it, because the same search now meets them.
 """
 import pytest
 
+import dau_kernel
 from calculus_certify import Act, certify
 from dau_kernel import ACCEPTED, REJECTED, Move, check_step, legal, same_graph
 from egif_parser_dau import parse_egif
@@ -159,43 +160,54 @@ def test_a_neighbour_that_is_not_a_copy_is_not_an_original(text, pick, way):
 # -- a copy that shares a line with its original ---------------------------------
 
 @pytest.mark.parametrize("way", WAYS)
-def test_an_edge_beside_its_twin_on_one_line_is_deiterated(way):
+def test_an_edge_beside_its_twin_on_one_line_is_not_one_deiteration(way):
     """``*x (P x) (P x)``: the candidate is the edge alone, and its original
-    hooks the very same vertex. The kernel accepts this form for IT- in a
-    deeper context too (``*x (P x) ~[ (P x) ]``), and the engine has always
-    performed it there. Whether a deiteration that shares a line with its
-    original is one step of Dau's rule — the mirror of what the author ruled
-    for IT+ (R11) — is put to the author with item 7's measurements; this test
-    holds what is done meanwhile, the same in both places."""
+    hooks the very same vertex, which stands in the original's own context.
+    One iteration copies that vertex (Def 15.2, p.166), so this is the inverse
+    of iterate, link and merge. From item 7 until the author's ruling R13
+    (2026-11-28, "conform") this test held the form as one accepted step, here
+    and in a deeper context (``*x (P x) ~[ (P x) ]``); it is refused in both
+    now, and ``derived_rules.deiterate_joined`` performs it by recorded steps
+    (``tests/test_deiteration_of_a_joined_copy.py``)."""
+    import derived_rules
+
     g = parse_egif('*x (P x) (P x)')
-    assert same_graph(_accepted(g, way, [_edges(g, "P")[0]]), parse_egif('*x (P x)'))
+    candidate = [_edges(g, "P")[0]]
+    assert _is_legal(g, candidate) is False
+    assert "DEITERATE_JOINED" in _refused(g, way, candidate)
+    assert same_graph(derived_rules.deiterate_joined(g, candidate)[0], parse_egif('*x (P x)'))
     deeper = parse_egif('*x (P x) ~[ (P x) ]')
-    inner = next(e for e in _edges(deeper, "P") if deeper.get_context(e) != deeper.sheet)
-    assert same_graph(_accepted(deeper, way, [inner]), parse_egif('*x (P x) ~[ ]'))
+    inner = [e for e in _edges(deeper, "P") if deeper.get_context(e) != deeper.sheet]
+    assert _is_legal(deeper, inner) is False
+    assert "DEITERATE_JOINED" in _refused(deeper, way, inner)
+    assert same_graph(derived_rules.deiterate_joined(deeper, inner)[0], parse_egif('*x (P x) ~[ ]'))
 
 
 @pytest.mark.parametrize("way", WAYS)
 def test_a_vertex_cannot_stand_for_the_line_its_own_edge_shares(way):
-    """``*x *y (P x) (P x)``, the candidate ``{y, one (P x)}``. The kernel
-    finds it a source, ``{x, the other (P x)}``: it lets ``y`` stand for ``x``
-    while the candidate's edge hooks ``x`` itself. No single iteration inserts
-    that candidate — a copy of ``{x, (P x)}`` hooks its own vertex — and the
-    engine, which wants the candidate isomorphic to its original, refuses.
-    The same graph is reached by two accepted steps. Held in the ledger as
-    ``it-minus-source-vertex-is-the-line-the-candidate-shares`` (33 keys, at
-    the exhaustive bounds only) and put to the author as part of R13; this
-    test holds what is done meanwhile."""
+    """``*x *y (P x) (P x)``, the candidate ``{y, one (P x)}``. No single
+    iteration inserts it — a copy of ``{x, (P x)}`` hooks its own vertex — and
+    the engine, which wants the candidate isomorphic to its original, has
+    always refused. Until R13 the kernel called it legal: it matched hook by
+    hook and let ``y`` stand for ``x`` while the candidate's edge hooked ``x``
+    itself (ledger entry ``it-minus-source-vertex-is-the-line-the-candidate-
+    shares``, 33 keys at the exhaustive bounds, retired with the ruling). The
+    same graph is reached by rules that say what they do."""
+    import derived_rules
+
     g = parse_egif('*x *y (P x) (P x)')
     edge = _edges(g, "P")[0]
     shared = g.nu[edge][0]
     isolated = next(v.id for v in g.V if v.id != shared)
-    assert _is_legal(g, [edge, isolated]) is True          # the kernel's reading
+    assert _is_legal(g, [edge, isolated]) is False         # the kernel agrees since R13
     assert "No" in _refused(g, way, [edge, isolated])
 
     # The vertex rule has an entry point in the engine only (Phase 3 item 1).
     h, certificate = certify(g, Act("engine", "VERTEX_ERA", (isolated,), g.sheet))
     assert certificate.status == ACCEPTED
-    assert same_graph(_accepted(h, way, [edge]), parse_egif('*x (P x)'))
+    h, derivation = derived_rules.deiterate_joined(h, [edge])
+    assert derivation == ["SPLIT_VERTEX", "IT-"]
+    assert same_graph(h, parse_egif('*x (P x)'))
 
 
 # -- the candidate is taken as named (R3) ----------------------------------------
@@ -337,10 +349,17 @@ SEARCHED = [
     ('~[ (Rain) ]', lambda g: _cuts(g), False),                           # a cut alone on the sheet
     ('~[ (Rain) ] ~[ (Rain) ]', lambda g: _cuts(g)[:1], True),            # beside its twin
     ('(Rain) ~[ (Rain) ]', lambda g: _edges(g, "Rain", _cuts(g)[0]), True),   # original in the enclosing area
+    # Two that were lawful until R13: each hooks a line standing in its
+    # original's own context, which one iteration copies.
     ('~[ (P *x) ~[ (Q x) ] ~[ (Q x) ] ]',
-     lambda g: [c for c in _cuts(g) if g.get_context(c) != g.sheet][:1], True),
+     lambda g: [c for c in _cuts(g) if g.get_context(c) != g.sheet][:1], False),
     ('*x (P x) ~[ ~[ (P x) ] ]',                                          # the edge two cuts down
-     lambda g: [e for e in _edges(g, "P") if g.get_context(e) != g.sheet], True),
+     lambda g: [e for e in _edges(g, "P") if g.get_context(e) != g.sheet], False),
+    # The same two shapes with lines of their own.
+    ('~[ (P *z) ~[ (Q *x) ] ~[ (Q *y) ] ]',
+     lambda g: [c for c in _cuts(g) if g.get_context(c) != g.sheet][:1], True),
+    ('~[ (P *x) ] ~[ ~[ ~[ (P *y) ] ] ]',                                 # a cut three cuts down
+     lambda g: [c for c in _cuts(g) if len(dau_kernel.ancestors(g, c)) == 4], True),
 ]
 
 

@@ -43,6 +43,13 @@ its original by iteration's own identity links and Def 16.6's merge — after
 the second iteration clause (p.164) has carried the line into the cut, where
 the target is deeper.
 
+**`deiterate_joined`** — its inverse (the author's ruling R13, 2026-11-28): a
+copy standing on the very line of its original is not what one iteration
+inserts, so it is not one deiteration. The line is split off the copy (Def
+16.6), the copy deiterated together with the identity edge that then joins it
+(Def 15.2, p.166), and — where the copy stood deeper than its original — the
+vertex the split left behind is merged back.
+
 **`join_constant_lines`** — several vertices carrying one constant become one
 line, as a recorded sequence of Dau's own rules (Def 24.10, p.271, and Def
 16.6, p.176): the Existence of Constants rule where no vertex yet stands at
@@ -323,6 +330,7 @@ def universal_generalization(
 
 __all__ = [
     "iterate_and_join",
+    "deiterate_joined",
     "universal_instantiation",
     "instantiate_to_lines",
     "existential_generalization",
@@ -431,6 +439,113 @@ def iterate_and_join(
         g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (copy, anchor[v], link)))
         g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, copy, extension[v])))
         derivation += ["MERGE_VERTICES", "MERGE_VERTICES"]
+    return g, derivation
+
+
+# The rules ``deiterate_joined`` applies, for a record that must say what a
+# derivation may hold in place of the single "IT-" it used to.
+DEITERATE_JOINED_RULES = frozenset({"SPLIT_VERTEX", "IT-", "MERGE_VERTICES"})
+
+
+def deiterate_joined(
+    egi: RelationalGraphWithCuts,
+    candidate: Sequence[ElementID],
+) -> Tuple[RelationalGraphWithCuts, List[str]]:
+    """Deiterate ``candidate``, a copy that hooks the very line of its
+    original — DEITERATE_JOINED, a derived rule (the author's ruling R13;
+    calculus-conformance specification §3.3m). The inverse of
+    :func:`iterate_and_join`.
+
+    One iteration copies every vertex of the subgraph (Dau Def 15.2, p.166),
+    so beside ``*x (P x)`` it inserts ``(P x′)`` on a line of its own, joined
+    to x — if at all — by an identity edge the rule adds. A candidate ``(P x)``
+    is that copy after a merge. This rule undoes the merge first. For each
+    vertex v that stands in the original's own area and that the candidate
+    hooks:
+
+    * candidate beside its original —
+      1. **SPLIT_VERTEX** (Def 16.6, p.175): v into v and v′, the candidate's
+         hooks moved to v′ and the two joined by an identity edge;
+      2. **IT-**: the candidate, v′ and that edge — what iterating the original
+         with v′ linked to v inserts (Θ is reflexive).
+    * candidate deeper than its original —
+      1. **SPLIT_VERTEX**: v into v and w, w in the candidate's area;
+      2. **SPLIT_VERTEX**: w into w and v′, the candidate's hooks on v′;
+      3. **IT-**: the candidate, v′ and the edge from w, which stands in the
+         candidate's area and is Θ-related to v (p.166: the sets W_v);
+      4. **MERGE_VERTICES** (Def 16.6, p.176): w, now idle, into v.
+
+    A named v is split into vertices carrying its name, so the copy of a named
+    vertex is a named vertex and no name is erased on the way (Def 24.10,
+    p.270). With no such vertex this is one IT- and nothing else. A vertex
+    standing in an area that ENCLOSES the original's is none of this rule's
+    business: IT- shares it as IT+ does.
+
+    Every step goes through the door and is certified. Returns the graph and
+    the rules applied in order; raises ``EngineRefusal`` where the candidate
+    is a copy of nothing."""
+    from calculus_certify import EngineRefusal
+    from formal_transformation_rules import DeiterationRule
+    from subgraph_closure_validator import SubgraphClosureValidator, top_elements
+
+    candidate = list(dict.fromkeys(candidate))
+    if not candidate:
+        raise ValueError("deiterate_joined needs a candidate")
+    tops = top_elements(egi, candidate)
+    areas = {egi.get_context(x) for x in tops}
+    if len(areas) != 1:
+        raise ValueError("deiterate_joined takes a candidate standing in one area")
+    (area,) = areas
+    whole = frozenset(SubgraphClosureValidator(egi).named_by(candidate))
+
+    rule = DeiterationRule()
+    if rule.find_originals(egi, whole, area):
+        g, _ = certify(egi, Act("engine", "IT-", tuple(tops), area))
+        return g, ["IT-"]
+    found = rule.find_originals(egi, whole, area, joined=True)
+    if not found:
+        raise EngineRefusal(rule.why_no_original(egi, whole, area))
+    # The nearest original: the candidate's own area is searched first.
+    order = rule._get_nesting_hierarchy(egi, area)
+    source_area = min((f[0] for f in found), key=order.index)
+
+    hooks = {}
+    for edge in sorted(e for e in whole if e in egi.nu):
+        for position, v in enumerate(egi.nu[edge]):
+            if v not in whole and egi.get_context(v) == source_area:
+                hooks.setdefault(v, []).append((edge, position))
+
+    g, derivation = egi, []
+    taken = {v.id for v in egi.V}
+
+    def split(g, vertex, moved):
+        new = next(f"{vertex}_dj{n}" for n in range(len(taken) + 1)
+                   if f"{vertex}_dj{n}" not in taken)
+        taken.add(new)
+        edges = set(g.nu)
+        g, _ = split_unchecked(g, VertexSplitSpec(
+            source_vertex=vertex, target_context=area, hooks_to_move=list(moved),
+            new_vertex_id=new, named=True))
+        (link,) = set(g.nu) - edges
+        derivation.append("SPLIT_VERTEX")
+        return g, new, link
+
+    copies, links, idle = [], [], []
+    for v in sorted(hooks):
+        if area == source_area:
+            g, copy, link = split(g, v, hooks[v])
+        else:
+            g, carried, outer = split(g, v, hooks[v])
+            g, copy, link = split(g, carried, hooks[v])
+            idle.append((v, carried, outer))
+        copies.append(copy)
+        links.append(link)
+
+    g, _ = certify(g, Act("engine", "IT-", tuple(tops) + tuple(copies) + tuple(links), area))
+    derivation.append("IT-")
+    for v, carried, outer in idle:
+        g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, carried, outer)))
+        derivation.append("MERGE_VERTICES")
     return g, derivation
 
 

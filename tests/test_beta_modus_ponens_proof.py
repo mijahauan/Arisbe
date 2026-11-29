@@ -39,7 +39,9 @@ from tomos_service import TomosService
 
 
 # Peirce's two steps: deiteration then double-cut erasure.
-EXPECTED = [("2e", "IT-"), ("3e", "DC-")]
+# DEITERATE_JOINED since R13 (2026-11-28): the copy stands on its original's
+# own line, which is not what one iteration inserts. It was one IT- until then.
+EXPECTED = [("2e", "DEITERATE_JOINED"), ("3e", "DC-")]
 
 
 @pytest.fixture(scope="module")

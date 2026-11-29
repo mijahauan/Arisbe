@@ -6,6 +6,7 @@ Each rule has clear preconditions, transformations, and postconditions.
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
+from itertools import combinations
 from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
 
 from frozendict import frozendict
@@ -1520,6 +1521,15 @@ class IterationRule(FormalTransformationRule):
             return TransformationResult(False, None, str(e), {})
 
 
+def _theta_in(egi, w, v) -> bool:
+    """wΘv in ``egi`` (Def 15.1, p.163); nothing is Θ-related to no vertex."""
+    if v is None:
+        return False
+    from ligature_manipulation_rules import _theta
+
+    return _theta(egi, w, v)
+
+
 class DeiterationRule(FormalTransformationRule):
     """IT- (Dau §14.4): Deiteration Rule.
 
@@ -1530,6 +1540,17 @@ class DeiterationRule(FormalTransformationRule):
     is searched since 2026-11-27 (Dau Def 15.2, p.164, 166: iteration copies
     into any c <= ctx(G0), c = ctx(G0) included); the original shares no
     element with the candidate.
+
+    **The candidate is what ONE iteration inserts (the author's ruling R13,
+    2026-11-28).** Iteration copies every vertex of the subgraph (p.166), so
+    a candidate edge hooked onto the very line its original stands on, in the
+    original's own area, is refused: that is the inverse of iterate, link and
+    merge, and ``derived_rules.deiterate_joined`` performs it by recorded
+    steps. A vertex standing in an area that ENCLOSES the original's is still
+    shared, as under IT+. And the candidate may hold the identity edges
+    iteration itself adds — each from a vertex w already in the candidate's
+    area to the copy of v, with wΘv (p.166) — which are erased with it; until
+    then the engine could not undo its own linked IT+.
 
     Polarity: IT- may be applied in any polarity area (unlike ERA, which is
     positive-only).
@@ -1618,29 +1639,115 @@ class DeiterationRule(FormalTransformationRule):
             return False, (
                 "IT- erases a subgraph of one context (Dau Def 15.2, p.166): the "
                 "candidate does not stand in the area named for it.")
-        # The candidate's own area, then each area enclosing it. An original
-        # in the same area is a different subgraph: it shares no element with
-        # the candidate (a subgraph is trivially isomorphic to itself) — so
-        # the candidate is left out of what is searched (``disjoint``).
-        search_areas = self._get_nesting_hierarchy(egi, context.target_area)
+        if self.find_originals(egi, selected, context.target_area):
+            return True, None
+        return False, self.why_no_original(egi, selected, context.target_area)
 
+    # What a refusal says when the candidate is a copy only in the joined
+    # form. The derived rule's name is part of the wording: it is the move to
+    # make instead.
+    JOINED = (
+        "The candidate hooks a line that stands in its original's own area. One "
+        "iteration copies that line with the subgraph (Dau Def 15.2, p.166), so "
+        "this is not one deiteration but the inverse of iterate, link and merge: "
+        "the derived rule DEITERATE_JOINED (derived_rules.deiterate_joined) "
+        "performs it by recorded steps."
+    )
+
+    def why_no_original(self, egi, selected, area) -> str:
+        """The refusal for a candidate ``find_originals`` finds nothing for."""
+        if self.find_originals(egi, selected, area, joined=True):
+            return self.JOINED
         validator = IsomorphismValidator()
-        matches = validator.engine.find_isomorphic_subgraphs(
-            egi, selected, search_areas, disjoint=True)
-        if not matches:
-            return False, "No structurally identical subgraph found in nest of cuts"
-
-        for _area, _image, mapping in matches:
-            if self._match_is_a_copy(egi, selected, mapping):
-                return True, None
-        return False, (
+        if not validator.engine.find_isomorphic_subgraphs(
+                egi, selected, self._get_nesting_hierarchy(egi, area), disjoint=True):
+            return "No structurally identical subgraph found in nest of cuts"
+        return (
             "No isomorphic original found whose edges reach the same lines: a copy "
             "hooks an outside vertex only along that same line (Dau Def 15.2, p.166)"
         )
 
-    def _match_is_a_copy(self, egi, selected, mapping) -> bool:
+    _LINK_READINGS = 6
+
+    def find_originals(self, egi, selected, area, *, joined: bool = False):
+        """The originals ``selected`` — standing in ``area``, every cut's
+        whole contents included — is a copy of: ``(source area, image,
+        mapping, links)`` each.
+
+        The candidate's own area is searched, then each area enclosing it. An
+        original shares no element with the candidate, which is left out of
+        what is searched. ``links`` are the candidate's identity edges read as
+        the ones iteration adds (Def 15.2, p.166: from w ∈ area(c) to the copy
+        of v, wΘv); the rest of the candidate is matched to the original.
+
+        ``joined=True`` is the wider question ``deiterate_joined`` and the
+        refusal's wording ask: also the originals whose own line, in their own
+        area, the candidate hooks."""
+        selected = frozenset(selected)
+        search_areas = self._get_nesting_hierarchy(egi, area)
+        shaped = self._link_shaped(egi, selected, area)
+        before = self._without(egi, selected) if shaped else None
+        engine = IsomorphismValidator().engine
+        out = []
+        # An identity edge shaped like a link may also be an ordinary edge of
+        # the copy, so each reading is tried, the one with the most links
+        # first. Past ``_LINK_READINGS`` such edges only the two plain readings
+        # are — all of them links, or none — so the search stays bounded.
+        sizes = (range(len(shaped), -1, -1) if len(shaped) <= self._LINK_READINGS
+                 else (len(shaped), 0))
+        for n in sizes:
+            for links in combinations(shaped, n):
+                body = selected - frozenset(links)
+                for source_area, image, mapping in engine.find_isomorphic_subgraphs(
+                        egi, body, search_areas, disjoint=True):
+                    if frozenset(image) & selected:
+                        continue
+                    if not self._match_is_a_copy(
+                            egi, body, mapping, None if joined else source_area):
+                        continue
+                    if all(_theta_in(before, egi.nu[e][0],
+                                     mapping.vertex_mapping.get(egi.nu[e][1]))
+                           for e in links):
+                        out.append((source_area, image, mapping, links))
+        return out
+
+    @staticmethod
+    def _link_shaped(egi, selected, area) -> List[ElementID]:
+        """Identity edges of the candidate that may be iteration's own links:
+        directly in ``area``, ν(e) = (w, v′), w outside the candidate and v′
+        in it, both standing in ``area``."""
+        vertices = {v.id for v in egi.V}
+        here = egi.area.get(area, frozenset())
+        return sorted(
+            e for e in selected
+            if e in egi.nu and egi.rel.get(e) == "=" and len(egi.nu[e]) == 2
+            and e in here
+            and egi.nu[e][0] in vertices and egi.nu[e][0] not in selected
+            and egi.nu[e][1] in selected and egi.nu[e][0] != egi.nu[e][1]
+            and egi.nu[e][0] in here and egi.nu[e][1] in here)
+
+    @staticmethod
+    def _without(egi, elements):
+        """``egi`` with ``elements`` taken out: the graph a candidate's
+        iteration would have been applied to."""
+        gone = set(elements)
+        return _rebuild_graph(
+            egi,
+            V=frozenset(v for v in egi.V if v.id not in gone),
+            E=frozenset(e for e in egi.E if e.id not in gone),
+            nu=frozendict({e: s for e, s in egi.nu.items() if e not in gone}),
+            cuts=frozenset(c for c in egi.Cut if c.id not in gone),
+            area=frozendict({k: frozenset(x for x in v if x not in gone)
+                             for k, v in egi.area.items() if k not in gone}),
+            rel=frozendict({e: r for e, r in egi.rel.items() if e not in gone}),
+        )
+
+    def _match_is_a_copy(self, egi, selected, mapping, source_area=None) -> bool:
         """Every edge of the candidate must reach, at each position, either the
-        image of a selected vertex or the very same outside vertex."""
+        image of a selected vertex or the very same outside vertex — and, given
+        ``source_area``, that vertex must not stand in it: a vertex in the
+        original's own area is part of the subgraph, and iteration copies it
+        (Def 15.2, p.166; R13). Without ``source_area`` the joined form passes."""
         for edge_id in selected:
             if edge_id not in egi.nu:
                 continue
@@ -1655,6 +1762,8 @@ class DeiterationRule(FormalTransformationRule):
                     if mapping.vertex_mapping.get(vertex_id) != source_args[position]:
                         return False
                 elif source_args[position] != vertex_id:
+                    return False
+                elif source_area is not None and egi.get_context(vertex_id) == source_area:
                     return False
         return True
 

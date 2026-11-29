@@ -148,7 +148,7 @@ def exhibit_conflict(
                 g, universal_cut=law(g), target_area=g.sheet,
                 join_vertex=indiv(g)),
             note=f"Instantiate the law at {individual}.")
-        pc.apply("IT-",
+        pc.apply("DEITERATE_JOINED",
                  select=lambda g: nav.child_edges(
                      g, ground_cut(g, law_relation), law_relation)[0],
                  note=f"Deiterate ({law_relation} {individual}) — the sheet already "
@@ -161,7 +161,7 @@ def exhibit_conflict(
                 g, universal_cut=disj(g), target_area=g.sheet,
                 join_vertex=indiv(g)),
             note=f"Instantiate the disjointness law at {individual}.")
-        pc.apply("IT-",
+        pc.apply("DEITERATE_JOINED",
                  select=lambda g: nav.child_edges(
                      g, ground_cut(g, disjoint_relation), disjoint_relation)[0],
                  note="Deiterate the observed property out of the disjointness cut.")
@@ -174,7 +174,7 @@ def exhibit_conflict(
                     return kids[0]
             return None
 
-        pc.apply("IT-", select=last_conjunct,
+        pc.apply("DEITERATE_JOINED", select=last_conjunct,
                  note="Deiterate the derived property too — the cut is now EMPTY.")
 
         chain = pc.to_chain()

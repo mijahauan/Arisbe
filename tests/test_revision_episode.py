@@ -42,7 +42,7 @@ def test_the_contradiction_is_derived_to_the_empty_cut():
                              individual="Nox", law_relation="swan",
                              disjoint_relation="black")
     assert ex.absurd, ex.summary
-    assert ex.steps == ["UI", "IT-", "DC-", "UI", "IT-", "IT-"]
+    assert ex.steps == ["UI", "DEITERATE_JOINED", "DC-", "UI", "DEITERATE_JOINED", "DEITERATE_JOINED"]
     assert "empty cut" in ex.summary
     # every move is checkable — the derivation is a real chain, not a claim
     assert ex.chain is not None and len(ex.chain.steps) == 6
@@ -129,7 +129,7 @@ def test_the_four_beats_are_recorded_individually(episode):
     assert acts[0].parameters.get("derivation") == ["INS"]
     # the EXHIBIT carries its derivation and does NOT touch M (it is a proof)
     exh = acts[1].parameters
-    assert exh["absurd"] and exh["derivation"] == ["UI", "IT-", "DC-", "UI", "IT-", "IT-"]
+    assert exh["absurd"] and exh["derivation"] == ["UI", "DEITERATE_JOINED", "DC-", "UI", "DEITERATE_JOINED", "DEITERATE_JOINED"]
     assert exh["working_copy"] is True
     # each DISPOSE is ONE licensed ERA inside a cell (sweep #2, the cells
     # residence: relinquish the law / deny the report's atom — the fallibilist

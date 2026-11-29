@@ -231,16 +231,32 @@ class TestIterationRules:
             "iteration must leave the original in place")
 
     def test_it_minus_erases_a_copy_in_a_deeper_context(self):
-        egi = parse_egif('(P "a") ~[ (P "a") ]')
+        """Deiteration erases what iteration could have inserted (p.166), and
+        iteration inserts a copy with a vertex of its own. So the worked case
+        is the round trip: iterate ``(P "a")`` into the cut, deiterate the
+        copy. Until R13 (2026-11-28) this case was ``(P "a") ~[ (P "a") ]``
+        with both edges on the one "a", which no single iteration inserts; the
+        engine refuses that as one step now (``derived_rules.deiterate_joined``
+        performs it), and the last assertions hold the refusal."""
+        egi = parse_egif('(P "a") ~[ (Q "b") ]')
         cut = _only_cut(egi)
-        inner = _edges_in(egi, cut)[0]
-        result = _apply("IT-", egi, cut, {inner})
+        edge = _edges_in(egi, egi.sheet)[0]
+        iterated = _apply("IT+", egi, cut, {edge} | set(egi.nu[edge])).result_egi
+        copy = next(e for e in _edges_in(iterated, cut)
+                    if iterated.get_relation_name(e) == "P")
+        result = _apply("IT-", iterated, cut, {copy} | set(iterated.nu[copy]))
         assert result.success, result.error_message
         after = result.result_egi
-        assert _edges_in(after, cut) == [], "the inner copy should be gone"
+        assert [after.get_relation_name(e) for e in _edges_in(after, cut)] == ["Q"], (
+            "the inner copy should be gone")
         assert {after.get_relation_name(e)
                 for e in _edges_in(after, after.sheet)} == {"P"}, (
             "deiteration must leave the original in place")
+
+        shared = parse_egif('(P "a") ~[ (P "a") ]')
+        cut = _only_cut(shared)
+        refused = _apply("IT-", shared, cut, {_edges_in(shared, cut)[0]})
+        assert refused.success is False and "DEITERATE_JOINED" in refused.error_message
 
 
 # --------------------------------------------------------------------------- #

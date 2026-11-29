@@ -1,17 +1,3 @@
 {
- "entries": [
-  {
-   "id": "it-minus-source-vertex-is-the-line-the-candidate-shares",
-   "layer": "refusal",
-   "rule": "IT-",
-   "classifier": "it-minus-source-vertex-is-the-line-the-candidate-shares",
-   "reason": "PROVISIONAL — for the author: (ruling R13.) Dau Def 15.2 (p.166): the copy holds a copy of every vertex of G0 (V0 × {2}), and a copied edge hooks those copies. legal() finds a source for a candidate element by element, and lets each hook of a candidate edge reach either the copy of the source's vertex or the very same vertex — hook by hook. So it finds a source for a candidate whose vertex stands for a line that the candidate's own edge also hooks directly: on `*x *y (P x) (P x)` the candidate {y, one (P x)} has the source {x, the other (P x)}. No single iteration inserts that candidate — a copy of {x, (P x)} hooks its own vertex — and the engine, which wants the candidate isomorphic to its original, refuses it ('No isomorphic original found in the candidate's area or the areas enclosing it'). The same graph is reached in two accepted steps: erase the isolated vertex, deiterate the edge. Until 2026-11-27 it-minus-strictly-enclosing-only held these moves, refused then for not searching the candidate's own context. What is left is a question about legal()'s reading and not the engine's incompleteness: the same question R13 asks of a deiteration that shares a line with its original. Met only at the exhaustive bounds: the smallest instance has four elements.",
-   "instances": {},
-   "counts": {
-    "exhaustive": {
-     "INCOMPLETE": 33
-    }
-   }
-  }
- ]
+ "entries": []
 }

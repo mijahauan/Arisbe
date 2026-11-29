@@ -26,6 +26,10 @@ class VertexSplitSpec:
     target_context: ElementID
     hooks_to_move: List[Tuple[ElementID, int]]  # (edge_id, position_in_nu)
     new_vertex_id: Optional[ElementID] = None
+    # The new vertex carries the split vertex's constant (R13, 2026-11-28): the
+    # inverse of the merge Def 16.6 allows of two vertices carrying one name
+    # (R2). Nothing is asked of a nameless vertex.
+    named: bool = False
 
 
 class VertexSplittingRule(FormalTransformationRule):
@@ -137,8 +141,13 @@ class VertexSplittingRule(FormalTransformationRule):
     ) -> RelationalGraphWithCuts:
         """Apply the vertex splitting operation."""
 
-        # Create new vertex
-        new_vertex = Vertex(split_spec.new_vertex_id)
+        # Create new vertex: nameless, or (``named``) carrying the constant of
+        # the vertex it is split from
+        source = egi.get_vertex(split_spec.source_vertex)
+        if split_spec.named and not source.is_generic:
+            new_vertex = Vertex(split_spec.new_vertex_id, label=source.label, is_generic=False)
+        else:
+            new_vertex = Vertex(split_spec.new_vertex_id)
 
         # Create identity edge connecting original and new vertex
         identity_edge_id = ElementID(

@@ -136,7 +136,7 @@ def build_base() -> Tuple[RelationalGraphWithCuts, str, str]:
     lines.  Returns ``(egi, e_vertex_id, f_vertex_id)``."""
     g = parse_egif(_BASE_EGIF)
     a3o = _a3_outer(g)
-    ms = nav.child_edges(g, a3o, "M")
+    ms = sorted(nav.child_edges(g, a3o, "M"))
     r, s = g.nu[ms[0]][2], g.nu[ms[1]][2]           # A3's z, w lines
     inner = nav.child_cuts(g, a3o)[0]
     g = g.with_edge(Edge(id="e_A3eq"), (r, s), "=", inner)   # =(z, w) consequent
@@ -151,20 +151,38 @@ def build_base() -> Tuple[RelationalGraphWithCuts, str, str]:
 
 def build_group_identity_chain() -> Tuple[TransformationChain, UniverseOfDiscourse]:
     """Construct uniqueness-of-the-group-identity as a real ``TransformationChain``."""
-    base, e_id, f_id = build_base()
+    base, _e_id, _f_id = build_base()
+
+    # The two identity lines, found in the state at hand and not remembered
+    # from the base graph: a step is then a function of the graph it is
+    # applied to, whatever its elements are called (the stored states of the
+    # corpus name theirs otherwise than a fresh parse does). Once a product
+    # ``(M e f …)`` stands on the sheet it says which lines they are; before
+    # that the axioms do.
+    def _sheet_products(g):
+        return sorted(e.id for e in g.E
+                      if g.rel.get(e.id) == "M" and nav.area_of(g, e.id) == g.sheet)
+
+    def e_line(g):
+        products = _sheet_products(g)
+        return g.nu[products[0]][0] if products else _a1_outer(g)[2][0]
+
+    def f_line(g):
+        products = _sheet_products(g)
+        return g.nu[products[0]][1] if products else _a2_outer(g)[2][1]
 
     def ui_a1(g):
         """UI A1 (y := f): instantiate to the f-line, then erase the double cut →
         (M e f f) on the sheet."""
         c, m, nu = _a1_outer(g)
-        g = instantiate_to_lines(g, universal_cut=c, joins=[(nu[1], f_id)])
+        g = instantiate_to_lines(g, universal_cut=c, joins=[(nu[1], f_line(g))])
         return apply_rule("DC-", g, selection=[c])
 
     def ui_a2(g):
         """UI A2 (x := e): instantiate to the e-line, then erase the double cut →
         (M e f e) on the sheet."""
         c, m, nu = _a2_outer(g)
-        g = instantiate_to_lines(g, universal_cut=c, joins=[(nu[0], e_id)])
+        g = instantiate_to_lines(g, universal_cut=c, joins=[(nu[0], e_line(g))])
         return apply_rule("DC-", g, selection=[c])
 
     def ui_a3(g):
@@ -172,22 +190,35 @@ def build_group_identity_chain() -> Tuple[TransformationChain, UniverseOfDiscour
         joined to the two constants in a single derived move."""
         c = _a3_outer(g)
         ms = nav.child_edges(g, c, "M")
-        p, q, r = g.nu[ms[0]][0], g.nu[ms[0]][1], g.nu[ms[0]][2]
-        s = g.nu[ms[1]][2]
+        # z and w are read off A3's own consequent =(z, w), not off the order
+        # two symmetric edges happen to come in (which followed the hash seed
+        # until 2026-11-28): z is the product of one M, w of the other.
+        inner = nav.child_cuts(g, c)[0]
+        r, s = g.nu[next(x for x in sorted(g.area[inner]) if g.rel.get(x) == "=")]
+        p, q = next((g.nu[m][0], g.nu[m][1]) for m in sorted(ms) if g.nu[m][2] == r)
+        e_id, f_id = e_line(g), f_line(g)
         return instantiate_to_lines(
             g, universal_cut=c,
             joins=[(p, e_id), (q, f_id), (r, f_id), (s, e_id)],
         )
 
+    def _f_first(g, edges):
+        """Of the two ``(M e f …)``, the one whose product is f — ``(M e f f)``
+        — and then whichever is left. Named by what it says: until 2026-11-28
+        this took "the first" of a set, so which of the two symmetric steps
+        came first followed the process's hash seed."""
+        edges = sorted(edges)
+        return next((e for e in edges if g.nu[e][2] == f_line(g)), edges[0])
+
     def inner_m(g):
         """An ``M`` still nested inside A3's instantiated scroll — the deiteration
         candidate (a copy of a sheet-level instance)."""
-        return nav.child_edges(g, _a3_outer(g), "M")[0]
+        return _f_first(g, nav.child_edges(g, _a3_outer(g), "M"))
 
     def sheet_m(g):
         """A spent ``(M e f …)`` left on the sheet after detachment."""
-        return [e.id for e in g.E
-                if g.rel.get(e.id) == "M" and nav.area_of(g, e.id) == g.sheet][0]
+        return _f_first(g, [e.id for e in g.E
+                            if g.rel.get(e.id) == "M" and nav.area_of(g, e.id) == g.sheet])
 
     author = (
         ProofChain(base)
@@ -211,11 +242,14 @@ def build_group_identity_chain() -> Tuple[TransformationChain, UniverseOfDiscour
                  "instantiation; the consequent =(z,w) lands as the goal ligature "
                  "=(e,f) (coreference is unordered, so f=e IS e=f).",
         )
-        .apply("IT-", select=inner_m, label="2e",
-               note="Deiterate the inner (M e f f) — a copy of the sheet's e·f = f.")
-        .apply("IT-", select=inner_m, label="2e",
-               note="Deiterate the inner (M e f e) — a copy of the sheet's e·f = e. "
-                    "A3's antecedent is now discharged.")
+        .apply("DEITERATE_JOINED", select=inner_m, label="2e",
+               note="Deiterate the inner (M e f f) — a copy of the sheet's e·f = f. "
+                    "It stands on the sheet's own e and f lines, so each is split "
+                    "off, the copy deiterated with its links, and the lines merged "
+                    "back (Dau Def 16.6; Def 15.2, p.166).")
+        .apply("DEITERATE_JOINED", select=inner_m, label="2e",
+               note="Deiterate the inner (M e f e) — a copy of the sheet's e·f = e, "
+                    "by the same steps. A3's antecedent is now discharged.")
         .apply("DC-", select=_double_cut_over_equality, label="3e",
                note="Erase the freed double cut → =(e,f) asserted on the sheet. "
                     "The left identity equals the right identity: e = f ∎.")

@@ -249,9 +249,12 @@ def admit_by_discharge(model: RelationalGraphWithCuts, fact_egif: str,
             continue
         # discharge it: deiterate the warrant, then erase the double cut
         g = model
+        from derived_rules import deiterate_joined
         for e in list(nav.child_edges(g, cut)):
             if g.rel.get(e) in warrant_names:
-                g = apply_rule("IT-", g, selection=[e])
+                # The warrant in the cut stands on the sheet fact's own line,
+                # so this is the joined deiteration (R13), by recorded steps.
+                g, _steps = deiterate_joined(g, [e])
         g = apply_rule("DC-", g, selection=[cut])
         return g, Act(
             kind=DISCHARGE, is_rule=True, sound=True, warrant=warrant_egif,
