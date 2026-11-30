@@ -2025,6 +2025,36 @@ recommendation: offer the derived rule where the refusal now names it, applied o
 user accepts, as the closure is offered; and let the game count DEITERATE_JOINED as a move
 wherever a player may play IT−, which widens the game's stated rules and is the author's to say.
 
+*Ruled and built 2026-11-30 (R23, R24).* Asked why the four moves were refused, the author was
+given Dau's own text (Def 12.10's "V_e′ ⊆ V′"; Def 15.2's V′ := V×{1} ∪ V₀×{2}; Def 15.3's
+proof as a sequence of rules of the calculus *or* transformation rules for ligatures; the
+proof of Lemma 16.1, which adds a vertex and then iterates) and then asked whether a user must
+learn the steps or they stay hidden. Answered: neither — one press, labelled before the click,
+the steps in the record and in view. To the two questions that followed the author said "Yes
+to both." Built on branch `derived-gestures`:
+
+- `src/workshop_gestures.py` decides which rule a press is and performs the derived one. The
+  workshop's `apply`, `rule-check` and `deiteration-original` routes ask it first and fall
+  back to the protocol's own walk. No calculus-map module is changed.
+- *IT−* of ink hooked onto a line it does not hold is DEITERATE_JOINED under the same button;
+  any other refusal stands.
+- *IT+* copies a line the selection names and leaves shared a line it does not name
+  (ITERATE_AND_JOIN with those joins); `iteration_form="separate"` is Dau's one iteration.
+  **That reading of R23 is the builder's**: it keeps R12 (the selection as named) and avoids
+  a press that copies a bare line and merges it back to nothing. The author may overrule it.
+- One press is one stored step under the derived rule's name, with its steps in
+  `parameters["derivation"]` and in its certificate. A press that amounts to one rule is
+  stored under that rule's name.
+- The page shows the label and the steps before the click, the derived step by name with its
+  steps in the step list, and a checkbox for the separate copy.
+- Held by `tests/test_workshop_gestures.py`, written first, through the routes; the page was
+  also tried by hand in a browser on `peirce_modus_ponens`.
+
+**Not built, and not asked:** the game. `endoporeutic_game.apply_move` still refuses a
+deiteration along a line. `POST /api/transform/apply` is as it was. Found on the way and left:
+the page's scripts carry no version in their address, so a browser holding an older
+`rule-buttons.js` shows the move working and the label blank.
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
