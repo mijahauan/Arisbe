@@ -7,8 +7,8 @@ was merged: the first limit of Phase 5's §8 check closed, Dau cited in his vers
 January 2008 with iteration's link conformed to it, and the kernel comparing a result by the
 names it keeps before it searches. Both trees' exhaustive extents are measured and pinned.
 After it, the same day: the exhaustive mode split into two halves and the workshop's Iterate
-and Deiterate performing Peirce's moves (R23, R24), both merged. `main` was pushed at `48ae538`;
-nothing since is pushed.**
+and Deiterate performing Peirce's moves (R23, R24), both merged and pushed at `f0b7d2f`; then
+the game taking a deiteration along a line as one move (R25, `a3abd55`), which is not pushed.**
 
 **▶ START HERE.** The author's instruction of 2026-11-29, after Phase 5's report: "Please push.
 Then, let's close limit 1 and follow with the kernel-only semantic test. Follow that with review
@@ -23,7 +23,8 @@ are measured on R21's tree and its extents pinned. The accounts are the specific
 **Ruled 2026-11-30**, the author: "Then we can keep and push. Split the exhaustive mode. But I
 need to discuss the derived rules as gestures issue afterward."
 - *Keep* — the kernel's comparison by names stands (item 4; R22, ruled).
-- *Push* — `main` was pushed that day, R21 included. The repository is public: Dau's 2008 PDF
+- *Push* — `main` was pushed that day, R21 included, and pushed again that afternoon at
+  `f0b7d2f` on the author's "Push", with the split and the workshop's gestures. The repository is public: Dau's 2008 PDF
   sits there beside the 2006 one, and the held letter drafts under `docs/share/` are as
   current as the tree. A commit made after that push is not covered by it.
 - *Split the exhaustive mode* — **built, measured and merged into `main`** (`b86dd4d`; not
@@ -35,9 +36,29 @@ need to discuss the derived rules as gestures issue afterward."
   in 5 h 02 min — 5 h 02 min from start to finish against 9 h 25 in one process. The tree's
   hash and `tests/calculus_extent.json` were the same after as before, and the certificates
   are the single process's: 221,229 issued, 220,865 accepted, 364 unjudged, none rejected.
-  The push of that morning does not cover it.
+  Pushed with `f0b7d2f`.
+
+**Ruled 2026-11-30, afternoon**, the author, to three questions put after the merges:
+"1. Push. 2. confirm 3. take a deiteration along a line as one move."
+- *Push* — done, `48ae538..f0b7d2f`.
+- *Confirm* — R23's reading stands: a line the selection names is copied, a line it does not
+  name stays shared. Recorded in the rulings table and in `workshop_gestures`' docstring.
+- *The game* — **R25, built in `a3abd55` (not pushed).** `EndoporeuticGame.apply_move`
+  performs `derived_rules.deiterate_joined` where the engine's own IT− refuses a piece as ink
+  hooked onto a line it does not hold, and for no other refusal: one move at the level IT− is
+  allowed, the turn passing once, logged as DEITERATE_JOINED with the rule asked for and its
+  steps (`GameState.played`). The contest route records it under that name with its
+  derivation and the certificate of every step; the Agon page lists the steps under the
+  move. Tests first: Script P in `tests/test_epg_exemplar_scripts.py` and one route test in
+  `tests/test_agon_routes.py`; the page tried by hand in a browser. The account is the
+  specification's §3.3q, "The game, ruled and built".
 
 **What waits on the author:**
+- *The Agon page's role hint* — found while building R25 and left. Since 2026-09-07 both
+  players play IT−, INS and DC−; the page still tells the Graphist "INS · IT+ · DC+" and the
+  Grapheus "ERA · IT− · DC−" and disables the other buttons, so on the page the Graphist
+  cannot press IT− at all and the Grapheus cannot press INS. Seen in a browser 2026-11-30.
+  A small repair in `src/web_viewer/agon.html` (`renderTurn`); not made unasked.
 - *The derived rules as gestures* — **ruled 2026-11-30 for the workshop ("Yes to both": R23,
   Iterate means Peirce's form by default with Dau's separate copy the named alternative; R24,
   IT− acts directly with its label), built, and merged into `main`** (`8d3e9b1`, after the
@@ -52,12 +73,8 @@ need to discuss the derived rules as gestures issue afterward."
   reconciles: 6,163 outcomes = 6,150 + 13, 5,814 passed, one failed — `test_memory_stability`,
   which passes alone — in 60 min. Of its 76,867 certificates nine are rejected, each a
   stand-in or a rejection a named test plants, and the previewed one now reads
-  `engine:dry-run`. Those figures are CLAUDE.md's headline. **Two things are the
-  author's:** (1) R23 was built as "a line the selection names is copied, a line it does not
-  name stays shared" — the builder's reading, to confirm or overrule; (2) **the game** was not
-  among the two questions and is not touched: `endoporeutic_game` still refuses a deiteration
-  along a line, so the hot-seat game takes that move on propositional boards only. Whether it
-  counts DEITERATE_JOINED as a move widens its stated rules.
+  `engine:dry-run`. Those figures are CLAUDE.md's headline. The two things left with the
+  author that day — R23's reading and the game — are both ruled (above).
 - *Exhaustive mode's size, beyond the split.* 9 h 25 min in one process: 3 h 48 min in the
   engine's enumeration and 5 h 34 min in the kernel-only walk; 5 h 02 min as two processes. The three-hour rule cited to
   the author was the fix arc's Task 10 brief (the comment in `tests/calculus_run.py`); the
@@ -67,15 +84,15 @@ need to discuss the derived rules as gestures issue afterward."
   way; whether older stored certificates are remade under version 3; the letter's hold and its
   two quotations to check against the printed page.
 
-**Next:** ask before pushing — `main` stands ahead of `origin/main` (`48ae538`) by the split,
-the gestures and their handoffs. The exhaustive halves were measured on the tree before the
-gestures, which changed how the door tallies a preview (`calculus_certify._observe`) and
-nothing else the calculus suite reads; both halves were started again on a copy of `main`
-(2026-11-30, about five hours) so that figure is measured on this tree too and not carried
-forward. When they report: both green and `tests/calculus_extent.json` byte for byte as pinned
-is the proof; then CLAUDE.md's headline drops "carried forward". If the author says yes for the game:
-tests first in `tests/test_epg_exemplar_scripts.py`'s manner, the game's IT− taking the derived
-deiteration at the level IT− is allowed, the move logged under its own name with its steps.
+**Next:** two measurements are running on scratch copies, and `a3abd55` waits on a "push".
+(1) The full suite on a copy of `a3abd55`, started 2026-11-30 about 16:20; the census expects
+6,170 = 6,157 + 13. When it reports, its figures replace CLAUDE.md's headline. (2) Both
+exhaustive halves on a copy of `f0b7d2f`, started about 14:05, about five hours: the halves
+were first measured on the tree before the gestures, which changed how the door tallies a
+preview (`calculus_certify._observe`) and nothing else the calculus suite reads. Both green
+and `tests/calculus_extent.json` byte for byte as pinned is the proof; then the headline
+drops "carried forward". `a3abd55` differs from `f0b7d2f` in the game, the contest route, the
+Agon page, a docstring and two test files, none of which an exhaustive test reads.
 
 **What the author should read first.**
 0. *Which version of Dau's book — found 2026-11-29 while revising the letter, and ruled the
