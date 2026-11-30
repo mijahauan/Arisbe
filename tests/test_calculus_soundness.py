@@ -60,6 +60,7 @@ def test_no_soundness_failure_on_a_legal_move():
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_engine
 def test_no_soundness_failure_on_a_legal_move_exhaustive():
     _no_failure_on_a_legal_move("exhaustive")
 
@@ -77,11 +78,13 @@ def test_the_legal_move_guard_bites():
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_engine
 def test_soundness_exhaustive():
     _layer("exhaustive")
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_engine
 def test_soundness_extent_exhaustive():
     assert_extent("exhaustive:soundness",
                   dict(sorted(run("exhaustive").layers["soundness"].counts.items())))

@@ -98,5 +98,7 @@ norecursedirs = [
 ]
 markers = [
     "exhaustive: the calculus property suite at full extent (run with -m exhaustive)",
+    "exhaustive_engine: the half of the exhaustive mode that enumerates the engine's moves",
+    "exhaustive_kernel: the half of the exhaustive mode that walks the kernel alone",
 ]
 addopts = "-m 'not exhaustive'"

@@ -355,12 +355,33 @@ def _update_ledger(owned_layers, specs, mode, found) -> None:
     _write({"entries": entries})
 
 
-def assert_extent(name: str, extent: dict) -> None:
-    pins = json.loads(EXTENT.read_text())
-    if os.environ.get("CALCULUS_EXTENT_WRITE") == "1":
+def _pin_extent(name: str, extent: dict) -> None:
+    """Write one pin, leaving every other as it stands on disk at that moment.
+
+    The exhaustive mode runs as two processes (``-m exhaustive_engine`` beside
+    ``-m exhaustive_kernel``) and both re-pin into this one file. So the read,
+    the change and the write happen under a lock held on the file's directory —
+    no lock file is left in the tree, whose hash a measurement takes before and
+    after — and the file is replaced whole, so no reader is shown half of it.
+    """
+    import fcntl
+    held = os.open(EXTENT.parent, os.O_RDONLY)
+    try:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        pins = json.loads(EXTENT.read_text())
         pins[name] = extent
-        EXTENT.write_text(json.dumps(pins, indent=1, sort_keys=True) + "\n")
+        scratch = EXTENT.with_name(f".{EXTENT.name}.{os.getpid()}")
+        scratch.write_text(json.dumps(pins, indent=1, sort_keys=True) + "\n")
+        os.replace(scratch, EXTENT)
+    finally:
+        os.close(held)
+
+
+def assert_extent(name: str, extent: dict) -> None:
+    if os.environ.get("CALCULUS_EXTENT_WRITE") == "1":
+        _pin_extent(name, extent)
         return
+    pins = json.loads(EXTENT.read_text())
     assert name in pins, f"no pinned extent for {name!r}: run once with CALCULUS_EXTENT_WRITE=1, read the diff"
     assert pins[name] == extent, f"the extent of {name!r} moved:\n  pinned {pins[name]}\n  now    {extent}"
 

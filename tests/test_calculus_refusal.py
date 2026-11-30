@@ -171,10 +171,12 @@ def test_refusal_extent():
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_engine
 def test_refusal_agreement_exhaustive():
     _agree("exhaustive")
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_engine
 def test_refusal_extent_exhaustive():
     _extent("exhaustive")

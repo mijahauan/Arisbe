@@ -98,10 +98,12 @@ def test_differential_extent():
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_engine
 def test_differential_exhaustive():
     _layer("exhaustive")
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_engine
 def test_differential_extent_exhaustive():
     assert_extent("exhaustive:differential", _compare("exhaustive")[0])
