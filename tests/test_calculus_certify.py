@@ -307,7 +307,11 @@ CERTIFIED_DEFAULT = {
     # without its oval — the quotation guard looked at the selection, not at
     # what the copy would hold — and are refused now.
     # Item 6: see DC+ above.
-    "IT+:accepted": 7793, "IT+:unjudged": 23,
+    # R21 (2026-11-29): an edge hooked to a vertex outside the selection's
+    # context is in no subgraph of it (Def 12.10, p.132), so 120 iterations
+    # that copied such an edge onto the same outer vertex are refused now; the
+    # derived rule adds a vertex to the ligature first (Def 12.14, p.137).
+    "IT+:accepted": 7673, "IT+:unjudged": 23,
     "ITERATE_VERTEX:accepted": 470, "ITERATE_VERTEX:unjudged": 8,
     # Phase 3, item 7 (2026-11-27): IT- finds an original standing in the
     # candidate's own context, so 64 same-context deiterations the engine
@@ -349,7 +353,7 @@ CERTIFIED_DEFAULT = {
 
 
 def test_the_certificate_counts_are_pinned():
-    """19,795 applied moves: 19,721 accepted, none rejected, 74 unjudged.
+    """19,675 applied moves: 19,601 accepted, none rejected, 74 unjudged.
     Before Phase 3's first family it was 13,257 / 9,273 / 3,869 / 115, with
     VERTEX_ERA and ERA carrying some too; before its second, 14,546 / 10,798 /
     3,634 / 114; before its third, 14,552 / 11,089 / 3,349 / 114 — the third
@@ -374,7 +378,9 @@ def test_the_certificate_counts_are_pinned():
     and judges six that were unjudged; before the stress tier grew by three
     graphs on 2026-11-29, 16,710 / 16,636 / 0 / 74; before iteration's link
     followed Dau's 2008 text the same day, 19,725 / 19,651 / 0 / 74 — two
-    deiterations are refused now and 72 turns of an identity edge are applied."""
+    deiterations are refused now and 72 turns of an identity edge are applied;
+    before R21 that day, 19,795 / 19,721 / 0 / 74 — 120 iterations of an edge
+    on a line from outside its context are refused now."""
     counted = Counter()
     for key, n in run("default").certified.items():
         _tier, rule, status = key.split(":")
@@ -383,7 +389,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 19721, UNJUDGED: 74}
+    assert by_status == {ACCEPTED: 19601, UNJUDGED: 74}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():

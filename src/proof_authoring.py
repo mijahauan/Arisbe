@@ -96,12 +96,23 @@ def replay_step(
     before that ruling may name a copy standing on its original's own line,
     which is no longer one deiteration: it replays through the same derived
     rule — the *legacy expansion* of ruling R5, the recorded sequence of Dau's
-    rules the old move amounted to."""
+    rules the old move amounted to.
+
+    The same since R21 (2026-11-29) for iteration: an ``ITERATE_AND_JOIN``
+    step replays by the derived rule, from the selection, target and joins it
+    recorded; and an ``IT+`` or ``IT-`` recorded before that ruling on a line
+    from outside its area replays through the derived rule that adds a vertex
+    to the ligature first."""
     rule = params["rule"]
     if rule == "DEITERATE_JOINED":
         from derived_rules import deiterate_joined
 
         return deiterate_joined(egi, params.get("selection") or ())[0]
+    if rule == "ITERATE_AND_JOIN":
+        from derived_rules import iterate_and_join
+
+        return iterate_and_join(egi, params.get("selection") or (),
+                                params.get("target_area"), joins=params.get("joins"))[0]
     try:
         return apply_rule(
             rule,
@@ -111,11 +122,12 @@ def replay_step(
             target=params.get("target_area"),
         )
     except AssertionError as refusal:
-        if rule != "IT-" or "DEITERATE_JOINED" not in str(refusal):
-            raise
-        from derived_rules import deiterate_joined
+        from derived_rules import legacy_expansion
 
-        return deiterate_joined(egi, params.get("selection") or ())[0]
+        expansion = legacy_expansion(rule, str(refusal))
+        if expansion is None:
+            raise
+        return expansion(egi, params.get("selection") or (), params.get("target_area"))[0]
 
 
 def step_certificate(rule_name: str, seen, source: RelationalGraphWithCuts,
@@ -241,9 +253,14 @@ class ProofChain:
         """Apply one rule and record the step. Returns ``self`` for chaining.
 
         Args:
-            rule: One of ``DC+ DC- ERA INS IT+ IT-``, or ``DEITERATE_JOINED``
-                (``select`` the candidate): the deiteration of a copy standing
-                on its original's own line, by ``derived_rules``.
+            rule: One of ``DC+ DC- ERA INS IT+ IT-``, or one of two derived
+                rules that take a selection as a primitive does:
+                ``DEITERATE_JOINED`` (``select`` the candidate), the
+                deiteration of a copy hooked onto a line it does not hold;
+                and ``ITERATE_AND_JOIN`` (``select`` the source, ``into`` the
+                destination), the iteration that extends a line of identity
+                and the one that takes an edge on a line from outside its
+                area. Both by ``derived_rules``.
             select: The selection (source/candidate/outer-cut). An id, a list
                 of ids, or a locator ``callable(egi) -> id|list`` resolved
                 against the current state.
@@ -271,6 +288,21 @@ class ProofChain:
                 return h
 
             return self.apply_derived("DEITERATE_JOINED", transform, label=label,
+                                      note=note, params=made, branch=branch)
+
+        if rule == "ITERATE_AND_JOIN":
+            # The same for iteration (R21): one step with its expansion, and
+            # with what ``replay_step`` needs to make it again.
+            from derived_rules import iterate_and_join
+
+            made = {"selection": list(selection or ()), "target_area": target}
+
+            def transform(g):
+                h, made["derivation"] = iterate_and_join(
+                    g, made["selection"], made["target_area"])
+                return h
+
+            return self.apply_derived("ITERATE_AND_JOIN", transform, label=label,
                                       note=note, params=made, branch=branch)
 
         new_egi, issued = certify(

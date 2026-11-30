@@ -110,7 +110,9 @@ def test_peirce_law_full_payload_round_trips(tomos):
 def test_barbara_reaches_conclusion():
     chain, uod = build_barbara_chain()
     # Derived UI move first, then ordinary primitives.
-    assert [s.rule_name for s in chain.steps] == ["UI", "IT-", "DC-", "ERA"]
+    # The deiteration is the derived rule since R21 (2026-11-29): the copy of
+    # (M y) hangs on a line standing outside both it and its original.
+    assert [s.rule_name for s in chain.steps] == ["UI", "DEITERATE_JOINED", "DC-", "ERA"]
     # Beta → full isomorphism is the authority (A1 stays asserted + every-S-is-P).
     assert nav.same_graph(uod.current_egi, parse_egif(BARBARA_CONCLUSION))
 

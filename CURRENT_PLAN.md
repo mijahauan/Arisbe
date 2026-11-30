@@ -61,6 +61,24 @@ specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calcul
    verdict changed; the kernel is 877 lines of code where it was 791. **His to accept, change
    or have undone.** Not closed: a search can still stand where names do not settle it — a
    rejection, or two graphs built apart — and the engine's own searches are as they were.
+   The author, the same day: "I'm inclined to keep it as an improvement" — an inclination,
+   recorded as R22, not yet a ruling in so many words.
+5. *R21 — the outer line, ruled 2026-11-29 and built on branch `r21-outer-line`, which stands
+   on `limit-1`* (specification §3.3q). The author: "Let's expand 'adding a vertex to a
+   ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines." An
+   edge hooked to a line standing outside its own context is in no subgraph of that context
+   (Def 12.10, p.132). The kernel calls its iteration and deiteration illegal, the engine and
+   the protocol refuse and name the derived rule, and `iterate_and_join` / `deiterate_joined`
+   reach the same graphs by adding a vertex to the ligature (Def 12.14, p.137), iterating or
+   deiterating, and merging back. `RULE_VERSION` is 3; an older `IT+` or `IT-` of that shape
+   replays through the expansion; `ProofChain.apply("ITERATE_AND_JOIN", …)` records one step
+   with its expansion. One corpus step was of that shape — `barbara` step 2 — and is recorded
+   again; the other stored certificates keep the versions they have. Default extents
+   re-pinned: 120 iterations moved from applied to refused, nothing else moved. **Not done:**
+   the exhaustive pass on that tree (its `exhaustive:` keys are the earlier tree's); and
+   **one question for the author** — whether the workshop and the game should offer the two
+   derived rules as gestures of their own. They refuse and name the rule, as they have since
+   R11 and R13.
 
 **Measured.** The full suite on the tree this commit holds, 2026-11-29: 6,091 outcomes — 5,744
 passed, 345 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented flake; its
@@ -79,9 +97,9 @@ are.**
 - *The families are walked by catalogue.* Extension and rearrangement license unbounded
   families; the kernel-only walk evaluates eight extension shapes and a small set of
   rearrangements. Widening the catalogue is a test change.
-- *Left by R13:* no workshop interaction offers DEITERATE_JOINED or ITERATE_AND_JOIN (nor
-  ORIENT_IDENTITY, new 2026-11-29); `proof_character` reads the first as transparent and the
-  second as opaque.
+- *Left by R13, and wider since R21:* no workshop interaction offers DEITERATE_JOINED or
+  ITERATE_AND_JOIN (nor ORIENT_IDENTITY, new 2026-11-29); `proof_character` reads the first as
+  transparent and the second as opaque, though both record their expansion now.
 - *Left by the regeneration:* `episode_discharge`'s two steps still list, in
   `parameters.derivation`, the rule names of the day they were recorded; the `runs/` archive is
   not regenerated.
@@ -98,8 +116,9 @@ are.**
   a result "up to isomorphism" by search, where a checker wants the element map as a witness —
   and for a deiteration the original the copy is matched to; and an insertion's content is
   stored as EGIF text, where a checker wants the inserted subgraph as structure. Either would be
-  a `rule_version` 2. One reading would have to be *proved* there as a derived rule or it will
-  not check: the iterated edge left on a line from an enclosing context (R11, clause 5).
+  a `rule_version` 2. One reading would have had to be *proved* there as a derived rule: the
+  iterated edge left on a line from an enclosing context (R11, clause 5) — conformed by R21
+  on `r21-outer-line`, so on that branch nothing of the kind is left.
 - *A readings page for Dau.* The letter carries five questions in prose; a one-page table of
   every reading taken, with its page and its test, would serve him better than the 2,300-line
   specification. Not written — the author did not ask for it.

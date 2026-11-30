@@ -38,6 +38,12 @@ identity edge an iteration adds runs from the copy to the vertex already there
 September 2006 has it, and an identity edge may be turned round (Def 12.14,
 p.137). A version-1 certificate that holds such an edge is rejected on
 re-check; one that holds none is as good as it was, and is not rewritten.
+**3, since R21 (the author's ruling of 2026-11-29),** reads a subgraph as Def
+12.10 (p.132) has it: an iteration or deiteration whose edge hooks a vertex
+standing outside the subgraph's context is not one step, and is recorded as
+the derived rule that adds a vertex to the ligature first (Def 12.14, p.137).
+A certificate of an earlier version that holds such a step is rejected on
+re-check; any other is as good as it was.
 """
 from __future__ import annotations
 
@@ -51,7 +57,7 @@ from act_classes import (
 from dau_kernel import ACCEPTED, REJECTED, UNJUDGED, Move
 from egi_io import from_dict, to_dict
 
-RULE_VERSION = 2
+RULE_VERSION = 3
 KERNEL_CRASHED = "kernel-crashed"
 
 # Worst first: a record is as good as its worst step.
@@ -197,7 +203,14 @@ def legacy_record(step: Any, source: G, result: G) -> Tuple[Optional[Dict[str, A
     on its original's own line was one step when it was recorded and is not
     one deiteration. It is replayed by ``derived_rules.deiterate_joined``, and
     the record is that rule's sequence — split, turn, deiterate, merge — marked
-    ``"expanded_from": "IT-"``."""
+    ``"expanded_from": "IT-"``.
+
+    And since R21 (2026-11-29) a second, with the same old ``IT-`` where the
+    line stands further out: an ``IT+`` of an edge on a line from a context
+    enclosing its own was one step and is none of Dau's. It is replayed by
+    ``derived_rules.iterate_and_join``, joining no line of the subgraph's own
+    area — the old move copied those and left them apart — and marked
+    ``"expanded_from": "IT+"``."""
     try:
         kind = act_class(step.rule_name)
     except KeyError:
@@ -214,28 +227,29 @@ def legacy_record(step: Any, source: G, result: G) -> Tuple[Optional[Dict[str, A
     params = step.parameters or {}
     act = Act("protocol", step.rule_name, tuple(params.get("selection") or ()),
               params.get("target_area"), params.get("egif_content"))
-    expanded = False
+    expanded = None
     try:
         with calculus_certify.recording() as seen:
             replayed, _cert = calculus_certify.certify(source, act)
     except Exception as exc:               # a refusal, a rejection, or a step the door cannot drive
-        if step.rule_name != "IT-" or "DEITERATE_JOINED" not in str(exc):
-            return None, f"the replay did not go through: {type(exc).__name__}: {exc}"
-        from derived_rules import deiterate_joined
+        from derived_rules import legacy_expansion
 
+        expansion = legacy_expansion(step.rule_name, str(exc))
+        if expansion is None:
+            return None, f"the replay did not go through: {type(exc).__name__}: {exc}"
         try:
             with calculus_certify.recording() as seen:
-                replayed, _derivation = deiterate_joined(source, act.selection)
+                replayed, _derivation = expansion(source, act.selection, act.target)
         except Exception as again:
             return None, f"the replay did not go through: {type(again).__name__}: {again}"
-        expanded = True
+        expanded = step.rule_name
     if not dau_kernel.same_graph(replayed, result):
         return None, "the replay does not reproduce the recorded result"
     # The replay mints its own ids; the record is of the replay, on its graphs.
     record = from_recording(seen, source, replayed)
     record["replayed"] = True
     if expanded:
-        record["expanded_from"] = "IT-"
+        record["expanded_from"] = expanded
     return record, ""
 
 

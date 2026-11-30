@@ -60,9 +60,10 @@ def test_planning_writes_nothing(old):
 
 def test_what_the_regeneration_does_to_chains_recorded_before_certificates(old):
     """Generated, not narrated. The primitive steps that replay as recorded
-    and the neutral acts each gain the certificate of today's replay; the four
-    old IT- steps that are not one deiteration since R13 are re-recorded as
-    DEITERATE_JOINED with their expansion (R5's legacy expansion); the six
+    and the neutral acts each gain the certificate of today's replay; the five
+    old IT- steps that are not one deiteration — four since R13, ``barbara``'s
+    on an outer line since R21 — are re-recorded as DEITERATE_JOINED with
+    their expansion (R5's legacy expansion); the six
     derived steps gain the expansion their builder's own transform earns on
     the stored state; ampliative and extension steps are left alone."""
     _root, _before, plans = old
@@ -72,15 +73,16 @@ def test_what_the_regeneration_does_to_chains_recorded_before_certificates(old):
         for change in plan.changes:
             what[(change.act_class, change.what.split(",")[0].split(" — ")[0])] += 1
     assert what == {
-        ("inferential-primitive", "certificate attached"): 15,
-        ("inferential-derived", "re-recorded as DEITERATE_JOINED"): 4,
+        ("inferential-primitive", "certificate attached"): 14,
+        ("inferential-derived", "re-recorded as DEITERATE_JOINED"): 5,
         ("inferential-derived", "certificate attached"): 6,
         ("neutral", "certificate attached"): 10,
         ("ampliative", "left as it is"): 4,
         ("extension", "left as it is"): 3,
     }
     renamed = sorted((p.uod_id, c.step_id) for p in plans for c in p.changes if c.was != c.now)
-    assert renamed == [("beta_converse_mp", "step-1"), ("beta_modus_ponens", "step-1"),
+    assert renamed == [("barbara", "step-2"),
+                       ("beta_converse_mp", "step-1"), ("beta_modus_ponens", "step-1"),
                        ("group_identity", "step-4"), ("group_identity", "step-5")]
     assert all(c.status == "accepted" for p in plans for c in p.changes if c.status)
     derived = {(p.uod_id, c.step_id): c.rules for p in plans for c in p.changes
@@ -91,8 +93,14 @@ def test_what_the_regeneration_does_to_chains_recorded_before_certificates(old):
     one_line = ["SPLIT_VERTEX", "SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-", "MERGE_VERTICES"]
     two_lines = (["SPLIT_VERTEX"] * 4 + ["ORIENT_IDENTITY"] * 2 + ["IT-"]
                  + ["MERGE_VERTICES"] * 2)
+    # A copy on a line from outside (R21): a vertex is added to the ligature
+    # for the original, for the copy and for the copy's own twin; the copy goes
+    # with its vertex, and the two that are left are merged back.
+    outer_line = (["SPLIT_VERTEX"] * 3 + ["ORIENT_IDENTITY", "IT-"]
+                  + ["MERGE_VERTICES"] * 2)
     assert derived == {
         ("barbara", "step-1"): ["IT+"] + join,
+        ("barbara", "step-2"): outer_line,
         ("beta_converse_mp", "step-1"): two_lines,
         ("beta_modus_ponens", "step-1"): one_line,
         ("episode_discharge", "step-2"): ["DC+", "IT+", "ITERATE_VERTEX", "IT+",
@@ -147,8 +155,8 @@ def test_the_regenerated_chains_recheck_and_every_inference_is_certified(regener
         for report in chain_report(chain, replay=False):
             tally[(report.act_class, report.standing)] += 1
     assert tally == {
-        ("inferential-primitive", CERTIFIED): 15,
-        ("inferential-derived", CERTIFIED): 10,
+        ("inferential-primitive", CERTIFIED): 14,
+        ("inferential-derived", CERTIFIED): 11,
         ("neutral", CERTIFIED): 10,
         ("ampliative", NOT_ASKED): 4,
         ("extension", NOT_ASKED): 3,
@@ -244,11 +252,64 @@ def test_the_remade_chains_recheck_and_their_other_lines_are_untouched(old_link)
         for was, now in zip(stored[plan.uod_id], plan.chain_file.read_text().splitlines()):
             record = json.loads(now)
             if record.get("type") == "step" and record["step_id"] in remade:
-                assert record["rule_version"] == RULE_VERSION == 2
+                assert record["rule_version"] == RULE_VERSION == 3
             else:
                 assert was == now
     again = regen.plan_corpus(root)
     assert [p.uod_id for p in again if p.rewritten or p.problems] == []
+
+
+# -- an old iteration on a line from outside (R21) --------------------------------
+
+def test_an_old_iteration_on_an_outer_line_is_re_recorded_as_the_derived_rule(tmp_path):
+    """The corpus holds no such step — its one outer line is ``barbara``'s
+    deiteration — so the iteration is built here: a chain recorded before the
+    ruling whose IT+ copied ``(R x y)`` onto the line x, standing outside its
+    cut, and gave it a copy of y, standing in it. The tool records it again
+    as ITERATE_AND_JOIN with the expansion that adds a vertex to the ligature,
+    and with ``joins`` empty: the old step joined none of the subgraph's own
+    lines, and replayed with the default it would join y."""
+    from datetime import datetime, timezone
+
+    from dau_kernel import same_graph
+    from egif_parser_dau import parse_egif
+    from proof_authoring import replay_step
+    from tomos_service import ChainStep, TomosService, TransformationChain
+    from universe_of_discourse import UniverseOfDiscourse, UoDCategory, UoDMetadata, UoDType
+
+    g = parse_egif("*x ~[ *y (R x y) ~[ ] ]")
+    fused = parse_egif("*x ~[ *y (R x y) ~[ *z (R x z) ] ]")
+    edge = next(iter(g.nu))
+    inner = next(c.id for c in g.Cut if g.get_context(c.id) != g.sheet)
+    step = ChainStep(step_id="step-1", rule_name="IT+", from_state_id="s0", to_state_id="s1",
+                     parameters={"rule": "IT+", "selection": [edge], "target_area": inner},
+                     timestamp="2026-11-01T00:00:00+00:00")
+    when = datetime(2026, 11, 1, tzinfo=timezone.utc)
+    uod = UniverseOfDiscourse(
+        metadata=UoDMetadata(uod_id="outer_line", uod_type=UoDType.HISTORICAL,
+                             name="outer_line", description="an iteration before R21",
+                             category=UoDCategory.THEOREM_PROOF, created=when,
+                             last_modified=when),
+        current_egi=fused)
+    root = tmp_path / "tomos"
+    TomosService(root).save_uod_with_chain(
+        uod, TransformationChain("s0", [step], {"s0": g, "s1": fused}))
+
+    (plan,) = regen.plan_corpus(root)
+    assert plan.problems == []
+    (change,) = plan.changes
+    assert (change.was, change.now) == ("IT+", "ITERATE_AND_JOIN")
+    assert change.what == "re-recorded as ITERATE_AND_JOIN, certificate attached"
+    assert change.rules == ["SPLIT_VERTEX", "ITERATE_VERTEX", "IT+"] + ["MERGE_VERTICES"] * 3
+    assert regen.write(plan)
+    stored = regen._stored(plan.chain_file)
+    recheck_chain(stored)                                    # raises on a rejection
+    (now,) = stored.steps
+    assert now.rule_name == "ITERATE_AND_JOIN" and now.parameters["joins"] == []
+    assert same_graph(replay_step(stored.states["s0"], now.parameters), stored.states["s1"])
+    joined = {k: v for k, v in now.parameters.items() if k != "joins"}
+    assert not same_graph(replay_step(stored.states["s0"], joined), stored.states["s1"])
+    assert [p.uod_id for p in regen.plan_corpus(root) if p.rewritten or p.problems] == []
 
 
 # -- the corpus as it stands ----------------------------------------------------

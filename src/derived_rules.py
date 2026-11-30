@@ -376,11 +376,19 @@ def iterate_and_join(
     ``tests/test_conformance_expansions.py`` — v′ into w, then w into v —
     reaches the same graph for a generic line.
 
-    With no such vertex this is one IT+ and nothing else. Every step goes
-    through the door and is certified. Returns the graph and the rules applied
-    in order. A vertex standing in an area that ENCLOSES the selection's is
-    not copied by IT+ at all (see ``IterationRule``) and is none of this
-    rule's business."""
+    **A line from outside (R21, 2026-11-29).** An edge of the subgraph hooked
+    to a vertex v standing in a context that ENCLOSES the selection's is in no
+    subgraph as it stands (Def 12.10, p.132), and IT+ refuses it. Dau's road
+    (§25.2, p.288) is taken for each such v, whatever ``joins`` says: first
+    **SPLIT_VERTEX** — "adding a vertex to a ligature" (Def 12.14, p.137),
+    which is Def 16.6's split with those hooks moved (p.173, 175) — puts a
+    vertex v′ in the selection's area, joined to v, and the edge on it; v′ is
+    then a line of the subgraph's own area and is iterated and joined as
+    above; and a last **MERGE_VERTICES** takes v′ back into v.
+
+    With no vertex to join and no line from outside this is one IT+ and
+    nothing else. Every step goes through the door and is certified. Returns
+    the graph and the rules applied in order."""
     selection = list(dict.fromkeys(selection))
     if not selection:
         raise ValueError("iterate_and_join needs a selection")
@@ -480,6 +488,27 @@ def iterate_and_join(
 DEITERATE_JOINED_RULES = frozenset({"SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-", "MERGE_VERTICES"})
 
 
+def legacy_expansion(rule_name: str, refusal: str):
+    """The derived rule an old single step amounts to, where the engine now
+    refuses that step and its refusal names the rule (ruling R5's legacy
+    expansion): a function ``(egi, selection, target) -> (graph, derivation)``,
+    or ``None`` when the refusal is for anything else.
+
+    * ``IT-`` refused as a copy hooked onto a line it does not hold (R13,
+      R21) — :func:`deiterate_joined`.
+    * ``IT+`` refused for an edge on a line from outside its area (R21) —
+      :func:`iterate_and_join` joining none of the subgraph's own lines: the
+      old step copied those and left the copies apart."""
+    if rule_name == "IT-" and "DEITERATE_JOINED" in refusal:
+        return lambda egi, selection, _target: deiterate_joined(egi, selection)
+    if rule_name == "IT+" and "ITERATE_AND_JOIN" in refusal:
+        from subgraph_closure_validator import top_elements
+
+        return lambda egi, selection, target: iterate_and_join(
+            egi, sorted(top_elements(egi, frozenset(selection))), target, joins=())
+    return None
+
+
 def deiterate_joined(
     egi: RelationalGraphWithCuts,
     candidate: Sequence[ElementID],
@@ -520,9 +549,15 @@ def deiterate_joined(
 
     A named v is split into vertices carrying its name, so the copy of a named
     vertex is a named vertex and no name is erased on the way (Def 24.10,
-    p.268). With no such vertex this is one IT- and nothing else. A vertex
-    standing in an area that ENCLOSES the original's is none of this rule's
-    business: IT- shares it as IT+ does.
+    p.268). With no such vertex this is one IT- and nothing else.
+
+    **A line from outside (R21, 2026-11-29).** Where candidate and original
+    hook the same vertex v standing in a context that ENCLOSES the original's,
+    neither is in a subgraph (Def 12.10, p.132). A vertex is added to the
+    ligature first (Def 12.14, p.137; §25.2, p.288): one **SPLIT_VERTEX** moves
+    the hooks of both onto a vertex v′ in the original's area; v′ is then the
+    original's own line and the candidate is taken off it as above; and a
+    last **MERGE_VERTICES** takes v′ back into v.
 
     Every step goes through the door and is certified. Returns the graph and
     the rules applied in order; raises ``EngineRefusal`` where the candidate

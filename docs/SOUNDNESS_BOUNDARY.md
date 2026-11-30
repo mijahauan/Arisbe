@@ -187,13 +187,19 @@ enumeration's figures did not move.
   2026-11-29, the rule that turns an identity edge round (Def 12.14) was implemented for it,
   and the six stored certificates that held the 2006 link were made again
   (`test_identity_edge_orientation.py`, `test_regenerate_corpus_certificates.py`).
-- **One reading is Arisbe's and not Dau's letter.** An iterated edge hooked to a line that
-  stands in a context *enclosing* its original's is copied onto that same line, and deiteration
-  reads it back so. Dau's formal definition copies every vertex of the subgraph and links the
-  copies; joining a copy back to a line above the target needs his rule for adding a vertex to a
-  ligature, which nothing implements. The kernel accepts the form for IT+ and IT− and names it there as
-  Arisbe's reading (the author's ruling R11, clause 5;
-  `test_deiteration_of_a_joined_copy.py::test_a_line_from_a_context_enclosing_the_original_is_another_matter`).
+- **An edge on a line from outside is not iterated in one step (the author's ruling R21,
+  2026-11-29).** Until then an iterated edge hooked to a line standing in a context *enclosing*
+  its original's was copied onto that same line, and deiteration read it back so — Arisbe's
+  reading, named as such, and not Dau's letter. A subgraph holds each vertex of its edges (Def
+  12.10, p.132), so no subgraph of the inner context holds such an edge. The kernel now calls
+  the one-step form illegal for IT+ and for IT−, and the engine and the protocol refuse it by
+  name. `derived_rules.iterate_and_join` and `deiterate_joined` reach the same graphs by Dau's
+  road (§25.2, p.288): a vertex is added to the ligature (Def 12.14, p.137, performed as the
+  split that moves one hook), the subgraph that now holds its vertices is iterated or
+  deiterated, and the added vertices are merged back, each step under its own certificate
+  (`test_outer_line_by_expansion.py`). One stored corpus step had that shape, `barbara`'s
+  deiteration; it was recorded again as the derived rule under rule version 3
+  (`test_act_classes.py`, `test_regenerate_corpus_certificates.py`).
 - **Two of Dau's rules have no entry point of their own**: adding a vertex to a ligature (Def
   12.14, p.137) and separating a constant from its vertex (Def 24.6, Def 24.10)
   (`test_calculus_rules.py` names the two). The first is what a split that moves one hook

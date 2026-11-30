@@ -114,9 +114,11 @@ def build_barbara_chain() -> Tuple[TransformationChain, UniverseOfDiscourse]:
                  "universal instantiation (Sowa Fig. 14; Dau §16 derived "
                  "ligature rules).",
         )
-        .apply("IT-", select=_inner_m, label="2e",
+        .apply("DEITERATE_JOINED", select=_inner_m, label="2e",
                note="Deiterate the inner (M y) — a copy of the enclosing (M y) "
-                    "on the same line.")
+                    "on the same line, which stands outside both: a vertex is "
+                    "added to the ligature first (Dau Def 12.14), and removed "
+                    "after.")
         .apply("DC-", select=_double_cut, label="3e",
                note="Erase the resulting double cut, leaving (M y) and (P y) "
                     "together — every S is both M and P.")

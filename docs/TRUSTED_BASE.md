@@ -21,22 +21,22 @@ out blank lines, comments and docstrings.
 
 | Module | Lines | Lines of code | Trusted for |
 |---|---:|---:|---|
-| `dau_kernel.py` | 1,591 | 877 | Dau's rules as a judge of one step: may this rule be applied here, and is this graph a result it licenses |
+| `dau_kernel.py` | 1,602 | 878 | Dau's rules as a judge of one step: may this rule be applied here, and is this graph a result it licenses |
 | `canonical_signature.py` | 279 | 154 | the colours the isomorphism search starts from |
 | `egi_core_dau.py` | 1,613 | 1,066 | the graph itself: what an EGI is (Def 12.1–12.7), refused at construction when it is not one; the context order and polarity |
 | `egif_parser_dau.py` | 1,101 | 613 | reading the EGIF an insertion names as its content (INS only) |
 | `graph_isomorphism_engine.py` | 521 | 287 | `same_graph`, by which a result is held to a licensed one, and the search for the original of a deiteration |
 | `hierarchical_index.py` | 214 | 127 | the nesting levels every graph builds, which polarity is read from |
-| **6 modules** | **5,319** | **3,124** | |
+| **6 modules** | **5,330** | **3,125** | |
 
 **What re-checking a stored certificate adds**
 
 | Module | Lines | Lines of code | Trusted for |
 |---|---:|---:|---|
 | `act_classes.py` | 69 | 32 | which recorded acts are inferences, and so which are asked |
-| `certificate_record.py` | 288 | 175 | `recheck`: asking the kernel about each stored move on the stored graphs, and that the moves join up (chain of custody) |
+| `certificate_record.py` | 302 | 176 | `recheck`: asking the kernel about each stored move on the stored graphs, and that the moves join up (chain of custody) |
 | `egi_io.py` | 96 | 50 | reading a stored graph back from JSON |
-| **3 modules** | **453** | **257** | |
+| **3 modules** | **467** | **258** | |
 
 **From outside the repository**
 

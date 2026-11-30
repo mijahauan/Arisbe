@@ -157,12 +157,24 @@ def test_it_minus_of_an_edge_on_its_source_s_own_line_is_not_one_step():
     assert ok(h, Move("IT-", (sorted(h.nu)[0],))) is False
 
 
-def test_it_minus_shares_a_line_from_a_context_enclosing_the_source():
-    """That vertex is no part of the subgraph (Def 12.10), so the copy hooks
-    it as the source does — Arisbe's reading, named under IT+."""
+def test_it_minus_on_a_line_from_a_context_enclosing_the_source_is_not_one_step_either():
+    """R21 (2026-11-29). ``*x ~[ (P x) ~[ (P x) ] ]``: x stands outside the
+    source's context, so no subgraph of that context holds ``(P x)`` at all —
+    a subgraph holds each vertex of its edges (Def 12.10, p.132). Dau adds a
+    vertex to the ligature first (Def 12.14, p.137). This was legal here, as
+    Arisbe's reading, until the ruling."""
     g = parse_egif("*x ~[ (P x) ~[ (P x) ] ]")
     inner = max((e for e in g.nu), key=lambda e: len(dau_kernel.ancestors(g, g.get_context(e))))
-    assert ok(g, Move("IT-", (inner,))) is True
+    assert ok(g, Move("IT-", (inner,))) is False
+
+
+def test_it_plus_of_an_edge_on_a_line_from_an_enclosing_context_is_not_one_step():
+    """R21, the same line read forwards. The refusal names both definitions."""
+    g = parse_egif("*x ~[ (P x) ~[ ] ]")
+    edge = next(iter(g.nu))
+    inner = next(c.id for c in g.Cut if g.get_context(c.id) != g.sheet)
+    verdict, why = dau_kernel.legal(g, Move("IT+", (edge,), inner))
+    assert verdict is False and "Def 12.10" in why and "Def 12.14" in why
 
 
 # Isolated vertices — Def 15.2, p.162, 164: ANY context

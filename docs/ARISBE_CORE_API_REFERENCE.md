@@ -1,6 +1,6 @@
 # Arisbe Core API Reference
 
-**Last Generated**: 2026-11-29T11:32:58-06:00  
+**Last Generated**: 2026-11-29T17:50:40-06:00  
 **Source of truth**: `tools/core_protection_system.py` (`protected_modules`)  
 **Module count**: 14
 
@@ -668,8 +668,11 @@ element with the candidate.
 a candidate edge hooked onto the very line its original stands on, in the
 original's own area, is refused: that is the inverse of iterate, link and
 merge, and ``derived_rules.deiterate_joined`` performs it by recorded
-steps. A vertex standing in an area that ENCLOSES the original's is still
-shared, as under IT+. And the candidate may hold the identity edges
+steps. **Since R21 (2026-11-29) the same holds for a line standing in an
+area that ENCLOSES the original's:** no subgraph holds an edge without
+its vertices (Def 12.10, p.132), so no iteration inserted an edge hooked
+there, and ``deiterate_joined`` takes that candidate too, adding a vertex
+to the ligature first (Def 12.14, p.137). The candidate may hold the identity edges
 iteration itself adds — each from a vertex w already in the candidate's
 area to the copy of v, with wΘv (p.164) — which are erased with it; until
 then the engine could not undo its own linked IT+.
@@ -987,9 +990,14 @@ a recorded sequence of rules.
 already in the destination, by a fresh identity edge there (the W_v and F
 of p.164). w must be Θ-related to v.
 
-Not Dau's: an edge whose vertex stands in an area that ENCLOSES the source
-area is copied hooked to that same vertex. Def 12.10 puts such an edge in
-no subgraph of the source area; the form is kept and named.
+**Refused since R21 (the author's ruling, 2026-11-29):** an edge whose
+vertex stands in an area that ENCLOSES the source area. Def 12.10 (p.132)
+puts such an edge in no subgraph of the source area — a subgraph holds
+the vertices of its edges, each in its own context or one of its cuts —
+and until then the engine copied it hooked to that same vertex, as
+Arisbe's reading. Dau's road is to add a vertex to the ligature first
+(Def 12.14, p.137); ``derived_rules.iterate_and_join`` takes it by
+recorded steps, and the refusal names it.
 
 **Methods**:
 
@@ -1001,6 +1009,8 @@ no subgraph of the source area; the form is kept and named.
   IT+ requires:
 - `get_rule_name(self) -> str`
   Get the name of this transformation rule.
+- `hooks_an_outer_line(egi, selected, source_area) -> bool`
+  Whether an edge the selection brings — one named, or one inside a
 - `is_closed_subgraph(self, egi: egi_core_dau.RelationalGraphWithCuts, subgraph: FrozenSet[str]) -> bool`
   Check if subgraph is closed per Dau's Definition (no external connections).
 
@@ -1995,6 +2005,11 @@ the very line of its original, in the original's own area, is refused and
 the refusal names the derived rule that performs it; a copy with the
 identity edges iteration added is deiterated with them. What counts as an
 original is ``DeiterationRule.find_originals``' to say, here and at apply.
+
+Since R21 (2026-11-29) a copy hooked to a line standing further out than
+its original's area is refused the same way: no subgraph holds an edge
+whose vertex it does not hold (Def 12.10, p.132), and the derived rule
+adds a vertex to the ligature first (Def 12.14, p.137).
 
 **Methods**:
 

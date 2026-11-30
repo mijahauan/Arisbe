@@ -92,18 +92,21 @@ def test_nor_is_it_one_deiteration_from_a_deeper_context():
     assert "DEITERATE_JOINED" in _refused_both_ways(g, candidate)
 
 
-def test_a_line_from_a_context_enclosing_the_original_is_another_matter():
+def test_nor_on_a_line_from_a_context_enclosing_the_original():
     """``*x ~[ (P x) ~[ (P x) (Q x) ] ]``: x stands outside the original's
-    context, so by Def 12.10 it is no part of the subgraph iteration copies
-    and the copy hooks the same vertex — Arisbe's reading, named as such in
-    the kernel's IT+ and untouched by R13."""
+    context, so by Def 12.10 (p.132) no subgraph of that context holds
+    ``(P x)`` — neither the original nor the copy is something one iteration
+    takes. R13 left this one step, as Arisbe's reading; R21 (2026-11-29)
+    conformed it. The derived rule adds a vertex to the ligature (Def 12.14,
+    p.137), deiterates, and merges what it added back."""
     g = parse_egif("*x ~[ (P x) ~[ (P x) (Q x) ] ]")
     candidate = [_deepest(g, "P")]
-    assert legal(g, Move("IT-", tuple(candidate)))[0] is True
-    for way in ("protocol", "engine"):
-        h, certificate = _one_step(g, candidate, way)
-        assert certificate.status == ACCEPTED, certificate.why
-        assert same_graph(h, parse_egif("*x ~[ (P x) ~[ (Q x) ] ]"))
+    verdict, why = legal(g, Move("IT-", tuple(candidate)))
+    assert verdict is False, why
+    assert "DEITERATE_JOINED" in _refused_both_ways(g, candidate)
+    h, derivation, _seen = _joined(g, candidate)
+    assert same_graph(h, parse_egif("*x ~[ (P x) ~[ (Q x) ] ]"))
+    assert derivation.count("IT-") == 1 and "SPLIT_VERTEX" in derivation
 
 
 def test_a_closed_copy_is_one_deiteration_as_before():
