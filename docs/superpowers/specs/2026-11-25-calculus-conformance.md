@@ -2082,11 +2082,16 @@ author: "take a deiteration along a line as one move."
 - Held by `tests/test_epg_exemplar_scripts.py` (Script P) and `tests/test_agon_routes.py`,
   written first; the page was tried by hand in a browser. No calculus-map module is changed.
 
-**Found on the way and left, the author's to say:** the Agon page's role hint is older than
-the game's rules. Since 2026-09-07 both players play IT−, INS and DC−; the page still tells
-the Graphist "INS · IT+ · DC+" and the Grapheus "ERA · IT− · DC−" and disables the other
-buttons, so on the page the Graphist cannot press IT− at all and the Grapheus cannot press
-INS. The engine refuses DC+, IT+ and ERA whoever presses them.
+**Found on the way, and repaired the same day on the author's word ("repair"):** the Agon
+page's role hint was older than the game's rules. Since 2026-09-07 both players play IT−, INS
+and DC−; the page still told the Graphist "INS · IT+ · DC+" and the Grapheus "ERA · IT− · DC−"
+and disabled the other buttons, so on the page the Graphist could not press IT− at all and
+the Grapheus could not press INS. The page kept a list of its own, and that is what is gone:
+`EndoporeuticGame.rules_for(player)` names the rules, the contest's payload carries them as
+`rules`, and the page's hint and buttons read that. DC+, IT+ and ERA are shown as not rules
+of the game for either player, which is what the engine answers whoever asks. Held by two
+tests in `tests/test_agon_routes.py`, written first; seen in a browser, the Graphist making
+R25's move from the page.
 
 ### 3.4 Which acts the soundness claim covers
 

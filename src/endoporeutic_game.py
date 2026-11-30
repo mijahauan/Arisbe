@@ -244,6 +244,13 @@ class EndoporeuticGame:
     # Shared repertoire; the territory check still applies per area polarity.
     _BOTH_RULES: set = set()
 
+    def rules_for(self, player: Player) -> List[str]:
+        """The rules ``player`` may play, in a fixed order — what a surface
+        offers as buttons, so that none keeps a list of its own."""
+        if player is Player.PROPOSER:
+            return sorted(self._PROPOSER_RULES | self._BOTH_RULES)
+        return sorted(self._SKEPTIC_RULES | self._BOTH_RULES)
+
     def __init__(self):
         self._rules = {
             "INS": InsertionRule(),

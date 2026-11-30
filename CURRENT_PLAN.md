@@ -8,7 +8,8 @@ January 2008 with iteration's link conformed to it, and the kernel comparing a r
 names it keeps before it searches. Both trees' exhaustive extents are measured and pinned.
 After it, the same day: the exhaustive mode split into two halves and the workshop's Iterate
 and Deiterate performing Peirce's moves (R23, R24), both merged and pushed at `f0b7d2f`; then
-the game taking a deiteration along a line as one move (R25, `a3abd55`), which is not pushed.**
+the game taking a deiteration along a line as one move (R25, `a3abd55`), pushed at `13fbba5`;
+then the Agon page's rule buttons repaired to follow the game, which is not pushed.**
 
 **▶ START HERE.** The author's instruction of 2026-11-29, after Phase 5's report: "Please push.
 Then, let's close limit 1 and follow with the kernel-only semantic test. Follow that with review
@@ -43,7 +44,7 @@ need to discuss the derived rules as gestures issue afterward."
 - *Push* — done, `48ae538..f0b7d2f`.
 - *Confirm* — R23's reading stands: a line the selection names is copied, a line it does not
   name stays shared. Recorded in the rulings table and in `workshop_gestures`' docstring.
-- *The game* — **R25, built in `a3abd55` (not pushed).** `EndoporeuticGame.apply_move`
+- *The game* — **R25, built in `a3abd55` (pushed that evening).** `EndoporeuticGame.apply_move`
   performs `derived_rules.deiterate_joined` where the engine's own IT− refuses a piece as ink
   hooked onto a line it does not hold, and for no other refusal: one move at the level IT− is
   allowed, the turn passing once, logged as DEITERATE_JOINED with the rule asked for and its
@@ -53,12 +54,16 @@ need to discuss the derived rules as gestures issue afterward."
   `tests/test_agon_routes.py`; the page tried by hand in a browser. The account is the
   specification's §3.3q, "The game, ruled and built".
 
+**Ruled 2026-11-30, evening**, the author: "push and repair."
+- *Push* — done, `f0b7d2f..13fbba5`: R25 and the headline measured on its tree.
+- *Repair* — the Agon page's role hint, found while building R25. Since 2026-09-07 both
+  players play IT−, INS and DC−; the page kept a list of its own that gave the Graphist
+  "INS · IT+ · DC+" and the Grapheus "ERA · IT− · DC−", so on the page the Graphist could not
+  press IT− at all. Now `EndoporeuticGame.rules_for` names the rules, the contest's payload
+  carries them as `rules`, and the page reads that. Two tests first in
+  `tests/test_agon_routes.py`; seen in a browser. Committed after the push, so not pushed.
+
 **What waits on the author:**
-- *The Agon page's role hint* — found while building R25 and left. Since 2026-09-07 both
-  players play IT−, INS and DC−; the page still tells the Graphist "INS · IT+ · DC+" and the
-  Grapheus "ERA · IT− · DC−" and disables the other buttons, so on the page the Graphist
-  cannot press IT− at all and the Grapheus cannot press INS. Seen in a browser 2026-11-30.
-  A small repair in `src/web_viewer/agon.html` (`renderTurn`); not made unasked.
 - *The derived rules as gestures* — **ruled 2026-11-30 for the workshop ("Yes to both": R23,
   Iterate means Peirce's form by default with Dau's separate copy the named alternative; R24,
   IT− acts directly with its label), built, and merged into `main`** (`8d3e9b1`, after the
@@ -84,7 +89,9 @@ need to discuss the derived rules as gestures issue afterward."
   way; whether older stored certificates are remade under version 3; the letter's hold and its
   two quotations to check against the printed page.
 
-**Next:** one measurement is running on a scratch copy, and `a3abd55` waits on a "push".
+**Next:** the page's repair waits on a "push", and its full suite is to be run (the census
+expects 6,172 = 6,159 + 13); the figures in (1) are the tree before it. One measurement is
+running on a scratch copy.
 (1) The full suite on a copy of `a3abd55` is in and reconciles: 6,170 outcomes = 6,157 + 13,
 5,822 passed, none failed, 63 min; 76,901 certificates, the nine rejected being the same
 stand-ins and planted rejections as before. Its figures are CLAUDE.md's headline. (2) Both

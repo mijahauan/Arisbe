@@ -398,15 +398,18 @@
         if(d.is_over){ roleEl.textContent='Contest over — '+(d.winner?d.winner+' wins':'drawn'); $('turn-sub').textContent=d.outcome_reason||''; }
         else { roleEl.textContent=d.current_role+"'s move"; roleEl.classList.add(d.current_role.toLowerCase());
           const terr=d.legal_areas.length+' area(s) in territory';
-          $('turn-sub').textContent=(d.current_role==='Graphist'?'INS · IT+ · DC+ in negative areas':'ERA · IT- · DC- in positive areas')+' · '+terr;
-          // Charter P5: the other role's rules are visibly not yours this turn.
+          // The rules come from the game (d.rules), never from a list kept here:
+          // both players play the same ones, each in the areas that are theirs.
+          const rules=d.rules||[];
+          const shown=rules.map(r=>r.replace('-','−')).join(' · ');
+          $('turn-sub').textContent=shown+(d.current_role==='Graphist'?' in negative areas':' in positive areas')+' · '+terr;
+          // Charter P5: a rule the game does not play is visibly not on offer.
           if(window.RuleButtons){
-            const graphist=d.current_role==='Graphist';
             window.RuleButtons.annotate({
               introspection: currentIntrospection,
               selection: {},
-              territory: { allowed: graphist?['INS','IT+','DC+']:['ERA','IT-','DC-'],
-                           label: graphist?"the Graphist plays INS · IT+ · DC+":"the Grapheus plays ERA · IT- · DC-" },
+              territory: { allowed: rules,
+                           label: "not a rule of the game, which is played with "+shown },
             });
           } }
       }

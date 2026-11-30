@@ -366,6 +366,44 @@ def test_a_deiteration_along_a_line_is_one_move_recorded_with_its_steps(
     assert [r.standing for r in chain_report(chain)] == [CERTIFIED]
 
 
+def test_the_payload_names_the_rules_the_player_to_move_may_play(client, fresh_agon):
+    """The page's rule buttons follow the game, not a list of their own. Both
+    players play IT-, INS and DC- since 2026-09-07; until 2026-11-30 the page
+    still gave the Graphist "INS · IT+ · DC+" and the Grapheus "ERA · IT- ·
+    DC-" and disabled the rest, so the Graphist could not press IT- at all."""
+    from endoporeutic_game import EndoporeuticGame, Player
+
+    engine = EndoporeuticGame()
+    d = _start(client, initial_egif=FRAME, first_player="Proposer")["data"]
+    assert d["current_role"] == "Graphist"
+    assert d["rules"] == engine.rules_for(Player.PROPOSER) == ["DC-", "INS", "IT-"]
+
+    moved = _play_one_peel_ins(client, d)
+    assert moved["success"] is True, moved.get("error")
+    assert moved["data"]["current_role"] == "Grapheus"
+    assert moved["data"]["rules"] == engine.rules_for(Player.SKEPTIC) == ["DC-", "INS", "IT-"]
+
+    # What the payload leaves out the engine refuses, whoever asks.
+    gid, area = d["game_id"], _graphist_area(moved["data"])
+    for rule in ("DC+", "IT+", "ERA"):
+        refused = client.post(
+            f"/agon/games/{gid}/move",
+            json={"rule": rule, "parameters": {"selected_elements": [], "target_area": area}},
+        ).json()
+        assert refused["success"] is False
+        assert refused["error"]["code"] == "ILLEGAL_MOVE"
+
+
+def test_the_page_takes_its_rule_buttons_from_the_game():
+    """No role's rules are written into the page: it reads ``rules`` from the
+    payload, so the buttons cannot fall behind the engine again."""
+    page = (Path(agon_route.__file__).parents[2] / "web_viewer" / "agon.html").read_text()
+    assert "d.rules" in page
+    for stale in ("INS · IT+ · DC+", "ERA · IT- · DC-",
+                  "['INS','IT+','DC+']", "['ERA','IT-','DC-']"):
+        assert stale not in page, stale
+
+
 def test_asserting_disposition_refuses_drifted_drawing_cleanly(
     client, fresh_agon, isolated_tomos, monkeypatch
 ):

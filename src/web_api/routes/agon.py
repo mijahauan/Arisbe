@@ -162,6 +162,9 @@ def _game_payload(game: AgonGame, svg: str) -> dict:
         "winner": state.winner.value if state.winner else None,
         "is_over": state.is_over,
         "legal_areas": _legal_areas(game),
+        # The rules the player to move may play, from the engine: the page's
+        # rule buttons follow this and keep no list of their own.
+        "rules": get_agon_session_manager().engine.rules_for(current_player),
         "episode": _episode_payload(game),
     }
     # When the contest is over, surface the open disposition taxonomy so
