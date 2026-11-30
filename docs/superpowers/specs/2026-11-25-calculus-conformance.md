@@ -1970,8 +1970,7 @@ engine refuses it by that clause.
    record's side (the derived step stored and replayed; an old IT+ and an old IT− standing by
    the expansion, and an old step refused for another reason not expanded), and the gate's
    correspondence clause on every state an expansion passes through.
-   **The exhaustive pass on this tree has not been run**; the exhaustive extent keys are
-   those of the tree before it.
+   The exhaustive pass on this tree is item 8.
 7. *Measured on the committed tree* (`7d6f7c2`, 2026-11-29). The full suite: 6,131 outcomes
    — 5,782 passed, 347 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented
    flake; it passed alone afterwards) — beside 12 deselected, in 60 min; reconciled by the
@@ -1979,6 +1978,27 @@ engine refuses it by that clause.
    rejected and 2 on a kernel made to fall over — those ten each a test's own, the same ten
    by name as on the tree before. The run before the pins were turned, on the tightened tree
    uncommitted: 19 failed, 5,758 passed, 347 skipped, 1 xfailed, 12 deselected, in 58 min.
+8. *The exhaustive pass, measured 2026-11-29/30 and pinned 2026-11-30.* Two passes of the
+   committed tree, each on a copy whose hash was the same before and after, run side by side:
+   12 passed in 9 h 25 min 53 s and in 9 h 24 min 49 s (13,703 s and 13,676 s in the engine's
+   enumeration, 20,058 s and 20,018 s in the kernel-only walk). They agree on all six
+   `exhaustive:` extents key for key, and their default keys are the ones item 6 pinned.
+   - *Refusal.* 952,827 candidate moves: 220,865 applied and legal, 715,250 refused and
+     illegal, 12,070 on the quotation apparatus and 4,636 on quotation-bearing graphs not
+     judged, 6 past a search budget. No `applied/illegal` and no `refused/legal` cell.
+   - *What moved against the tree before* (§3.3p, *Pinned*): 1,349 moves, each from
+     `applied/legal` to `refused/illegal` — 1,324 iterations (831 in tier A, 473 in tier B, 20
+     in tier S) and 25 deiterations (24 in tier A, 1 in tier B). No other rule's row changed
+     in any layer, and `exhaustive:run` and `exhaustive:differential` did not change at all.
+   - *Certificates.* 221,229 issued in each pass: 220,865 accepted, 364 unjudged — every one
+     on quotation — none rejected.
+   - *Soundness.* Of the 221,229 applied moves, 113,891 checked on every structure of one to
+     three elements, 104,837 by seeded sample, 2,501 on graphs too large to evaluate. None
+     fails.
+   - *The kernel-only walk.* 303,015 licensed results built by the kernel and evaluated with
+     the engine left out: 153,996 on every structure, 146,472 by sample, 2,547 too large.
+     None fails. It is 1,349 fewer than before, the same moves no longer legal.
+   The exhaustive pass was not run again on the pinned file; the default calculus suite was.
 
 **The question that waits, restated.** I wrote here that R21 would take "the commonest Beta
 move" out of the workshop. Measured, that overstated it. The common move — an edge iterated
@@ -1991,6 +2011,19 @@ have refused the other two forms. So the question is the standing one, not a new
 whether the workshop and the game should offer the two derived rules as gestures of their
 own — one move to the user, Dau's steps in the record, as `ProofChain` does. Put to the
 author 2026-11-29.
+
+*Tried by hand 2026-11-30, on this tree and on `main`, and it weighs more than "standing"
+says.* The workshop's IT+ of `(P x)` into the cut of `*x (P x) ~[ (Q x) ]` gives
+`*x (P x) ~[ *y (P y) (Q x) ]`, a copy on a line of its own, and nothing the workshop offers
+joins it. Its IT− of the inner atom of `*x (P x) ~[ (P x) ]`, and of `(P "a") ~[ (P "a") ]`,
+is refused. The game plays IT−, INS and DC−: on `~[ (P) ~[ (P) ] ]` the Skeptic's IT−
+applies; on `~[ (Human "socrates") ~[ (Human "socrates") ] ]` and on
+`~[ (Human *x) ~[ (Human x) ] ]` it is refused. So of these three boards the hot-seat game
+takes its deiteration on the propositional one alone, and it has been so on `main` since R13.
+Three boards tried by hand, not an enumeration of the game. Reported to the author with a
+recommendation: offer the derived rule where the refusal now names it, applied only when the
+user accepts, as the closure is offered; and let the game count DEITERATE_JOINED as a move
+wherever a player may play IT−, which widens the game's stated rules and is his to say.
 
 ### 3.4 Which acts the soundness claim covers
 
@@ -2493,7 +2526,7 @@ chain files change, that the result re-checks, and that a second run changes not
 | R18 | Which version of the book the calculus is held to: the copy in `docs/references/`, dated 13 September 2006, or Dau's version of 23 January 2008 (§3.3o) | — | **Ruled 2026-11-29: 2008** — "Let's transition to referencing the 2008 version as that comes from Dr. Dau's own website … so, presumably, provides his best and latest judgment." |
 | R19 | Def 12.4 (2006 p.125, 2008 p.123) calls each oddly enclosed cut a positive context; the kernel reads the area of an outermost cut as negative | Keep the kernel's reading | **Ruled 2026-11-29:** "he clearly made a mistake in 12.4 which does not conform to his definition or use of 'oddly enclosed' or 'evenly enclosed' anywhere else in his treatise." |
 | R20 | The identity edge iteration adds: ν = ((w,1),(v,2)) in 2006, ((v,2),(w,1)) in 2008. A: conform to 2008, implement the rule that turns an identity edge round (Def 12.14), regenerate the certificates that hold such a link. B: license both orientations | A | **Ruled 2026-11-29: "A"**; built the same day (§3.3o) |
-| R21 | R11's clause 5 — an iterated or deiterated edge left hooked to a vertex standing in a context that encloses the subgraph's — is Arisbe's reading. Since §3.3o found that Def 12.14's "adding a vertex to a ligature" is the split with one hook, Dau's own road is open: add a vertex, iterate, remove the added vertices | Conform by expansion, as R13 | **Ruled 2026-11-29:** "Let's expand 'adding a vertex to a ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines." Built on `r21-outer-line` (§3.3q): kernel, engine, protocol, records at `rule_version` 3, one corpus step recorded again. The exhaustive pass on that tree and one question — whether the workshop and the game offer the derived rules — wait |
+| R21 | R11's clause 5 — an iterated or deiterated edge left hooked to a vertex standing in a context that encloses the subgraph's — is Arisbe's reading. Since §3.3o found that Def 12.14's "adding a vertex to a ligature" is the split with one hook, Dau's own road is open: add a vertex, iterate, remove the added vertices | Conform by expansion, as R13 | **Ruled 2026-11-29:** "Let's expand 'adding a vertex to a ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines." Built on `r21-outer-line` (§3.3q): kernel, engine, protocol, records at `rule_version` 3, one corpus step recorded again. The exhaustive pass on that tree is pinned (2026-11-30: two passes agree, none rejected). One question waits — whether the workshop and the game offer the derived rules |
 | R22 | The kernel's comparison by names before it searches, made without an order (§3.3p) | Keep | **The author, 2026-11-29, asking for a recommendation:** "I'm inclined to keep it as an improvement." Recommended: keep. Kept; an inclination, not yet a ruling in so many words |
 
 ### 7a. R2 — what the printed text says (the reading aid the ruling was made on)
@@ -2706,6 +2739,10 @@ judged rule reached. The exhaustive walk's figures come with the exhaustive pass
 *Since 2026-11-30:* **criterion 4 MET at the present extent.** The exhaustive pass is
 measured three times and pinned (§3.3p, *Pinned*): 12 passed, 222,578 certificates with none
 rejected, and the kernel-only walk's 304,364 licensed results with none failing.
+
+*With R21 (the same day):* the present extent is R21's tree, measured twice and pinned
+(§3.3q, item 8): 12 passed, 221,229 certificates with none rejected, and the kernel-only
+walk's 303,015 licensed results with none failing.
 
 **What this does not change.** The kernel's reading of Dau is examined and not proved; five
 readings were taken in building the six results (§3.3n) and are the author's to overrule; the

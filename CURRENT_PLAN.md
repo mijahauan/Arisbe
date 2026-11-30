@@ -74,9 +74,9 @@ specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calcul
    replays through the expansion; `ProofChain.apply("ITERATE_AND_JOIN", …)` records one step
    with its expansion. One corpus step was of that shape — `barbara` step 2 — and is recorded
    again; the other stored certificates keep the versions they have. Default extents
-   re-pinned: 120 iterations moved from applied to refused, nothing else moved. **Not done:**
-   the exhaustive pass on that tree (its `exhaustive:` keys are the earlier tree's); and
-   **one question for the author** — whether the workshop and the game should offer the two
+   re-pinned: 120 iterations moved from applied to refused, nothing else moved. The
+   exhaustive pass on that tree is measured and pinned (below). **One question for the
+   author** — whether the workshop and the game should offer the two
    derived rules as gestures of their own. They refuse and name the rule, as they have since
    R11 and R13. *Measured on `7d6f7c2`:* the full suite, 6,131 outcomes — 5,782 passed, 347
    skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented flake; passed alone
@@ -104,6 +104,21 @@ structure of one to three elements, 105,510 by sample, 2,522 on graphs too large
 The kernel-only walk, the engine left out: 304,364 licensed results — 154,651 on every
 structure, 147,145 by sample, 2,568 too large — and none fails. The time is the thing to
 weigh: the pass was 3 h 34 min on R13's tree.
+
+**The exhaustive pass on R21's tree, measured 2026-11-29/30 and pinned 2026-11-30.** Two
+passes of the committed tree, side by side, each on a copy with the tree's hash the same
+before and after: 12 passed in 9 h 26 min and in 9 h 25 min (3 h 48 min in the engine's
+enumeration, 5 h 34 min in the kernel-only walk). They agree on all six `exhaustive:`
+extents key for key, and those are what `tests/calculus_extent.json` holds now. 952,827
+candidate moves: 220,865 applied and lawful, 715,250 refused and unlawful, 16,712 not judged,
+**none applied and unlawful, none refused and lawful**. Against the tree before R21, 1,349
+moves went from applied to refused — 1,324 iterations and 25 deiterations of an edge hooked
+to a line standing outside its context — and no other row changed. 221,229 certificates:
+220,865 accepted, 364 unjudged — every one on quotation — none rejected. Meaning: 113,891
+checked on every structure of one to three elements, 104,837 by sample, 2,501 too large. The
+kernel-only walk: 303,015 licensed results — 153,996 on every structure, 146,472 by sample,
+2,547 too large — and none fails. The paragraph above is the tree before R21 and stands as
+its record.
 
 **Entries the author may take up next, none begun:**
 - *Rule on the five readings* above.
