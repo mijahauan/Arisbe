@@ -1830,6 +1830,72 @@ of the model loop under the enforcing door. It also supplies, for steps settled 
 isomorphism witness a machine-checked re-check would need (the map is the identity on kept
 names; only the pairing of fresh elements would have to be stored).
 
+### 3.3q R21 — the outer line conformed by expansion: planned, not built (2026-11-29)
+
+**The ruling** (R21, the author's words): "Let's expand 'adding a vertex to a ligature' to
+conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines."
+
+**What it conforms.** Since R11 an edge iterated into a cut stays hooked to a vertex that
+stands in a context *enclosing* the subgraph's: `*x ~[ (P x) ~[ ] ]` becomes
+`*x ~[ (P x) ~[ (P x) ] ]` in one IT+, and IT− takes the copy back in one step. Dau's
+subgraph holds no edge without its vertices, each standing in the subgraph's context or in a
+cut of the subgraph (Def 12.10, p.132: "V_e′ ⊆ V′ for each edge e′ ∈ E′"; "ctx(x) ∈ Cut′ ∪
+{⊤′}"), so such an edge is in no subgraph of its own context. His road, taken in §25.2's
+normalization of a semi relation graph instance (p.288, steps 3 and 5: "we use the rule
+'adding a vertex to a ligature' to add a new vertex w_e to ctx(e)"; "Then the subgraph
+consisting of e and w_e′ is deiterated, and in this deiteration, the identity-edge id′_e is
+removed as well"), is to add a vertex to the ligature in the edge's own context first, and
+then iterate or deiterate the subgraph of the edge and that vertex.
+
+**Reproduced by hand before anything is built**, with today's door and today's kernel, every
+certificate accepted, and the graph reached `same_graph` to the engine's one-step result:
+
+    SPLIT_VERTEX      the hook of the edge moved to a new vertex v′ in ctx(e), joined to v —
+                      Def 12.14's adding a vertex (p.137), which is Def 16.6's split with one
+                      hook (p.175)
+    ITERATE_VERTEX    a vertex w in the target, joined to v′ (Def 15.2, second clause, p.162)
+    IT+               the subgraph {v′, e}, the copy of v′ linked to w (the sets W_v, p.164)
+    MERGE_VERTICES    w into the copy
+    MERGE_VERTICES    the copy into v′ — the copied edge now hangs on v′
+    MERGE_VERTICES    v′ into v — removing the added vertex
+
+on `*x ~[ (P x) ~[ ] ]`, the same under one more cut, `(Q "a") ~[ (P "a") ~[ ] ]` (a name
+standing outside), `*x *y ~[ (R x y) ~[ ] ]` (two outer lines, eleven steps) and
+`*x ~[ *y (R x y) ~[ ] ]` (one outer line, one of the subgraph's own). A link cannot run from
+the copy straight to the outer vertex: Def 15.2 wants w in the target's own area, and the
+engine refuses it by that clause.
+
+**The plan, along R13's lines.**
+
+1. *Kernel.* IT+ and IT− whose subgraph holds an edge hooked to a vertex outside it are not
+   one step, whatever context that vertex stands in. The clause of R13 that still lets a
+   candidate share a strictly enclosing line goes.
+2. *Derived rules.* `iterate_and_join` and `deiterate_joined` take the outer line as they
+   take a line of the subgraph's own area — the six steps above, and for deiteration the
+   split, turn, deiterate, merge it already performs one context nearer.
+3. *Engine and protocol.* `IterationRule` and `DeiterationRule` refuse such a subgraph and
+   name the derived rule; `find_originals` is asked as before.
+4. *Records.* `rule_version` 3. A step recorded before it and refused for this reason alone
+   replays through the derived rule (R5's legacy expansion, as R13's). Of the corpus's 16
+   recorded steps that hold an iteration or a deiteration, 7 hold one of this shape, in
+   `barbara`, `beta_converse_mp`, `beta_modus_ponens`, `episode_discharge` and
+   `group_identity`; they are recorded again with their expansion, and — proposed to the
+   author with this — every other stored certificate is made again in the same pass, so the
+   corpus carries one version and the 2008 pages throughout.
+5. *Callers.* `world_scroll`'s episode (iterating M into an exhibit), universal
+   instantiation, the proof exercises and the game's scripts each iterate onto outer lines;
+   each is moved to the derived rule and its recorded derivation re-pinned.
+6. *The suite.* The enumeration's IT± rows move to refusals; both extents re-pinned, with one
+   more exhaustive pass. Worked cases through the door with the gate's correspondence
+   clause, as for every item of Phase 3.
+
+**The question that waits.** Extending a line of identity inward is the commonest Beta move
+in the workshop and the game. R13 left IT− refused there with no interaction offering the
+derived rule. Done the same way, R21 takes that move out of the workshop until an
+interaction is built. The alternative keeps the gesture and records the derived rule with its
+expansion — one move to the user, Dau's steps in the record — as `ProofChain` already does
+for DEITERATE_JOINED. Put to the author 2026-11-29; steps 3 and 5 wait on the answer.
+
 
 ### 3.4 Which acts the soundness claim covers
 
@@ -2332,6 +2398,8 @@ chain files change, that the result re-checks, and that a second run changes not
 | R18 | Which version of the book the calculus is held to: the copy in `docs/references/`, dated 13 September 2006, or Dau's version of 23 January 2008 (§3.3o) | — | **Ruled 2026-11-29: 2008** — "Let's transition to referencing the 2008 version as that comes from Dr. Dau's own website … so, presumably, provides his best and latest judgment." |
 | R19 | Def 12.4 (2006 p.125, 2008 p.123) calls each oddly enclosed cut a positive context; the kernel reads the area of an outermost cut as negative | Keep the kernel's reading | **Ruled 2026-11-29:** "he clearly made a mistake in 12.4 which does not conform to his definition or use of 'oddly enclosed' or 'evenly enclosed' anywhere else in his treatise." |
 | R20 | The identity edge iteration adds: ν = ((w,1),(v,2)) in 2006, ((v,2),(w,1)) in 2008. A: conform to 2008, implement the rule that turns an identity edge round (Def 12.14), regenerate the certificates that hold such a link. B: license both orientations | A | **Ruled 2026-11-29: "A"**; built the same day (§3.3o) |
+| R21 | R11's clause 5 — an iterated or deiterated edge left hooked to a vertex standing in a context that encloses the subgraph's — is Arisbe's reading. Since §3.3o found that Def 12.14's "adding a vertex to a ligature" is the split with one hook, Dau's own road is open: add a vertex, iterate, remove the added vertices | Conform by expansion, as R13 | **Ruled 2026-11-29:** "Let's expand 'adding a vertex to a ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines." Planned, not built (§3.3q); one question waits on the author |
+| R22 | The kernel's comparison by names before it searches, made without an order (§3.3p) | Keep | **The author, 2026-11-29, asking for a recommendation:** "I'm inclined to keep it as an improvement." Recommended: keep. Kept; an inclination, not yet a ruling in so many words |
 
 ### 7a. R2 — what the printed text says (the reading aid the ruling was made on)
 
