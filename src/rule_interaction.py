@@ -825,6 +825,15 @@ class ITPlusInteraction(RuleInteraction):
         # R3 and, for IT+, R12): ``proposed_selection`` carries it when it
         # holds an edge the selection does not name.
         validator = SubgraphClosureValidator(egi)
+        # An edge on a line from outside the area is in no subgraph of it
+        # (Def 12.10, p.132; R21): refused here, at the step that names it,
+        # and the refusal names the derived rule that performs the move.
+        if IterationRule.hooks_an_outer_line(egi, selection, area):
+            return StepResult(
+                step_id="select_source",
+                valid=False,
+                message=IterationRule.OUTER_LINE,
+            )
         analysis = validator.analyze_closure(
             selection, allow_expansion=True, context_area=area)
         proposal = None
@@ -929,6 +938,11 @@ class ITMinusInteraction(RuleInteraction):
     the refusal names the derived rule that performs it; a copy with the
     identity edges iteration added is deiterated with them. What counts as an
     original is ``DeiterationRule.find_originals``' to say, here and at apply.
+
+    Since R21 (2026-11-29) a copy hooked to a line standing further out than
+    its original's area is refused the same way: no subgraph holds an edge
+    whose vertex it does not hold (Def 12.10, p.132), and the derived rule
+    adds a vertex to the ligature first (Def 12.14, p.137).
     """
 
     rule_name = "IT-"

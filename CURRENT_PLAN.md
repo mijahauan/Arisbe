@@ -1,18 +1,47 @@
 # Current Plan
 
-**Last Updated**: 2026-11-30 — **the first limit of Phase 5's §8 check is closed, the book is
-cited in Dau's version of 23 January 2008 and iteration's link conformed to it (the author's
-ruling "A"), and the kernel compares a result by the names it keeps before it searches — a
-change made without an order, after a full run stood two hours in that search. Built on
-branch `limit-1`; its exhaustive extents were measured three times and pinned on 2026-11-30.**
+**Last Updated**: 2026-11-30 — **R21 is built, measured and merged: an edge hooked to a line
+standing outside its own context is iterated and deiterated by Dau's own road (add a vertex to
+the ligature, iterate, merge back), each step certified. Before it on the same day `limit-1`
+was merged: the first limit of Phase 5's §8 check closed, Dau cited in his version of 23
+January 2008 with iteration's link conformed to it, and the kernel comparing a result by the
+names it keeps before it searches. Both trees' exhaustive extents are measured and pinned.
+Nothing since `718fe7b` is pushed.**
 
 **▶ START HERE.** The author's instruction of 2026-11-29, after Phase 5's report: "Please push.
 Then, let's close limit 1 and follow with the kernel-only semantic test. Follow that with review
 and revision of the Dau letter. TRUSTED_BASE.md may then need revision but, having done that, we
 can add it as a book chapter." All four are done on branch `limit-1`, its exhaustive figures measured and pinned on 2026-11-30; the author's rulings of the same day (item 0 below) continue on it. `limit-1` is merged into `main` (`6b7092a`, 2026-11-30; not pushed).
 
-**Next, and not on this branch yet:** R21 — the author's ruling of 2026-11-29, "Let's expand 'adding a vertex to a ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines" — is built on branch `r21-outer-line` (worktree `../Arisbe-r21`, which holds `main` as of `3b004bf`). Its full suite is green there. Its exhaustive pass is not pinned: two passes of its tree were started 2026-11-29 22:50. When they agree, pin that branch's `exhaustive:` keys, replace the exhaustive figures its documents quote (they are this tree's until then), and merge. That branch's CURRENT_PLAN item 5 and the specification's §3.3q there hold the account and the one question it leaves for the author. The account is the
-specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calculus-conformance.md).
+**Where things stand, 2026-11-30.** `r21-outer-line` is merged into `main` after `limit-1`;
+`main` holds R21 (item 5 below; specification §3.3q). The full suite and two exhaustive passes
+are measured on R21's tree and its extents pinned. The accounts are the specification's
+[§3.3n, §3.3q, §8b and §8c](docs/superpowers/specs/2026-11-25-calculus-conformance.md).
+
+**What waits on the author** (answers given 2026-11-30; none ruled yet):
+- *"push"* — `main` stands ahead of GitHub from `718fe7b`. The repository is public: a push
+  publishes Dau's 2008 PDF beside the 2006 one already there, and updates the held letter
+  drafts, which already sit under `docs/share/`.
+- *"keep"* — the kernel's comparison by names (item 4, R22): an inclination, not yet a
+  ruling.
+- *The derived rules as gestures* (item 5; §3.3q, "Tried by hand"). The workshop gives a copy
+  on its own line for IT+ and refuses the deiteration of ink on a shared line; the hot-seat
+  game's IT− was refused on both boards tried that hold a name or a line. Recommended: offer
+  the derived rule where the refusal names it, applied only on acceptance; let the game count
+  DEITERATE_JOINED where a player may play IT−. Yes or no, and whether the game's stated rules
+  may widen.
+- *Exhaustive mode's size.* 9 h 25 min now, against the suite brief's three-hour rule: 3 h 48
+  min in the engine's enumeration and 5 h 34 min in the kernel-only walk. Recommended: give
+  the kernel walk its own marker and run the halves as two processes — no extent lost; the
+  extent file must then be written by key. Not measured: where the time goes inside each half.
+- Standing: the five readings (§3.3n); the three places that take an identity edge either
+  way; whether older stored certificates are remade under version 3; the letter's hold and its
+  two quotations to check against the printed page.
+
+**Next entry, if the author says yes to the gestures:** a branch from `main`; `rule_interaction`
+is on the calculus map, so the pause is raised first. Tests first: the workshop's refusal
+carries the offer and applying it records one DEITERATE_JOINED step with its expansion; IT+
+offers the joined form; the game takes the derived deiteration at the level IT− is allowed.
 
 **What the author should read first.**
 0. *Which version of Dau's book — found 2026-11-29 while revising the letter, and ruled the
@@ -63,6 +92,27 @@ specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calcul
    verdict changed; the kernel is 877 lines of code where it was 791. **His to accept, change
    or have undone.** Not closed: a search can still stand where names do not settle it — a
    rejection, or two graphs built apart — and the engine's own searches are as they were.
+   The author, the same day: "I'm inclined to keep it as an improvement" — an inclination,
+   recorded as R22, not yet a ruling in so many words.
+5. *R21 — the outer line, ruled 2026-11-29 and built on branch `r21-outer-line`, which stands
+   on `limit-1`* (specification §3.3q). The author: "Let's expand 'adding a vertex to a
+   ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines." An
+   edge hooked to a line standing outside its own context is in no subgraph of that context
+   (Def 12.10, p.132). The kernel calls its iteration and deiteration illegal, the engine and
+   the protocol refuse and name the derived rule, and `iterate_and_join` / `deiterate_joined`
+   reach the same graphs by adding a vertex to the ligature (Def 12.14, p.137), iterating or
+   deiterating, and merging back. `RULE_VERSION` is 3; an older `IT+` or `IT-` of that shape
+   replays through the expansion; `ProofChain.apply("ITERATE_AND_JOIN", …)` records one step
+   with its expansion. One corpus step was of that shape — `barbara` step 2 — and is recorded
+   again; the other stored certificates keep the versions they have. Default extents
+   re-pinned: 120 iterations moved from applied to refused, nothing else moved. The
+   exhaustive pass on that tree is measured and pinned (below). **One question for the
+   author** — whether the workshop and the game should offer the two
+   derived rules as gestures of their own. They refuse and name the rule, as they have since
+   R11 and R13. *Measured on `7d6f7c2`:* the full suite, 6,131 outcomes — 5,782 passed, 347
+   skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented flake; passed alone
+   afterwards) — beside 12 deselected, in 60 min; the census reconciles (6,118 + 13); 76,751
+   certificates, 76,653 accepted, 88 unjudged, and the ten that are each a test's own.
 
 **Measured.** The full suite on the tree this commit holds, 2026-11-29: 6,091 outcomes — 5,744
 passed, 345 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented flake; its
@@ -86,14 +136,29 @@ The kernel-only walk, the engine left out: 304,364 licensed results — 154,651 
 structure, 147,145 by sample, 2,568 too large — and none fails. The time is the thing to
 weigh: the pass was 3 h 34 min on R13's tree.
 
+**The exhaustive pass on R21's tree, measured 2026-11-29/30 and pinned 2026-11-30.** Two
+passes of the committed tree, side by side, each on a copy with the tree's hash the same
+before and after: 12 passed in 9 h 26 min and in 9 h 25 min (3 h 48 min in the engine's
+enumeration, 5 h 34 min in the kernel-only walk). They agree on all six `exhaustive:`
+extents key for key, and those are what `tests/calculus_extent.json` holds now. 952,827
+candidate moves: 220,865 applied and lawful, 715,250 refused and unlawful, 16,712 not judged,
+**none applied and unlawful, none refused and lawful**. Against the tree before R21, 1,349
+moves went from applied to refused — 1,324 iterations and 25 deiterations of an edge hooked
+to a line standing outside its context — and no other row changed. 221,229 certificates:
+220,865 accepted, 364 unjudged — every one on quotation — none rejected. Meaning: 113,891
+checked on every structure of one to three elements, 104,837 by sample, 2,501 too large. The
+kernel-only walk: 303,015 licensed results — 153,996 on every structure, 146,472 by sample,
+2,547 too large — and none fails. The paragraph above is the tree before R21 and stands as
+its record.
+
 **Entries the author may take up next, none begun:**
 - *Rule on the five readings* above.
 - *The families are walked by catalogue.* Extension and rearrangement license unbounded
   families; the kernel-only walk evaluates eight extension shapes and a small set of
   rearrangements. Widening the catalogue is a test change.
-- *Left by R13:* no workshop interaction offers DEITERATE_JOINED or ITERATE_AND_JOIN (nor
-  ORIENT_IDENTITY, new 2026-11-29); `proof_character` reads the first as transparent and the
-  second as opaque.
+- *Left by R13, and wider since R21:* no workshop interaction offers DEITERATE_JOINED or
+  ITERATE_AND_JOIN (nor ORIENT_IDENTITY, new 2026-11-29); `proof_character` reads the first as
+  transparent and the second as opaque, though both record their expansion now.
 - *Left by the regeneration:* `episode_discharge`'s two steps still list, in
   `parameters.derivation`, the rule names of the day they were recorded; the `runs/` archive is
   not regenerated.
@@ -110,8 +175,9 @@ weigh: the pass was 3 h 34 min on R13's tree.
   a result "up to isomorphism" by search, where a checker wants the element map as a witness —
   and for a deiteration the original the copy is matched to; and an insertion's content is
   stored as EGIF text, where a checker wants the inserted subgraph as structure. Either would be
-  a `rule_version` 2. One reading would have to be *proved* there as a derived rule or it will
-  not check: the iterated edge left on a line from an enclosing context (R11, clause 5).
+  a `rule_version` 2. One reading would have had to be *proved* there as a derived rule: the
+  iterated edge left on a line from an enclosing context (R11, clause 5) — conformed by R21
+  on `r21-outer-line`, so on that branch nothing of the kind is left.
 - *A readings page for Dau.* The letter carries five questions in prose; a one-page table of
   every reading taken, with its page and its test, would serve him better than the 2,300-line
   specification. Not written — the author did not ask for it.

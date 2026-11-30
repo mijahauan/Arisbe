@@ -37,9 +37,10 @@ def test_every_step_the_corpus_records_has_a_class_and_the_counts_are_pinned():
     steps = list(_corpus_steps())
     assert len({path for path, _ in steps}) == 35
     assert Counter(act_class(params["rule"]) for _, params in steps) == {
-        INFERENTIAL_PRIMITIVE: 62, AMPLIATIVE: 35, NEUTRAL: 34, INFERENTIAL_DERIVED: 10,
+        INFERENTIAL_PRIMITIVE: 61, AMPLIATIVE: 35, NEUTRAL: 34, INFERENTIAL_DERIVED: 11,
         EXTENSION: 5,
-    }       # 66 and 6 until the regeneration of 2026-11-28 re-recorded four IT- (R13)
+    }       # 66 and 6 until the regeneration of 2026-11-28 re-recorded four IT- (R13);
+    #         62 and 10 until R21 re-recorded barbara's deiteration on an outer line
 
 
 def test_every_derived_inference_in_the_corpus_stores_the_expansion_the_kernel_checks():
@@ -47,9 +48,10 @@ def test_every_derived_inference_in_the_corpus_stores_the_expansion_the_kernel_c
     Until the corpus was regenerated on 2026-11-28 all six derived inferences
     were opaque to the kernel: four UI steps recorded no expansion, ENTERTAIN
     and DISCHARGE_TO_M a list of rule *names* that cannot be re-applied. Each
-    of the ten now stores a certificate — its moves, with selection and
+    of the eleven now stores a certificate — its moves, with selection and
     target, and the graph between each two — which ``load_chain`` has the
-    kernel re-check. The four re-recorded deiterations make the ten.
+    kernel re-check. The four deiterations re-recorded under R13 made ten, and
+    the one R21 re-recorded makes eleven.
 
     ``parameters.derivation`` is not that expansion. Where a step was not
     renamed the regeneration left its parameters as recorded, so
@@ -72,8 +74,13 @@ def test_every_derived_inference_in_the_corpus_stores_the_expansion_the_kernel_c
     # iteration adds runs from the copy — and five of those gained the turn of
     # each split's edge (ORIENT_IDENTITY); ENTERTAIN iterates and turns nothing.
     # The four UI steps hold no such edge and keep the certificates they had.
+    # ``barbara`` step 2 was made again on 2026-11-29 under version 3 (R21): its
+    # copy hangs on a line standing outside both it and its original, so a
+    # vertex is added to the ligature three times, the deiteration made, and
+    # two of the three merged back — the third went with the copy.
     assert stored == {
         ("barbara", "step-1", "UI"): (1, 3),
+        ("barbara", "step-2", "DEITERATE_JOINED"): (3, 7),
         ("beta_converse_mp", "step-1", "DEITERATE_JOINED"): (2, 9),
         ("beta_modus_ponens", "step-1", "DEITERATE_JOINED"): (2, 5),
         ("episode_discharge", "step-2", "ENTERTAIN"): (2, 7),

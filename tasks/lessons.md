@@ -200,3 +200,13 @@ days. Hash seed was the wrong knob — the ids are minted per process, so a fixe
 nothing. What found it: the stack dump pytest gives with `-o faulthandler_timeout=N`, and
 24 repeated runs under a time cap. **Rule:** when a test's time varies, repeat it under a cap
 and read the dump; do not reason about which seed.
+
+**A count that asks a looser question than the rule is not that rule's count.** Planning R21
+I wrote that seven stored corpus steps would need recording again. The script behind the
+figure asked whether any edge of a selection reached a vertex outside it; the rule asks
+whether an edge reaches a vertex outside the *subgraph*, and iteration's own link edge runs
+to a vertex outside the copy by design (Def 15.2, p.164). Six of the seven were those. The
+kernel's re-check of the stored certificates rejects one step, and the regeneration tool
+rewrites one line. **Rule:** when a tightening is planned, get its fallout from the judge
+that will enforce it — run the changed kernel over the stored records — not from a
+script written beside it.

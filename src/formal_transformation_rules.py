@@ -1074,13 +1074,39 @@ class IterationRule(FormalTransformationRule):
     already in the destination, by a fresh identity edge there (the W_v and F
     of p.164). w must be Θ-related to v.
 
-    Not Dau's: an edge whose vertex stands in an area that ENCLOSES the source
-    area is copied hooked to that same vertex. Def 12.10 puts such an edge in
-    no subgraph of the source area; the form is kept and named.
+    **Refused since R21 (the author's ruling, 2026-11-29):** an edge whose
+    vertex stands in an area that ENCLOSES the source area. Def 12.10 (p.132)
+    puts such an edge in no subgraph of the source area — a subgraph holds
+    the vertices of its edges, each in its own context or one of its cuts —
+    and until then the engine copied it hooked to that same vertex, as
+    Arisbe's reading. Dau's road is to add a vertex to the ligature first
+    (Def 12.14, p.137); ``derived_rules.iterate_and_join`` takes it by
+    recorded steps, and the refusal names it.
     """
 
     def get_rule_name(self) -> str:
         return "IT+ (Iteration)"
+
+    # What a refusal says when a copied edge hooks a line outside the source
+    # area. The derived rule's name is part of the wording: it is the move to
+    # make instead.
+    OUTER_LINE = (
+        "A selected edge hooks a line that stands outside the selection's area, so "
+        "no subgraph of that area holds the edge (Dau Def 12.10, p.132) and one "
+        "iteration does not copy it. Dau adds a vertex to the ligature first "
+        "(Def 12.14, p.137): the derived rule ITERATE_AND_JOIN "
+        "(derived_rules.iterate_and_join) performs it by recorded steps."
+    )
+
+    @staticmethod
+    def hooks_an_outer_line(egi, selected, source_area) -> bool:
+        """Whether an edge the selection brings — one named, or one inside a
+        named cut — has a vertex that stands neither in the source area nor
+        inside a named cut."""
+        inside = set(SubgraphClosureValidator(egi).named_by(frozenset(selected)))
+        held = inside | set(egi.area.get(source_area, frozenset()))
+        return any(v not in held
+                   for e in inside if e in egi.nu for v in egi.nu[e])
 
     # ------------------------------------------------------------------
     # Area nesting helpers
@@ -1282,6 +1308,9 @@ class IterationRule(FormalTransformationRule):
                 f"(Dau Def 15.2, p.164: c ∉ Cut₀). Destination "
                 f"{context.target_area} lies inside the selected subgraph."
             )
+
+        if self.hooks_an_outer_line(egi, selected, source_area):
+            return False, self.OUTER_LINE
 
         # B-min: never into a quotation area; iterating the quotation
         # apparatus (even as a whole unit, even enclosed in a selected plain
@@ -1548,8 +1577,11 @@ class DeiterationRule(FormalTransformationRule):
     a candidate edge hooked onto the very line its original stands on, in the
     original's own area, is refused: that is the inverse of iterate, link and
     merge, and ``derived_rules.deiterate_joined`` performs it by recorded
-    steps. A vertex standing in an area that ENCLOSES the original's is still
-    shared, as under IT+. And the candidate may hold the identity edges
+    steps. **Since R21 (2026-11-29) the same holds for a line standing in an
+    area that ENCLOSES the original's:** no subgraph holds an edge without
+    its vertices (Def 12.10, p.132), so no iteration inserted an edge hooked
+    there, and ``deiterate_joined`` takes that candidate too, adding a vertex
+    to the ligature first (Def 12.14, p.137). The candidate may hold the identity edges
     iteration itself adds — each from a vertex w already in the candidate's
     area to the copy of v, with wΘv (p.164) — which are erased with it; until
     then the engine could not undo its own linked IT+.
@@ -1649,11 +1681,13 @@ class DeiterationRule(FormalTransformationRule):
     # form. The derived rule's name is part of the wording: it is the move to
     # make instead.
     JOINED = (
-        "The candidate hooks a line that stands in its original's own area. One "
-        "iteration copies that line with the subgraph (Dau Def 15.2, p.164), so "
-        "this is not one deiteration but the inverse of iterate, link and merge: "
-        "the derived rule DEITERATE_JOINED (derived_rules.deiterate_joined) "
-        "performs it by recorded steps."
+        "The candidate hooks a line it does not hold. One iteration copies every "
+        "vertex of its subgraph (Dau Def 15.2, p.164), and a subgraph holds the "
+        "vertices of its edges (Def 12.10, p.132), so this is not one deiteration "
+        "but the inverse of iterate, link and merge: the derived rule "
+        "DEITERATE_JOINED (derived_rules.deiterate_joined) performs it by recorded "
+        "steps, adding a vertex to the ligature where the line stands further out "
+        "(Def 12.14, p.137)."
     )
 
     def why_no_original(self, egi, selected, area) -> str:
@@ -1683,8 +1717,9 @@ class DeiterationRule(FormalTransformationRule):
         of v, wΘv); the rest of the candidate is matched to the original.
 
         ``joined=True`` is the wider question ``deiterate_joined`` and the
-        refusal's wording ask: also the originals whose own line, in their own
-        area, the candidate hooks."""
+        refusal's wording ask: also the originals whose edges hook the very
+        line the candidate's hook — a line the candidate does not hold, in the
+        original's own area (R13) or in one enclosing it (R21)."""
         selected = frozenset(selected)
         search_areas = self._get_nesting_hierarchy(egi, area)
         shaped = self._link_shaped(egi, selected, area)
@@ -1704,8 +1739,7 @@ class DeiterationRule(FormalTransformationRule):
                         egi, body, search_areas, disjoint=True):
                     if frozenset(image) & selected:
                         continue
-                    if not self._match_is_a_copy(
-                            egi, body, mapping, None if joined else source_area):
+                    if not self._match_is_a_copy(egi, body, mapping, joined=joined):
                         continue
                     if all(_theta_in(before, egi.nu[e][1],
                                      mapping.vertex_mapping.get(egi.nu[e][0]))
@@ -1744,12 +1778,13 @@ class DeiterationRule(FormalTransformationRule):
             rel=frozendict({e: r for e, r in egi.rel.items() if e not in gone}),
         )
 
-    def _match_is_a_copy(self, egi, selected, mapping, source_area=None) -> bool:
-        """Every edge of the candidate must reach, at each position, either the
-        image of a selected vertex or the very same outside vertex — and, given
-        ``source_area``, that vertex must not stand in it: a vertex in the
-        original's own area is part of the subgraph, and iteration copies it
-        (Def 15.2, p.164; R13). Without ``source_area`` the joined form passes."""
+    def _match_is_a_copy(self, egi, selected, mapping, joined: bool = False) -> bool:
+        """Every edge of the candidate must reach, at each position, the image
+        of a selected vertex: the copy holds a copy of every vertex of its
+        subgraph (Def 15.2, p.164) and the subgraph holds its edges' vertices
+        (Def 12.10, p.132; R13 and R21). ``joined`` also passes a position
+        where candidate and original hook the very same outside vertex — the
+        form ``deiterate_joined`` takes apart."""
         for edge_id in selected:
             if edge_id not in egi.nu:
                 continue
@@ -1763,9 +1798,7 @@ class DeiterationRule(FormalTransformationRule):
                 if vertex_id in selected:
                     if mapping.vertex_mapping.get(vertex_id) != source_args[position]:
                         return False
-                elif source_args[position] != vertex_id:
-                    return False
-                elif source_area is not None and egi.get_context(vertex_id) == source_area:
+                elif not joined or source_args[position] != vertex_id:
                     return False
         return True
 

@@ -452,12 +452,14 @@ def _it_plus(g: G, m: Move) -> Verdict:
     of v may be joined by a fresh identity edge to a vertex w with wΘv and
     w ∈ area(c) — Dau's W_v and F (p.164).
 
-    Arisbe's reading, not Dau's: a selected edge may hook a vertex standing in
-    a context that ENCLOSES c0. By Def 12.10 such an edge is in no subgraph of
-    c0 (its vertex would have to be, and ctx(x) ∈ Cut0 ∪ {c0} forbids it). The
-    copy hooks the same outer vertex. Joining a copy of that vertex back would
-    take "adding a generic vertex to a ligature" (Def 24.10), which nothing
-    implements yet; the form is left as it was and is named here."""
+    An edge hooked to a vertex standing in a context that ENCLOSES c0 is in no
+    subgraph of c0: the subgraph would have to hold the vertex (V_e′ ⊆ V′),
+    and each of its vertices stands in c0 or in one of its cuts (ctx(x) ∈
+    Cut′ ∪ {⊤′}; Def 12.10, p.132). Until R21 (the author's ruling,
+    2026-11-29) such an edge was accepted copied onto that same outer vertex,
+    as Arisbe's reading. Dau's road is to add a vertex to the ligature in c0
+    first (Def 12.14, p.137; taken in §25.2, p.288), which makes the edge part
+    of a subgraph; ``derived_rules.iterate_and_join`` performs it."""
     if not m.selection:
         return False, "empty selection"
     X = expand(g, m.selection)
@@ -468,6 +470,8 @@ def _it_plus(g: G, m: Move) -> Verdict:
         return False, "the target is not within the source context"
     if m.target in X:
         return False, "the target lies inside the selection"
+    if _hooks_outside(g, X | completed(g, m.selection)):
+        return False, OUTER_LINE
     if m.links:
         vertices = {v.id for v in g.V}
         W0 = {x for x in completed(g, m.selection) if x in vertices and g.get_context(x) == c0}
@@ -482,6 +486,16 @@ def _it_plus(g: G, m: Move) -> Verdict:
                 return False, "a link joins two vertices that are not Θ-related (Def 15.1, p.161)"
         return True, "target within the source context; each link reaches a Θ-related vertex there"
     return True, "target within the source context"
+
+
+OUTER_LINE = ("an edge hooks a vertex standing outside the selection's context, so no subgraph "
+              "of that context holds it (Def 12.10, p.132); add a vertex to the ligature first "
+              "(Def 12.14, p.137)")
+
+
+def _hooks_outside(g: G, X: set) -> bool:
+    """Whether an edge of X has a vertex that is not in X."""
+    return any(v not in X for e in X if e in g.nu for v in g.nu[e])
 
 
 def _iterate_vertex(g: G, m: Move) -> Verdict:
@@ -506,11 +520,9 @@ def _it_minus(g: G, m: Move) -> Verdict:
     * a copy of a subgraph G0, disjoint from it, standing in a context c1
       enclosing (or equal to) c — same kinds, relation names and constant
       labels, same nesting, each edge reaching the copy of its source's
-      vertex. The copy holds a copy of every vertex of G0 (p.164), so an edge
-      of the candidate hooks a vertex outside the candidate only where G0's
-      edge hooks that very vertex and the vertex is no part of G0: it stands
-      in a context that ENCLOSES c1 (Arisbe's reading of such an edge, named
-      under IT+ above);
+      vertex. The copy holds a copy of every vertex of G0 (p.164), and G0
+      holds every vertex of its edges (Def 12.10, p.132), so no edge of the
+      copy hooks a vertex outside the candidate;
     * together with the identity edges the rule itself adds, F = {e_v,w}
       (p.164): each from a vertex w ∈ area(c) outside the copy to the copy of
       a vertex v of G0 standing in c1, with wΘv — Θ taken in the graph before
@@ -522,7 +534,13 @@ def _it_minus(g: G, m: Move) -> Verdict:
     merge, and its inverse is the derived rule ``deiterate_joined``. With it
     went a looser match that let a candidate's vertex stand for a line the
     candidate's own edge hooks. And a candidate holding an identity edge to a
-    vertex outside it was left unjudged; it is judged now, as F."""
+    vertex outside it was left unjudged; it is judged now, as F.
+
+    Until R21 (2026-11-29) an edge of the candidate could still hook a vertex
+    standing in a context that ENCLOSES c1, where the source's edge hooks that
+    very vertex — the inverse of the outer-line form IT+ accepted. No subgraph
+    holds such an edge, so no iteration inserted it; its inverse is
+    ``deiterate_joined`` too."""
     if not m.selection:
         return False, "empty selection"
     X = expand(g, m.selection)
@@ -579,7 +597,7 @@ def _source_of_copy(g: G, X: set, c: str) -> Optional[bool]:
     return False
 
 
-def _same_kind(g, x, y, vmap, cuts, body, f, c1) -> bool:
+def _same_kind(g, x, y, vmap, cuts, body, f) -> bool:
     if x in cuts:
         return y in cuts
     if x in vmap:
@@ -587,15 +605,8 @@ def _same_kind(g, x, y, vmap, cuts, body, f, c1) -> bool:
             and vmap[x].label == vmap[y].label
     if y not in g.nu or g.rel[x] != g.rel[y] or len(g.nu[x]) != len(g.nu[y]):
         return False
-    for v, w in zip(g.nu[x], g.nu[y]):
-        if v in body:
-            if f.get(v) != w:
-                return False
-        elif v != w or g.get_context(v) == c1:
-            # the very same vertex, and one iteration does not copy: it stands
-            # in a context enclosing the source's, so it is no part of G0
-            return False
-    return True
+    # every vertex of a copied edge is in the copy (Def 12.10, p.132; R21)
+    return all(v in body and f.get(v) == w for v, w in zip(g.nu[x], g.nu[y]))
 
 
 def _extend(g, X, body, order, i, f, c, c1, vmap, cuts, budget, joined) -> bool:
@@ -612,7 +623,7 @@ def _extend(g, X, body, order, i, f, c, c1, vmap, cuts, budget, joined) -> bool:
         budget[0] -= 1
         if budget[0] < 0:
             return False
-        if y in X or y in used or not _same_kind(g, x, y, vmap, cuts, body, f, c1):
+        if y in X or y in used or not _same_kind(g, x, y, vmap, cuts, body, f):
             continue
         f[x] = y
         if _extend(g, X, body, order, i + 1, f, c, c1, vmap, cuts, budget, joined):

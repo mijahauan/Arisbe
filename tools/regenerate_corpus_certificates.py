@@ -19,7 +19,9 @@ so the graphs the corpus holds are the graphs it held.
 * an ``IT-`` of a copy standing on its original's own line — one step when it
   was recorded, not one deiteration since ruling R13 — is re-recorded as the
   derived rule ``DEITERATE_JOINED`` with the sequence of rules it amounts to
-  (ruling R5's legacy expansion);
+  (ruling R5's legacy expansion); since ruling R21 the same for a copy on a
+  line from a context enclosing its original's, and an ``IT+`` of an edge on
+  such a line is re-recorded as ``ITERATE_AND_JOIN``;
 * a neutral act records that the graph is as it was (R6);
 * a derived inference recorded no expansion and no arguments to rebuild one
   from. Its chain's builder is run, the builder's own transform for that step
@@ -35,8 +37,8 @@ so the graphs the corpus holds are the graphs it held.
   as Dau's version of 23 January 2008 has it — and a certificate issued under
   the old reading then fails its re-check though the step it vouches for is
   as lawful as it was. A derived step recorded by name with its selection
-  (``DEITERATE_JOINED``) is replayed from those; one a builder made, by the
-  builder's transform. A certificate the kernel still accepts is left alone,
+  (``DEITERATE_JOINED``, ``ITERATE_AND_JOIN``) is replayed from those; one a
+  builder made, by the builder's transform. A certificate the kernel still accepts is left alone,
   whatever version it carries.
 
 **Before a chain is written** every state the builder made is checked
@@ -84,6 +86,12 @@ BUILDERS: Dict[str, Tuple[str, str]] = {
     "beta_modus_ponens": ("build_beta_modus_ponens_chain", "build_beta_modus_ponens_chain"),
     "beta_converse_mp": ("build_beta_converse_chain", "build_beta_converse_chain"),
 }
+
+
+# The derived rules a chain step records by name, with what replays them; and
+# the rule each old single step is re-recorded as when it is expanded.
+BY_NAME = ("DEITERATE_JOINED", "ITERATE_AND_JOIN")
+EXPANDS_TO = {"IT-": "DEITERATE_JOINED", "IT+": "ITERATE_AND_JOIN"}
 
 
 @dataclass
@@ -201,7 +209,7 @@ def plan_chain(root: Path, uod_id: str) -> ChainPlan:
                 change.what, change.problem = f"no certificate: {why}", True
         else:
             transform = transforms.get(i)
-            if (step.parameters or {}).get("rule") == "DEITERATE_JOINED":
+            if (step.parameters or {}).get("rule") in BY_NAME:
                 # Recorded by name with its candidate, in the stored state's
                 # own ids — which the builder's transform, resolved against
                 # the builder's state, does not share.
@@ -238,19 +246,23 @@ def plan_chain(root: Path, uod_id: str) -> ChainPlan:
         change.what = "certificate made again" if stale else "certificate attached"
         obj["rule_version"] = RULE_VERSION
         obj["certificate"] = record
-        if stale and (obj.get("parameters") or {}).get("rule") == "DEITERATE_JOINED":
+        if stale and (obj.get("parameters") or {}).get("rule") in BY_NAME:
             # the derivation this tool wrote beside the old certificate
             obj["parameters"] = {**obj["parameters"], "derivation": list(change.rules)}
         if record.get("expanded_from"):
-            # R5's legacy expansion: the old single IT- is the derived rule now.
-            change.now = obj["rule_name"] = "DEITERATE_JOINED"
+            # R5's legacy expansion: the old single step is the derived rule now.
+            derived = EXPANDS_TO[record["expanded_from"]]
+            change.now = obj["rule_name"] = derived
             change.act_class = INFERENTIAL_DERIVED
-            change.what = "re-recorded as DEITERATE_JOINED, certificate attached"
+            change.what = f"re-recorded as {derived}, certificate attached"
             params = dict(obj.get("parameters") or {})
-            params.update({"rule": "DEITERATE_JOINED", "derived": True,
+            params.update({"rule": derived, "derived": True,
                            "derivation": list(change.rules)})
+            if derived == "ITERATE_AND_JOIN":
+                # the old step joined none of the subgraph's own lines
+                params["joins"] = []
             twin = built.steps[i] if built is not None and i < len(built.steps) else None
-            if twin is not None and twin.rule_name == "DEITERATE_JOINED":
+            if twin is not None and twin.rule_name == derived:
                 # the builder's wording for the step, which says what it now does
                 for key in ("peirce_label", "description"):
                     if key in twin.parameters:

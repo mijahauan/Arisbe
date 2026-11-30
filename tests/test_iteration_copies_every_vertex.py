@@ -193,15 +193,22 @@ def test_a_line_a_copied_cut_reaches_is_copied_with_the_cut(way):
 
 
 @pytest.mark.parametrize("way", WAYS)
-def test_a_vertex_in_an_enclosing_context_is_not_copied(way):
-    """Arisbe's reading, named in the kernel and the engine: an edge hooked to
-    a vertex ABOVE its own context is in no subgraph of that context by Def
-    12.10, and its copy keeps the same outer vertex."""
+def test_an_edge_on_a_vertex_in_an_enclosing_context_is_not_iterated(way):
+    """R21 (2026-11-29). An edge hooked to a vertex ABOVE its own context is
+    in no subgraph of that context (Def 12.10, p.132), so one iteration does
+    not take it. Until the ruling both ways copied it onto the same outer
+    vertex — Arisbe's reading, named as such. The derived rule reaches that
+    graph by adding a vertex to the ligature (Def 12.14, p.137); its worked
+    cases are ``test_outer_line_by_expansion.py``'s."""
     g = parse_egif("*x ~[ (P x) ~[ ] ]")
     inner = next(c.id for c in g.Cut if g.get_context(c.id) != g.sheet)
-    h, _ = _apply(g, way, "IT+", [_edge(g, "P")], inner)
+    with pytest.raises(AssertionError) as refusal:          # EngineRefusal is one
+        certify(g, Act(way, "IT+", (_edge(g, "P"),), inner))
+    assert "ITERATE_AND_JOIN" in str(refusal.value)
+    h, derivation = iterate_and_join(g, [_edge(g, "P")], inner)
     assert not _fresh(g, h)[0]
     assert dau_kernel.same_graph(h, parse_egif("*x ~[ (P x) ~[ (P x) ] ]"))
+    assert derivation.count("IT+") == 1 and "SPLIT_VERTEX" in derivation
 
 
 def test_the_kernel_no_longer_accepts_a_reused_vertex_as_one_step():

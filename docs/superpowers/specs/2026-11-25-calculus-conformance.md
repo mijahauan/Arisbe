@@ -1858,7 +1858,7 @@ of the model loop under the enforcing door. It also supplies, for steps settled 
 isomorphism witness a machine-checked re-check would need (the map is the identity on kept
 names; only the pairing of fresh elements would have to be stored).
 
-### 3.3q R21 — the outer line conformed by expansion: planned, not built (2026-11-29)
+### 3.3q R21 — the outer line conformed by expansion (2026-11-29): built; the exhaustive pass and one question wait
 
 **The ruling** (R21, the author's words): "Let's expand 'adding a vertex to a ligature' to
 conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines."
@@ -1904,12 +1904,20 @@ engine refuses it by that clause.
 3. *Engine and protocol.* `IterationRule` and `DeiterationRule` refuse such a subgraph and
    name the derived rule; `find_originals` is asked as before.
 4. *Records.* `rule_version` 3. A step recorded before it and refused for this reason alone
-   replays through the derived rule (R5's legacy expansion, as R13's). Of the corpus's 16
-   recorded steps that hold an iteration or a deiteration, 7 hold one of this shape, in
-   `barbara`, `beta_converse_mp`, `beta_modus_ponens`, `episode_discharge` and
-   `group_identity`; they are recorded again with their expansion, and — proposed to the
-   author with this — every other stored certificate is made again in the same pass, so the
-   corpus carries one version and the 2008 pages throughout.
+   replays through the derived rule (R5's legacy expansion, as R13's). Of the 19 iterations
+   and deiterations the corpus's stored certificates hold, **one** is of this shape: `barbara`
+   step 2, an `IT-` of `(M y)` against its twin on a line standing outside both. It is
+   recorded again as DEITERATE_JOINED with its expansion, and — proposed to the author with
+   this — every other stored certificate is made again in the same pass, so the corpus
+   carries one version and the 2008 pages throughout.
+
+   *Corrected the same day.* This item first said "7 of 16 recorded steps, in `barbara`,
+   `beta_converse_mp`, `beta_modus_ponens`, `episode_discharge` and `group_identity`". That
+   count asked whether any edge of the selection reached a vertex outside it, and six of the
+   seven were deiterations holding the identity edge iteration itself adds (Def 15.2, p.164:
+   the edge runs to a vertex w outside the copy), which is lawful. The figure here is the
+   kernel's own: its re-check of every stored certificate rejects that one step and no
+   other, and `tools/regenerate_corpus_certificates.py` rewrites that one line.
 5. *Callers.* `world_scroll`'s episode (iterating M into an exhibit), universal
    instantiation, the proof exercises and the game's scripts each iterate onto outer lines;
    each is moved to the derived rule and its recorded derivation re-pinned.
@@ -1917,13 +1925,105 @@ engine refuses it by that clause.
    more exhaustive pass. Worked cases through the door with the gate's correspondence
    clause, as for every item of Phase 3.
 
-**The question that waits.** Extending a line of identity inward is the commonest Beta move
-in the workshop and the game. R13 left IT− refused there with no interaction offering the
-derived rule. Done the same way, R21 takes that move out of the workshop until an
-interaction is built. The alternative keeps the gesture and records the derived rule with its
-expansion — one move to the user, Dau's steps in the record — as `ProofChain` already does
-for DEITERATE_JOINED. Put to the author 2026-11-29; steps 3 and 5 wait on the answer.
+**What was built** (branch `r21-outer-line`), item by item of the plan above.
 
+1. *Kernel.* `_it_plus` calls an iteration illegal when an edge of its subgraph hooks a
+   vertex the subgraph does not hold (`_hooks_outside`; the reason, `OUTER_LINE`, cites Def
+   12.10 and Def 12.14). `_same_kind` matches a copied edge to its original only where every
+   vertex of the edge is in the copy, so IT− finds no source for a candidate on an outer
+   line. R13's clause for a strictly enclosing line is gone.
+2. *Derived rules.* `iterate_and_join` adds a vertex to the ligature for each outer vertex,
+   takes the added vertices into the selection and the joins, and merges them back;
+   `deiterate_joined` does the same for the original and for the copy.
+3. *Engine and protocol.* `IterationRule.check_preconditions` and `ITPlusInteraction`'s source
+   step refuse with `IterationRule.OUTER_LINE`, which names ITERATE_AND_JOIN;
+   `DeiterationRule.find_originals` finds no original and `JOINED` names DEITERATE_JOINED.
+4. *Records.* `RULE_VERSION` is 3. `derived_rules.legacy_expansion` picks the expansion of an
+   older step from the refusal's wording — `IT-` by `deiterate_joined`, `IT+` by
+   `iterate_and_join` with no joins — and `certificate_record.legacy_record` and
+   `proof_authoring.replay_step` both ask it. `ProofChain.apply("ITERATE_AND_JOIN", select=…,
+   into=…)` records the derived iteration as one step with its expansion, as it records
+   DEITERATE_JOINED. `barbara`'s builder deiterates by the derived rule, and
+   `tools/regenerate_corpus_certificates.py --write` rewrote that chain's one line: step 2,
+   `SPLIT_VERTEX` ×3 · `ORIENT_IDENTITY` · `IT-` · `MERGE_VERTICES` ×2. No other stored
+   certificate was touched; the corpus holds versions 1, 2 and 3 side by side.
+5. *Callers.* The full suite on the tightened tree failed 19 tests in 14 files, and every one
+   was a pin: four tests that held the one-step form (turned round, each now holding the
+   refusal and the derived rule's result), the corpus counts and `rule_version`, the default
+   extents, and the trusted-base page's line counts. **No caller in `src/` needed moving**,
+   because the callers the plan named — `world_scroll`'s episode, universal instantiation,
+   the proof exercises, the game's scripts — already iterate and deiterate by
+   `iterate_and_join` and `deiterate_joined`, and it is those two that take the longer road
+   now. What they record changed where a line stands outside: an episode entertained over a
+   model whose individual is shared between two cells records `DC+ · SPLIT_VERTEX ·
+   ITERATE_VERTEX · IT+ · MERGE_VERTICES ×3 · INS` where it recorded `DC+ · IT+ · INS`, and
+   its discharge opens with three splits where it opened with one `IT-`. Compared builder by
+   builder on the two trees, the corpus's own chains record the same rules as before except
+   `barbara`'s, whose builder (`tools/build_barbara_chain.py`) is the one caller that moved.
+6. *The suite.* In the default extent 120 iterations moved from `applied/legal` to
+   `refused/illegal` — 9 in tier A, 91 in tier B, 20 in tier S — and nothing else moved: no
+   `applied/illegal` or `refused/legal` cell appeared, and no IT− key changed, the default
+   slice holding no deiteration of that shape. The default certificates stand at 19,675
+   issued, 19,601 accepted, 74 unjudged, none rejected (`CERTIFIED_DEFAULT`). The worked
+   cases are `tests/test_outer_line_by_expansion.py`: the refusals on five graphs with the
+   fused graph rejected as one IT+, the expansions with every certificate accepted, the
+   record's side (the derived step stored and replayed; an old IT+ and an old IT− standing by
+   the expansion, and an old step refused for another reason not expanded), and the gate's
+   correspondence clause on every state an expansion passes through.
+   The exhaustive pass on this tree is item 8.
+7. *Measured on the committed tree* (`7d6f7c2`, 2026-11-29). The full suite: 6,131 outcomes
+   — 5,782 passed, 347 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented
+   flake; it passed alone afterwards) — beside 12 deselected, in 60 min; reconciled by the
+   census (6,118 + 13). The door issued 76,751 certificates: 76,653 accepted, 88 unjudged, 8
+   rejected and 2 on a kernel made to fall over — those ten each a test's own, the same ten
+   by name as on the tree before. The run before the pins were turned, on the tightened tree
+   uncommitted: 19 failed, 5,758 passed, 347 skipped, 1 xfailed, 12 deselected, in 58 min.
+8. *The exhaustive pass, measured 2026-11-29/30 and pinned 2026-11-30.* Two passes of the
+   committed tree, each on a copy whose hash was the same before and after, run side by side:
+   12 passed in 9 h 25 min 53 s and in 9 h 24 min 49 s (13,703 s and 13,676 s in the engine's
+   enumeration, 20,058 s and 20,018 s in the kernel-only walk). They agree on all six
+   `exhaustive:` extents key for key, and their default keys are the ones item 6 pinned.
+   - *Refusal.* 952,827 candidate moves: 220,865 applied and legal, 715,250 refused and
+     illegal, 12,070 on the quotation apparatus and 4,636 on quotation-bearing graphs not
+     judged, 6 past a search budget. No `applied/illegal` and no `refused/legal` cell.
+   - *What moved against the tree before* (§3.3p, *Pinned*): 1,349 moves, each from
+     `applied/legal` to `refused/illegal` — 1,324 iterations (831 in tier A, 473 in tier B, 20
+     in tier S) and 25 deiterations (24 in tier A, 1 in tier B). No other rule's row changed
+     in any layer, and `exhaustive:run` and `exhaustive:differential` did not change at all.
+   - *Certificates.* 221,229 issued in each pass: 220,865 accepted, 364 unjudged — every one
+     on quotation — none rejected.
+   - *Soundness.* Of the 221,229 applied moves, 113,891 checked on every structure of one to
+     three elements, 104,837 by seeded sample, 2,501 on graphs too large to evaluate. None
+     fails.
+   - *The kernel-only walk.* 303,015 licensed results built by the kernel and evaluated with
+     the engine left out: 153,996 on every structure, 146,472 by sample, 2,547 too large.
+     None fails. It is 1,349 fewer than before, the same moves no longer legal.
+   The exhaustive pass was not run again on the pinned file; the default calculus suite was.
+
+**The question that waits, restated.** I wrote here that R21 would take "the commonest Beta
+move" out of the workshop. Measured, that overstated it. The common move — an edge iterated
+into a cut from the area its own line stands in — has been the derived rule's since R11, and
+no workshop interaction has offered ITERATE_AND_JOIN or DEITERATE_JOINED since R11 and R13.
+R21 adds the rarer case, an edge inside a cut whose line stands further out (120 of the
+default enumeration's 7,793 applied iterations; one of the corpus's 19 stored iterations and
+deiterations). The workshop and the game refuse it now and name the derived rule, as they
+have refused the other two forms. So the question is the standing one, not a new one:
+whether the workshop and the game should offer the two derived rules as gestures of their
+own — one move to the user, Dau's steps in the record, as `ProofChain` does. Put to the
+author 2026-11-29.
+
+*Tried by hand 2026-11-30, on this tree and on `main`, and it weighs more than "standing"
+says.* The workshop's IT+ of `(P x)` into the cut of `*x (P x) ~[ (Q x) ]` gives
+`*x (P x) ~[ *y (P y) (Q x) ]`, a copy on a line of its own, and nothing the workshop offers
+joins it. Its IT− of the inner atom of `*x (P x) ~[ (P x) ]`, and of `(P "a") ~[ (P "a") ]`,
+is refused. The game plays IT−, INS and DC−: on `~[ (P) ~[ (P) ] ]` the Skeptic's IT−
+applies; on `~[ (Human "socrates") ~[ (Human "socrates") ] ]` and on
+`~[ (Human *x) ~[ (Human x) ] ]` it is refused. So of these three boards the hot-seat game
+takes its deiteration on the propositional one alone, and it has been so on `main` since R13.
+Three boards tried by hand, not an enumeration of the game. Reported to the author with a
+recommendation: offer the derived rule where the refusal now names it, applied only when the
+user accepts, as the closure is offered; and let the game count DEITERATE_JOINED as a move
+wherever a player may play IT−, which widens the game's stated rules and is the author's to say.
 
 ### 3.4 Which acts the soundness claim covers
 
@@ -2426,7 +2526,7 @@ chain files change, that the result re-checks, and that a second run changes not
 | R18 | Which version of the book the calculus is held to: the copy in `docs/references/`, dated 13 September 2006, or Dau's version of 23 January 2008 (§3.3o) | — | **Ruled 2026-11-29: 2008** — "Let's transition to referencing the 2008 version as that comes from Dr. Dau's own website … so, presumably, provides his best and latest judgment." |
 | R19 | Def 12.4 (2006 p.125, 2008 p.123) calls each oddly enclosed cut a positive context; the kernel reads the area of an outermost cut as negative | Keep the kernel's reading | **Ruled 2026-11-29:** "he clearly made a mistake in 12.4 which does not conform to his definition or use of 'oddly enclosed' or 'evenly enclosed' anywhere else in his treatise." |
 | R20 | The identity edge iteration adds: ν = ((w,1),(v,2)) in 2006, ((v,2),(w,1)) in 2008. A: conform to 2008, implement the rule that turns an identity edge round (Def 12.14), regenerate the certificates that hold such a link. B: license both orientations | A | **Ruled 2026-11-29: "A"**; built the same day (§3.3o) |
-| R21 | R11's clause 5 — an iterated or deiterated edge left hooked to a vertex standing in a context that encloses the subgraph's — is Arisbe's reading. Since §3.3o found that Def 12.14's "adding a vertex to a ligature" is the split with one hook, Dau's own road is open: add a vertex, iterate, remove the added vertices | Conform by expansion, as R13 | **Ruled 2026-11-29:** "Let's expand 'adding a vertex to a ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines." Planned, not built (§3.3q); one question waits on the author |
+| R21 | R11's clause 5 — an iterated or deiterated edge left hooked to a vertex standing in a context that encloses the subgraph's — is Arisbe's reading. Since §3.3o found that Def 12.14's "adding a vertex to a ligature" is the split with one hook, Dau's own road is open: add a vertex, iterate, remove the added vertices | Conform by expansion, as R13 | **Ruled 2026-11-29:** "Let's expand 'adding a vertex to a ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines." Built on `r21-outer-line` (§3.3q): kernel, engine, protocol, records at `rule_version` 3, one corpus step recorded again. The exhaustive pass on that tree is pinned (2026-11-30: two passes agree, none rejected). One question waits — whether the workshop and the game offer the derived rules |
 | R22 | The kernel's comparison by names before it searches, made without an order (§3.3p) | Keep | **The author, 2026-11-29, asking for a recommendation:** "I'm inclined to keep it as an improvement." Recommended: keep. Kept; an inclination, not yet a ruling in so many words |
 
 ### 7a. R2 — what the printed text says (the reading aid the ruling was made on)
@@ -2639,6 +2739,10 @@ judged rule reached. The exhaustive walk's figures come with the exhaustive pass
 *Since 2026-11-30:* **criterion 4 MET at the present extent.** The exhaustive pass is
 measured three times and pinned (§3.3p, *Pinned*): 12 passed, 222,578 certificates with none
 rejected, and the kernel-only walk's 304,364 licensed results with none failing.
+
+*With R21 (the same day):* the present extent is R21's tree, measured twice and pinned
+(§3.3q, item 8): 12 passed, 221,229 certificates with none rejected, and the kernel-only
+walk's 303,015 licensed results with none failing.
 
 **What this does not change.** The kernel's reading of Dau is examined and not proved; five
 readings were taken in building the six results (§3.3n) and are the author's to overrule; the

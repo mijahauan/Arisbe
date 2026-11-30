@@ -229,7 +229,11 @@ def test_every_primitive_step_the_corpus_records_replays_to_an_accepted_certific
     DEITERATE_JOINED with the expansion ``deiterate_joined`` earns on the
     stored states (ruling R5's legacy expansion). What the tool does to such a
     step is held on the frozen chains of
-    ``tests/test_regenerate_corpus_certificates.py``."""
+    ``tests/test_regenerate_corpus_certificates.py``.
+
+    And 62 until R21 (2026-11-29): ``barbara``'s deiteration hangs on a line
+    standing outside both the copy and its original, which no subgraph holds
+    (Def 12.10), and was re-recorded the same way."""
     by_rule, problems = Counter(), []
     for uod, record, states in _primitive_steps():
         params = record["parameters"]
@@ -244,4 +248,4 @@ def test_every_primitive_step_the_corpus_records_replays_to_an_accepted_certific
         if not dau_kernel.same_graph(h, recorded):
             problems.append((uod, record["step_id"], "replay differs from the recorded state", ""))
     assert problems == []
-    assert by_rule == {"DC+": 16, "DC-": 8, "ERA": 17, "INS": 12, "IT+": 5, "IT-": 4}
+    assert by_rule == {"DC+": 16, "DC-": 8, "ERA": 17, "INS": 12, "IT+": 5, "IT-": 3}
