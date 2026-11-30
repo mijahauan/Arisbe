@@ -63,8 +63,8 @@ must cite) · **CANNOT DETERMINE**.
    (lines of identity / FOL) runs under Dau's six rules, and each inferential step is checked against
    those rules by a kernel that shares no code with the rule engine, the verdict stored with the step
    and checked again on load (`tests/test_calculus_certify.py`, `tests/test_chain_certificates.py`).
-   That fills an apparently empty niche. Completeness is not claimed, and three of Dau's rules for
-   constants have no implementation ([SOUNDNESS_BOUNDARY.md](SOUNDNESS_BOUNDARY.md)).
+   That fills an apparently empty niche. Completeness is not claimed, and two of Dau's rules have no
+   entry point of their own ([SOUNDNESS_BOUNDARY.md](SOUNDNESS_BOUNDARY.md)).
 
 3. **An integrated reason + evaluate + corpus + import environment under one correspondence-attested
    roof.** Taken singly, each piece connects to an existing thread. The *integration* carries the

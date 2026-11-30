@@ -274,7 +274,7 @@ class RelationalGraphWithCuts:
         # Constraint: area mapping constraints
         self._validate_area_constraints()
 
-        # Def 12.5 with Def 12.7 (p.125-126): dominating nodes is part of what
+        # Def 12.5 with Def 12.7 (p.123-124): dominating nodes is part of what
         # an EGI *is*, so a structure without it is not one. Enforced here only
         # after the corpus was repaired (two stored graphs violated it), since
         # before that this raised on load.
@@ -750,7 +750,7 @@ class RelationalGraphWithCuts:
         return True
 
     def _context_dominates(self, inner: ElementID, outer: ElementID) -> bool:
-        """Whether ``inner ≤ outer`` in Dau's context order (Def 12.2, p.125):
+        """Whether ``inner ≤ outer`` in Dau's context order (Def 12.2, p.123):
         ``outer`` is ``inner`` itself or encloses it.
 
         Walk outward from ``inner``. The previous implementation walked out
@@ -1502,7 +1502,7 @@ class AlphabetDAU:
 def derive_alphabet(graph: "RelationalGraphWithCuts") -> AlphabetDAU:
     """Read the alphabet Σ = (C, F, R, ar) a graph's own ink implies.
 
-    Dau's Def 12.6-12.7 (p.126) gives each name **one** arity, so a graph using
+    Dau's Def 12.6-12.7 (p.124) gives each name **one** arity, so a graph using
     one name at two arities has no alphabet and this refuses rather than
     inventing one. It used to take the *maximum* of the arities seen, which
     produced an alphabet no graph satisfied and surfaced later, in validation,
@@ -1527,7 +1527,7 @@ def derive_alphabet(graph: "RelationalGraphWithCuts") -> AlphabetDAU:
             raise ValueError(
                 f"Relation '{name}' is used at two arities "
                 f"({arities[name]} and {arity}); in Dau's alphabet `ar` is a "
-                f"*function* (Def 12.6, p.126; with constants, Def 23.1), so "
+                f"*function* (Def 12.6, p.124; with constants, Def 23.1), so "
                 f"each name has one arity and this graph has no alphabet."
             )
         arities[name] = arity

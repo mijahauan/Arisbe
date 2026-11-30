@@ -62,6 +62,7 @@ book:
         - GENERATION_AND_TESTING.md
         - CAPABILITY_MAP.md
         - SOUNDNESS_BOUNDARY.md
+        - TRUSTED_BASE.md
         - PERFORMANCE_ENVELOPE.md
     - part: "V · Reference"
       chapters:

@@ -1148,7 +1148,7 @@ def test_transformation_invariance_ins(uod_id, tomos, engine, style):
 
 
 def _pick_double_cut(egi):
-    """The lowest-id cut whose area is exactly one cut — Def 15.2 (p.164)."""
+    """The lowest-id cut whose area is exactly one cut — Def 15.2 (p.162)."""
     cuts = {c.id for c in egi.Cut}
     for cut_id in sorted(cuts):
         inner = egi.area.get(cut_id, frozenset())
@@ -1161,7 +1161,7 @@ def _pick_double_cut(egi):
 def test_transformation_invariance_dc_minus(uod_id, tomos, engine, style):
     """Erasing a double cut preserves correspondence.
 
-    Def 15.2 (p.164): two cuts with area(c1) = {c2} may be erased in any
+    Def 15.2 (p.162, 164): two cuts with area(c1) = {c2} may be erased in any
     context. The selection is the **outer cut alone**; naming both is what the
     rule refuses.
 

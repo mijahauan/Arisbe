@@ -73,7 +73,7 @@ def line_above_uses(g: G, vid: str) -> bool:
 
 
 def dominating_violations(g: G) -> List[Tuple[str, str]]:
-    """The (edge, vertex) pairs breaking Dau Def 12.5 (p.125): ctx(e) <= ctx(v)
+    """The (edge, vertex) pairs breaking Dau Def 12.5 (p.123): ctx(e) <= ctx(v)
     fails — the edge sits outside the context of a vertex it hooks."""
     return sorted((e, v) for e, seq in g.nu.items() for v in set(seq)
                   if g.get_context(v) not in ancestors(g, g.get_context(e)))
@@ -298,7 +298,7 @@ def tier_b(include_chains: bool = True) -> TierBReport:
 #
 # The bound the tier must clear is tier A's: at most 3 elements by default, 4 at
 # exhaustive, at most 2 cuts. ``edge-insertion-target`` is the spec's
-# ``*x ~[ ]`` (Dau p.165: an edge may be inserted in a negative context onto
+# ``*x ~[ ]`` (Dau p.163: an edge may be inserted in a negative context onto
 # vertices already there) grown past that bound — as written it is two elements
 # and tier A enumerates it already, so it stressed nothing. It keeps the shape
 # that matters (an empty NEGATIVE cut, depth 1) and adds a second line, so an
@@ -316,7 +316,7 @@ STRESS: Tuple[Tuple[str, str], ...] = (
     # is how the defect survived a whole fix arc: a rule whose every move is
     # refused is a rule nothing is measuring.
     #
-    # Here Θ genuinely holds (Def 15.1, p.163): x and y sit in one context and
+    # Here Θ genuinely holds (Def 15.1, p.161): x and y sit in one context and
     # the identity edge joining them sits in that same context, so clause 3's
     # ctx(e_i) = ctx(v_{i+1}) is satisfied. MOVE_BRANCHES applies, legal() judges
     # it legal, and the move is an equivalence — `(= x y) (P x) (Q y)` becomes
@@ -329,6 +329,22 @@ STRESS: Tuple[Tuple[str, str], ...] = (
     # — and the same move is unsound. It is `group_identity:s3`'s shape, not a
     # lawful move, and it must not be cited as one.
     ("theta-in-one-context", "*x *y (= x y) (P x) (Q y)"),
+    # Added 2026-11-29, when the kernel began building the Chapter 16 results.
+    # A ligature {x, y} on the sheet and a third line joined to it only under a
+    # cut: six elements, past tier A. The engine's rearrangement of {x, y} took
+    # the whole identity component and scribed u = x on the sheet — true became
+    # false on a two-element structure — and the kernel, holding the rule to
+    # counts, accepted it. No tier held the shape, so no layer saw it.
+    ("identity-under-a-cut-beside-a-ligature", "*x *y *u (= x y) ~[ (= x u) ]"),
+    # A ligature of three vertices, each carrying a hook: five elements of
+    # ligature alone. Tier A's ligatures have two vertices, where a path and a
+    # star are one shape and every choice of the vertex kept is one choice.
+    ("three-vertex-ligature", "*x *y *z (= x y) (= y z) (P x) (Q y) (R z)"),
+    # A ligature {x, y} one of whose vertices carries an identity loop under a
+    # cut: five elements. The loop is no edge of the ligature (ctx(f) = c for
+    # f ∈ F, p.171), so the ligature may be retracted and rearranged; the engine
+    # refused both until 2026-11-29, and no tier held the shape to say so.
+    ("ligature-with-a-loop-under-a-cut", "*x *y (= x y) ~[ (= x x) ]"),
 )
 
 

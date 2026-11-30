@@ -1,11 +1,11 @@
 """Moving a branch along a ligature, from either vertex — worked cases.
 
 The hand-built complement to the enumerated calculus suite for the conformance
-arc's Phase 3, item 10. Dau Lemma 16.1 (p.169-171): "Let va, vb be two
+arc's Phase 3, item 10. Dau Lemma 16.1 (p.167-169): "Let va, vb be two
 vertices with c := ctx(va) = ctx(vb) and vaΘvb, and let e be an edge such that
 the hook (e, i) is attached to va. Let G' be obtained from G by replacing va
 by vb on the hook (e, i). Then G and G' are syntactically equivalent." Θ is
-symmetric (Def 15.1, p.163) and the move names an unordered pair, so the lemma
+symmetric (Def 15.1, p.161) and the move names an unordered pair, so the lemma
 licenses the move when a hook on EITHER vertex qualifies.
 
 The engine took the first vertex in its canonical order as va and asked only
@@ -114,7 +114,7 @@ def test_nothing_moves_when_the_only_edge_is_the_witness():
 
 
 def test_an_identity_under_a_cut_is_no_ligature():
-    """Def 15.1, clause 3 (p.163): the identity edge must stand in the context
+    """Def 15.1, clause 3 (p.161): the identity edge must stand in the context
     of the vertex it reaches. Under a cut it asserts, and Θ fails — whichever
     vertex is asked first."""
     g = parse_egif("*x *y (P x) (Q y) ~[ (= x y) ]")

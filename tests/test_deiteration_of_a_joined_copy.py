@@ -1,7 +1,7 @@
 """Deiterating a copy that shares a line with its original — worked cases.
 
 The author's ruling R13 (2026-11-28, "conform"), the mirror of R11. One
-iteration copies every vertex of the subgraph (Dau Def 15.2, p.166), so what a
+iteration copies every vertex of the subgraph (Dau Def 15.2, p.164), so what a
 single iteration inserts beside ``*x (P x)`` is ``(P x′)`` on a line of its
 own, joined to ``x`` — if at all — by an identity edge the rule itself adds
 (the sets W_v). Deiteration erases what iteration "could have inserted". So a
@@ -80,7 +80,7 @@ def test_a_copy_on_its_original_s_own_line_is_not_one_deiteration():
     verdict, why = legal(g, Move("IT-", tuple(candidate)))
     assert verdict is False, why
     said = _refused_both_ways(g, candidate)
-    assert "DEITERATE_JOINED" in said and "p.166" in said
+    assert "DEITERATE_JOINED" in said and "p.164" in said
 
 
 def test_nor_is_it_one_deiteration_from_a_deeper_context():
@@ -131,7 +131,7 @@ def test_no_single_iteration_inserts_it_and_the_kernel_now_says_so():
     # The same graph is still reached by rules that say what they do.
     h, _ = certify(g, Act("engine", "VERTEX_ERA", (y,), g.sheet))
     h, derivation, _ = _joined(h, [_edges(h, "P")[0]])
-    assert derivation == ["SPLIT_VERTEX", "IT-"]
+    assert derivation == ["SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-"]
     assert same_graph(h, parse_egif("*x (P x)"))
 
 
@@ -147,7 +147,7 @@ def _iterated_with_a_link():
 
 
 def test_deiteration_erases_what_iteration_with_a_link_inserted():
-    """Def 15.2 (p.166): iteration may join the copy of v to a vertex w in the
+    """Def 15.2 (p.164): iteration may join the copy of v to a vertex w in the
     target with wΘv, by an identity edge it adds; "G is derived from G′ by
     deiterating". The candidate is the copy with that edge. Until R13 the
     kernel left it unjudged and the engine could not undo its own move."""
@@ -185,18 +185,24 @@ def test_a_link_to_a_vertex_that_is_not_theta_related_is_no_copy():
         _one_step(h, candidate, "engine")
 
 
-def test_a_link_is_scribed_from_the_vertex_already_there_to_the_copy():
-    """ν(e) = ((w, 1), (v, 2)) (p.166). The edge the other way round is not
-    what the rule inserts; nothing here turns an identity edge round."""
+def test_a_link_is_scribed_from_the_copy_to_the_vertex_already_there():
+    """ν′(e_v,w) = ((v, 2), (w, 1)) (Dau's version of 23 January 2008, p.164;
+    the author's ruling R20). The edge the other way round — which the version
+    of 13 September 2006 had, and this test held until 2026-11-29 — is not
+    what the rule inserts; ORIENT_IDENTITY turns it round first
+    (``tests/test_identity_edge_orientation.py``)."""
     g = parse_egif("*x (P x)")
     x = next(v.id for v in g.V)
     h = g.with_vertex_in_context(Vertex("z"), g.sheet)
     h = h.with_edge(Edge("pz"), ("z",), "P", g.sheet)
-    h = h.with_edge(Edge("link"), ("z", x), "=", g.sheet)
     candidate = ("link", "pz", "z")
-    assert legal(h, Move("IT-", candidate))[0] is False
+    as_2008 = h.with_edge(Edge("link"), ("z", x), "=", g.sheet)
+    as_2006 = h.with_edge(Edge("link"), (x, "z"), "=", g.sheet)
+    assert legal(as_2008, Move("IT-", candidate))[0] is True
+    assert same_graph(_one_step(as_2008, candidate, "engine")[0], g)
+    assert legal(as_2006, Move("IT-", candidate))[0] is False
     with pytest.raises(AssertionError):
-        _one_step(h, candidate, "engine")
+        _one_step(as_2006, candidate, "engine")
 
 
 # -- the derived rule ---------------------------------------------------------
@@ -204,7 +210,7 @@ def test_a_link_is_scribed_from_the_vertex_already_there_to_the_copy():
 def test_beside_its_original_the_copy_is_split_off_and_deiterated():
     g = parse_egif("*x (P x) (P x)")
     h, derivation, _ = _joined(g, [_edges(g, "P")[0]])
-    assert derivation == ["SPLIT_VERTEX", "IT-"]
+    assert derivation == ["SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-"]
     assert same_graph(h, parse_egif("*x (P x)"))
 
 
@@ -212,7 +218,7 @@ def test_under_a_cut_the_line_is_carried_in_first_and_merged_back_after():
     """The mirror of ``iterate_and_join``'s four steps into a deeper context."""
     g = parse_egif("*x (P x) ~[ (P x) (Q x) ]")
     h, derivation, _ = _joined(g, [_deepest(g, "P")])
-    assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "IT-", "MERGE_VERTICES"]
+    assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-", "MERGE_VERTICES"]
     assert same_graph(h, parse_egif("*x (P x) ~[ (Q x) ]"))
 
 
@@ -222,7 +228,7 @@ def test_a_named_line_keeps_its_name_at_every_step():
     the inverse of the merge Def 16.6 allows of two such vertices (R2)."""
     g = parse_egif('(P "a") ~[ (P "a") (Q "a") ]')
     h, derivation, seen = _joined(g, [_deepest(g, "P")])
-    assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "IT-", "MERGE_VERTICES"]
+    assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-", "MERGE_VERTICES"]
     assert same_graph(h, parse_egif('(P "a") ~[ (Q "a") ]'))
     for _c, _before, after in seen:
         assert {v.label for v in after.V if not v.is_generic} == {"a"}
@@ -233,7 +239,7 @@ def test_a_candidate_s_own_vertices_go_with_it():
     g = parse_egif("*x (R x *y) (R x *z)")
     r = _edges(g, "R")[0]
     h, derivation, _ = _joined(g, [r, g.nu[r][1]])
-    assert derivation == ["SPLIT_VERTEX", "IT-"]
+    assert derivation == ["SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-"]
     assert same_graph(h, parse_egif("*x (R x *y)"))
 
 
@@ -241,7 +247,8 @@ def test_two_shared_lines_and_three_hooks():
     """The shape of ``group_identity``'s deiterations."""
     g = parse_egif('(M "e" "f" "f") ~[ (M "e" "f" "f") (Q "e") ]')
     h, derivation, _ = _joined(g, [_deepest(g, "M")])
-    assert derivation == ["SPLIT_VERTEX"] * 4 + ["IT-"] + ["MERGE_VERTICES"] * 2
+    assert derivation == (["SPLIT_VERTEX"] * 4 + ["ORIENT_IDENTITY"] * 2 + ["IT-"]
+                          + ["MERGE_VERTICES"] * 2)
     assert same_graph(h, parse_egif('(M "e" "f" "f") ~[ (Q "e") ]'))
 
 

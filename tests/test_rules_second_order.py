@@ -304,14 +304,14 @@ class TestOpacity:
         assert not r.success and "B-min" in r.error_message
         # iterating a plain cut that ENCLOSES the apparatus. The double cut
         # takes the name's host edge too: a vertex moves inside only with all
-        # of its edges (Dau Def 12.5, p.125; Def 15.2, p.164).
+        # of its edges (Dau Def 12.5, p.123; Def 15.2, p.162, 164).
         egi2, name2, oval2 = sheet_exhibit()
         edge2 = _superseded_edge(egi2)
         r2 = ENGINE.apply_rule("DC+", egi2, egi2.sheet, frozenset({oval2, name2, edge2}))
         assert r2.success, r2.error_message
         outer2 = r2.changes_made["outer_cut"]
         host = r2.result_egi
-        # ... into the sheet. Dau Def 15.2 (p.166) leaves a selected cut only
+        # ... into the sheet. Dau Def 15.2 (p.164) leaves a selected cut only
         # c = ctx(G0) as a destination — every deeper area lies inside the cut
         # itself — so this is the move the B-min guard has to refuse on its own.
         r3 = ENGINE.apply_rule("IT+", host, host.sheet, frozenset({outer2}))
@@ -346,8 +346,8 @@ class TestOpacity:
         edge_id = _superseded_edge(egi)
         # The unit without the name's host edge would put the name inside the
         # double cut and leave (superseded ...) outside: ctx(e) <= ctx(v) fails
-        # (Dau Def 12.5, p.125), the result is not an EGI, so it is no insertion
-        # of a double cut (Def 15.2, p.164). The rule refuses it by that reason.
+        # (Dau Def 12.5, p.123), the result is not an EGI, so it is no insertion
+        # of a double cut (Def 15.2, p.162, 164). The rule refuses it by that reason.
         stranded = ENGINE.apply_rule("DC+", egi, egi.sheet, frozenset({cut_id, name_id}))
         assert not stranded.success
         # The rule's own refusal (it cites Def 15.2), not the data model's.
@@ -368,8 +368,8 @@ class TestOpacity:
         egi, name_id, cut_id = sheet_exhibit()
         r = ENGINE.apply_rule("DC+", egi, egi.sheet, frozenset({name_id}))
         assert not r.success and "whole unit" in r.error_message
-        # The name alone would also strand its host edge (Dau Def 12.5, p.125;
-        # Def 15.2, p.164), but B-min decides what the rule may see before Dau
+        # The name alone would also strand its host edge (Dau Def 12.5, p.123;
+        # Def 15.2, p.162), but B-min decides what the rule may see before Dau
         # decides what it sees, so the whole-unit refusal comes first. With its
         # edge added it strands nothing, and the same guard refuses it.
         edge_id = _superseded_edge(egi)

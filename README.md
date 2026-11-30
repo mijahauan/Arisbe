@@ -358,7 +358,7 @@ print(generate_egif(egi))  # ~[ *x (Human x) ~[ (Mortal x) ] ]
 from rule_interaction import begin_interaction, advance_interaction, apply_interaction
 
 # IT+: iterate (Human x) from outer cut into inner cut. One iteration copies
-# every vertex of the subgraph (Dau Def 15.2, p.166), so the copy brings a line of its own.
+# every vertex of the subgraph (Dau Def 15.2, p.164), so the copy brings a line of its own.
 state = begin_interaction("IT+", egi)
 result1 = advance_interaction(state, [human_edge_id])  # select source
 result2 = advance_interaction(state, inner_cut_id)      # select destination
@@ -470,8 +470,8 @@ what's next, organized as four workstreams (Understand · Share · Run · Use).
   the six transformation rules (ERA, INS, IT±, DC±), Beta-aware (lines of identity crossing cut
   boundaries), with the vertex, edge and constant rules beside them; a headless `RuleInteraction`
   protocol; and a kernel apart from the engine that checks every inferential step
-  ([docs/SOUNDNESS_BOUNDARY.md](docs/SOUNDNESS_BOUNDARY.md)). Three of Dau's rules for constants
-  have no implementation, and the same page lists what else is incomplete
+  ([docs/SOUNDNESS_BOUNDARY.md](docs/SOUNDNESS_BOUNDARY.md)). Two of Dau's rules have no entry point of
+  their own, and the same page lists what else is incomplete
 - **Round-trip linear forms**: EGIF, CGIF and CLIF ↔ EGI — 147 corpus round trips, 144 by
   `same_graph` and 3 by re-emission (`tests/test_tomos_parsing.py`)
 - **Linear↔graphical correspondence** — the project's central contract — stated

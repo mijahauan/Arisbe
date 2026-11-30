@@ -21,7 +21,7 @@ def _extent(mode):
 
 def test_key_separates_a_target_that_is_selected():
     """Task 6 review: signing the target alone merged an illegal move (IT+ of a
-    cut into itself, Def 15.2 p.164: c ∉ Cut₀) with a legal sibling."""
+    cut into itself, Def 15.2 p.162: c ∉ Cut₀) with a legal sibling."""
     from calculus_ledger import instance_key
     from dau_kernel import Move
     from canonical_signature import compute_canonical_signatures
@@ -120,7 +120,7 @@ def test_an_abstention_is_labelled_by_its_reason():
 
 
 def test_a_core_refusal_of_a_non_egi_has_its_own_label():
-    """Task 10: once the core enforces Def 12.5 (p.125) at construction, a move
+    """Task 10: once the core enforces Def 12.5 (p.123) at construction, a move
     whose result would not be an EGI is refused by the core, not the engine.
     It is counted under its own label in every layer — never merged into the
     engine's refusals, never a crash — and on a move legal() judges legal it

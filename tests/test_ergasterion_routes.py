@@ -58,6 +58,7 @@ from web_api.services import layout_service
 from web_api.services.ergasterion_session_manager import (
     ErgasterionSessionManager,
 )
+from certificate_record import RULE_VERSION
 
 
 TOMOS_ROOT = Path(__file__).parent.parent / "tomos"
@@ -1508,7 +1509,7 @@ def _dc(client, sid, **parameters):
 
 def test_dc_plus_with_a_spot_that_is_not_the_subject_s_area_is_refused(
         client, isolated_tomos):
-    """Dau Def 15.2 (p.164): the double cut goes in the context whose contents
+    """Dau Def 15.2 (p.162, 164): the double cut goes in the context whose contents
     it encloses. Until 2026-11-27 the workshop ignored the spot, applied the
     move in the subject's own area and recorded the spot it had ignored."""
     sid, egi, cut, p, _q = _dc_session(client, isolated_tomos, "dc_spot_1")
@@ -1569,7 +1570,7 @@ def test_dc_plus_with_no_argument_records_what_it_enclosed(client, isolated_tomo
 def test_a_cut_named_with_its_contents_is_taken_as_the_cut(client, isolated_tomos, rule):
     """Until 2026-11-27 the workshop refused the selection ("All selected
     elements must be in the same area"). A cut named with some of its contents
-    names the cut (Dau Def 12.10, p.134), and the move is the one the cut
+    names the cut (Dau Def 12.10, p.132), and the move is the one the cut
     alone gets."""
     from eg_navigation import same_graph
 
@@ -1595,7 +1596,7 @@ def test_a_copy_beside_its_original_is_deiterated_and_the_original_shown(
         client, isolated_tomos):
     """Until 2026-11-27 the workshop refused to deiterate a copy standing
     beside its original ("No enclosing areas found"). Iteration copies into
-    the subgraph's own context too (Dau Def 15.2, p.164, 166). The original
+    the subgraph's own context too (Dau Def 15.2, p.162, 164). The original
     the workshop highlights is the twin, never the candidate itself."""
     _seed_egif_uod(isolated_tomos, '(P "a") ~[ (Rain) ] ~[ (Rain) ]', "it_minus_beside")
     sid = _open_session(client, "uod:it_minus_beside")["session_id"]
@@ -1694,12 +1695,12 @@ def test_a_workshop_step_keeps_its_certificate_through_a_draft(client, isolated_
     fixed, dc = manager.get_session(sid).chain.steps
     assert fixed.certificate is None
     assert [s["rule"] for s in dc.certificate["steps"]] == ["DC+"]
-    assert dc.certificate["status"] == "accepted" and dc.rule_version == 1
+    assert dc.certificate["status"] == "accepted" and dc.rule_version == RULE_VERSION
 
     scid = client.post(f"/ergasterion/sessions/{sid}/save-to-scratch",
                        json={"name": "kept"}).json()["data"]["scratch_id"]
     chain, _meta, _deltas = isolated_scratch.load(scid)
-    assert chain.steps[1].certificate == dc.certificate and chain.steps[1].rule_version == 1
+    assert chain.steps[1].certificate == dc.certificate and chain.steps[1].rule_version == RULE_VERSION
 
 
 def test_a_draft_whose_stored_certificate_fails_is_not_opened(client, isolated_scratch):

@@ -234,7 +234,7 @@ def _all_in_same_area(
 
 def _named(egi: RelationalGraphWithCuts, user_input) -> FrozenSet[ElementID]:
     """The selection a step was given, read the way every rule reads one: a
-    cut names everything in it (Dau Def 12.10, p.134), so what a named cut
+    cut names everything in it (Dau Def 12.10, p.132), so what a named cut
     already brings is dropped before anything is asked of the rest. Until
     2026-11-27 ERA, IT+, IT- and DC+ asked that every NAMED element stand in
     one area and refused a cut named with some of its contents."""
@@ -262,7 +262,7 @@ class DCPlusInteraction(RuleInteraction):
     kept, and the recorded step names what it enclosed — see
     ``dc_plus_default_enclosure``).
 
-    A Subject and a Spot together must agree: Dau Def 15.2 (p.164) inserts the
+    A Subject and a Spot together must agree: Dau Def 15.2 (p.162) inserts the
     double cut in the context whose contents it encloses, so a Spot that is
     not the Subject's own area names no move and is refused. Until 2026-11-27
     the Spot was ignored and the double cut went in the Subject's area.
@@ -353,7 +353,7 @@ class DCPlusInteraction(RuleInteraction):
                     message=(
                         f"Spot {area_id} is not the area of the selected elements "
                         f"({subject_area}): a double cut is inserted in the context "
-                        f"whose contents it encloses (Dau Def 15.2, p.164). Leave the "
+                        f"whose contents it encloses (Dau Def 15.2, p.162, 164). Leave the "
                         f"spot out, or select {subject_area}."
                     ),
                 )
@@ -553,7 +553,7 @@ class ERAInteraction(RuleInteraction):
         # edge, including those in descendant cuts — otherwise ERA would
         # leave dangling references. See issue #9.
         # edges_alone=True: a selected edge takes none of its vertices
-        # (Def 15.2, p.165: V^(e) := V); the vertex it isolates stays.
+        # (Def 15.2, p.163: V^(e) := V); the vertex it isolates stays.
         validator = SubgraphClosureValidator(egi)
         analysis = validator.analyze_closure(
             selection, allow_expansion=True, context_area=area,
@@ -569,7 +569,7 @@ class ERAInteraction(RuleInteraction):
 
         # A vertex named without all its edges is not a closed subgraph, and
         # its closure is a larger move than the one named. Refuse it and offer
-        # the closure (the author's ruling R3; Def 15.2, p.164-165). A cut
+        # the closure (the author's ruling R3; Def 15.2, p.162-163). A cut
         # still brings its contents: that is what naming a cut means.
         if analysis.enlargement:
             return StepResult(
@@ -815,7 +815,7 @@ class ITPlusInteraction(RuleInteraction):
             )
 
         # The source is iterated AS NAMED. Dau's iteration copies a subgraph
-        # that need not be closed (Def 15.2, p.164-166; Def 12.10, p.134), so
+        # that need not be closed (Def 15.2, p.162-164; Def 12.10, p.132), so
         # a vertex named without its edges is copied as a vertex. Until
         # 2026-11-26 the selection was closed over the vertex's same-area
         # edges first and the closure copied — a larger move than the one
@@ -914,7 +914,7 @@ class ITMinusInteraction(RuleInteraction):
     """IT- (Deiteration): select candidate copy; engine verifies isomorphism.
 
     The original is looked for in the candidate's own area and in every area
-    enclosing it (Dau Def 15.2, p.164, 166: iteration copies into any context
+    enclosing it (Dau Def 15.2, p.162, 164: iteration copies into any context
     c <= ctx(G0), c = ctx(G0) included, so a copy may stand beside its
     original), and it shares no element with the candidate. Until 2026-11-27
     only strictly enclosing areas were searched.
@@ -967,7 +967,7 @@ class ITMinusInteraction(RuleInteraction):
         # for_erasure=True: IT- removes the candidate, so a selected vertex
         # needs every edge on it, or the erasure would leave one dangling.
         # edges_alone=True: a selected edge takes none of its vertices, as in
-        # ERA (Def 15.2, p.165: V^(e) := V).
+        # ERA (Def 15.2, p.163: V^(e) := V).
         validator = SubgraphClosureValidator(egi)
         analysis = validator.analyze_closure(
             selection, allow_expansion=True, context_area=area,
@@ -1027,7 +1027,7 @@ class ITMinusInteraction(RuleInteraction):
                     message=(
                         "The candidate as named is not an iterated copy: its "
                         "edges hook lines that stand beside it, and no original "
-                        "hooks those same lines (Dau Def 15.2, p.166). With "
+                        "hooks those same lines (Dau Def 15.2, p.164). With "
                         "those lines it is a copy of an original found. To "
                         f"deiterate that, name it: add {', '.join(added)} to "
                         "the selection."),

@@ -115,7 +115,7 @@ def _as_universal_horn(
 
     sheet_cuts = [x for x in g.area.get(g.sheet, ()) if x in cut_ids]
     sheet_edges = [x for x in g.area.get(g.sheet, ()) if x in edge_ids]
-    # A line's **area is its quantification** (Ψ/Φ, Dau p.207–208): a generic line
+    # A line's **area is its quantification** (Ψ/Φ, Dau p.205–206): a generic line
     # lying on the sheet is a top-level ∃, so the graph is `∃x(B(x) → H(x))` and not
     # a universal at all — whatever the scroll beneath it looks like.  `*x ~[ (P x)
     # ~[ (Q x) ] ]` and `~[ *x (P x) ~[ (Q x) ] ]` differ in nothing else, and only

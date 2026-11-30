@@ -62,22 +62,27 @@ def test_every_derived_inference_in_the_corpus_stores_the_expansion_the_kernel_c
             rule = record.get("parameters", {}).get("rule")
             if rule is not None and act_class(rule) == INFERENTIAL_DERIVED:
                 certificate = record.get("certificate") or {}
-                assert record.get("rule_version") == 1 and certificate.get("status") == "accepted", \
-                    (path, record["step_id"])
+                assert certificate.get("status") == "accepted", (path, record["step_id"])
                 moves = certificate["steps"]
                 assert len(certificate["graphs"]) == len(moves) - 1
-                stored[(path.parent.parent.name, record["step_id"], rule)] = len(moves)
+                stored[(path.parent.parent.name, record["step_id"], rule)] = (
+                    record.get("rule_version"), len(moves))
+    # (rule_version, moves). Six were made again on 2026-11-29 under version 2
+    # — Dau's version of 23 January 2008, in which the identity edge an
+    # iteration adds runs from the copy — and five of those gained the turn of
+    # each split's edge (ORIENT_IDENTITY); ENTERTAIN iterates and turns nothing.
+    # The four UI steps hold no such edge and keep the certificates they had.
     assert stored == {
-        ("barbara", "step-1", "UI"): 3,
-        ("beta_converse_mp", "step-1", "DEITERATE_JOINED"): 7,
-        ("beta_modus_ponens", "step-1", "DEITERATE_JOINED"): 4,
-        ("episode_discharge", "step-2", "ENTERTAIN"): 7,
-        ("episode_discharge", "step-4", "DISCHARGE_TO_M"): 9,
-        ("group_identity", "step-1", "UI"): 3,
-        ("group_identity", "step-2", "UI"): 3,
-        ("group_identity", "step-3", "UI"): 8,
-        ("group_identity", "step-4", "DEITERATE_JOINED"): 7,
-        ("group_identity", "step-5", "DEITERATE_JOINED"): 7,
+        ("barbara", "step-1", "UI"): (1, 3),
+        ("beta_converse_mp", "step-1", "DEITERATE_JOINED"): (2, 9),
+        ("beta_modus_ponens", "step-1", "DEITERATE_JOINED"): (2, 5),
+        ("episode_discharge", "step-2", "ENTERTAIN"): (2, 7),
+        ("episode_discharge", "step-4", "DISCHARGE_TO_M"): (2, 10),
+        ("group_identity", "step-1", "UI"): (1, 3),
+        ("group_identity", "step-2", "UI"): (1, 3),
+        ("group_identity", "step-3", "UI"): (1, 8),
+        ("group_identity", "step-4", "DEITERATE_JOINED"): (2, 9),
+        ("group_identity", "step-5", "DEITERATE_JOINED"): (2, 9),
     }
 
 

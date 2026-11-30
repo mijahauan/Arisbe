@@ -42,6 +42,7 @@ from tomos_service import TomosService
 from web_api import main as web_main
 from web_api.routes import agon as agon_route
 from web_api.services.agon_session_manager import AgonSessionManager
+from certificate_record import RULE_VERSION
 
 
 TOMOS_ROOT = Path(__file__).parent.parent / "tomos"
@@ -299,7 +300,7 @@ def test_asserting_disposition_persists_contest_chain(client, fresh_agon, isolat
     # vouches for the step is that certificate, checked again on reading.
     from certificate_record import CERTIFIED, chain_report
     step = chain.steps[0]
-    assert step.rule_version == 1
+    assert step.rule_version == RULE_VERSION
     assert [s["rule"] for s in step.certificate["steps"]] == ["INS"]
     assert step.certificate["status"] == "accepted"
     assert [r.standing for r in chain_report(chain)] == [CERTIFIED]

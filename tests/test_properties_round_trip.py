@@ -245,7 +245,7 @@ def test_shadowed_defining_var_across_cut_boundary_round_trips():
     identifier as a relation name. Fixed by tracking defining names as
     they're lexed."""
     # `P` was used here at arity 1 AND 2. Dau's `ar` is a function (Def 12.6,
-    # p.126), so that graph has no alphabet, and since 2026-09-24 the alphabet
+    # p.124), so that graph has no alphabet, and since 2026-09-24 the alphabet
     # is derived at construction and such a graph is refused. The two-arity
     # shape was incidental to what this guards — a LEXER defect, relabeled bound
     # vars mis-classified as relation names — so the binary spot is renamed and

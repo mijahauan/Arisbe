@@ -1,5 +1,5 @@
 """IT- deiterating what is not a copy, held by collected tests (Dau Def 15.2,
-p.164-166).
+p.162-164).
 
 Deiteration erases only what iteration could have inserted, and iteration
 hooks a copy to an outside vertex only along the same line.
@@ -16,7 +16,7 @@ application was a strict xfail, so a fix flipped it to XPASS, which strict
 mode failed until the xfail was removed.
 
 FIXED by this arc's Task 6, commit "IT- erases only a copy, not a look-alike
-(Dau Def 15.2, p.166)": DeiterationRule._check_deiteration_with_isomorphism_engine
+(Dau Def 15.2, p.164)": DeiterationRule._check_deiteration_with_isomorphism_engine
 now filters the isomorphism engine's structural matches through
 _match_is_a_copy, and both ledger entries were retired. The three xfails are
 gone; what stands below is the positive fact — each of the three is refused,
@@ -40,7 +40,7 @@ NAME_AGAINST_NAME = '(Q "a") (Q "b") ~[ (P "b") ] ~[ ~[ (P "a") ] ]'
 APPLIED = {"another-line": ANOTHER_LINE, "name-against-line": NAME_AGAINST_LINE,
            "name-against-name": NAME_AGAINST_NAME}
 
-# The copy condition's refusal, from DeiterationRule (Dau Def 15.2, p.166).
+# The copy condition's refusal, from DeiterationRule (Dau Def 15.2, p.164).
 COPY_REFUSAL = "No isomorphic original found whose edges reach the same lines"
 
 
@@ -77,13 +77,13 @@ def test_a_name_inside_the_copy_is_compared_and_refused():
 def test_a_non_copy_is_not_deiterated(text):
     """Each of the three the engine used to deiterate is now refused by the
     copy condition, and legal() still finds no source of which the candidate
-    is a copy (Dau Def 15.2, p.166: iteration copies G0's vertices fresh and
+    is a copy (Dau Def 15.2, p.164: iteration copies G0's vertices fresh and
     reaches an outside vertex only along that same line)."""
     rec, (label, detail) = _case(text)
     out = rec.outcome
     assert not out.applied and not out.crashed, out.message
     assert COPY_REFUSAL in out.message, out.message
-    assert "Dau Def 15.2, p.166" in out.message, out.message
+    assert "Dau Def 15.2, p.164" in out.message, out.message
     # legal() judged these illegal all along; the engine now agrees.
     assert (rec.verdict, rec.why) == (False, "no source of which this is a copy")
     # A refused move is not evaluated for soundness: nothing left to be UNSOUND.

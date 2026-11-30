@@ -117,7 +117,7 @@ class _WouldBeDCPlus:
     (whose constructor may refuse a non-EGI): the area map with the selection
     (or, for an empty selection, the whole area — the rule's documented
     default) lifted into an inner cut, inside an outer cut placed in the area
-    (Dau Def 15.2, p.164). It exposes only what ``tarski.dominating_nodes``
+    (Dau Def 15.2, p.162). It exposes only what ``tarski.dominating_nodes``
     reads: ``nu``, ``sheet`` and ``get_context``. ``edges`` narrows ``nu`` to
     those edges, so each can be judged on its own."""
 
@@ -138,9 +138,9 @@ class _WouldBeDCPlus:
 
 def _edges_breaking_dominance(egi: RelationalGraphWithCuts, area_id, selection) -> set:
     """The edges of the DC+ result that break dominating nodes (Def 12.5,
-    p.125), each asked of the suite's independent evaluator on its own. The
+    p.123), each asked of the suite's independent evaluator on its own. The
     result is an EGI iff this is empty; otherwise no insertion of a double cut
-    yields it (Def 15.2, p.164)."""
+    yields it (Def 15.2, p.162, 164)."""
     breaking = {
         e for e in egi.nu
         if not tarski.dominating_nodes(_WouldBeDCPlus(egi, area_id, selection, edges={e}))
@@ -155,7 +155,7 @@ class TestDoubleCutReversibility:
 
     def test_dc_plus_refuses_to_strand_an_edge(self):
         """``(P *x) (Q *y)``: the double cut may take y only with (Q y)
-        (Dau Def 12.5, p.125; Def 15.2, p.164)."""
+        (Dau Def 12.5, p.123; Def 15.2, p.162, 164)."""
         egi = parse_egif("(P *x) (Q *y)")
         e_q = next(e.id for e in egi.E if egi.rel[e.id] == "Q")
         v_y = egi.nu[e_q][0]
@@ -205,7 +205,7 @@ class TestDoubleCutReversibility:
         breaking = _edges_breaking_dominance(egi, area_id, selection)
         if breaking:
             # The result would break dominating nodes: not an EGI (Def 12.5,
-            # p.125), so not a DC+ (Def 15.2, p.164). The rule must refuse it,
+            # p.123), so not a DC+ (Def 15.2, p.162, 164). The rule must refuse it,
             # naming an edge left outside while one of its vertices moves in.
             assert not plus_result.success, (
                 f"DC+ applied although its result is not an EGI: {sorted(map(str, selection))}"
@@ -373,7 +373,7 @@ class TestErasureRestoreReversibility:
         # is the exact set of element IDs ERA's mutation should remove.
         # Must mirror ERA's for_erasure=True (issue #9) and, since 2026-11-26,
         # its edges_alone=True: an edge is erased without its vertices (Dau
-        # Def 15.2, p.165), so the closure of an edge is the edge.
+        # Def 15.2, p.163), so the closure of an edge is the edge.
         validator = SubgraphClosureValidator(egi)
         analysis = validator.analyze_closure(
             selection, allow_expansion=True, context_area=area_id,
@@ -558,7 +558,7 @@ def test_era_of_a_line_with_a_hook_inside_a_cut_is_refused():
     """Issue #9's graph, as it stands since Phase 3 item 4 (2026-11-26).
 
     ``(P *x) ~[ (Q x) ]`` — x and P on the sheet, Q inside a cut on the same
-    line. Naming x alone names no closed subgraph (Dau Def 12.10, p.134).
+    line. Naming x alone names no closed subgraph (Dau Def 12.10, p.132).
 
     History, because both earlier behaviours were defects. Before issue #9 the
     closure took {x, P} and left Q referring to a vertex that was gone, which

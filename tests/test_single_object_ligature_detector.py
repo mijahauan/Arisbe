@@ -1,11 +1,11 @@
-"""Single-object ligatures — Dau Definition 16.8 (p.180), pinned.
+"""Single-object ligatures — Dau Definition 16.8 (p.178), pinned.
 
 Written 2026-09-21 to retire `single_object_ligature_detector.py` from the
 calculus map's `UNATTESTED` set. Like `hierarchical_index.py` it was declared
 unattested rather than quietly assumed: reached only transitively, so its code
 ran and its contract was pinned by nothing.
 
-**Definition 16.8, verbatim (p.180).** Let (W, F) be a ligature of the EGI
+**Definition 16.8, verbatim (p.178).** Let (W, F) be a ligature of the EGI
 G := (V, E, ν, ⊤, Cut, area, κ). It is a *single-object ligature* iff
 
   1. there are no (not necessarily different) w₁, w₂ ∈ W and an identity-link
@@ -90,14 +90,14 @@ class TestDefinition168:
         assert _verdict(g, ["v1", "v2"]) == (True, [])
 
     def test_condition_1_an_identity_edge_deeper_than_both_endpoints(self):
-        """Dau p.180, the left graph: f < w₁ and f < w₂."""
+        """Dau p.178, the left graph: f < w₁ and f < w₂."""
         g = build({"c": "S"}, [(None, "S"), (None, "S")], [("=", (0, 1), "c")])
         ok, violations = _verdict(g, ["v1", "v2"])
         assert ok is False
         assert _cites(violations, "condition 1")
 
     def test_condition_2_an_intermediate_vertex_deeper_than_its_neighbours(self):
-        """Dau p.180, the right graph: w₁ f₁ w f₂ w₂ with w < w₁ and w < w₂.
+        """Dau p.178, the right graph: w₁ f₁ w f₂ w₂ with w < w₁ and w < w₂.
 
         Def 12.5 forces the two identity edges into the cut as well: an edge may
         be deeper than its vertices, never shallower.

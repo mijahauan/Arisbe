@@ -179,3 +179,24 @@ answered questions about a tree four days old with no indication it was doing so
 shape as a pinned extent nobody re-ran, or a test file pointing at a renamed directory.
 **Rule:** anything that caches an answer needs its freshness visible at the point of use,
 or a step that refreshes it as part of finishing work.
+
+## 2026-11-29 — the conformance arc's last day
+
+**A constant that is bumped has readers; find them before the long run, not with it.**
+`RULE_VERSION` went 1 → 2 and I ran the suites I judged affected — 732 tests, green — then
+a 74-minute full run, which failed two route tests that asserted `rule_version == 1`.
+**Rule:** when a constant changes, grep its *name and its old literal* across `tests/`
+first; what I judge affected is the set I already thought of.
+
+**A measurement added to a mode needs its own size before it is launched inside that mode.**
+The kernel-only walk went into `-m exhaustive` untimed. Its default run takes a minute; its
+exhaustive run is about five and a half hours, on top of four. Three exhaustive passes were
+launched before anyone knew. **Rule:** sample a new exhaustive measure per tier (twelve
+graphs of each is enough for an order of magnitude) before the first full pass.
+
+**A run that passed has not been shown to pass.** The vault's long-run test finished in ten
+seconds in most processes and did not finish in one of five, and the suite had been green for
+days. Hash seed was the wrong knob — the ids are minted per process, so a fixed seed fixed
+nothing. What found it: the stack dump pytest gives with `-o faulthandler_timeout=N`, and
+24 repeated runs under a time cap. **Rule:** when a test's time varies, repeat it under a cap
+and read the dump; do not reason about which seed.

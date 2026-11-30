@@ -86,7 +86,8 @@ def test_the_stress_tier_carries_the_shapes_tier_a_cannot():
         "scroll-with-a-line", "deiteration-across-two-cuts", "arguments-swapped",
         "theta-linked-copy", "parity-depth-3", "parity-depth-4",
         "alphabet-and-quotation", "name-against-name", "edge-insertion-target",
-        "theta-in-one-context",
+        "theta-in-one-context", "identity-under-a-cut-beside-a-ligature",
+        "three-vertex-ligature", "ligature-with-a-loop-under-a-cut",
     }
     assert all(dominating_nodes(g) for g in graphs.values())
     # every one is beyond the default tier-A bound of 3 elements
@@ -107,7 +108,7 @@ def test_the_stress_tier_makes_move_branches_apply_somewhere():
     applies at all — every candidate was refused — so the layers measured the
     rule's refusals and nothing else, and it took the exhaustive run over the
     corpus to find the rule unsound. A rule whose every move is refused is a
-    rule nothing is testing. Here Θ genuinely holds (Def 15.1, p.163: x, y and
+    rule nothing is testing. Here Θ genuinely holds (Def 15.1, p.161: x, y and
     the identity edge joining them share one context, so clause 3's
     ctx(e_i) = ctx(v_{i+1}) is satisfied), the engine applies the move, legal()
     judges it legal, and it is an equivalence."""
@@ -119,6 +120,47 @@ def test_the_stress_tier_makes_move_branches_apply_somewhere():
     applied = [m for m in moves("MOVE_BRANCHES", g, "S") if apply_move(g, m).applied]
     assert applied, "MOVE_BRANCHES applies on no tier-S graph: the rule is unmeasured"
     assert all(legal(g, m)[0] for m in applied), "applied here, but legal() does not judge it legal"
+
+
+def test_the_stress_tier_puts_an_identity_under_a_cut_beside_a_ligature():
+    """Why identity-under-a-cut-beside-a-ligature is in the tier. Tier A stops
+    at four elements, and this shape needs six: a ligature {x, y} on the sheet
+    and a third line joined to it only under a cut. Until 2026-11-29 the
+    engine's rearrangement of {x, y} joined that third line to the ligature on
+    the sheet, the kernel — which held the rule to counts — accepted the step,
+    and no graph in any tier had the shape. Here the rearrangement applies, is
+    legal, and leaves the third line off every identity edge of the sheet."""
+    from calculus_apply import apply_move
+    from calculus_enum import tier_s
+    from calculus_rules import moves
+    from dau_kernel import legal
+    g = dict(tier_s())["identity-under-a-cut-beside-a-ligature"]
+    (on_sheet,) = [e for e in g.nu if g.get_context(e) == g.sheet]
+    (third,) = [v.id for v in g.V if v.id not in g.nu[on_sheet]]
+    applied = [(m, apply_move(g, m)) for m in moves("REARRANGE_LIGATURE", g, "S")]
+    applied = [(m, out) for m, out in applied if out.applied]
+    assert applied, "REARRANGE_LIGATURE applies nowhere on the graph put here for it"
+    for m, out in applied:
+        assert legal(g, m)[0]
+        h = out.result
+        assert not [e for e in h.nu if h.get_context(e) == h.sheet and third in h.nu[e]]
+
+
+def test_the_stress_tier_has_a_ligature_of_three_vertices_with_hooks():
+    """Why three-vertex-ligature is in the tier: three vertices and two
+    identity edges are five elements, past tier A, so before it the default
+    run retracted and rearranged ligatures of two vertices only — where a star
+    and a path are one shape, and "which vertex keeps the hooks" has one
+    answer up to symmetry. The whole ligature is offered: on tiers A and S the
+    ligature rules are given selections of up to three elements."""
+    from calculus_apply import apply_move
+    from calculus_enum import tier_s
+    from calculus_rules import moves
+    g = dict(tier_s())["three-vertex-ligature"]
+    whole = tuple(sorted(v.id for v in g.V))
+    for rule in ("RETRACT_LIGATURE", "REARRANGE_LIGATURE"):
+        assert [m for m in moves(rule, g, "S")
+                if tuple(sorted(m.selection)) == whole and apply_move(g, m).applied], rule
 
 
 def test_tier_b_covers_every_uod_and_every_chain_state():
@@ -136,8 +178,8 @@ def test_tier_b_covers_every_uod_and_every_chain_state():
 
 
 def test_every_corpus_graph_is_an_egi():
-    """Task 10 ruling: a standing guard. Dau Def 12.7 (p.126) makes dominating
-    nodes (Def 12.5, p.125) part of what an EGI is; every tier-B source — each
+    """Task 10 ruling: a standing guard. Dau Def 12.7 (p.124) makes dominating
+    nodes (Def 12.5, p.123) part of what an EGI is; every tier-B source — each
     UoD's current graph and every chain state — is held to it, and the known
     violators are ledgered.
 

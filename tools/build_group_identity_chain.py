@@ -246,7 +246,7 @@ def build_group_identity_chain() -> Tuple[TransformationChain, UniverseOfDiscour
                note="Deiterate the inner (M e f f) — a copy of the sheet's e·f = f. "
                     "It stands on the sheet's own e and f lines, so each is split "
                     "off, the copy deiterated with its links, and the lines merged "
-                    "back (Dau Def 16.6; Def 15.2, p.166).")
+                    "back (Dau Def 16.6; Def 15.2, p.164).")
         .apply("DEITERATE_JOINED", select=inner_m, label="2e",
                note="Deiterate the inner (M e f e) — a copy of the sheet's e·f = e, "
                     "by the same steps. A3's antecedent is now discharged.")

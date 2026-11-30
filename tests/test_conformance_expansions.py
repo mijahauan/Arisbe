@@ -21,7 +21,7 @@ from vertex_splitting_merging_rules import VertexMergingRule
 
 
 def _merge(g, v1, v2, edge):
-    """Def 16.6 merging (p.176), performed with no check: v2 into v1 along ``edge``."""
+    """Def 16.6 merging (p.174), performed with no check: v2 into v1 along ``edge``."""
     return VertexMergingRule()._apply_vertex_merge(g, v1_id=v1, v2_id=v2, identity_edge_id=edge)
 
 
@@ -43,8 +43,8 @@ def _constant(vid):
 
 
 def test_normalising_a_constant_whose_survivor_dominates_its_twin():
-    """CONSTANT_IDENTITY, then a merge (specification §4.4; Def 24.10 p.271,
-    Def 16.6 p.176). "a" on the sheet under P, and a second "a" in a cut under Q."""
+    """CONSTANT_IDENTITY, then a merge (specification §4.4; Def 24.10 p.269,
+    Def 16.6 p.174). "a" on the sheet under P, and a second "a" in a cut under Q."""
     g = parse_egif("~[ ]")
     cut = next(iter(g.Cut)).id
     g = g.with_vertex_in_context(_constant("a1"), g.sheet).with_edge(Edge("p"), ("a1",), "P", g.sheet)
@@ -128,8 +128,8 @@ def test_the_engine_reaches_both_normalisations_by_the_rules_reproduced_above():
 
 def test_iterating_with_a_reused_vertex_is_four_of_dau_s_steps():
     """R2, option A. Until 2026-11-26 the engine iterated ``(P x)`` into a
-    deeper cut and hung the copy on x itself. Dau copies every vertex (p.166).
-    That graph is reached by: the second iteration clause (p.164) — a new
+    deeper cut and hung the copy on x itself. Dau copies every vertex (p.164).
+    That graph is reached by: the second iteration clause (p.162) — a new
     vertex w in the cut, joined to x; iteration proper, the copy x′ linked to
     w, which is in the target and Θ-related to x; then two merges (Def 16.6).
 

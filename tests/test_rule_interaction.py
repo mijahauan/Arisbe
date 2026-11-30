@@ -438,7 +438,7 @@ class TestITPlusInteraction(unittest.TestCase):
         Until 2026-11-26 the step widened the selection to its closure. It is
         taken as named now (the conformance arc's Phase 3 item 4; the author's
         ruling R12), and the vertex comes with the copy because an edge
-        generates its vertices (Dau Def 12.10, p.134) — ``IterationRule``
+        generates its vertices (Dau Def 12.10, p.132) — ``IterationRule``
         copies them, the selection does not have to list them.
         """
         egi = parse_egif("(Human *x) ~[ ]")

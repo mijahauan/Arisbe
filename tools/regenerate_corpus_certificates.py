@@ -27,7 +27,17 @@ so the graphs the corpus holds are the graphs it held.
   are the step's record — after the result is checked ``same_graph`` to the
   stored one;
 * an ampliative act, an extension and a composition step are left as they
-  are: no certificate is asked of them.
+  are: no certificate is asked of them;
+* **a step whose stored certificate today's kernel rejects is made again**
+  (2026-11-29), by the same road a step with none would take, and stamped with
+  today's ``rule_version``. The kernel's reading of a rule can change — it did
+  that day, when the author ruled that the identity edge iteration adds runs
+  as Dau's version of 23 January 2008 has it — and a certificate issued under
+  the old reading then fails its re-check though the step it vouches for is
+  as lawful as it was. A derived step recorded by name with its selection
+  (``DEITERATE_JOINED``) is replayed from those; one a builder made, by the
+  builder's transform. A certificate the kernel still accepts is left alone,
+  whatever version it carries.
 
 **Before a chain is written** every state the builder made is checked
 ``same_graph`` to the stored state of that id, every stored certificate is
@@ -56,9 +66,9 @@ from act_classes import (  # noqa: E402
     INFERENTIAL_DERIVED, INFERENTIAL_PRIMITIVE, NEUTRAL, act_class,
 )
 from certificate_record import (  # noqa: E402
-    CERTIFIED, RULE_VERSION, chain_report, identity_record, legacy_record,
+    CERTIFIED, RULE_VERSION, chain_report, identity_record, legacy_record, recheck,
 )
-from dau_kernel import ACCEPTED, UNJUDGED  # noqa: E402
+from dau_kernel import ACCEPTED, REJECTED, UNJUDGED  # noqa: E402
 from egi_io import load_egi_json  # noqa: E402
 from tomos_service import (  # noqa: E402
     TransformationChain, chain_step_from_record, recheck_chain,
@@ -175,8 +185,10 @@ def plan_chain(root: Path, uod_id: str) -> ChainPlan:
             kind = None
         change = StepChange(step.step_id, step.rule_name, step.rule_name, kind, "left as it is")
         changes.append(change)
-        if step.certificate is not None or kind not in (
-                INFERENTIAL_PRIMITIVE, INFERENTIAL_DERIVED, NEUTRAL):
+        asked = kind in (INFERENTIAL_PRIMITIVE, INFERENTIAL_DERIVED, NEUTRAL)
+        stale = (asked and step.certificate is not None
+                 and recheck(step.certificate, source, result)[0] == REJECTED)
+        if not asked or (step.certificate is not None and not stale):
             out.append(line)
             continue
 
@@ -189,6 +201,14 @@ def plan_chain(root: Path, uod_id: str) -> ChainPlan:
                 change.what, change.problem = f"no certificate: {why}", True
         else:
             transform = transforms.get(i)
+            if (step.parameters or {}).get("rule") == "DEITERATE_JOINED":
+                # Recorded by name with its candidate, in the stored state's
+                # own ids — which the builder's transform, resolved against
+                # the builder's state, does not share.
+                from proof_authoring import replay_step
+
+                def transform(state, _params=step.parameters):
+                    return replay_step(state, _params)
             if transform is None:
                 change.what, change.problem = (
                     "no certificate: a derived step, and no builder says how it was made", True)
@@ -215,9 +235,12 @@ def plan_chain(root: Path, uod_id: str) -> ChainPlan:
 
         change.status = record["status"]
         change.rules = [s["rule"] for s in record.get("steps", [])] or ["(identity)"]
-        change.what = "certificate attached"
+        change.what = "certificate made again" if stale else "certificate attached"
         obj["rule_version"] = RULE_VERSION
         obj["certificate"] = record
+        if stale and (obj.get("parameters") or {}).get("rule") == "DEITERATE_JOINED":
+            # the derivation this tool wrote beside the old certificate
+            obj["parameters"] = {**obj["parameters"], "derivation": list(change.rules)}
         if record.get("expanded_from"):
             # R5's legacy expansion: the old single IT- is the derived rule now.
             change.now = obj["rule_name"] = "DEITERATE_JOINED"
@@ -280,12 +303,15 @@ def write(plan: ChainPlan) -> bool:
 
 def report(plans: List[ChainPlan]) -> str:
     lines: List[str] = []
-    total = {"steps": 0, "attached": 0, "re-recorded": 0, "left": 0, "problems": 0, "unjudged": 0}
+    total = {"steps": 0, "attached": 0, "re-recorded": 0, "remade": 0, "left": 0, "problems": 0,
+             "unjudged": 0}
     for plan in plans:
         attached = [c for c in plan.changes if c.what.startswith("certificate attached")]
         unjudged = [c for c in plan.changes if c.status == UNJUDGED]
         renamed = [c for c in plan.changes if c.what.startswith("re-recorded")]
         left = [c for c in plan.changes if c.what == "left as it is"]
+        remade = [c for c in plan.changes if c.what.startswith("certificate made again")]
+        total["remade"] += len(remade)
         total["steps"] += len(plan.changes)
         total["attached"] += len(attached)
         total["re-recorded"] += len(renamed)
@@ -298,7 +324,11 @@ def report(plans: List[ChainPlan]) -> str:
         lines.append(f"{plan.uod_id}: {len(plan.changes)} steps — "
                      f"{len(attached) + len(renamed)} gain a certificate "
                      f"({', '.join(f'{n} {k}' for k, n in sorted(by_class.items())) or 'none'}), "
+                     f"{len(remade)} remade, "
                      f"{len(left)} left as they are; {plan.rewritten} lines of chain.jsonl change")
+        for c in remade:
+            lines.append(f"    {c.step_id}: {c.now}, its certificate made again  "
+                         f"[{' · '.join(c.rules)}]")
         for c in renamed:
             lines.append(f"    {c.step_id}: {c.was} -> {c.now}  [{' · '.join(c.rules)}]")
         for c in attached:
@@ -312,6 +342,7 @@ def report(plans: List[ChainPlan]) -> str:
     lines.append("")
     lines.append(f"{len(plans)} chains, {total['steps']} steps: {total['attached']} certificates "
                  f"attached, {total['re-recorded']} steps re-recorded with one, "
+                 f"{total['remade']} certificates the kernel no longer accepted made again, "
                  f"{total['left']} left as they are, {total['unjudged']} of the certificates "
                  f"unjudged, {total['problems']} problems. "
                  "No state file is rewritten.")

@@ -2,7 +2,7 @@
 
 The hand-built complement to the enumerated calculus suite for the conformance
 arc's Phase 3, item 6. A subgraph that contains a cut contains the cut's whole
-area (Dau Def 12.10, p.134), so a cut named together with some of its contents
+area (Dau Def 12.10, p.132), so a cut named together with some of its contents
 names the same subgraph as the cut alone. Until 2026-11-27 the protocol's ERA,
 IT+, IT- and DC+ asked that every NAMED element stand in one area and refused
 such a selection ("All selected elements must be in the same area"), four
@@ -218,7 +218,8 @@ def test_a_cut_standing_on_its_original_s_own_lines_goes_by_the_derived_rule():
         for way in WAYS:
             assert "DEITERATE_JOINED" in _refused(g, way, "IT-", selection), (label, way)
         h, derivation = derived_rules.deiterate_joined(g, selection)
-        assert derivation == ["SPLIT_VERTEX"] * 4 + ["IT-"] + ["MERGE_VERTICES"] * 2, label
+        assert derivation == (["SPLIT_VERTEX"] * 4 + ["ORIENT_IDENTITY"] * 2 + ["IT-"]
+                              + ["MERGE_VERTICES"] * 2), label
         # the two names stay on the sheet, where the original's cut hooks them
         assert same_graph(h, parse_egif('"b" "e" ~[ (Q "b") (T "e") ] ~[ (S "d") ]')), label
 
@@ -232,7 +233,7 @@ def test_the_engine_s_own_way_deiterates_a_cut_named_alone():
 
 @pytest.mark.parametrize("way", WAYS)
 def test_an_iteration_of_elements_in_two_areas_is_refused(way):
-    """Dau's iteration copies a subgraph of one context (Def 15.2, p.166). Until
+    """Dau's iteration copies a subgraph of one context (Def 15.2, p.164). Until
     2026-11-27 the engine's own way copied the elements standing in whichever
     area held most of those named and dropped the rest — a smaller move than
     the one named, which the kernel rejects."""

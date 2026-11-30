@@ -2,7 +2,7 @@
 
 The hand-built complement to the enumerated calculus suite for the conformance
 arc's Phase 3, item 7. Iteration copies a subgraph into any context
-c <= ctx(G0), c = ctx(G0) included (Dau Def 15.2, p.164, 166), and deiteration
+c <= ctx(G0), c = ctx(G0) included (Dau Def 15.2, p.162, 164), and deiteration
 erases what iteration could have inserted. So a copy standing BESIDE its
 original may be deiterated. Until 2026-11-27 both ways in looked for the
 original in strictly enclosing areas only and refused every such move: on the
@@ -163,7 +163,7 @@ def test_a_neighbour_that_is_not_a_copy_is_not_an_original(text, pick, way):
 def test_an_edge_beside_its_twin_on_one_line_is_not_one_deiteration(way):
     """``*x (P x) (P x)``: the candidate is the edge alone, and its original
     hooks the very same vertex, which stands in the original's own context.
-    One iteration copies that vertex (Def 15.2, p.166), so this is the inverse
+    One iteration copies that vertex (Def 15.2, p.164), so this is the inverse
     of iterate, link and merge. From item 7 until the author's ruling R13
     (2026-11-28, "conform") this test held the form as one accepted step, here
     and in a deeper context (``*x (P x) ~[ (P x) ]``); it is refused in both
@@ -206,7 +206,7 @@ def test_a_vertex_cannot_stand_for_the_line_its_own_edge_shares(way):
     h, certificate = certify(g, Act("engine", "VERTEX_ERA", (isolated,), g.sheet))
     assert certificate.status == ACCEPTED
     h, derivation = derived_rules.deiterate_joined(h, [edge])
-    assert derivation == ["SPLIT_VERTEX", "IT-"]
+    assert derivation == ["SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-"]    # the split's edge turned: 2008's link
     assert same_graph(h, parse_egif('*x (P x)'))
 
 

@@ -5,12 +5,12 @@ that gained an entry point on 2026-11-26 (the conformance arc's Phase 3, item
 1), as ``test_chapter15_formal_calculus`` is for Chapter 15. Each case goes
 through the door, so the kernel judges what the engine did.
 
-- **Erasing a vertex**, Def 15.2 (p.164, 166): "An isolated vertex may be
+- **Erasing a vertex**, Def 15.2 (p.162, 163): "An isolated vertex may be
   erased from arbitrary contexts."
-- **Existence of Constants**, Def 24.10 (p.271): "In each context c, we may add
+- **Existence of Constants**, Def 24.10 (p.269): "In each context c, we may add
   a fresh vertex v with ρ(v) = C. Vice versa, if v is an isolated vertex with
   ρ(v) = C v may be erased from c."
-- **Constant Identity**, Def 24.10 (p.271), with the text the author ruled on
+- **Constant Identity**, Def 24.10 (p.269), with the text the author ruled on
   2026-11-25: vertices v, w with ρ(v) = ρ(w) = C, a context c ≤ ctx(v), ctx(w);
   an identity link (v, w) may be inserted into c or erased from c.
 
@@ -59,7 +59,7 @@ def _isolated(g, area):
                 if g.get_context(v.id) == area and not dau_kernel.edges_on(g, v.id))
 
 
-# -- erasing a vertex (Def 15.2, p.164, 166) ----------------------------------
+# -- erasing a vertex (Def 15.2, p.162, 163) ----------------------------------
 
 def test_a_vertex_with_edges_is_refused_and_the_refusal_names_the_edges():
     """Was SEVERE: offered ``x`` of ``(P x)``, ERA — the only road — erased the
@@ -102,7 +102,7 @@ def test_the_vertex_rule_names_exactly_one_vertex():
     assert "exactly one vertex" in _refused(g, "VERTEX_ERA", [])
 
 
-# -- existence of constants (Def 24.10, p.271) --------------------------------
+# -- existence of constants (Def 24.10, p.269) --------------------------------
 
 def test_a_constant_may_be_added_in_any_context_and_erased_again():
     g = parse_egif("~[ (P *x) ~[ ] ]")
@@ -154,7 +154,7 @@ def test_adding_a_constant_twice_mints_two_vertices():
     assert len([v for v in h.V if v.label == "Rex"]) == 2
 
 
-# -- constant identity (Def 24.10, p.271) -------------------------------------
+# -- constant identity (Def 24.10, p.269) -------------------------------------
 
 def _two_mentions():
     """"a" on the sheet under P; "a" again in a cut under Q; "b" beside it."""
@@ -210,7 +210,7 @@ def test_the_kernel_accepts_the_link_scribed_either_way_round():
         assert dau_kernel.check_step(g, move, h).status == ACCEPTED
 
 
-# -- merging a constant into its namesake (Def 16.6, p.176; ruled 2026-11-25) --
+# -- merging a constant into its namesake (Def 16.6, p.174; ruled 2026-11-25) --
 
 def test_a_linked_namesake_is_merged_and_any_other_named_vertex_is_not():
     g, c1, _c2 = _two_mentions()

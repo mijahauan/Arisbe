@@ -1,7 +1,7 @@
 """Iteration copies every vertex — worked cases.
 
 The hand-built complement to the enumerated calculus suite for the conformance
-arc's Phase 3, item 3. Dau Def 15.2 (p.166) states iteration with
+arc's Phase 3, item 3. Dau Def 15.2 (p.164) states iteration with
 V′ := V×{1} ∪ V0×{2}: the copy holds a copy of every vertex of the subgraph.
 Until 2026-11-26 the engine reused a vertex of the source area when the target
 was deeper, and reused a vertex the selection left out always, so the copy of
@@ -11,8 +11,8 @@ What is tested here, each case through the door so the kernel judges it:
 
 * IT+ copies every vertex, into the same context and into a deeper one, by
   both ways in;
-* the second iteration clause (p.164), a rule of its own by R2's option A;
-* iteration with a link to a Θ-related vertex in the target (p.166: W_v);
+* the second iteration clause (p.162), a rule of its own by R2's option A;
+* iteration with a link to a Θ-related vertex in the target (p.164: W_v);
 * ``derived_rules.iterate_and_join``, which reaches the graph the fused move
   produced by a recorded sequence of those rules;
 * the gate's correspondence clause: what the rules produce draws and re-reads.
@@ -67,7 +67,7 @@ def _certificates(monkeypatch):
 @pytest.mark.parametrize("way", WAYS)
 @pytest.mark.parametrize("deeper", [True, False])
 def test_iteration_copies_the_vertex_of_the_edge_it_copies(way, deeper):
-    """Def 15.2 (p.166): V′ := V×{1} ∪ V0×{2}. The edge is named with its
+    """Def 15.2 (p.164): V′ := V×{1} ∪ V0×{2}. The edge is named with its
     vertex; into the cut the engine used to hang the copy on the original."""
     g = parse_egif("(P *x) ~[ (Q *y) ]")
     p = _edge(g, "P")
@@ -84,7 +84,7 @@ def test_iteration_copies_the_vertex_of_the_edge_it_copies(way, deeper):
 @pytest.mark.parametrize("way", WAYS)
 def test_a_vertex_the_selection_leaves_out_is_copied_too(way):
     """The subgraph an edge generates holds the edge's vertices (Def 12.10,
-    p.134), named or not. x has a second edge, so the protocol's closure does
+    p.132), named or not. x has a second edge, so the protocol's closure does
     not add it to the selection, and the copy used to reuse it."""
     g = parse_egif("(P *x) (R x) ~[ ]")
     h, _ = _apply(g, way, "IT+", [_edge(g, "P")], _cut(g))
@@ -116,7 +116,7 @@ def test_an_isolated_vertex_named_alone_is_copied(way):
                                   '(P *x) ~[ ] ~[ (S x) ]'])
 def test_a_vertex_named_without_its_edges_is_copied_as_a_vertex(way, deeper, text):
     """Dau's iteration copies a subgraph that need not be closed (Def 15.2,
-    p.164-166; Def 12.10, p.134), so a vertex named alone is iterated as a
+    p.162-164; Def 12.10, p.132), so a vertex named alone is iterated as a
     vertex. Until 2026-11-26 the protocol closed the selection over the
     vertex's edges first and copied the closure — the ledger's
     ``it-plus-auto-closes-a-vertex-selection``, of which this is the hand
@@ -216,7 +216,7 @@ def test_the_kernel_no_longer_accepts_a_reused_vertex_as_one_step():
 # -- the second iteration clause --------------------------------------------------
 
 def test_the_second_clause_carries_a_line_into_a_cut():
-    """p.164: "a new vertex w and an identity edge between v and w may be
+    """p.162: "a new vertex w and an identity edge between v and w may be
     inserted into c"."""
     g = parse_egif("(P *x) ~[ (Q *y) ]")
     x = g.nu[_edge(g, "P")][0]
@@ -264,7 +264,7 @@ def test_a_merge_undoes_the_second_clause():
 # -- iteration with a link --------------------------------------------------------
 
 def test_a_copy_may_be_linked_to_its_original_in_the_same_context():
-    """p.166: W_v ⊆ V with wΘv and w ∈ area(c). Θ is reflexive (p.163), so in
+    """p.164: W_v ⊆ V with wΘv and w ∈ area(c). Θ is reflexive (p.161), so in
     the selection's own context v itself qualifies."""
     g = parse_egif("(P *x) ~[ (Q *y) ]")
     p = _edge(g, "P")
@@ -273,7 +273,7 @@ def test_a_copy_may_be_linked_to_its_original_in_the_same_context():
     assert certificate.steps[0].links == ((x, x),)
     (copy,), edges = _fresh(g, h)
     (link,) = (e for e in edges if h.rel[e] == "=")
-    assert h.nu[link] == (x, copy) and h.get_context(link) == g.sheet
+    assert h.nu[link] == (copy, x) and h.get_context(link) == g.sheet      # ((v, 2), (w, 1)), p.164
 
 
 def test_a_link_to_a_vertex_that_is_not_theta_related_is_refused():

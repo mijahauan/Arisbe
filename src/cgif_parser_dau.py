@@ -281,8 +281,8 @@ class CGIFParser:
         #
         # Keying by the label alone made those sibling cuts share a vertex, so
         # the parse said something the graph does not. Dau: a quantifier binds
-        # only the occurrences in its own formula (Def 18.1, p.197), and the
-        # name is not meaning (α-conversion, Def 18.3, p.199).
+        # only the occurrences in its own formula (Def 18.1, p.195), and the
+        # name is not meaning (α-conversion, Def 18.3, p.198).
         self._label_to_vertex_id = {}
         # How many contexts have defined each label, so each scope's line gets
         # its own vertex. The FIRST keeps the historical ``v_{label}``, so a
@@ -317,9 +317,9 @@ class CGIFParser:
         # Scribed as met, an edge could hook a vertex whose area did not yet
         # enclose it — [swan: Ciel] in one cell, [white: Ciel] in its sibling —
         # and every graph built until the hoist was not an EGI (Def 12.5,
-        # p.125). Placed first, each vertex encloses all its edges before any
+        # p.123). Placed first, each vertex encloses all its edges before any
         # of them exists, as Ψ puts a line's vertex where it encloses every
-        # hook (p.207).
+        # hook (p.205).
         egi = hoist_vertices_to_lca(egi, self._pending_occurrences())
         for edge, vertex_ids, relation, area_id in self._pending_edges:
             egi = egi.with_edge(edge, vertex_ids, relation, context_id=area_id)

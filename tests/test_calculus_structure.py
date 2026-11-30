@@ -11,8 +11,9 @@ from calculus_enum import DEFAULT_BOUNDS, tier_a
 from dau_kernel import expected, iterate, maps_carried
 from calculus_layers import structure
 from calculus_ledger import Failure, assert_extent, check_ledger, ledgered
-from dau_kernel import Move
+from dau_kernel import Move, legal
 from calculus_run import Record, run
+from egi_core_dau import RelationalGraphWithCuts
 from egif_parser_dau import parse_egif
 from tarski import dominating_nodes
 
@@ -51,10 +52,10 @@ def test_the_iterate_helper_keeps_a_vertex_outside_the_copy():
 
 
 def test_iteration_within_its_context_has_one_licensed_form():
-    """{e1} is not a Def 12.10 subgraph (p.134: V_e ⊆ V′); its completion
-    {e1, v1} is, and iteration copies every vertex of it (Def 15.2, p.166:
+    """{e1} is not a Def 12.10 subgraph (p.132: V_e ⊆ V′); its completion
+    {e1, v1} is, and iteration copies every vertex of it (Def 15.2, p.164:
     V′ := V×{1} ∪ V0×{2}). Until 2026-11-26 the reuse form — W_v = {v1}
-    followed by a merge (Def 16.6, p.175) — was accepted as the same step;
+    followed by a merge (Def 16.6, p.173) — was accepted as the same step;
     the author ruled it conformed (R11). It is two steps now."""
     g = parse_egif("*x (P x)")
     m = Move("IT+", (next(iter(g.nu)),), g.sheet)
@@ -76,15 +77,17 @@ def test_iteration_copies_every_vertex_not_some():
 
 
 def test_iteration_with_a_link_has_the_link_in_its_licensed_form():
-    """Def 15.2 (p.166): for w ∈ W_v a fresh identity edge ((w, 1), (v, 2)) in
-    the target. Without the edge, or hung the wrong way round, it differs."""
+    """Def 15.2 (p.164): for w ∈ W_v a fresh identity edge ((v, 2), (w, 1)) in
+    the target — from the copy to the vertex already there (Dau's version of
+    23 January 2008; the other way round until 2026-11-29). Without the edge,
+    or hung the wrong way round, it differs."""
     g = parse_egif("*x (P x) (Q x)")           # Q tells the original from its copy
     (x,) = (v.id for v in g.V)
     p = next(e for e in g.nu if g.rel[e] == "P")
     m = Move("IT+", (p,), g.sheet, links=((x, x),))
-    assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y) (= x y)")), {})[1] is None
+    assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y) (= y x)")), {})[1] is None
     assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y)")), {})[1]
-    assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y) (= y x)")), {})[1]
+    assert structure(_rec(g, m, parse_egif("*x *y (P x) (Q x) (P y) (= x y)")), {})[1]
 
 
 def test_expected_results_carry_the_maps():
@@ -107,7 +110,7 @@ def test_expected_results_carry_the_maps():
 
 def test_double_cut_of_a_cut_named_with_its_contents():
     """Task 7 review: naming a cut with some of its contents names the cut
-    alone (Def 12.10, p.134); the raw selection built an invalid graph."""
+    alone (Def 12.10, p.132); the raw selection built an invalid graph."""
     from dau_kernel import double_cut
     g = parse_egif("~[ (P *x) ]")
     c = next(iter(g.Cut)).id
@@ -182,104 +185,121 @@ def test_structure_extent_exhaustive():
     assert_extent("exhaustive:structure", _extent("exhaustive"))
 
 
-def test_a_no_op_ligature_move_is_now_a_failure():
+# The hand-built cases below held the six Chapter 16 rules to counts
+# (``dau_kernel.postconditions``) until 2026-11-29, on records marked "not
+# judged" — they were written when legal() abstained on five of the six. The
+# kernel builds each rule's licensed result now, so each record carries the
+# verdict legal() gives it and the layer compares the result with a built form.
+# Two of the old fixtures did not survive that: a retraction of
+# ``(= "a" "b")`` to ``"a"`` had been held up as "a real retraction", and it
+# erases a name (Def 24.10, p.268) — legal() refuses it, and the counts never
+# noticed. ``tests/test_kernel_builds_ligature_results.py`` holds the kernel
+# itself, rule by rule.
+
+def _judged(g, m, result):
+    verdict, why = legal(g, m)
+    return Record("A", "hand", g, m, "hand|key", Outcome(True, result, ""), verdict, why)
+
+
+def _ligature_pair(text):
+    g = parse_egif(text)
+    (e,) = [e for e in g.nu if g.rel[e] == "="]
+    return g, tuple(g.nu[e])
+
+
+def test_a_no_op_ligature_move_is_a_failure():
     """The defect shape the suite could not see: success that changes nothing."""
-    g = parse_egif('(= "a" "b")')
-    m = Move("RETRACT_LIGATURE", tuple(sorted(v.id for v in g.V)), g.sheet)
-    rec = Record("A", "hand", g, m, "hand|noop", Outcome(True, g, ""), None, "not judged")
-    label, detail = structure(rec, {})
-    # The `:maps` suffix rides on the kind: this source has two constants, so
-    # maps_carried has a rho clause to check on it (before 2026-09-24 rho was
-    # stored and the parser's was empty here, so the label ended at the kind).
-    assert label == "RETRACT_LIGATURE:egi-only:maps"
-    assert detail and "changes nothing" in detail
+    g, pair = _ligature_pair("*x *y (= x y)")
+    label, detail = structure(_judged(g, Move("RETRACT_LIGATURE", pair, g.sheet), g), {})
+    assert label == "RETRACT_LIGATURE:exact"
+    assert detail and "differs" in detail
 
 
 def test_a_ligature_move_that_drops_a_relation_is_a_failure():
-    g = parse_egif('(P "a") (= "a" "b")')
+    g, pair = _ligature_pair('(P "a") (= "a" "b")')
     h = parse_egif('(= "a" "b")')          # the P edge has vanished
-    m = Move("MOVE_BRANCHES", tuple(sorted(v.id for v in g.V)), g.sheet)
-    rec = Record("A", "hand", g, m, "hand|dropped", Outcome(True, h, ""), None, "not judged")
-    assert "relations" in structure(rec, {})[1]
+    label, detail = structure(_judged(g, Move("MOVE_BRANCHES", pair, g.sheet), h), {})
+    assert label == "MOVE_BRANCHES:exact:maps"
+    assert detail and "differs" in detail
 
 
-def test_split_must_add_one_vertex_and_one_identity_edge():
-    """A genuine +2/+2 result (not the identical-object stand-in, which would
-    also trip 'changes nothing' and leave this clause untested in isolation):
-    two fresh vertices and two identity edges where Def 16.6 (p.175) licenses
-    exactly one of each."""
+def test_a_split_adds_one_vertex_and_one_identity_edge():
+    """Two fresh vertices and two identity edges where Def 16.6 (p.173)
+    licenses exactly one of each."""
     g = parse_egif("(P *x) (Q x)")
     bad = parse_egif("(P *x) (Q x) (= x *y) (= x *z)")
-    m = Move("SPLIT_VERTEX", (sorted(v.id for v in g.V)[0],), g.sheet)
-    rec = Record("A", "hand", g, m, "hand|split", Outcome(True, bad, ""), None, "not judged")
-    assert "+1 vertex" in structure(rec, {})[1]
+    (x,) = [v.id for v in g.V]
+    p = next(e for e in g.nu if g.rel[e] == "P")
+    m = Move("SPLIT_VERTEX", (x,), g.sheet, hooks=((p, 0),))
+    label, detail = structure(_judged(g, m, bad), {})
+    assert label == "SPLIT_VERTEX:exact"
+    assert detail and "differs" in detail
 
 
-def test_a_real_retraction_passes_its_postconditions():
-    """`(= "a" "b")` retracted to one vertex: fewer vertices, no identity edge
-    left, and the non-identity relations untouched (there are none)."""
-    g = parse_egif('(= "a" "b")')
+def test_a_real_retraction_is_the_licensed_form():
+    """``*x (= x "a")`` retracted to the one vertex that carries the name."""
+    g, pair = _ligature_pair('*x (= x "a")')
     h = parse_egif('"a"')
-    m = Move("RETRACT_LIGATURE", tuple(sorted(v.id for v in g.V)), g.sheet)
-    rec = Record("A", "hand", g, m, "hand|real", Outcome(True, h, ""), None, "not judged")
-    assert structure(rec, {})[1] is None
+    assert structure(_judged(g, Move("RETRACT_LIGATURE", pair, g.sheet), h), {})[1] is None
+
+
+def test_a_retraction_that_erases_a_name_is_not_a_legal_move():
+    """The old "real retraction": ``(= "a" "b")`` to ``"a"``. Counts passed it."""
+    g, pair = _ligature_pair('(= "a" "b")')
+    rec = _judged(g, Move("RETRACT_LIGATURE", pair, g.sheet), parse_egif('"a"'))
+    assert rec.verdict is False
+    assert structure(rec, {})[0] == "RETRACT_LIGATURE:illegal:maps"
 
 
 def test_rearrange_ligature_may_choose_the_same_shape():
-    """Def 16.4 (p.174) replaces a ligature (W,F) with a FRESH (W',F') that
-    realizes the same partition; Cor 16.5 (p.175) says only that the result is
-    syntactically equivalent, never that F' differs from F. With a 2-vertex
-    ligature there is exactly one tree connecting them, so a genuine
-    rearrangement is necessarily isomorphic to the source — licensed, not a
-    no-op defect. Pinned to the engine's own output (a fresh edge id), the
-    live instance found in Step 5 (A|813a0c4dfed7030b#0|REARRANGE_LIGATURE|...),
-    not the identical-object stand-in."""
-    g = parse_egif('(= "a" "b")')
-    v1, v2 = sorted(v.id for v in g.V)
-    m = Move("REARRANGE_LIGATURE", (v1, v2), g.sheet)
+    """Def 16.4 (p.172) replaces a ligature (W,F) with a FRESH (W',F'); Cor
+    16.5 (p.173) says only that the result is syntactically equivalent, never
+    that F' differs from F. With a 2-vertex ligature there is exactly one tree
+    connecting them, so a genuine rearrangement is necessarily isomorphic to
+    the source — licensed, not a no-op defect. Pinned to the engine's own
+    output (a fresh edge id)."""
+    g, pair = _ligature_pair('(= "a" "b")')
+    m = Move("REARRANGE_LIGATURE", pair, g.sheet)
     outcome = apply_move(g, m)
     assert outcome.applied
-    rec = Record("A", "hand", g, m, "hand|rearrange-same-shape", outcome, None, "not judged")
-    assert structure(rec, {})[1] is None
+    label, detail = structure(_judged(g, m, outcome.result), {})
+    assert (label, detail) == ("REARRANGE_LIGATURE:exact:maps", None)
 
 
-def test_rearrange_ligature_reshape_preserves_partition_and_hooks():
-    """A genuine 3-vertex reshape (beyond the 2-vertex degenerate case above):
-    the real engine's own output on a path ligature carrying a hook, checked
-    against Def 16.4 (p.174) / Cor 16.5 (p.175) independently of the engine's
-    own partition self-check (ligature_manipulation_rules.py).
+def test_rearrange_ligature_reshape_keeps_the_ligature_and_its_hooks():
+    """A 3-vertex path ligature carrying a hook, rearranged by the engine and
+    held to Def 16.4 (p.172) / Cor 16.5 (p.173) by the kernel's built form.
 
-    A CONSTANT path, selected by label: rearrangement adds and removes no
-    vertex, so Def 24.10's genericity condition (p.270) does not reach it —
-    Def 24.9 (p.269) lets a ligature mix generic and constant vertices."""
+    A CONSTANT path: rearrangement adds and removes no vertex, so Def 24.10's
+    genericity condition (p.268) does not reach it — Def 24.9 (p.267) lets a
+    ligature mix generic and constant vertices. The whole ligature is named:
+    until 2026-11-29 the engine rearranged the whole identity component
+    whatever part of it was selected."""
     g = parse_egif('(P "a") (= "a" "b") (= "b" "c")')
     labels = {v.label: v.id for v in g.V}
-    m = Move("REARRANGE_LIGATURE", (labels["a"], labels["b"]), g.sheet)
+    m = Move("REARRANGE_LIGATURE", (labels["a"], labels["b"], labels["c"]), g.sheet)
     outcome = apply_move(g, m)
     assert outcome.applied
-    rec = Record("A", "hand", g, m, "hand|rearrange-reshape", outcome, None, "not judged")
-    assert structure(rec, {})[1] is None
+    label, detail = structure(_judged(g, m, outcome.result), {})
+    assert (label, detail) == ("REARRANGE_LIGATURE:exact:maps", None)
 
 
-def test_rearrange_ligature_split_partition_is_reported():
-    """Cor 16.5 (p.175): a rearranged ligature must 'keep connected' — the
-    same co-denotation partition must survive. Built by hand: the b-c
-    identity edge of an a-b-c ligature silently dropped, splitting one
-    3-vertex ligature into {a,b} and {c}."""
+def test_rearrange_ligature_split_in_two_is_reported():
+    """Cor 16.5 (p.173): a rearranged ligature must 'keep connected'. Built by
+    hand: the b-c identity edge of an a-b-c ligature silently dropped,
+    splitting one 3-vertex ligature into {a,b} and {c}."""
     g = parse_egif('(= "a" "b") (= "b" "c")')
     labels = {v.label: v.id for v in g.V}
     a, b, c = labels["a"], labels["b"], labels["c"]
     drop = next(e for e in g.nu if g.rel[e] == "=" and set(g.nu[e]) == {b, c})
     new_area = dict(g.area)
     new_area[g.sheet] = frozenset(new_area[g.sheet] - {drop})
-    h = replace(g, E=frozenset(e for e in g.E if e.id != drop),
-                nu=frozendict({e: v for e, v in g.nu.items() if e != drop}),
-                rel=frozendict({e: r for e, r in g.rel.items() if e != drop}),
-                area=frozendict(new_area))
-    m = Move("REARRANGE_LIGATURE", (a, b), g.sheet)
-    rec = Record("A", "hand", g, m, "hand|rearrange-split", Outcome(True, h, ""), None, "not judged")
-    detail = structure(rec, {})[1]
-    assert detail and "partition" in detail
+    h = RelationalGraphWithCuts(
+        V=g.V, E=frozenset(e for e in g.E if e.id != drop),
+        nu=frozendict({e: v for e, v in g.nu.items() if e != drop}), sheet=g.sheet, Cut=g.Cut,
+        area=frozendict(new_area), rel=frozendict({e: r for e, r in g.rel.items() if e != drop}))
+    detail = structure(_judged(g, Move("REARRANGE_LIGATURE", (a, b, c), g.sheet), h), {})[1]
+    assert detail and "differs" in detail
 
 
 def test_core_dominating_nodes_check_agrees_with_dau():
@@ -299,7 +319,7 @@ def test_core_dominating_nodes_check_agrees_with_dau():
 
 
 def test_the_core_check_now_agrees_with_dau():
-    """Def 12.5 (p.125): ctx(e) <= ctx(v). The helper tested the relation
+    """Def 12.5 (p.123): ctx(e) <= ctx(v). The helper tested the relation
     backwards and passed any edge on the sheet. Since Task 10 the core also
     enforces it at construction, so the unlawful graph cannot be built."""
     from frozendict import frozendict
@@ -327,7 +347,7 @@ def test_the_core_check_says_no_when_given_a_graph_that_violates_def_12_5(monkey
 
     The seam is the one `test_parsers_place_vertices_before_edges` already uses
     — suppress construction-time validation, build the violator underneath it,
-    and ask the helper directly. Dau Def 12.5 (p.125) requires ctx(e) ≤ ctx(v)
+    and ask the helper directly. Dau Def 12.5 (p.123) requires ctx(e) ≤ ctx(v)
     for every vertex the edge hooks; here the edge sits on the sheet while its
     only vertex is inside a cut, so the edge is *not* dominated.
     """
@@ -351,7 +371,7 @@ def test_the_core_check_says_no_when_given_a_graph_that_violates_def_12_5(monkey
 
 
 def test_a_lawful_hook_move_is_accepted():
-    """Def 12.9 (p.128): a hook may be replaced by a vertex whose context
+    """Def 12.9 (p.126): a hook may be replaced by a vertex whose context
     encloses the edge's. The inverted helper refused exactly this."""
     g = parse_egif("[*x] ~[ [*y] (Q y) ]")
     outer = next(v.id for v in g.V if g.get_context(v.id) == g.sheet)

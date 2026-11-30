@@ -446,11 +446,11 @@ def _join_admitted_individuals(
     **What licenses the join.** Each step is one of Dau's rules, applied
     through the door and certified (``derived_rules.join_constant_lines``):
     the *Constant Identity Rule* links two vertices of one name in any context
-    both enclose (Def 24.10, p.271), and Def 16.6's merge (p.176) collapses the
+    both enclose (Def 24.10, p.269), and Def 16.6's merge (p.174) collapses the
     linked pair — the author ruled on 2026-11-25 that it covers two vertices
     carrying one constant. Where the standing line and the new mention sit in
     sibling cells, neither encloses the other, so the *Existence of Constants*
-    rule (p.271) first puts a vertex of that name at their least common area
+    rule (p.269) first puts a vertex of that name at their least common area
     — W — and both are joined to it.
 
     Until 2026-11-26 this moved the standing vertex with the data model's own
@@ -522,9 +522,9 @@ def retract_from_m(
       erased as a unit (cut closure takes the subtree).
     * ``relation`` (+ optional exact ``labels``) — atom-level: every matching
       cell-level fact is erased, each its own ERA. ERA takes the edge only
-      (Def 15.2, p.165), so an argument vertex in the atom's own cell that the
+      (Def 15.2, p.163), so an argument vertex in the atom's own cell that the
       erasure leaves isolated is then erased by its own rule — ``VERTEX_ERA``
-      for a line, ``CONSTANT_EXISTENCE`` for a name (Def 24.10, p.271). A
+      for a line, ``CONSTANT_EXISTENCE`` for a name (Def 24.10, p.269). A
       shared vertex stays, and so does one standing outside the cell.
 
     Returns the new graph and the executed derivation (one entry per rule
@@ -669,7 +669,7 @@ def entertain_episode(
     premise is M's own ink, identity-preserved), **INS** of ``~[ P ]`` into the
     negative arena. Identity-preserved means each copied line is joined back
     to M's own, and since 2026-11-26 that join is recorded: Dau's IT+ copies
-    every vertex (Def 15.2, p.166), so each element goes in by
+    every vertex (Def 15.2, p.164), so each element goes in by
     ``derived_rules.iterate_and_join`` — the second iteration clause, IT+ with
     the link, two merges — and an element with no line of its own by one IT+. The empty inner cut is the **vacuity rider**: it keeps the pending
     exhibit vacuously true, so the contingent conditional is *entertained*,

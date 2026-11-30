@@ -96,7 +96,7 @@ does not surface it yet — see [THE_MINIMAL_IN_VIEW_SET.md](THE_MINIMAL_IN_VIEW
    step the kernel rejects raises and yields no graph. The six transformation rules (ERA, INS, IT+,
    IT−, DC+, DC−) are Beta-aware, and the suite that enumerates their moves against Dau's text holds
    no known departure (`tests/calculus_ledger.json`, empty since 2026-11-28). What this rests on and
-   what remains incomplete — three of Dau's constant rules have no implementation, and the kernel's
+   what remains incomplete — two of Dau's rules have no entry point of their own, and the kernel's
    reading of the book is examined by test, not proved — stands in
    [SOUNDNESS_BOUNDARY.md](SOUNDNESS_BOUNDARY.md). The mathematical core test suite must always pass;
    a failing core test signals a real correctness defect, not test noise.

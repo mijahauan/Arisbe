@@ -1,4 +1,4 @@
-"""Repair the two corpus graphs that are not EGIs (Dau Def 12.5, p.125).
+"""Repair the two corpus graphs that are not EGIs (Dau Def 12.5, p.123).
 
 `bfo_core` holds the generic vertex `v_x26`, and `colore_field` holds `v_zero`
 and `v_one`, each placed in one cut while edges in *sibling* cuts use them. A

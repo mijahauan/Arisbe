@@ -1,7 +1,7 @@
 """One alphabet finaliser, field-preserving, refusing what Dau forbids (9e-0).
 
 Dau's formal model wants an explicit alphabet Σ = (C, F, R, ar) — Def 12.6-12.7,
-p.126 — where each name has **one** arity. Three parsers needed one, so three
+p.124 — where each name has **one** arity. Three parsers needed one, so three
 parsers grew one: `_finalize_alphabet_and_rho` existed in three copies, in
 `egif_parser_dau`, `cgif_parser_dau` and `clif_parser_dau`. That is the shape
 the INS defect taught this project to distrust — one rule with several
@@ -74,7 +74,7 @@ class TestItPreservesWhatItWasHanded:
 
 
 class TestItRefusesWhatDauForbids:
-    """Def 12.6 (p.126) gives each name **one** arity.
+    """Def 12.6 (p.124) gives each name **one** arity.
 
     Measured before ruling: **0 of 133 corpus graphs** use one name at two
     arities, so refusing costs the corpus nothing. (Seven names are used at

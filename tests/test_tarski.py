@@ -109,7 +109,7 @@ def test_generic_multiplicity_and_placement_are_meaning(pair):
 # -- guards -------------------------------------------------------------------
 
 def test_a_non_egi_is_refused_not_evaluated():
-    """Dau Def 12.5 (p.125). Since Task 10 the core refuses to build a non-EGI,
+    """Dau Def 12.5 (p.123). Since Task 10 the core refuses to build a non-EGI,
     so one can no longer reach satisfies() (whose NotAnEGI guard stays)."""
     with pytest.raises(ValueError, match=r"Dominating nodes violated \(Def 12\.5\)"):
         g_([Vertex("v1")], ["e1"], {"e1": ("v1",)}, {"S": {"e1", "c1"}, "c1": {"v1"}},

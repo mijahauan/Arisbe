@@ -32,7 +32,7 @@ Figures, per entry ("moves" = candidate moves, "keys" = distinct instance keys):
   moved_edge_is_the_join     MOVE_BRANCHES re-hooked the identity edge joining the two
                              selected vertices (the edge that made them one line)
   join_deeper_than_its_vertices  that edge sits in a deeper context than a vertex it joins,
-                             so the two are not Θ-related at all (Def 24.9, p.269)
+                             so the two are not Θ-related at all (Def 24.9, p.267)
   generic_line               that edge joins two generic vertices
 Controls (hand-built, not tier A, default semantics): each ligature rule on the
 generic line (= *x *y) (P x) (Q y) and on (= "a" *y) (P y) — a constant joined to a

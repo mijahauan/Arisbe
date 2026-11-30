@@ -107,10 +107,10 @@ def hoist_vertices_to_lca(
     lets a builder place its vertices *before* it scribes those edges. A
     parser that scribed each edge as it met it, and placed the vertex only
     afterwards, stepped through structures that are not EGIs: an edge in a cut
-    that its vertex's area does not enclose (Def 12.5, p.125). Placed first,
+    that its vertex's area does not enclose (Def 12.5, p.123). Placed first,
     on a graph with no edges yet, every move is an EGI, and every edge scribed
     afterwards lands inside its vertex's area, as Ψ places a line's vertex
-    where it encloses every hook (p.207). When omitted, occurrences are read
+    where it encloses every hook (p.205). When omitted, occurrences are read
     from ``nu`` as before.
     """
     # A quoting name is pinned to its quotation cut: the B-min device requires
@@ -227,7 +227,7 @@ def normalize_constants(
         result = result.without_element(twin)
 
     # The survivor inherits its twins' edges, so it must dominate them all
-    # (Def 12.5, p.125). Keeping it where the id sort left it would put edges
+    # (Def 12.5, p.123). Keeping it where the id sort left it would put edges
     # outside their own vertex's context whenever the twins sat in sibling
     # cuts, or the survivor sat deeper than a twin's edge. So it is placed
     # *before* the edges are re-hung, by the module's own "outward only" rule

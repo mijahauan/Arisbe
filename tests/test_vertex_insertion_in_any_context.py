@@ -1,8 +1,8 @@
 """Inserting a vertex, in any context — worked cases.
 
 The hand-built complement to the enumerated calculus suite for the conformance
-arc's Phase 3, item 8. Dau Def 15.2 (p.164): "An isolated vertex may be
-inserted in arbitrary contexts"; formally (p.166), G is derived from G0 "by
+arc's Phase 3, item 8. Dau Def 15.2 (p.162): "An isolated vertex may be
+inserted in arbitrary contexts"; formally (p.163), G is derived from G0 "by
 inserting the isolated vertex v" for a vertex v with E_v = ∅ and κ(v) = ⊤, with
 no condition on ctx(v). Erasing it is the same rule read the other way, and
 both are equivalences: a heavy dot alone says that something exists, which
@@ -61,7 +61,7 @@ def _areas(g):
 NESTED = "(R *z) ~[ (P *x) ~[ (Q x) ] ]"
 
 
-# -- any context (Def 15.2, p.164, 166) ----------------------------------------
+# -- any context (Def 15.2, p.162, 164) ----------------------------------------
 
 def test_a_vertex_is_inserted_on_the_sheet():
     """The hand reproduction of ``heavy-dot-negative-only``: refused with

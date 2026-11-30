@@ -14,12 +14,12 @@ existential line spanning both, and the parse says something the formula does
 not.
 
 Dau: a quantifier binds only the occurrences in *its own* formula —
-FV(∃α.f) = FV(f)\\{α} (Def 18.1, p.197), ∀α.f := ¬∃α.¬f (p.198) — and renaming
-a bound variable changes nothing (α-conversion, Def 18.3, p.199). Ψ's
+FV(∃α.f) = FV(f)\\{α} (Def 18.1, p.195), ∀α.f := ¬∃α.¬f (p.196) — and renaming
+a bound variable changes nothing (α-conversion, Def 18.3, p.198). Ψ's
 existential step builds this in: it replaces the α-vertices of Ψ(f), the
 formula being quantified, by one fresh vertex v₀ and marks them generic, so a
 later ∃α over a *different* formula cannot reach them, and a conjunction is the
-juxtaposition of two already-closed translations (p.207).
+juxtaposition of two already-closed translations (p.205).
 
 The defect is older than the Def 12.5 enforcement that exposed it: before that
 enforcement these parses succeeded and silently returned the merged graph. The
@@ -40,8 +40,8 @@ from egif_parser_dau import parse_egif
 SCOPING_DEFECT = (
     "known CLIF/CGIF scoping defect: a generic vertex is keyed by the variable's "
     "name, not by the quantifier that binds it, so two binders reusing a name "
-    "share one line (Dau Def 18.1, p.197-198; α-conversion Def 18.3, p.199; Ψ's "
-    "existential step, p.207)"
+    "share one line (Dau Def 18.1, p.195-196; α-conversion Def 18.3, p.198; Ψ's "
+    "existential step, p.205)"
 )
 
 
@@ -77,7 +77,7 @@ def test_cgif_reads_two_defining_labels_as_two_lines():
 
 
 def test_clif_renaming_a_bound_variable_changes_nothing():
-    """α-conversion (Dau Def 18.3, p.199): the name a binder uses is not meaning."""
+    """α-conversion (Dau Def 18.3, p.198): the name a binder uses is not meaning."""
     assert nav.same_graph(
         parse_clif("(forall (x) (P x)) (forall (x) (Q x))"),
         parse_clif("(forall (x) (P x)) (forall (y) (Q y))"),

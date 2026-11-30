@@ -36,6 +36,7 @@ ENGINE = {
     "INS_EDGE": "engine:INS_EDGE",
     "IT+": "protocol:IT+",
     "ITERATE_VERTEX": "engine:ITERATE_VERTEX",
+    "ORIENT_IDENTITY": "engine:ORIENT_IDENTITY",
     "IT-": "protocol:IT-",
     "DC+": "protocol:DC+",
     "DC-": "protocol:DC-",
@@ -60,7 +61,7 @@ UNIMPLEMENTED = frozenset(r.name for r in DAU_RULES if r.engine is None)
 LIGATURE_RULES = ("MOVE_BRANCHES", "EXTEND_LIGATURE", "RETRACT_LIGATURE", "REARRANGE_LIGATURE")
 
 # What a run enumerates: one generator per implemented rule, and one more for
-# IT+ with an identity link (Def 15.2, p.166: the sets W_v). The linked moves
+# IT+ with an identity link (Def 15.2, p.164: the sets W_v). The linked moves
 # are IT+ moves — judged, applied and counted as IT+ — but they multiply its
 # candidates, so they have a generator, and in tier B a budget, of their own.
 LINKED_IT_PLUS = "IT+:linked"
@@ -141,8 +142,13 @@ def moves(rule: str, g: G, tier: str, units_only: bool = False) -> Iterator[Move
                 for v in own:
                     for w in sorted(x for x in g.area.get(a, ()) if x in vertices):
                         yield Move("IT+", s, a, links=((v, w),))
+    elif rule == "ORIENT_IDENTITY":
+        # Def 12.14 (p.137): every edge is offered, an identity edge or not, and
+        # every vertex, so the rule's refusals are measured with its moves.
+        for x in sorted(g.nu) + sorted(v.id for v in g.V):
+            yield Move(rule, (x,))
     elif rule == "ITERATE_VERTEX":
-        # The second iteration clause (p.164): every vertex, into every
+        # The second iteration clause (p.162): every vertex, into every
         # context — the sheet included, which is no cut and must be refused.
         for x in sorted(v.id for v in g.V):
             for a in areas:
@@ -152,7 +158,7 @@ def moves(rule: str, g: G, tier: str, units_only: bool = False) -> Iterator[Move
             for c in INS_CATALOGUE:
                 yield Move(rule, (), a, c)
     elif rule == "INS_EDGE":
-        # Dau p.165: an edge inserted into a negative context onto vertices
+        # Dau p.163: an edge inserted into a negative context onto vertices
         # already present. The selection is the edge's vertices in argument
         # order and the content its relation name. Every area and every
         # vertex is offered, in scope or not: one hook first, then each
@@ -180,7 +186,7 @@ def moves(rule: str, g: G, tier: str, units_only: bool = False) -> Iterator[Move
         for x in sorted(v.id for v in g.V):
             yield Move(rule, (x,))
     elif rule == "CONSTANT_EXISTENCE":
-        # Def 24.10 (p.271), both directions: every vertex offered for erasure
+        # Def 24.10 (p.269), both directions: every vertex offered for erasure
         # (generic, constant, isolated or not), and into every context a
         # constant the graph may already use and one it cannot.
         for x in sorted(v.id for v in g.V):
@@ -189,7 +195,7 @@ def moves(rule: str, g: G, tier: str, units_only: bool = False) -> Iterator[Move
             for name in CONSTANT_CATALOGUE:
                 yield Move(rule, (), a, name)
     elif rule == "CONSTANT_IDENTITY":
-        # Def 24.10 (p.271): every identity link offered for erasure; every
+        # Def 24.10 (p.269): every identity link offered for erasure; every
         # pair of vertices offered for linking, in every context. Pairs sharing
         # a constant come first, so a budgeted tier reaches the moves the rule
         # is about before the ones it must refuse.
@@ -208,7 +214,10 @@ def moves(rule: str, g: G, tier: str, units_only: bool = False) -> Iterator[Move
         # signature — not of the order the selection arrives in, so a selection
         # is ONE candidate. Enumerating both orders tested nothing the engine
         # could still tell apart.
-        for s in _subsets(elements(g), 1, 2):
+        # Up to three elements on tiers A and S since 2026-11-29, so a ligature
+        # of three vertices is offered whole; the corpus keeps two — its graphs
+        # are large and its candidates budgeted.
+        for s in _subsets(elements(g), 1, 3 if tier in ("A", "S") else 2):
             for a in areas:
                 yield Move(rule, s, a)
     elif rule == "SPLIT_VERTEX":
@@ -221,7 +230,7 @@ def moves(rule: str, g: G, tier: str, units_only: bool = False) -> Iterator[Move
                             a in ancestors(g, g.get_context(e)) for e, _ in hs):
                         yield Move(rule, (v,), a, hooks=hs)
     elif rule == "MERGE_VERTICES":
-        # Def 16.6 merging (p.176): e = (v1, v2) with ctx(v1) >= ctx(e) = ctx(v2); v2 into v1.
+        # Def 16.6 merging (p.174): e = (v1, v2) with ctx(v1) >= ctx(e) = ctx(v2); v2 into v1.
         for e in sorted(g.nu):
             if g.rel[e] == "=" and len(g.nu[e]) == 2:
                 for v1, v2 in (g.nu[e], g.nu[e][::-1]):

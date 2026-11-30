@@ -56,13 +56,13 @@ LAYERS_OWNED = ("structure", "core-dominating", "corpus-egi")
 REASONS = {
     # Task 8 retired core-has-dominating-nodes-inverted: _context_dominates now
     # walks outward from its first argument, so has_dominating_nodes tests Dau's
-    # ctx(e) ≤ ctx(v) (Def 12.5, p.125) and agrees with tarski.dominating_nodes
+    # ctx(e) ≤ ctx(v) (Def 12.5, p.123) and agrees with tarski.dominating_nodes
     # on every tier-A graph. The layer stays owned and core_figures below still
     # measures it, so a regression is measured rather than merely absent.
     # Task 10 retired corpus-graph-not-an-egi: bfo_core held the generic vertex
     # v_x26 and colore_field v_zero and v_one, each in one cut while edges in
     # sibling cuts used them, so neither stored graph dominated its own edges
-    # (Def 12.5, p.125) and neither was an EGI — which is why their round trips
+    # (Def 12.5, p.123) and neither was an EGI — which is why their round trips
     # failed: generating and re-parsing repaired them. Each vertex was hoisted
     # to the least common area of its uses (tools/repair_non_egi_corpus_graphs.py),
     # the reading every parser already applies. Not an inert renaming: every
@@ -74,7 +74,7 @@ REASONS = {
         P + "The structure half of refusal entry dc-plus-strands-a-vertex, the same mechanism: "
         "given a selection holding a vertex but not all of its edges, the engine wraps the vertex "
         "in the double cut and leaves its edges outside, so the result violates Dau Def 12.5 "
-        "(p.125: ctx(e) ≤ ctx(v)) and is not an EGI (Def 15.2 double cuts, p.164, yield EGIs). "
+        "(p.123: ctx(e) ≤ ctx(v)) and is not an EGI (Def 15.2 double cuts, p.162, 164, yield EGIs). "
         "Measured by calculus_adjudication_structure: 297 moves in 288 keys, every one judged "
         "illegal by legal(), every result non-EGI, and the 288 keys are exactly that refusal "
         "entry's instances (in_refusal_entry). Coupled: the two entries must shrink together "
@@ -85,17 +85,17 @@ REASONS = {
         "does not judge (not_judged), so the refusal layer counts them without scoring them."),
     # Retired 2026-11-26 (the conformance arc's Phase 3, item 2):
     # era-also-erases-the-vertex-it-isolates. ERA of an edge now removes the
-    # edge only (Def 15.2, p.165: V^(e) := V); the vertex it isolates is erased
+    # edge only (Def 15.2, p.163: V^(e) := V); the vertex it isolates is erased
     # by its own rule, VERTEX_ERA or CONSTANT_EXISTENCE.
     # Retired 2026-11-26 (the conformance arc's Phase 3, item 4):
     # it-plus-auto-closes-a-vertex-selection. ITPlusInteraction closed a vertex
     # selection over the vertex's same-area edges and IterationRule copied the
-    # closure. The selection is iterated as named now (Def 15.2, p.164-166: the
+    # closure. The selection is iterated as named now (Def 15.2, p.162-164: the
     # subgraph need not be closed; the author's ruling R12) and the closure is
     # offered instead (StepResult.proposed_selection).
     # Retired 2026-11-26 (the conformance arc's Phase 3, item 3):
     # it-plus-reuses-a-selected-vertex-in-a-deeper-context. IterationRule
-    # copies every vertex of the subgraph (Def 15.2, p.166), whatever the
+    # copies every vertex of the subgraph (Def 15.2, p.164), whatever the
     # target; the join it performed is derived_rules.iterate_and_join.
 }
 
@@ -151,11 +151,11 @@ def adjudicate(mode_name):
             if g.has_dominating_nodes() != dominating_nodes(g):
                 unclassified.append((f"A|{gname}|graph",
                                      f"core has_dominating_nodes={g.has_dominating_nodes()}, "
-                                     f"Def 12.5 (p.125) says {dominating_nodes(g)}"))
+                                     f"Def 12.5 (p.123) says {dominating_nodes(g)}"))
         for name, g in tier_b_sources(include_chains=True):
             if not dominating_nodes(g):
                 unclassified.append((f"B|{name}|graph",
-                                     "stored corpus graph is not an EGI (Def 12.5, p.125)"))
+                                     "stored corpus graph is not an EGI (Def 12.5, p.123)"))
     for eid in figs:
         figs[eid]["keys"] = len(set().union(*found[eid].values()))
     return found, figs, unclassified

@@ -255,8 +255,8 @@ class TestRetract:
         wrapped, _ = wrap_m(parse_egif('(swan "Alba") (black "Nox")'))
         revised, derivation = retract_from_m(wrapped, relation="black")
         # "Nox" was only ever posited by the retracted habit. ERA takes the
-        # atom's edge (Def 15.2, p.165); the name it leaves isolated goes by
-        # Existence of Constants (Def 24.10, p.271), its own recorded step.
+        # atom's edge (Def 15.2, p.163); the name it leaves isolated goes by
+        # Existence of Constants (Def 24.10, p.269), its own recorded step.
         assert derivation == ["ERA", "CONSTANT_EXISTENCE"]
         assert nav.same_graph(m_view(revised), parse_egif('(swan "Alba")'))
 
@@ -460,7 +460,7 @@ class TestDischargeNormalizesConstants:
     survive its own EGIF.
 
     The join is a derivation: the Constant Identity Rule links the two lines
-    (Def 24.10, p.271) and Def 16.6's merge collapses them (p.176), each step
+    (Def 24.10, p.269) and Def 16.6's merge collapses them (p.174), each step
     through the door and each in the record. Until 2026-11-26 it was done by
     ``vertex_scope.normalize_constants`` after the last recorded rule, and the
     test that stood here required it to stay *out* of the record.
@@ -497,10 +497,11 @@ class TestDischargeNormalizesConstants:
         """Drawn modus ponens — the copies of M deiterated, the rider
         deiterated, the double cut erased — and then the two Rex lines joined.
         The copy of the fact stands on M's own Rex line, so since R13 its
-        deiteration is split, split, deiterate, merge; the law's copy is a
-        closed cut and goes by one IT-."""
+        deiteration is split, split, turn, deiterate, merge (the turn since
+        2026-11-29: the split's edge runs the other way from iteration's link
+        in Dau's 2008 text); the law's copy is a closed cut and goes by one IT-."""
         _, _, derivation = self._episode()
-        assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "IT-", "MERGE_VERTICES",
+        assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-", "MERGE_VERTICES",
                               "IT-", "IT-", "DC-",
                               "CONSTANT_IDENTITY", "MERGE_VERTICES"]
 
@@ -647,10 +648,10 @@ print(json.dumps(out))
 
 class TestTheAdmissionJoin:
     """``enlarge_m`` ties an admitted constant to the line already standing:
-    Dau's Constant Identity Rule (p.271) scribes the identity link and Def
-    16.6's merge (p.176) collapses the pair, after the Existence of Constants
-    rule (p.271) has put a vertex at W where the two mentions sit in sibling
-    cells. Every intermediate graph must be an EGI (Def 12.5, p.125), nothing
+    Dau's Constant Identity Rule (p.269) scribes the identity link and Def
+    16.6's merge (p.174) collapses the pair, after the Existence of Constants
+    rule (p.269) has put a vertex at W where the two mentions sit in sibling
+    cells. Every intermediate graph must be an EGI (Def 12.5, p.123), nothing
     moves inward, and a quoted or quoting line is never touched."""
 
     def test_the_join_is_recorded_rule_by_rule(self):

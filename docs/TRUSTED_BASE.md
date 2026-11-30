@@ -21,22 +21,22 @@ out blank lines, comments and docstrings.
 
 | Module | Lines | Lines of code | Trusted for |
 |---|---:|---:|---|
-| `dau_kernel.py` | 1,284 | 694 | Dau's rules as a judge of one step: may this rule be applied here, and is this graph a result it licenses |
+| `dau_kernel.py` | 1,591 | 877 | Dau's rules as a judge of one step: may this rule be applied here, and is this graph a result it licenses |
 | `canonical_signature.py` | 279 | 154 | the colours the isomorphism search starts from |
 | `egi_core_dau.py` | 1,613 | 1,066 | the graph itself: what an EGI is (Def 12.1–12.7), refused at construction when it is not one; the context order and polarity |
 | `egif_parser_dau.py` | 1,101 | 613 | reading the EGIF an insertion names as its content (INS only) |
 | `graph_isomorphism_engine.py` | 521 | 287 | `same_graph`, by which a result is held to a licensed one, and the search for the original of a deiteration |
 | `hierarchical_index.py` | 214 | 127 | the nesting levels every graph builds, which polarity is read from |
-| **6 modules** | **5,012** | **2,941** | |
+| **6 modules** | **5,319** | **3,124** | |
 
 **What re-checking a stored certificate adds**
 
 | Module | Lines | Lines of code | Trusted for |
 |---|---:|---:|---|
 | `act_classes.py` | 69 | 32 | which recorded acts are inferences, and so which are asked |
-| `certificate_record.py` | 282 | 175 | `recheck`: asking the kernel about each stored move on the stored graphs, and that the moves join up (chain of custody) |
+| `certificate_record.py` | 288 | 175 | `recheck`: asking the kernel about each stored move on the stored graphs, and that the moves join up (chain of custody) |
 | `egi_io.py` | 96 | 50 | reading a stored graph back from JSON |
-| **3 modules** | **447** | **257** | |
+| **3 modules** | **453** | **257** | |
 
 **From outside the repository**
 
@@ -69,11 +69,22 @@ certificates existed — and a re-check does not call it. The table counts the w
 `rule_interaction` import the same `graph_isomorphism_engine` the kernel does. An error in that
 module's matching could mislead both in the same direction. It is disclosed here and not removed.
 
+**Most accepted steps no longer rest on that module's search (2026-11-29).** The kernel first
+reads the names the engine's graph and its own licensed result share, and checks the one map
+that keeps them against the definition of an isomorphism (`dau_kernel._carried_onto`, about
+twenty-five lines); the search is asked only when that map does not settle it. A verdict reached
+that way trusts neither `networkx` nor the colouring. The code that pairs off freshly named
+elements (`_fresh_classes`) is counted in the kernel's lines above and need not be trusted: it
+proposes maps and proves nothing. The search remains what answers for two graphs built apart
+and for every step the kernel rejects, and there it can fail to finish
+([SOUNDNESS_BOUNDARY](SOUNDNESS_BOUNDARY.md), "Corrected 2026-11-29";
+`tests/test_kernel_same_graph_by_names.py`).
+
 ## What each is trusted for, and what checks it
 
 | Trusted | That it… | What examines it |
 |---|---|---|
-| `dau_kernel` | reads Dau's rules as Dau wrote them | Hand-built legal and illegal cases for each rule, each cited to its page (`tests/test_calculus_legal.py`). Every move the kernel calls legal in the enumerated run is performed by the engine, the result held to what the kernel licenses (`tests/test_calculus_structure.py`), and that result evaluated over small finite structures — one and two elements, three under `-m exhaustive`, by sample where the full set is too large — by an evaluator written from Dau's semantics (`tests/tarski.py`, `tests/test_calculus_soundness.py`). Where Dau's text admits two readings the author ruled, and each ruling is recorded in the specification's §7 |
+| `dau_kernel` | reads Dau's rules as Dau wrote them | Hand-built legal and illegal cases for each rule, each cited to its page (`tests/test_calculus_legal.py`), and each rule's licensed result held to a graph built by hand (`tests/test_kernel_builds_ligature_results.py` for Chapter 16's six). Every result the kernel licenses for a move it calls legal is built by the kernel and evaluated over small finite structures — one and two elements, three under `-m exhaustive`, by sample where the full set is too large — by an evaluator written from Dau's semantics, with the engine left out (`tests/tarski.py`, `tests/test_kernel_semantics.py`). The engine's result for each such move is held to the kernel's and evaluated the same way (`tests/test_calculus_structure.py`, `tests/test_calculus_soundness.py`). Where Dau's text admits two readings the author ruled, and each ruling is recorded in the specification's §7; five readings taken on 2026-11-29 await his (§3.3n) |
 | `egi_core_dau` | builds only EGIs | `tests/test_second_order_core.py`, `tests/test_alphabet_derivation.py`; every corpus graph is an EGI (`tests/test_calculus_enum.py`) |
 | `graph_isomorphism_engine` | calls two graphs the same exactly when they are | `tests/test_graph_isomorphism_engine.py`; the enumeration keeps no two isomorphic graphs (`tests/test_calculus_enum.py`) |
 | `hierarchical_index` | gives each area its true depth | `tests/test_hierarchical_index.py`, against a walk of the area map that uses no index, over 341 graphs |
@@ -87,45 +98,51 @@ soundness theorem the later graph follows from the earlier. A mechanization — 
 semantics and soundness theorem in a proof assistant, with a checker proved correct against them
 — would replace that condition with a theorem (specification §9). Nothing here stands in for it.
 
+The condition has failed once that we know of. Until 2026-11-29 the kernel accepted six rules of
+Dau's Chapter 16 on counts — vertices and identity edges added or removed — and built no result
+to compare. One unsound rearrangement passed that check
+([SOUNDNESS_BOUNDARY](SOUNDNESS_BOUNDARY.md), "Corrected 2026-11-29"). The kernel grew by the
+six constructors that closed it, and this page's line counts with it.
+
 ## What is not trusted
 
 Everything else in the repository lies outside. In particular:
 
 - **The rule engine** — `formal_transformation_rules`, `rule_interaction`,
   `ligature_manipulation_rules`, `vertex_splitting_merging_rules`, `derived_rules`,
-  `subgraph_closure_validator`. For a rule whose result the kernel builds and compares, a defect
-  there yields a step the kernel rejects, and the door raises (`calculus_certify`,
-  `CalculusViolation`). For six rules the kernel checks less, and the engine is trusted for the
-  difference — the first item of the next section.
+  `subgraph_closure_validator`. The kernel builds the licensed result of every rule it judges
+  and compares, so a defect there yields a step the kernel rejects, and the door raises
+  (`calculus_certify`, `CalculusViolation`).
 - **The door itself.** `calculus_certify` performs a move and asks the kernel. For a *stored*
   certificate it need not be trusted: the re-check reads the stored move and the stored graphs
   and never calls it. That no production code reaches the engine except through the door is held
   by `tests/test_certify_paths.py`.
 - **The layout, the renderer, the web tier, the linear forms other than the EGIF an insertion
   names.** The correspondence between a graph and its drawing is a separate guarantee with its own
-  check ([LINEAR_GRAPHICAL_CORRESPONDENCE](LINEAR_GRAPHICAL_CORRESPONDENCE.md), §3.3).
+  check (the correspondence check, [LINEAR_GRAPHICAL_CORRESPONDENCE](LINEAR_GRAPHICAL_CORRESPONDENCE.md) §3.3).
 
 ## What a certificate does not cover
 
-- **The exact result of six rules.** For the four ligature rules and for the split and the merge
-  of a vertex (Dau Ch. 16), the kernel checks that the rule may be applied, that the result is an
-  EGI, that no relation other than identity changed, and that vertices and identity edges changed
-  by the count the rule states (`dau_kernel.postconditions`). It builds no result to compare, so
-  a result with the right counts and the wrong hooks would be accepted. For these six the engine
-  modules `ligature_manipulation_rules` and `vertex_splitting_merging_rules` stand, in effect,
-  inside the trusted base. The derived rules that join or part lines of identity use split and
-  merge, and are held to hand-built results by test (`tests/test_conformance_expansions.py`,
-  `tests/test_deiteration_of_a_joined_copy.py`).
+- **Every member of a family.** An extension may add any connected network of fresh vertices
+  and identity edges (Lemma 16.2, p.170) and a rearrangement may put any connected ligature in
+  place of the old (Def 16.4, p.172). A certificate for one of these covers the member that was
+  made: the kernel reads it off the result, holds it to the lemma's conditions, builds it and
+  compares. That every member keeps meaning is Dau's lemma; the kernel-only walk evaluates a
+  catalogue of members, not all.
 - **A step the kernel cannot judge.** The kernel returns *unjudged* for a move on Arisbe's
   quotation apparatus, which is not Dau's, for an iteration or deiteration on a graph that
   bears a quotation, and for a deiteration whose search for an original exceeds the kernel's
-  budget (six candidate moves in the exhaustive enumeration, none of them applied). Such a step is stored as unjudged and named; a history holding one is
+  budget (counted in `tests/calculus_extent.json` under `search-budget`; none of those moves was applied). Such a step is stored as unjudged and named; a history holding one is
   certified except for those steps, and they are never counted as certified (the author's ruling,
   2026-11-28). The corpus's stored certificates hold none
   (`tests/test_chain_certificates.py::test_what_vouches_for_each_step_the_corpus_records`).
-- **Three of Dau's rules that nothing implements:** reversing an identity edge, adding a vertex
-  to a ligature, and separating a constant from its vertex (Def 24.10). Nothing performs them, so
-  nothing certifies them.
+- **Two of Dau's rules that have no entry point of their own:** adding a vertex to a ligature
+  (Def 12.14, p.137) and separating a constant — an *object*, in the wording of his 2008
+  version — from its vertex (Def 24.6, Def 24.10). The first is what a split that moves one hook
+  performs (Dau: the split and the merge "can be understood to be a generalization" of it,
+  p.175), and such a step is certified as a split. The second nothing performs, so nothing
+  certifies it. The third of his rules for ligatures, turning an identity edge round, is
+  performed and judged since 2026-11-29.
 - **Ampliative acts.** Admitting a fact, retracting one, proposing: these are choices and not
   inferences, and carry no certificate. The claim runs between them (specification §3.4).
 - **The language.** Dau's rules hold the alphabet fixed. An insertion may bring a relation name

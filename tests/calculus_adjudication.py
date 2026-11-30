@@ -60,7 +60,7 @@ REASONS = {
     # (the author's ruling R3; tests/test_edge_erasure.py).
     # Retired 2026-11-26 (the conformance arc's Phase 3, item 2):
     # era-closure-drags-a-quoting-name. ERA takes an edge without its vertices
-    # (Def 15.2, p.165), so the closure no longer adds a quoting name and the
+    # (Def 15.2, p.163), so the closure no longer adds a quoting name and the
     # quotation guard has nothing to refuse.
     # Retired 2026-11-27 (the conformance arc's Phase 3, item 6): the four
     # entries <rule>-refuses-a-cut-named-with-its-contents (ERA, IT+, IT-, DC+).
@@ -77,8 +77,8 @@ REASONS = {
     # inserts that. The kernel reads a candidate as what one iteration inserts
     # now (tests/test_deiteration_of_a_joined_copy.py), and refuses it.
     "dc-plus-strands-a-vertex": ("DC+", SEVERE,
-        P + "Dau Def 15.2 double cuts (p.164) define DC+ as the inverse of erasing a double cut, "
-        "and the graph it yields must be an EGI with dominating nodes (Def 12.5, p.125: "
+        P + "Dau Def 15.2 double cuts (p.162, 164) define DC+ as the inverse of erasing a double cut, "
+        "and the graph it yields must be an EGI with dominating nodes (Def 12.5, p.123: "
         "ctx(e) ≤ ctx(v) for every edge e on v). Given a selection holding a vertex but not all of "
         "its edges, the engine wraps the vertex in the double cut and leaves its edges outside: "
         "measured by calculus_adjudication, every result in this entry violates Def 12.5, so it "
@@ -95,7 +95,7 @@ REASONS = {
     # dc-plus-ignores-target. Given a subject and a spot that was not the
     # subject's own area, the protocol's DC+ ignored the spot and inserted the
     # double cut in the subject's area. It refuses the spot now (Dau Def 15.2,
-    # p.164: the double cut goes in the context whose contents it encloses;
+    # p.162, 164: the double cut goes in the context whose contents it encloses;
     # tests/test_double_cut_spot.py).
 }
 
@@ -141,7 +141,7 @@ def measure(rec, eid, c: Counter):
 
 
 # Also held, as collected tests, by tests/test_calculus_it_minus_controls.py: since
-# the Task 6 copy condition (Dau Def 15.2, p.166) the engine refuses all four.
+# the Task 6 copy condition (Dau Def 15.2, p.164) the engine refuses all four.
 IT_MINUS_CONTROLS = ("*x *y (P x) ~[ (P y) ]", '*y (P "a") ~[ (P y) ]', '(P "a") ~[ (P "b") ]',
                      '(Q "a") (Q "b") ~[ (P "b") ] ~[ ~[ (P "a") ] ]')
 

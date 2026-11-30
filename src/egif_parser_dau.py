@@ -482,9 +482,9 @@ class EGIFParser:
         # Scribed as met, an edge could hook a constant whose area did not yet
         # enclose it — ``(P "x")`` in one disjunct, ``(Q "x")`` in its sibling —
         # and every graph built until the hoist was not an EGI (Def 12.5,
-        # p.125). Placed first, each constant encloses all its edges before any
+        # p.123). Placed first, each constant encloses all its edges before any
         # of them exists, as Ψ puts a line's vertex where it encloses every
-        # hook (p.207).
+        # hook (p.205).
         self._hoist_vertices_to_lca()
         for edge, vertex_ids, relation_name, context_id in self._pending_edges:
             self.graph = self.graph.with_edge(edge, vertex_ids, relation_name, context_id)

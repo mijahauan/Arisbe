@@ -1,10 +1,10 @@
 """Inserting an edge onto vertices already there — worked cases.
 
 The hand-built complement to the enumerated calculus suite for the conformance
-arc's Phase 3, item 9. Dau Def 15.2 (p.165) defines erasing an edge e from
+arc's Phase 3, item 9. Dau Def 15.2 (p.163) defines erasing an edge e from
 ctx(e) with V^(e) := V — the edge goes, every vertex stays — and says "G is
 derived from G^(e) by inserting the edge e into the context c"; the rule
-(p.165) allows it when c is negative. So in a negative context an edge may be
+(p.163) allows it when c is negative. So in a negative context an edge may be
 inserted onto vertices that are already in the graph: ``*x ~[ ]`` becomes
 ``*x ~[ (P x) ]``.
 
@@ -58,7 +58,7 @@ def _new_edge(g, h):
     return edge
 
 
-# -- an edge onto vertices already there (Def 15.2, p.165) ----------------------
+# -- an edge onto vertices already there (Def 15.2, p.163) ----------------------
 
 def test_an_edge_is_inserted_onto_a_line_that_stands_outside_the_cut():
     """The hand reproduction of ``ins-edge-has-no-entry-point``: legal by the
@@ -165,7 +165,7 @@ def test_a_positive_context_is_refused(where):
 
 
 def test_a_vertex_the_target_cannot_reach_is_refused():
-    """Def 12.5 (p.125): an edge's context must lie within each of its
+    """Def 12.5 (p.123): an edge's context must lie within each of its
     vertices' contexts. A line inside one cut cannot be hooked from a sibling
     cut, nor from the area around its own."""
     g = parse_egif("~[ [*x] ] ~[ ~[ [*y] ] ]")
@@ -187,7 +187,7 @@ def test_an_edge_needs_a_vertex_already_there_and_a_name():
 
 
 def test_a_name_keeps_its_arity():
-    """Def 12.6-12.7 (p.126): a relation name has one arity and every edge
+    """Def 12.6-12.7 (p.124): a relation name has one arity and every edge
     carries it."""
     g = parse_egif("(P *x) *y ~[ ]")
     x, y, cut = _line(g, "x"), _line(g, "y"), _cut(g)

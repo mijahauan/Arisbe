@@ -105,8 +105,8 @@ def test_discharge_returns_the_graph_its_last_certificate_vouched_for(monkeypatc
     entertained, _ = world_scroll.entertain_episode(resident, '(flies "Rex")')
     recorder = _Recorder(monkeypatch)
     discharged, derivation = world_scroll.discharge_episode(entertained, '(flies "Rex")')
-    assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "IT-", "MERGE_VERTICES",
-                          "IT-", "DC-", "CONSTANT_IDENTITY", "MERGE_VERTICES"]
+    assert derivation == ["SPLIT_VERTEX", "SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-",
+                          "MERGE_VERTICES", "IT-", "DC-", "CONSTANT_IDENTITY", "MERGE_VERTICES"]
     assert [(c.steps[0].rule, c.status) for c, _g, _h in recorder.seen] == [
         (rule, ACCEPTED) for rule in derivation]
     assert _in_custody(recorder.seen, entertained, discharged)
@@ -132,7 +132,7 @@ def test_universal_instantiation_joins_its_copy_by_rules_the_kernel_accepts(monk
     2026-11-28: between an accepted iteration and an accepted merge the
     identity edge was scribed with the data model's own ``with_edge``, named by
     no rule and checked by nothing. It is now an edge insertion (Def 15.2,
-    p.165), which the engine refuses in a positive context, and the three
+    p.163), which the engine refuses in a positive context, and the three
     certificates join up. Barbara's step: every M is P iterated into every S
     is M, and the lines joined."""
     g, every_m_is_p, _every_s_is_m, inner, y = _barbara()

@@ -722,7 +722,7 @@ class Chapter17ComplianceTestSuite:
         # Base test EGI with ligature structure:
         #   *A *B (= A B) ~[ *C (= B C) (R A C) ]
         # R sits in cut1 because its hook C does. On the sheet it would break
-        # dominating nodes, ctx(R) <= ctx(C) (Dau Def 12.5, p.125), and the
+        # dominating nodes, ctx(R) <= ctx(C) (Dau Def 12.5, p.123), and the
         # fixture would not be an EGI.
         vertex_a = Vertex(ElementID("A"))
         vertex_b = Vertex(ElementID("B"))

@@ -1,7 +1,7 @@
 """A double cut goes where its subject is — worked cases.
 
 The hand-built complement to the enumerated calculus suite for the conformance
-arc's Phase 3, item 5. Dau Def 15.2 (p.164) inserts a double cut in the context
+arc's Phase 3, item 5. Dau Def 15.2 (p.162, 164) inserts a double cut in the context
 whose contents it encloses. Until 2026-11-27 the protocol's DC+ took a subject
 and a spot, and when the spot was not the subject's own area it ignored the
 spot and applied the move in the subject's area: sound, but not the move that
@@ -51,7 +51,7 @@ def _walk(g, subject, spot=...):
 
 
 def test_a_spot_that_is_not_the_subject_s_area_is_refused():
-    """Def 15.2 (p.164): the double cut is inserted in the context whose
+    """Def 15.2 (p.162, 164): the double cut is inserted in the context whose
     contents it encloses. A subject on the sheet with a cut as its spot, and
     a subject in the cut with the sheet as its spot, name no such move."""
     g, cut, p, q = _graph()

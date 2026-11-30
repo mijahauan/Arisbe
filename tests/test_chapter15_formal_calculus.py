@@ -72,7 +72,7 @@ def _apply(rule, egi, target_area, selection=frozenset(), **kw):
 
 
 # --------------------------------------------------------------------------- #
-# The rules answer to their own names (Def 15.2, p.164-166)                    #
+# The rules answer to their own names (Def 15.2, p.162-164)                    #
 # --------------------------------------------------------------------------- #
 
 @pytest.mark.parametrize("key, cls, name", [
@@ -106,7 +106,7 @@ def test_a_fictional_target_area_is_refused_not_silently_accepted():
 
 
 # --------------------------------------------------------------------------- #
-# DC+ / DC-  — the double cut, an equivalence in any context (Def 15.2, p.164) #
+# DC+ / DC-  — the double cut, an equivalence in any context (Def 15.2, p.162, 164) #
 # --------------------------------------------------------------------------- #
 
 class TestDoubleCutRules:
@@ -139,7 +139,7 @@ class TestDoubleCutRules:
 
 
 # --------------------------------------------------------------------------- #
-# INS / ERA — polarity is the whole precondition (Def 15.2, p.165)             #
+# INS / ERA — polarity is the whole precondition (Def 15.2, p.163)             #
 #                                                                              #
 # Insertion is weakening under a negation: sound in an ODD (negative) area.     #
 # Erasure is weakening outright: sound in an EVEN (positive) area.              #
@@ -213,7 +213,7 @@ class TestErasureRule:
 
 
 # --------------------------------------------------------------------------- #
-# IT+ / IT- — iteration into a deeper context (Def 15.2, p.164-166)            #
+# IT+ / IT- — iteration into a deeper context (Def 15.2, p.162-164)            #
 # --------------------------------------------------------------------------- #
 
 class TestIterationRules:
@@ -231,7 +231,7 @@ class TestIterationRules:
             "iteration must leave the original in place")
 
     def test_it_minus_erases_a_copy_in_a_deeper_context(self):
-        """Deiteration erases what iteration could have inserted (p.166), and
+        """Deiteration erases what iteration could have inserted (p.164), and
         iteration inserts a copy with a vertex of its own. So the worked case
         is the round trip: iterate ``(P "a")`` into the cut, deiterate the
         copy. Until R13 (2026-11-28) this case was ``(P "a") ~[ (P "a") ]``
@@ -262,8 +262,8 @@ class TestIterationRules:
 # --------------------------------------------------------------------------- #
 # HEAVY_DOT — an isolated line, in any context                                  #
 #                                                                              #
-# Dau licenses the isolated vertex in arbitrary contexts (Def 15.2, p.164, 166; #
-# restated with constants in Def 24.10, p.270-272). Until 2026-11-27 this      #
+# Dau licenses the isolated vertex in arbitrary contexts (Def 15.2, p.162, 163; #
+# restated with constants in Def 24.10, p.268-270). Until 2026-11-27 this      #
 # engine restricted it to negative ones and this file pinned the restriction;   #
 # `derived_rules` asks for a negative context and never needed the refusal.     #
 # --------------------------------------------------------------------------- #

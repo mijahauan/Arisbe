@@ -86,8 +86,11 @@ def test_what_the_regeneration_does_to_chains_recorded_before_certificates(old):
     derived = {(p.uod_id, c.step_id): c.rules for p in plans for c in p.changes
                if c.act_class == "inferential-derived"}
     join = ["INS_EDGE", "MERGE_VERTICES"]
-    one_line = ["SPLIT_VERTEX", "SPLIT_VERTEX", "IT-", "MERGE_VERTICES"]
-    two_lines = ["SPLIT_VERTEX"] * 4 + ["IT-"] + ["MERGE_VERTICES"] * 2
+    # Each split's edge is turned before the deiteration since 2026-11-29: the
+    # link an iteration adds runs from the copy (Dau 2008, Def 15.2, p.164).
+    one_line = ["SPLIT_VERTEX", "SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-", "MERGE_VERTICES"]
+    two_lines = (["SPLIT_VERTEX"] * 4 + ["ORIENT_IDENTITY"] * 2 + ["IT-"]
+                 + ["MERGE_VERTICES"] * 2)
     assert derived == {
         ("barbara", "step-1"): ["IT+"] + join,
         ("beta_converse_mp", "step-1"): two_lines,
@@ -173,6 +176,79 @@ def test_a_chain_whose_step_does_not_reproduce_its_state_is_reported_and_not_wri
     before = plan.chain_file.read_bytes()
     assert regen.write(plan) is False
     assert plan.chain_file.read_bytes() == before
+
+
+# -- a stored certificate today's kernel rejects --------------------------------
+#
+# 2026-11-29: the author ruled that Dau's version of 23 January 2008 governs,
+# and with it the way iteration's identity link runs (R18, R20). Certificates
+# stored under ``rule_version`` 1 hold the 2006 link, and the kernel rejects
+# them on re-check. The tool makes each again from the stored states.
+
+OLD_LINK = ROOT / "tests" / "fixtures" / "corpus_before_the_2008_link"
+
+
+@pytest.fixture(scope="module")
+def old_link(tmp_path_factory):
+    root = tmp_path_factory.mktemp("old_link") / "chains"
+    shutil.copytree(OLD_LINK, root)
+    before = _hashes(root)
+    return root, before, regen.plan_corpus(root)
+
+
+def test_the_frozen_chains_hold_certificates_today_s_kernel_rejects():
+    from certificate_record import CertificateRejected
+
+    chains = sorted(OLD_LINK.rglob("history/chain.jsonl"))
+    assert len(chains) == 4
+    for chain_file in chains:
+        with pytest.raises(CertificateRejected):
+            recheck_chain(regen._stored(chain_file))
+
+
+def test_a_certificate_the_kernel_no_longer_accepts_is_made_again(old_link):
+    """Generated, not narrated: which steps are remade, and that each gains
+    the turn of an identity edge (Def 12.14) its old expansion did not have."""
+    _root, _before, plans = old_link
+    assert [(p.uod_id, p.problems) for p in plans if p.problems] == []
+    remade = {(plan.uod_id, change.step_id): change
+              for plan in plans for change in plan.changes if change.what != "left as it is"}
+    assert sorted(remade) == [
+        ("beta_converse_mp", "step-1"), ("beta_modus_ponens", "step-1"),
+        ("episode_discharge", "step-2"), ("episode_discharge", "step-4"),
+        ("group_identity", "step-4"), ("group_identity", "step-5"),
+    ]
+    for key, change in remade.items():
+        assert change.what == "certificate made again", key
+        assert change.status == "accepted", key
+    turned = {key for key, change in remade.items() if "ORIENT_IDENTITY" in change.rules}
+    assert turned == set(remade) - {("episode_discharge", "step-2")}     # ENTERTAIN iterates; it turns nothing
+    assert remade[("beta_modus_ponens", "step-1")].rules == [
+        "SPLIT_VERTEX", "SPLIT_VERTEX", "ORIENT_IDENTITY", "IT-", "MERGE_VERTICES"]
+
+
+def test_the_remade_chains_recheck_and_their_other_lines_are_untouched(old_link):
+    from certificate_record import RULE_VERSION
+
+    root, before, plans = old_link
+    stored = {plan.uod_id: plan.chain_file.read_text().splitlines() for plan in plans}
+    written = [plan.uod_id for plan in plans if plan.rewritten and regen.write(plan)]
+    assert sorted(written) == ["beta_converse_mp", "beta_modus_ponens", "episode_discharge",
+                               "group_identity"]
+    after = _hashes(root)
+    assert sorted(p for p in after if after[p] != before[p]) == sorted(
+        f"{uod}/history/chain.jsonl" for uod in written)        # no state file
+    for plan in plans:
+        recheck_chain(regen._stored(plan.chain_file))            # raises on a rejection
+        remade = {c.step_id for c in plan.changes if c.what != "left as it is"}
+        for was, now in zip(stored[plan.uod_id], plan.chain_file.read_text().splitlines()):
+            record = json.loads(now)
+            if record.get("type") == "step" and record["step_id"] in remade:
+                assert record["rule_version"] == RULE_VERSION == 2
+            else:
+                assert was == now
+    again = regen.plan_corpus(root)
+    assert [p.uod_id for p in again if p.rewritten or p.problems] == []
 
 
 # -- the corpus as it stands ----------------------------------------------------
