@@ -340,7 +340,7 @@ __all__ = [
 
 # The rules ``iterate_and_join`` applies, for a record that must say what a
 # derivation may hold in place of the single "IT+" it used to.
-ITERATE_AND_JOIN_RULES = frozenset({"ITERATE_VERTEX", "IT+", "MERGE_VERTICES"})
+ITERATE_AND_JOIN_RULES = frozenset({"SPLIT_VERTEX", "ITERATE_VERTEX", "IT+", "MERGE_VERTICES"})
 
 
 def iterate_and_join(
@@ -409,6 +409,34 @@ def iterate_and_join(
                 "standing in the selection's own area")
 
     g, derivation = egi, []
+
+    # R21 (2026-11-29). An edge of the subgraph hooked to a vertex that stands
+    # in a context ENCLOSING the selection's is in no subgraph as it stands
+    # (Def 12.10, p.132: an edge's vertices are the subgraph's, each in its
+    # context or one of its cuts). Dau's road (§25.2, p.288): add a vertex to
+    # the ligature — Def 12.14 (p.137), the split with the hooks moved (Def
+    # 16.6, p.173; p.175 for one hook) — so the edge hangs on a vertex of the
+    # subgraph's own area; iterate; remove the vertex again.
+    outer: dict = {}
+    for edge in sorted(e for e in inside if e in egi.nu):
+        for position, v in enumerate(egi.nu[edge]):
+            if v not in inside and egi.get_context(v) != source:
+                outer.setdefault(v, []).append((edge, position))
+    added = []
+    taken = set(vertex_ids)
+    for v in sorted(outer):
+        new = next(f"{v}_ol{n}" for n in range(len(taken) + 1) if f"{v}_ol{n}" not in taken)
+        taken.add(new)
+        edges = set(g.nu)
+        g, _ = split_unchecked(g, VertexSplitSpec(
+            source_vertex=v, target_context=source, hooks_to_move=list(outer[v]),
+            new_vertex_id=new, named=True))
+        (link,) = set(g.nu) - edges
+        derivation.append("SPLIT_VERTEX")
+        added.append((v, new, link))
+    selection = selection + [new for _v, new, _link in added]
+    joined = joined + [new for _v, new, _link in added]
+
     anchor, extension = {}, {}
     for v in joined:
         if target == source:
@@ -439,6 +467,11 @@ def iterate_and_join(
         g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (copy, anchor[v], link)))
         g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, copy, extension[v])))
         derivation += ["MERGE_VERTICES", "MERGE_VERTICES"]
+    # Removing the added vertices: each back into the outer vertex it came off,
+    # along the edge its split scribed, taking the copied edge's hook with it.
+    for v, new, link in added:
+        g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, new, link)))
+        derivation.append("MERGE_VERTICES")
     return g, derivation
 
 
@@ -509,24 +542,52 @@ def deiterate_joined(
     whole = frozenset(SubgraphClosureValidator(egi).named_by(candidate))
 
     rule = DeiterationRule()
-    if rule.find_originals(egi, whole, area):
-        g, _ = certify(egi, Act("engine", "IT-", tuple(tops), area))
-        return g, ["IT-"]
     found = rule.find_originals(egi, whole, area, joined=True)
     if not found:
         raise EngineRefusal(rule.why_no_original(egi, whole, area))
     # The nearest original: the candidate's own area is searched first.
     order = rule._get_nesting_hierarchy(egi, area)
     source_area = min((f[0] for f in found), key=order.index)
+    mapping = next(f[2] for f in found if f[0] == source_area)
 
-    hooks = {}
+    # The lines the candidate shares with its original: a vertex outside the
+    # candidate that one of its edges hooks. ``hooks`` holds those standing in
+    # the original's own area (R13); ``outer`` those standing in a context
+    # that encloses it (R21, 2026-11-29).
+    hooks, outer = {}, {}
     for edge in sorted(e for e in whole if e in egi.nu):
         for position, v in enumerate(egi.nu[edge]):
-            if v not in whole and egi.get_context(v) == source_area:
-                hooks.setdefault(v, []).append((edge, position))
+            if v in whole:
+                continue
+            shared = hooks if egi.get_context(v) == source_area else outer
+            shared.setdefault(v, []).append((edge, position))
+    if not hooks and not outer:
+        g, _ = certify(egi, Act("engine", "IT-", tuple(tops), area))
+        return g, ["IT-"]
 
     g, derivation = egi, []
     taken = {v.id for v in egi.V}
+
+    # R21. An edge hooked to a vertex of an enclosing context is in no
+    # subgraph as it stands (Def 12.10, p.132), the original's no more than
+    # the candidate's. Dau's road (§25.2, p.288, step 5): add a vertex to the
+    # ligature first — Def 12.14 (p.137), the split with the hooks moved (Def
+    # 16.6, p.173) — so that original and candidate hang on a vertex of the
+    # original's own area. From there it is the deiteration of a copy joined
+    # to its original's own line, below; and the added vertex is removed last.
+    added = []
+    for v in sorted(outer):
+        new = next(f"{v}_ol{n}" for n in range(len(taken) + 1) if f"{v}_ol{n}" not in taken)
+        taken.add(new)
+        moved = outer[v] + [(mapping.edge_mapping[edge], position) for edge, position in outer[v]]
+        edges = set(g.nu)
+        g, _ = split_unchecked(g, VertexSplitSpec(
+            source_vertex=v, target_context=source_area, hooks_to_move=moved,
+            new_vertex_id=new, named=True))
+        (link,) = set(g.nu) - edges
+        derivation.append("SPLIT_VERTEX")
+        added.append((v, new, link))
+        hooks[new] = outer[v]
 
     def split(g, vertex, moved):
         new = next(f"{vertex}_dj{n}" for n in range(len(taken) + 1)
@@ -545,9 +606,9 @@ def deiterate_joined(
         if area == source_area:
             g, copy, link = split(g, v, hooks[v])
         else:
-            g, carried, outer = split(g, v, hooks[v])
+            g, carried, outer_link = split(g, v, hooks[v])
             g, copy, link = split(g, carried, hooks[v])
-            idle.append((v, carried, outer))
+            idle.append((v, carried, outer_link))
         copies.append(copy)
         links.append(link)
 
@@ -561,8 +622,11 @@ def deiterate_joined(
 
     g, _ = certify(g, Act("engine", "IT-", tuple(tops) + tuple(copies) + tuple(links), area))
     derivation.append("IT-")
-    for v, carried, outer in idle:
-        g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, carried, outer)))
+    for v, carried, outer_link in idle:
+        g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, carried, outer_link)))
+        derivation.append("MERGE_VERTICES")
+    for v, new, link in added:
+        g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, new, link)))
         derivation.append("MERGE_VERTICES")
     return g, derivation
 
