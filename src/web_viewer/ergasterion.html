@@ -883,6 +883,7 @@
               <code id="sel-area-display">none</code>
             </div>
             <div class="sel-line" id="rule-steps-guidance" style="margin-top:6px;"></div>
+            <div class="sel-line" id="gesture-note" style="margin-top:4px; font-size:11px; color:var(--ctp-blue);"></div>
           </div>
 
           <h2 style="font-size: 11px; color: var(--ctp-overlay0); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
@@ -1223,12 +1224,43 @@
             selection: { elements: Array.from(selectedSubgraph), area: selectedArea },
           });
           if (currentSessionId && (selectedSubgraph.size || selectedArea)) {
-            window.RuleButtons.check(currentSessionId, {
+            const checked = {
               selected_elements: Array.from(selectedSubgraph),
               target_area: selectedArea || undefined,
-            }, stateIdForIndex(viewIndex));
+            };
+            if (iterationSeparate()) checked.iteration_form = 'separate';
+            window.RuleButtons.check(currentSessionId, checked,
+              stateIdForIndex(viewIndex), null, (verdicts) => {
+                latestGestures = {};
+                verdicts.forEach((v) => { if (v.gesture) latestGestures[v.rule] = v.gesture; });
+                renderGestureNote();
+              });
+          } else {
+            latestGestures = {};
           }
         }
+        renderGestureNote();
+      }
+
+      // Iterate and Deiterate are Peirce's moves: where one press is several
+      // of Dau's steps the server says so before the click (the verdict's
+      // `gesture`), and this line shows it — the label, then the steps
+      // themselves. Nothing of the record is hidden; nothing has to be learnt
+      // to make the move.
+      let latestGestures = {};
+      function iterationSeparate() {
+        const box = document.getElementById('param-iteration-separate');
+        return !!(box && box.checked);
+      }
+      function renderGestureNote() {
+        const el = document.getElementById('gesture-note');
+        if (!el) return;
+        const g = (currentRule === 'IT+' || currentRule === 'IT-')
+          ? latestGestures[currentRule] : null;
+        if (!g || !g.label) { el.textContent = ''; return; }
+        el.innerHTML = '→ ' + escapeHtml(g.label) +
+          ' <span style="color:var(--ctp-subtext0);">' +
+          escapeHtml((g.steps || []).join(' · ')) + '</span>';
       }
 
       // Non-blocking polarity guidance for the chosen rule, from introspection.
@@ -1505,8 +1537,11 @@
             if (seq !== _justifySeq || !body.success) return;
             const orig = (body.data && body.data.original_elements) || [];
             orig.forEach(mark);
+            const along = body.data.gesture && body.data.gesture.label;
             if (noteEl) noteEl.textContent = body.data.found
-              ? '— deiterable: copies the highlighted original'
+              ? (along
+                  ? '— deiterable along the line of identity: copies the highlighted original'
+                  : '— deiterable: copies the highlighted original')
               : '— ' + (body.data.message || 'no governing original found');
           } catch (_) { /* best-effort */ }
         }
@@ -2421,9 +2456,16 @@
           const div = document.createElement('div');
           div.className = 'step-item' + (viewIndex === idx + 1 ? ' viewing' : '');
           div.dataset.index = String(idx + 1);
+          // A derived step reads by its name; the steps it amounted to are
+          // shown under it, not hidden (R23, R24).
+          const derivation = step.derivation && step.derivation.length
+            ? '<div class="step-meta">' + step.derivation.length +
+              ' steps: ' + escapeHtml(step.derivation.join(' · ')) + '</div>'
+            : '';
           div.innerHTML =
-            '<div><span class="step-rule">' + escapeHtml(step.rule_name) + '</span>' +
-            ' &middot; move ' + (idx + 1) + '</div>' +
+            '<div><span class="step-rule">' +
+            escapeHtml(step.display_name || step.rule_name) + '</span>' +
+            ' &middot; move ' + (idx + 1) + '</div>' + derivation +
             '<div class="step-meta">' + escapeHtml(step.timestamp || '') + '</div>';
           stepListEl.appendChild(div);
         });
@@ -2567,7 +2609,18 @@
           html = '<div class="field"><label>Source elements (comma-sep ids)</label>' +
                  '<input type="text" id="param-selected" /></div>' +
                  '<div class="field"><label>Destination area id (nested inside source)</label>' +
-                 '<input type="text" id="param-target-area" /></div>';
+                 '<input type="text" id="param-target-area" /></div>' +
+                 // R23: the copy stays on the lines it hooks unless a line is
+                 // itself selected; this asks for Dau's one iteration instead.
+                 '<div style="display:flex; align-items:baseline; gap:6px; ' +
+                 'font-size:11px; margin:6px 0;">' +
+                 '<input type="checkbox" id="param-iteration-separate" ' +
+                 'style="width:auto; margin:0;" />' +
+                 '<label for="param-iteration-separate" style="display:inline; ' +
+                 'text-transform:none; letter-spacing:0; font-size:11px; margin:0;">' +
+                 'Copy onto lines of its own <span style="color:var(--ctp-subtext0);">' +
+                 '— otherwise the copy stays on the lines of identity it hooks</span>' +
+                 '</label></div>';
         }
         // A persistent plain-language line: which rule this is and what it does
         // (charter P3 — the acronym never stands alone).
@@ -2580,6 +2633,8 @@
         // Keep the step checklist current as EGIF content is typed.
         const egifEl = document.getElementById('param-egif');
         if (egifEl) egifEl.addEventListener('input', renderRuleGuidance);
+        const separateEl = document.getElementById('param-iteration-separate');
+        if (separateEl) separateEl.addEventListener('change', updateSelectionBar);
         // Carry any existing on-canvas selection into the new fields, and
         // refresh the polarity guidance + the step checklist for this rule.
         syncSelectionToFields();
@@ -2613,10 +2668,12 @@
         if (currentRule === 'IT+') {
           const raw = (document.getElementById('param-selected') || {}).value || '';
           const items = raw.split(',').map((s) => s.trim()).filter(Boolean);
-          return {
+          const params = {
             selected_elements: items,
             target_area: document.getElementById('param-target-area').value.trim(),
           };
+          if (iterationSeparate()) params.iteration_form = 'separate';
+          return params;
         }
         return {};
       }
@@ -2708,10 +2765,17 @@
           // A rule application is a *continuation* of the same episode —
           // preserve the camera so the user sees what changed (Settle ④a).
           showSession({ ...body.data }, true);
+          // Say what the press was recorded as, where that is more than the
+          // one rule the button names.
+          const done = body.data.performed || {};
+          const many = (done.steps || []).length > 1;
+          const what = many
+            ? currentRule + ' applied along the line of identity — recorded as ' +
+              done.steps.length + ' steps'
+            : currentRule + ' applied';
           setStatus(willFork
-            ? (currentRule + ' applied — forked a new branch (the original line is kept).')
-            : (currentRule + ' applied. Sequence length: ' +
-               body.data.chain.step_count), 'success');
+            ? (what + ' — forked a new branch (the original line is kept).')
+            : (what + '. Sequence length: ' + body.data.chain.step_count), 'success');
         } catch (e) {
           setStatus('Network error: ' + e.message, 'error');
         }

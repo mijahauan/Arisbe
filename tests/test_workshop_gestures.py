@@ -416,3 +416,51 @@ def test_every_state_a_gesture_leaves_is_drawn_and_attested(client, isolated_tom
     assert applied["success"] is True and "<svg" in applied["data"]["svg"]
     session = _session(isolated_tomos, sid)
     assert reading_matches_egi(read_drawing(session.current_layout_dto), session.current_egi)
+
+
+# --------------------------------------------------------------------------- #
+# what the page is told                                                       #
+# --------------------------------------------------------------------------- #
+
+
+def test_the_step_list_names_a_derived_step_and_shows_its_steps(client, isolated_tomos):
+    """Nothing of the record is hidden: the step list carries the name a user
+    reads and the steps the press amounted to. A one-rule step carries
+    neither — its rule name is its name."""
+    sid, egi = _open(client, isolated_tomos, "*x (P x) ~[ (Q x) ] (R)", "listed")
+    applied = _apply(client, sid, "IT+", selected_elements=[_edge(egi, "P", 0)],
+                     target_area=_cut(egi, 1))
+    assert applied["success"] is True, applied.get("error")
+    assert applied["data"]["performed"]["records"] == "ITERATE_AND_JOIN"
+    (derived,) = applied["data"]["chain"]["steps"]
+    assert derived["rule_name"] == "ITERATE_AND_JOIN"
+    assert derived["display_name"] == "Iterate along the line"
+    assert derived["derivation"] == [
+        "ITERATE_VERTEX", "IT+", "MERGE_VERTICES", "MERGE_VERTICES"]
+
+    after = _egi(isolated_tomos, sid)
+    applied = _apply(client, sid, "IT+", selected_elements=[_edge(after, "R", 0)],
+                     target_area=_cut(after, 1))
+    assert applied["success"] is True, applied.get("error")
+    assert applied["data"]["performed"] == {"records": "IT+", "steps": ["IT+"], "label": ""}
+    plain = applied["data"]["chain"]["steps"][-1]
+    assert plain["rule_name"] == "IT+"
+    assert "display_name" not in plain and "derivation" not in plain
+
+
+def test_the_page_offers_the_separate_copy_and_says_what_was_recorded():
+    """The workshop page, read as text (the browser tests are skipped where no
+    browser is installed): the alternative form has a control, its value
+    reaches both the check and the apply, and the label and the recorded steps
+    have a place to be shown."""
+    from pathlib import Path
+
+    page = (Path(__file__).resolve().parent.parent
+            / "src" / "web_viewer" / "ergasterion.html").read_text()
+    assert 'id="param-iteration-separate"' in page
+    assert "iteration_form" in page
+    assert 'id="gesture-note"' in page
+    assert "display_name" in page and "derivation" in page
+    buttons = (Path(__file__).resolve().parent.parent
+               / "src" / "web_viewer" / "js" / "rule-buttons.js").read_text()
+    assert "onVerdicts" in buttons

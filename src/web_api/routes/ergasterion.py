@@ -166,18 +166,27 @@ def _chain_summary(session: WorkshopSession) -> dict:
         "initial_state_id": session.chain.initial_state_id,
         "current_state_id": session.chain.current_state_id,
         "step_count": session.step_count,
-        "steps": [
-            {
-                "step_id": s.step_id,
-                "rule_name": s.rule_name,
-                "from_state_id": s.from_state_id,
-                "to_state_id": s.to_state_id,
-                "timestamp": s.timestamp,
-                "user_annotation": s.user_annotation,
-            }
-            for s in session.chain.steps
-        ],
+        "steps": [_step_summary(s) for s in session.chain.steps],
     }
+
+
+def _step_summary(step) -> dict:
+    """One step for the step list. A derived step carries the name a user
+    reads and the steps it amounted to (R23, R24: one move to the user, Dau's
+    steps in the record and in view)."""
+    out = {
+        "step_id": step.step_id,
+        "rule_name": step.rule_name,
+        "from_state_id": step.from_state_id,
+        "to_state_id": step.to_state_id,
+        "timestamp": step.timestamp,
+        "user_annotation": step.user_annotation,
+    }
+    derivation = (step.parameters or {}).get("derivation")
+    if step.rule_name in workshop_gestures.NAMES and derivation:
+        out["display_name"] = workshop_gestures.NAMES[step.rule_name]
+        out["derivation"] = list(derivation)
+    return out
 
 
 def _branches_summary(session: WorkshopSession) -> dict:
