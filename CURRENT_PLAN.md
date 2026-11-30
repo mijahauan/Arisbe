@@ -18,13 +18,17 @@ can add it as a book chapter." All four are done on branch `limit-1`, its exhaus
 are measured on R21's tree and its extents pinned. The accounts are the specification's
 [§3.3n, §3.3q, §8b and §8c](docs/superpowers/specs/2026-11-25-calculus-conformance.md).
 
-**What waits on the author** (answers given 2026-11-30; none ruled yet):
-- *"push"* — `main` stands ahead of GitHub from `718fe7b`. The repository is public: a push
-  publishes Dau's 2008 PDF beside the 2006 one already there, and updates the held letter
-  drafts, which already sit under `docs/share/`.
-- *"keep"* — the kernel's comparison by names (item 4, R22): an inclination, not yet a
-  ruling.
-- *The derived rules as gestures* (item 5; §3.3q, "Tried by hand"). The workshop gives a copy
+**Ruled 2026-11-30**, the author: "Then we can keep and push. Split the exhaustive mode. But I
+need to discuss the derived rules as gestures issue afterward."
+- *Keep* — the kernel's comparison by names stands (item 4; R22, ruled).
+- *Push* — `main` was pushed that day, R21 included. The repository is public: Dau's 2008 PDF
+  sits there beside the 2006 one, and the held letter drafts under `docs/share/` are as
+  current as the tree. A commit made after that push is not covered by it.
+- *Split the exhaustive mode* — in hand; see "Exhaustive mode's size" below.
+
+**What waits on the author:**
+- *The derived rules as gestures* (item 5; §3.3q, "Tried by hand") — **to be discussed with
+  the author before anything is built.** The workshop gives a copy
   on its own line for IT+ and refuses the deiteration of ink on a shared line; the hot-seat
   game's IT− was refused on both boards tried that hold a name or a line. Recommended: offer
   the derived rule where the refusal names it, applied only on acceptance; let the game count
@@ -38,7 +42,7 @@ are measured on R21's tree and its extents pinned. The accounts are the specific
   way; whether older stored certificates are remade under version 3; the letter's hold and its
   two quotations to check against the printed page.
 
-**Next entry, if the author says yes to the gestures:** a branch from `main`; `rule_interaction`
+**After that discussion, if the author says yes to the gestures:** a branch from `main`; `rule_interaction`
 is on the calculus map, so the pause is raised first. Tests first: the workshop's refusal
 carries the offer and applying it records one DEITERATE_JOINED step with its expansion; IT+
 offers the joined form; the game takes the derived deiteration at the level IT− is allowed.
@@ -93,7 +97,7 @@ offers the joined form; the game takes the derived deiteration at the level IT�
    or have undone.** Not closed: a search can still stand where names do not settle it — a
    rejection, or two graphs built apart — and the engine's own searches are as they were.
    The author, the same day: "I'm inclined to keep it as an improvement" — an inclination,
-   recorded as R22, not yet a ruling in so many words.
+   recorded as R22; ruled 2026-11-30, "Then we can keep and push."
 5. *R21 — the outer line, ruled 2026-11-29 and built on branch `r21-outer-line`, which stands
    on `limit-1`* (specification §3.3q). The author: "Let's expand 'adding a vertex to a
    ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines." An
