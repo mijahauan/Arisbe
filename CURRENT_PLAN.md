@@ -39,7 +39,7 @@ need to discuss the derived rules as gestures issue afterward."
 **What waits on the author:**
 - *The derived rules as gestures* — **ruled 2026-11-30 for the workshop ("Yes to both": R23,
   Iterate means Peirce's form by default with Dau's separate copy the named alternative; R24,
-  IT− acts directly with its label) and built on branch `derived-gestures`** (`c6e66f7`,
+  IT− acts directly with its label) and built on branch `derived-gestures`** (`7390881`,
   worktree `../Arisbe-gestures`, which stands on `split-exhaustive`; not merged, not pushed).
   `src/workshop_gestures.py`, the three workshop routes, the page and
   `tests/test_workshop_gestures.py`; the account is that branch's specification §3.3q,
@@ -47,8 +47,11 @@ need to discuss the derived rules as gestures issue afterward."
   5,812 passed, none failed, 60 min), and its certificate log showed one fault: the rule
   check performs the derived rule to say what the button will do, and the door counted each
   such question among the moves made. Repaired in `c6e66f7` (`calculus_certify.previewing`,
-  `workshop_gestures.preview`; three tests first); the full suite on that commit was started
-  11:59 on a copy, and its figures are the ones for CLAUDE.md's headline. **Two things are the
+  `workshop_gestures.preview`; three tests first), and the full suite on that commit
+  reconciles: 6,163 outcomes = 6,150 + 13, 5,814 passed, one failed — `test_memory_stability`,
+  which passes alone — in 60 min. Of its 76,867 certificates nine are rejected, each a
+  stand-in or a rejection a named test plants, and the previewed one now reads
+  `engine:dry-run`. Those figures are CLAUDE.md's headline on the branch (`7390881`). **Two things are the
   author's:** (1) R23 was built as "a line the selection names is copied, a line it does not
   name stays shared" — the builder's reading, to confirm or overrule; (2) **the game** was not
   among the two questions and is not touched: `endoporeutic_game` still refuses a deiteration
