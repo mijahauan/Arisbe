@@ -18,11 +18,11 @@ can add it as a book chapter." All four are done on branch `limit-1`, its exhaus
 are measured on R21's tree and its extents pinned. The accounts are the specification's
 [§3.3n, §3.3q, §8b and §8c](docs/superpowers/specs/2026-11-25-calculus-conformance.md).
 
-**What waits on the author** (answers given him 2026-11-30; none ruled yet):
+**What waits on the author** (answers given 2026-11-30; none ruled yet):
 - *"push"* — `main` stands ahead of GitHub from `718fe7b`. The repository is public: a push
   publishes Dau's 2008 PDF beside the 2006 one already there, and updates the held letter
   drafts, which already sit under `docs/share/`.
-- *"keep"* — the kernel's comparison by names (item 4, R22): his inclination, not yet his
+- *"keep"* — the kernel's comparison by names (item 4, R22): an inclination, not yet a
   ruling.
 - *The derived rules as gestures* (item 5; §3.3q, "Tried by hand"). The workshop gives a copy
   on its own line for IT+ and refuses the deiteration of ink on a shared line; the hot-seat

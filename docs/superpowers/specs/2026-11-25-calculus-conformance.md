@@ -2023,7 +2023,7 @@ takes its deiteration on the propositional one alone, and it has been so on `mai
 Three boards tried by hand, not an enumeration of the game. Reported to the author with a
 recommendation: offer the derived rule where the refusal now names it, applied only when the
 user accepts, as the closure is offered; and let the game count DEITERATE_JOINED as a move
-wherever a player may play IT−, which widens the game's stated rules and is his to say.
+wherever a player may play IT−, which widens the game's stated rules and is the author's to say.
 
 ### 3.4 Which acts the soundness claim covers
 
