@@ -46,7 +46,7 @@ entries. Iteration reused a vertex where your Definition 15.2 copies it.
 Deiteration erased what no single iteration could have inserted. Erasure
 took a vertex along with its last edge. We conformed each to your page, or
 split it into a recorded sequence of your rules, and the ledger now stands
-empty: of some 880,000 candidate moves the engine applies none that your
+empty: of some 950,000 candidate moves the engine applies none that your
 rules forbid and refuses none that they allow. Then, this week, tightening
 the check on your Chapter 16 lemmas turned up a step the checker itself had
 passed and should not have — a rearrangement that joined a line to a

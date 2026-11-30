@@ -1817,6 +1817,34 @@ is about five and a half hours in one process, a quarter of an hour of it the li
 iterations of one stress graph. A fourth pass runs on this tree. The pins follow when it
 agrees with the two.
 
+*Pinned 2026-11-30.* The two passes on the tree of 3.3o ran on through the kernel-only walk
+and finished: 12 passed in 9 h 23 min 39 s and 9 h 25 min 12 s, side by side. The fourth, on
+the committed tree with the comparison by names, finished 12 passed in 9 h 12 min 14 s —
+14,489 s in the engine's enumeration, 18,453 s in the kernel-only walk — on a machine shared
+throughout with other long runs. Each ran on a copy whose hash was the
+same before and after, and the fourth's is the hash of the commit. **The three agree on all
+six `exhaustive:` extents, key for key**, the kernel-only walk's among them, and
+`tests/calculus_extent.json` holds them. So the comparison by names moved no count at the
+exhaustive bounds either, as it moved none at default.
+
+What the pinned extent says, over 2,382 tier-A, 133 tier-B and 13 stress graphs:
+
+- *Refusal.* 952,827 candidate moves: 222,214 applied and legal, 713,901 refused and illegal,
+  12,070 on the quotation apparatus and 4,636 on quotation-bearing graphs not judged, 6 past
+  a search budget. No `applied/illegal` and no `refused/legal` cell. 239 deiterations on
+  graphs above the engine's 64-element ceiling are counted and not attempted.
+- *Certificates.* 222,578 issued in each of the three passes: 222,214 accepted, 364 unjudged
+  — DC+ 86, ERA 94, IT+ 139, ITERATE_VERTEX 22, SPLIT_VERTEX 19, EXTEND_LIGATURE 4, every one
+  for the quotation apparatus or a quotation-bearing graph — and none rejected.
+- *Soundness.* Of the 222,578 applied moves, 114,546 checked on every structure of one to
+  three elements, 105,510 by seeded sample, 2,522 on graphs too large to evaluate. None fails.
+- *The kernel-only walk.* 304,364 licensed results built by the kernel and evaluated with the
+  engine left out: 154,651 on every structure, 147,145 by sample, 2,568 too large. None
+  fails, and no judged rule goes without a built result.
+
+The pass took 3 h 34 min on R13's tree. It takes nine hours now, more than half of it the
+kernel-only walk; whether exhaustive mode keeps that size is the author's to say.
+
 **What is not closed.** The search is still what answers when the names do not: two graphs
 built apart, a result with more interchangeable fresh elements than are paired by hand, and
 every *refusal* — a result that differs from each licensed form is refuted by search, and may
@@ -2674,6 +2702,10 @@ inside the base in effect.
 `tests/test_kernel_semantics.py` evaluates what the kernel licenses, built by the kernel, with
 the engine left out — in the default run 25,537 licensed results, none failing, with every
 judged rule reached. The exhaustive walk's figures come with the exhaustive pass.
+
+*Since 2026-11-30:* **criterion 4 MET at the present extent.** The exhaustive pass is
+measured three times and pinned (§3.3p, *Pinned*): 12 passed, 222,578 certificates with none
+rejected, and the kernel-only walk's 304,364 licensed results with none failing.
 
 **What this does not change.** The kernel's reading of Dau is examined and not proved; five
 readings were taken in building the six results (§3.3n) and are the author's to overrule; the
