@@ -6,7 +6,9 @@ the ligature, iterate, merge back), each step certified. Before it on the same d
 was merged: the first limit of Phase 5's §8 check closed, Dau cited in his version of 23
 January 2008 with iteration's link conformed to it, and the kernel comparing a result by the
 names it keeps before it searches. Both trees' exhaustive extents are measured and pinned.
-Nothing since `718fe7b` is pushed.**
+After it, the same day: the exhaustive mode split into two halves and the workshop's Iterate
+and Deiterate performing Peirce's moves (R23, R24), both merged. `main` was pushed at `48ae538`;
+nothing since is pushed.**
 
 **▶ START HERE.** The author's instruction of 2026-11-29, after Phase 5's report: "Please push.
 Then, let's close limit 1 and follow with the kernel-only semantic test. Follow that with review
@@ -24,26 +26,25 @@ need to discuss the derived rules as gestures issue afterward."
 - *Push* — `main` was pushed that day, R21 included. The repository is public: Dau's 2008 PDF
   sits there beside the 2006 one, and the held letter drafts under `docs/share/` are as
   current as the tree. A commit made after that push is not covered by it.
-- *Split the exhaustive mode* — built on branch `split-exhaustive` (`8f11238`, worktree
-  `../Arisbe-split`; not merged, not pushed). Every exhaustive test carries a second marker:
-  `-m exhaustive_engine` or `-m exhaustive_kernel`; `-m exhaustive` is still both. The extent
-  file is written one pin at a time under a lock. `tests/test_exhaustive_halves.py` holds
-  both. **Being measured, started 2026-11-30 08:49:** the two halves side by side in one
-  copy of that tree, re-pinning (expect the extent file byte for byte as pinned, the engine
-  half near 12:40 and the kernel half near 14:25), and the full suite on a second copy.
-  When they report: the extent file unchanged and both halves green is the proof; put the
-  measured times in CLAUDE.md's extent sentence, the full suite's figures in its Testing
-  headline (the census expects 6,137 = 6,124 + 13), merge, and ask before pushing — the
-  push of that morning does not cover it.
+- *Split the exhaustive mode* — **built, measured and merged into `main`** (`b86dd4d`; not
+  pushed). Every exhaustive test carries a second marker: `-m exhaustive_engine` or
+  `-m exhaustive_kernel`; `-m exhaustive` is still both. The extent file is written one pin
+  at a time under a lock. `tests/test_exhaustive_halves.py` holds both. Measured 2026-11-30,
+  the two halves side by side in one copy of the split's tree, re-pinning, with three full
+  suites run beside them: the engine half 10 passed in 3 h 53 min, the kernel half 2 passed
+  in 5 h 02 min — 5 h 02 min from start to finish against 9 h 25 in one process. The tree's
+  hash and `tests/calculus_extent.json` were the same after as before, and the certificates
+  are the single process's: 221,229 issued, 220,865 accepted, 364 unjudged, none rejected.
+  The push of that morning does not cover it.
 
 **What waits on the author:**
 - *The derived rules as gestures* — **ruled 2026-11-30 for the workshop ("Yes to both": R23,
   Iterate means Peirce's form by default with Dau's separate copy the named alternative; R24,
-  IT− acts directly with its label) and built on branch `derived-gestures`** (`7390881`,
-  worktree `../Arisbe-gestures`, which stands on `split-exhaustive`; not merged, not pushed).
-  `src/workshop_gestures.py`, the three workshop routes, the page and
-  `tests/test_workshop_gestures.py`; the account is that branch's specification §3.3q,
-  "Ruled and built". Its full suite at `4690421` ran clean (6,160 outcomes = 6,147 + 13,
+  IT− acts directly with its label), built, and merged into `main`** (`8d3e9b1`, after the
+  split; not pushed). `src/workshop_gestures.py`, the three workshop routes, the page and
+  `tests/test_workshop_gestures.py`; the account is the specification's §3.3q, "Ruled and
+  built". `main`'s `src`, `tests`, `tools` and `tomos` are file for file the tree the full
+  suite below ran on. Its full suite at `4690421` ran clean (6,160 outcomes = 6,147 + 13,
   5,812 passed, none failed, 60 min), and its certificate log showed one fault: the rule
   check performs the derived rule to say what the button will do, and the door counted each
   such question among the moves made. Repaired in `c6e66f7` (`calculus_certify.previewing`,
@@ -51,14 +52,14 @@ need to discuss the derived rules as gestures issue afterward."
   reconciles: 6,163 outcomes = 6,150 + 13, 5,814 passed, one failed — `test_memory_stability`,
   which passes alone — in 60 min. Of its 76,867 certificates nine are rejected, each a
   stand-in or a rejection a named test plants, and the previewed one now reads
-  `engine:dry-run`. Those figures are CLAUDE.md's headline on the branch (`7390881`). **Two things are the
+  `engine:dry-run`. Those figures are CLAUDE.md's headline. **Two things are the
   author's:** (1) R23 was built as "a line the selection names is copied, a line it does not
   name stays shared" — the builder's reading, to confirm or overrule; (2) **the game** was not
   among the two questions and is not touched: `endoporeutic_game` still refuses a deiteration
   along a line, so the hot-seat game takes that move on propositional boards only. Whether it
   counts DEITERATE_JOINED as a move widens its stated rules.
 - *Exhaustive mode's size, beyond the split.* 9 h 25 min in one process: 3 h 48 min in the
-  engine's enumeration and 5 h 34 min in the kernel-only walk. The three-hour rule cited to
+  engine's enumeration and 5 h 34 min in the kernel-only walk; 5 h 02 min as two processes. The three-hour rule cited to
   the author was the fix arc's Task 10 brief (the comment in `tests/calculus_run.py`); the
   suite's design specification says "the exhaustive run in whatever it costs, reported". Not
   measured: where the time goes inside each half. No cut of extent is proposed.
@@ -66,8 +67,13 @@ need to discuss the derived rules as gestures issue afterward."
   way; whether older stored certificates are remade under version 3; the letter's hold and its
   two quotations to check against the printed page.
 
-**Next:** when the two halves and the gestures' full suite report — merge `split-exhaustive`,
-then `derived-gestures`, into `main`; ask before pushing. If the author says yes for the game:
+**Next:** ask before pushing — `main` stands ahead of `origin/main` (`48ae538`) by the split,
+the gestures and their handoffs. The exhaustive halves were measured on the tree before the
+gestures, which changed how the door tallies a preview (`calculus_certify._observe`) and
+nothing else the calculus suite reads; both halves were started again on a copy of `main`
+(2026-11-30, about five hours) so that figure is measured on this tree too and not carried
+forward. When they report: both green and `tests/calculus_extent.json` byte for byte as pinned
+is the proof; then CLAUDE.md's headline drops "carried forward". If the author says yes for the game:
 tests first in `tests/test_epg_exemplar_scripts.py`'s manner, the game's IT− taking the derived
 deiteration at the level IT− is allowed, the move logged under its own name with its steps.
 
