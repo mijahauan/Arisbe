@@ -1,16 +1,47 @@
 # Current Plan
 
-**Last Updated**: 2026-11-30 — **the first limit of Phase 5's §8 check is closed, the book is
-cited in Dau's version of 23 January 2008 and iteration's link conformed to it (the author's
-ruling "A"), and the kernel compares a result by the names it keeps before it searches — a
-change made without an order, after a full run stood two hours in that search. Built on
-branch `limit-1`; its exhaustive extents were measured three times and pinned on 2026-11-30.**
+**Last Updated**: 2026-11-30 — **R21 is built, measured and merged: an edge hooked to a line
+standing outside its own context is iterated and deiterated by Dau's own road (add a vertex to
+the ligature, iterate, merge back), each step certified. Before it on the same day `limit-1`
+was merged: the first limit of Phase 5's §8 check closed, Dau cited in his version of 23
+January 2008 with iteration's link conformed to it, and the kernel comparing a result by the
+names it keeps before it searches. Both trees' exhaustive extents are measured and pinned.
+Nothing since `718fe7b` is pushed.**
 
 **▶ START HERE.** The author's instruction of 2026-11-29, after Phase 5's report: "Please push.
 Then, let's close limit 1 and follow with the kernel-only semantic test. Follow that with review
 and revision of the Dau letter. TRUSTED_BASE.md may then need revision but, having done that, we
-can add it as a book chapter." All four are done on branch `limit-1`, its exhaustive figures measured and pinned on 2026-11-30; the author's rulings of the same day (item 0 below) continue on it. The account is the
-specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calculus-conformance.md).
+can add it as a book chapter." All four are done on branch `limit-1`, its exhaustive figures measured and pinned on 2026-11-30; the author's rulings of the same day (item 0 below) continue on it. `limit-1` is merged into `main` (`6b7092a`, 2026-11-30; not pushed).
+
+**Where things stand, 2026-11-30.** `r21-outer-line` is merged into `main` after `limit-1`;
+`main` holds R21 (item 5 below; specification §3.3q). The full suite and two exhaustive passes
+are measured on R21's tree and its extents pinned. The accounts are the specification's
+[§3.3n, §3.3q, §8b and §8c](docs/superpowers/specs/2026-11-25-calculus-conformance.md).
+
+**What waits on the author** (answers given him 2026-11-30; none ruled yet):
+- *"push"* — `main` stands ahead of GitHub from `718fe7b`. The repository is public: a push
+  publishes Dau's 2008 PDF beside the 2006 one already there, and updates the held letter
+  drafts, which already sit under `docs/share/`.
+- *"keep"* — the kernel's comparison by names (item 4, R22): his inclination, not yet his
+  ruling.
+- *The derived rules as gestures* (item 5; §3.3q, "Tried by hand"). The workshop gives a copy
+  on its own line for IT+ and refuses the deiteration of ink on a shared line; the hot-seat
+  game's IT− was refused on both boards tried that hold a name or a line. Recommended: offer
+  the derived rule where the refusal names it, applied only on acceptance; let the game count
+  DEITERATE_JOINED where a player may play IT−. Yes or no, and whether the game's stated rules
+  may widen.
+- *Exhaustive mode's size.* 9 h 25 min now, against the suite brief's three-hour rule: 3 h 48
+  min in the engine's enumeration and 5 h 34 min in the kernel-only walk. Recommended: give
+  the kernel walk its own marker and run the halves as two processes — no extent lost; the
+  extent file must then be written by key. Not measured: where the time goes inside each half.
+- Standing: the five readings (§3.3n); the three places that take an identity edge either
+  way; whether older stored certificates are remade under version 3; the letter's hold and its
+  two quotations to check against the printed page.
+
+**Next entry, if the author says yes to the gestures:** a branch from `main`; `rule_interaction`
+is on the calculus map, so the pause is raised first. Tests first: the workshop's refusal
+carries the offer and applying it records one DEITERATE_JOINED step with its expansion; IT+
+offers the joined form; the game takes the derived deiteration at the level IT− is allowed.
 
 **What the author should read first.**
 0. *Which version of Dau's book — found 2026-11-29 while revising the letter, and ruled the
