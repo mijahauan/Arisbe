@@ -1,15 +1,15 @@
 # Current Plan
 
-**Last Updated**: 2026-11-29 — **the first limit of Phase 5's §8 check is closed, the book is
+**Last Updated**: 2026-11-30 — **the first limit of Phase 5's §8 check is closed, the book is
 cited in Dau's version of 23 January 2008 and iteration's link conformed to it (the author's
 ruling "A"), and the kernel compares a result by the names it keeps before it searches — a
-change made without an order, after a full run stood two hours in that search. Branch
-`limit-1`, not merged: its exhaustive extents are still being measured.**
+change made without an order, after a full run stood two hours in that search. Built on
+branch `limit-1`; its exhaustive extents were measured three times and pinned on 2026-11-30.**
 
 **▶ START HERE.** The author's instruction of 2026-11-29, after Phase 5's report: "Please push.
 Then, let's close limit 1 and follow with the kernel-only semantic test. Follow that with review
 and revision of the Dau letter. TRUSTED_BASE.md may then need revision but, having done that, we
-can add it as a book chapter." All four are done on branch `limit-1`, which is not merged: its exhaustive figures are still being measured, and the author's rulings of the same day (item 0 below) continue on it. The account is the
+can add it as a book chapter." All four are done on branch `limit-1`, its exhaustive figures measured and pinned on 2026-11-30; the author's rulings of the same day (item 0 below) continue on it. The account is the
 specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calculus-conformance.md).
 
 **What the author should read first.**
@@ -66,13 +66,23 @@ specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calcul
 passed, 345 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented flake; its
 file passed alone afterwards) — beside 12 deselected, in 63 min; reconciled by the census
 (6,078 + 13). The door issued 76,431 certificates: 76,333 accepted, 88 unjudged, 8 rejected and
-2 on a kernel made to fall over — those ten each a test's own. The exhaustive pass: two
-independent passes of the tree as it stood before the kernel's comparison by names have
-finished the ten calculus tests and agree on all five extents, and a third runs on this tree;
-each still has the kernel-only walk before it, about five and a half hours by sample.
-**`tests/calculus_extent.json`'s `exhaustive:` keys are stale until those are pinned, so
-`-m exhaustive` fails its extent tests on this commit. The branch is not merged until they
-are.**
+2 on a kernel made to fall over — those ten each a test's own.
+
+**The exhaustive pass, measured 2026-11-29/30 and pinned.** Three passes, each on a copy with
+the tree's hash the same before and after: two of the tree as it stood before the kernel's
+comparison by names (12 passed in 9 h 24 min and 9 h 25 min, run side by side) and one of
+the committed tree (12 passed in 9 h 12 min — 4 h 01 min in the engine's enumeration, 5 h
+08 min in the kernel-only walk — on a machine shared throughout). The three agree
+on all six `exhaustive:` extents key for key, and those are what
+`tests/calculus_extent.json` now holds. Over 2,382 tier-A, 133 tier-B and 13 stress graphs:
+952,827 candidate moves, 222,214 applied and lawful, 713,901 refused and unlawful, 16,712 not
+judged (quotation, and six past a search budget), **none applied and unlawful, none refused
+and lawful**. The door issued 222,578 certificates: 222,214 accepted, 364 unjudged — every
+one on quotation — and none rejected. Meaning: 114,546 applied moves checked on every
+structure of one to three elements, 105,510 by sample, 2,522 on graphs too large to evaluate.
+The kernel-only walk, the engine left out: 304,364 licensed results — 154,651 on every
+structure, 147,145 by sample, 2,568 too large — and none fails. The time is the thing to
+weigh: the pass was 3 h 34 min on R13's tree.
 
 **Entries the author may take up next, none begun:**
 - *Rule on the five readings* above.
