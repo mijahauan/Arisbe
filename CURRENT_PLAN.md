@@ -9,7 +9,9 @@ branch `limit-1`; its exhaustive extents were measured three times and pinned on
 **▶ START HERE.** The author's instruction of 2026-11-29, after Phase 5's report: "Please push.
 Then, let's close limit 1 and follow with the kernel-only semantic test. Follow that with review
 and revision of the Dau letter. TRUSTED_BASE.md may then need revision but, having done that, we
-can add it as a book chapter." All four are done on branch `limit-1`, its exhaustive figures measured and pinned on 2026-11-30; the author's rulings of the same day (item 0 below) continue on it. The account is the
+can add it as a book chapter." All four are done on branch `limit-1`, its exhaustive figures measured and pinned on 2026-11-30; the author's rulings of the same day (item 0 below) continue on it. `limit-1` is merged into `main` (`6b7092a`, 2026-11-30; not pushed).
+
+**Next, and not on this branch yet:** R21 — the author's ruling of 2026-11-29, "Let's expand 'adding a vertex to a ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines" — is built on branch `r21-outer-line` (worktree `../Arisbe-r21`, which holds `main` as of `3b004bf`). Its full suite is green there. Its exhaustive pass is not pinned: two passes of its tree were started 2026-11-29 22:50. When they agree, pin that branch's `exhaustive:` keys, replace the exhaustive figures its documents quote (they are this tree's until then), and merge. That branch's CURRENT_PLAN item 5 and the specification's §3.3q there hold the account and the one question it leaves for the author. The account is the
 specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calculus-conformance.md).
 
 **What the author should read first.**
