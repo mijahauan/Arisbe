@@ -24,8 +24,8 @@ one. It decides; it scribes nothing itself — every step goes through the door
   edge named together with its line brings a line of its own — the selection
   taken as named, which is ruling R12 read at the level of the drawing. Asked
   for by ``iteration_form="separate"``, Dau's one iteration is performed as it
-  always was. That reading of R23 is this module's, and the author's to
-  overrule.
+  always was. That reading of R23 was this module's; the author confirmed it
+  on 2026-11-30.
 
 One press is one recorded step, under the derived rule's name, with the steps
 it amounts to in ``parameters["derivation"]`` and in its certificate. A press

@@ -1121,5 +1121,139 @@ class TestOutcomeTaxonomyNotes(unittest.TestCase):
         self.assertEqual(len(needs_work), 9)
 
 
+class TestScriptP_DeiterationAlongALine(unittest.TestCase):
+    """
+    Script P — a deiteration along a line of identity is one move
+    (the author's ruling of 2026-11-30, R25)
+
+    With one constant on one line, "Socrates is human" under a cut is ink
+    hooked onto the very line its twin in the model stands on. Dau's one
+    iteration copies every vertex of its subgraph (Def 15.2, p.164), so that
+    ink is not what one deiteration erases, and until R25 the game refused
+    the move: IT- "maps a piece to the model" on propositional boards only.
+
+    The game now takes it as one move at the level IT- is allowed, performed
+    as the derived rule DEITERATE_JOINED and logged under that name with the
+    steps of Dau's calculus it amounts to.
+
+    Setup: ~[ (Human "socrates") ~[ (Human "socrates") ] ]
+           the model at the frame's level, the piece put to it one cut down.
+    """
+
+    BOARD = '~[ (Human "socrates") ~[ (Human "socrates") ] ]'
+
+    def _board(self, egif=None, first=Player.SKEPTIC):
+        game = EndoporeuticGame()
+        state = game.new_game(initial_egif=egif or self.BOARD, first_player=first)
+        frame = state.frame_cut
+        inner = _elements_in_area(state.current_egi, frame)["cuts"]
+        return game, state, frame, (inner[0] if inner else None)
+
+    def test_the_piece_on_the_models_own_line_deiterates_as_one_move(self):
+        from derived_rules import deiterate_joined
+        from dau_kernel import same_graph
+
+        game, state, _frame, inner = self._board()
+        piece = _find_edge_by_rel(state.current_egi, inner, "Human")
+        _expected, steps = deiterate_joined(state.current_egi, [piece])
+
+        state, msg = game.apply_move(state, "IT-", frozenset([piece]), inner)
+
+        self.assertEqual(state.move_number, 1, msg)
+        self.assertTrue(same_graph(
+            state.current_egi, parse_egif('~[ (Human "socrates") ~[ ] ]')),
+            generate_egif(state.current_egi))
+        # One move: the turn passes once.
+        self.assertEqual(state.current_player, Player.PROPOSER)
+        # Logged under its own name, with the steps it amounts to.
+        played = state.played[-1]
+        self.assertEqual(played.rule_name, "DEITERATE_JOINED")
+        self.assertEqual(played.asked_as, "IT-")
+        self.assertEqual(list(played.derivation), steps)
+        self.assertGreater(len(played.derivation), 1)
+        self.assertIn("DEITERATE_JOINED", msg)
+        for step in steps:
+            self.assertIn(step, msg)
+        self.assertEqual(len(state.move_log), 1)
+
+    def test_every_step_of_the_move_is_certified_and_the_record_rechecks(self):
+        from calculus_certify import recording
+        from certificate_record import from_recording, recheck
+
+        game, state, _frame, inner = self._board()
+        piece = _find_edge_by_rel(state.current_egi, inner, "Human")
+        before = state.current_egi
+        with recording() as seen:
+            state, msg = game.apply_move(state, "IT-", frozenset([piece]), inner)
+        self.assertEqual(state.move_number, 1, msg)
+
+        record = from_recording(seen, before, state.current_egi)
+        self.assertEqual([s["rule"] for s in record["steps"]],
+                         list(state.played[-1].derivation))
+        self.assertEqual(record["status"], "accepted")
+        self.assertEqual(recheck(record, before, state.current_egi)[0], "accepted")
+
+    def test_a_generic_line_and_a_copy_beside_its_original(self):
+        from dau_kernel import same_graph
+
+        # A generic line, the piece one cut down.
+        game, state, _frame, inner = self._board("~[ *x (P x) ~[ (P x) ] ]")
+        piece = _find_edge_by_rel(state.current_egi, inner, "P")
+        state, msg = game.apply_move(state, "IT-", frozenset([piece]), inner)
+        self.assertEqual(state.move_number, 1, msg)
+        self.assertTrue(same_graph(state.current_egi, parse_egif("~[ *x (P x) ~[ ] ]")))
+        self.assertEqual(state.played[-1].rule_name, "DEITERATE_JOINED")
+
+        # Two pieces on one line at the frame's own level: the Graphist's.
+        game, state, frame, _inner = self._board(
+            "~[ *x (P x) (P x) ]", first=Player.PROPOSER)
+        piece = _find_edges_by_rel(state.current_egi, frame, "P")[0]
+        state, msg = game.apply_move(state, "IT-", frozenset([piece]), frame)
+        self.assertEqual(state.move_number, 1, msg)
+        self.assertTrue(same_graph(state.current_egi, parse_egif("~[ *x (P x) ]")))
+        self.assertEqual(state.played[-1].rule_name, "DEITERATE_JOINED")
+
+    def test_the_move_is_allowed_only_where_deiteration_is(self):
+        """The level's owner makes it; the other player is refused as for IT-."""
+        game, state, _frame, inner = self._board(first=Player.PROPOSER)
+        piece = _find_edge_by_rel(state.current_egi, inner, "Human")
+        before = state.current_egi
+
+        state, msg = game.apply_move(state, "IT-", frozenset([piece]), inner)
+
+        self.assertIn("Illegal", msg)
+        self.assertEqual(state.move_number, 0)
+        self.assertIs(state.current_egi, before)
+        self.assertEqual(state.played, [])
+
+    def test_a_piece_that_maps_to_nothing_is_still_refused(self):
+        game, state, _frame, inner = self._board(
+            '~[ (Human "socrates") ~[ (Mortal "socrates") ] ]')
+        piece = _find_edge_by_rel(state.current_egi, inner, "Mortal")
+        before = state.current_egi
+
+        state, msg = game.apply_move(state, "IT-", frozenset([piece]), inner)
+
+        self.assertIn("Rule failed", msg)
+        self.assertEqual(state.move_number, 0)
+        self.assertIs(state.current_egi, before)
+        self.assertEqual(state.current_player, Player.SKEPTIC)
+        self.assertEqual(state.played, [])
+
+    def test_a_closed_copy_is_still_one_plain_deiteration(self):
+        """Where Dau's own IT- takes the candidate the game records IT-."""
+        game, state, _frame, inner = self._board("~[ (P *a) ~[ (P *b) ] ]")
+        piece = _find_edge_by_rel(state.current_egi, inner, "P")
+        state, msg = game.apply_move(
+            state, "IT-",
+            frozenset(_copy_with_its_lines(state.current_egi, piece)), inner)
+
+        self.assertEqual(state.move_number, 1, msg)
+        played = state.played[-1]
+        self.assertEqual(played.rule_name, "IT-")
+        self.assertEqual(tuple(played.derivation), ("IT-",))
+        self.assertNotIn("DEITERATE_JOINED", msg)
+
+
 if __name__ == "__main__":
     unittest.main()

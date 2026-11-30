@@ -384,13 +384,22 @@ async def apply_move(game_id: str, request: AgonMoveRequest):
                 error={"code": "ILLEGAL_MOVE", "message": message, "rule": request.rule},
             )
 
+        # The move as the engine logged it. A deiteration along a line of
+        # identity is asked for as IT- and recorded as the derived rule, with
+        # the steps of Dau's calculus it amounts to (the ruling R25).
+        played = game.state.played[-1]
+        if len(played.derivation) > 1:
+            params = dict(params, rule=played.rule_name, derived=True,
+                          asked_as=played.asked_as,
+                          derivation=list(played.derivation))
+
         new_dto, svg = generate_layout(
             game.current_egi, previous_layout=game.current_layout_dto
         )
         manager.record_move(
             game,
             player=mover,
-            rule=request.rule,
+            rule=played.rule_name,
             target_area=target_area,
             parameters=params,
             message=message,

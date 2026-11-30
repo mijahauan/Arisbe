@@ -55,6 +55,7 @@
     .move-item { padding: 7px 9px; background: var(--btn-bg); border-radius: 3px; margin-bottom: 5px; font-size: 11px; }
     .move-item .move-rule { font-family: monospace; font-weight: 600; color: var(--sidebar-accent); }
     .move-item .move-role { font-size: 10px; }
+    .move-item .move-steps { font-size: 10px; opacity: .8; margin-top: 3px; }
     .move-item .move-role.graphist { color: var(--ctp-blue); }
     .move-item .move-role.grapheus { color: var(--ctp-maroon); }
     .move-item .move-egif { color: var(--ctp-overlay0); font-family: monospace; font-size: 10px; margin-top: 2px; word-break: break-all; }
@@ -414,7 +415,14 @@
         if(!ep.moves.length){ $('move-list').innerHTML='<div class="empty-state">No moves yet.</div>'; return; }
         $('move-list').innerHTML='';
         ep.moves.forEach(m=>{ const div=document.createElement('div'); div.className='move-item';
+          // A deiteration along a line of identity is one move of the game,
+          // recorded as the steps of Dau's calculus it amounts to (R25).
+          const steps=(m.parameters&&m.parameters.derivation)||[];
+          const along=steps.length>1
+            ? '<div class="move-steps">'+esc(m.parameters.asked_as||m.rule)+' along the line of identity — one move, '
+              +steps.length+' steps of Dau\'s calculus: '+esc(steps.join(' · '))+'</div>' : '';
           div.innerHTML='<div><span class="move-rule">'+esc(m.rule)+'</span> · <span class="move-role '+m.role.toLowerCase()+'">'+esc(m.role)+'</span> · #'+m.move_number+'</div>'
+            +along
             +'<div class="move-egif">'+esc(m.resulting_egif)+'</div>';
           $('move-list').appendChild(div); });
       }

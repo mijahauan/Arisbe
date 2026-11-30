@@ -306,6 +306,66 @@ def test_asserting_disposition_persists_contest_chain(client, fresh_agon, isolat
     assert [r.standing for r in chain_report(chain)] == [CERTIFIED]
 
 
+def test_a_deiteration_along_a_line_is_one_move_recorded_with_its_steps(
+    client, fresh_agon, isolated_tomos
+):
+    """The author's ruling of 2026-11-30 (R25). "Socrates is human" put to a
+    model that says so is ink on the model's own line of identity — not what
+    one deiteration of Dau's erases (Def 15.2, p.164). The contest takes it as
+    one IT- of the game: one move in the episode, recorded as the derived rule
+    with the steps it amounts to, and its certificate — every step, with the
+    graphs between — goes into the chain the contest saves."""
+    from certificate_record import CERTIFIED, chain_report
+    from dau_kernel import same_graph
+    from egif_parser_dau import parse_egif
+
+    body = _start(client, model_egif='(Human "socrates")',
+                  proposal_egif='(Human "socrates")', first_player="Skeptic")
+    assert body["success"] is True, body.get("error")
+    gid = body["data"]["game_id"]
+    egi = fresh_agon.get_game(gid).state.current_egi
+    frame = next(c.id for c in egi.Cut if egi.get_context(c.id) == egi.sheet)
+    inner = next(c.id for c in egi.Cut if egi.get_context(c.id) == frame)
+    piece = next(e for e in egi.area[inner] if e in egi.nu)
+
+    moved = client.post(
+        f"/agon/games/{gid}/move",
+        json={"rule": "IT-", "parameters": {
+            "selected_elements": [piece], "target_area": inner}},
+    ).json()
+    assert moved["success"] is True, moved.get("error")
+
+    moves = moved["data"]["episode"]["moves"]
+    assert len(moves) == 1                       # one move, whatever its steps
+    move = moves[0]
+    assert move["rule"] == "DEITERATE_JOINED" and move["role"] == "Grapheus"
+    derivation = move["parameters"]["derivation"]
+    assert len(derivation) > 1 and "IT-" in derivation
+    assert move["parameters"]["derived"] is True
+    assert move["parameters"]["asked_as"] == "IT-"
+    assert same_graph(parse_egif(move["resulting_egif"]),
+                      parse_egif('~[ (Human "socrates") ~[ ] ]'))
+    assert moved["data"]["current_role"] == "Graphist"   # the turn passed once
+
+    client.post(f"/agon/games/{gid}/concede")
+    target = "agon-contest-along-the-line"
+    body = client.post(
+        f"/agon/games/{gid}/disposition",
+        json={"disposition": "theorem_registration", "target_uod_id": target,
+              "name": "Along the line"},
+    ).json()
+    assert body["success"] is True, body.get("error")
+
+    chain = isolated_tomos["service"].load_chain(target)   # re-checks on reading
+    assert len(chain.steps) == 1
+    step = chain.steps[0]
+    assert step.rule_name == "DEITERATE_JOINED (Grapheus)"
+    assert step.parameters["derivation"] == derivation
+    assert [s["rule"] for s in step.certificate["steps"]] == derivation
+    assert step.certificate["status"] == "accepted"
+    assert [r.standing for r in chain_report(chain)] == [CERTIFIED]
+
+
 def test_asserting_disposition_refuses_drifted_drawing_cleanly(
     client, fresh_agon, isolated_tomos, monkeypatch
 ):

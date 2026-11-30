@@ -20,6 +20,16 @@ SKEPTIC  (Grapheus)  Challenges it.         Moves in POSITIVE (even-depth) areas
 Both play the same three rules: **IT-**, **INS** (only of a negation around a
 negation), and **DC-**.
 
+A piece that maps to the model along a line of identity is one IT- of the game
+(the author's ruling of 2026-11-30, R25). With one constant on one line,
+``(Human "socrates")`` under a cut is hooked onto the very line its twin in
+the model stands on; Dau's one iteration copies every vertex of its subgraph
+(Def 15.2, p.164), so that piece is not what one deiteration of his erases.
+The game performs it as the derived rule DEITERATE_JOINED
+(``derived_rules.deiterate_joined``) — split, turn, deiterate, merge, each step
+through the door and certified — counts it as one move at the level IT- is
+allowed, and logs it under that name with the steps it amounts to.
+
 The game is scribed inside a **negative context**: the Graphist claims, in
 effect, that if the domain model holds then the proposed graph is true, and an
 implication is scribed in a negative area where one may scribe anything. That
@@ -79,7 +89,8 @@ from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 from egi_core_dau import ElementID, RelationalGraphWithCuts
 from egi_transformation_history import EGITransformationHistory
 from frozendict import frozendict
-from calculus_certify import insert_apply, rule_apply
+from calculus_certify import EngineRefusal, insert_apply, rule_apply
+from derived_rules import deiterate_joined
 
 from formal_transformation_rules import (
     AreaPolarity,
@@ -124,6 +135,18 @@ class MoveDescription:
     hint: str  # one-line natural language description
 
 
+@dataclass(frozen=True)
+class PlayedMove:
+    """One move as it was made: the rule it is logged under, the rule the
+    player asked for, and the steps of Dau's calculus it amounts to. A move
+    that is one rule has that rule as its only step."""
+    move_number: int
+    player: "Player"
+    rule_name: str
+    asked_as: str
+    derivation: Tuple[str, ...]
+
+
 # ---------------------------------------------------------------------------
 # Game state
 # ---------------------------------------------------------------------------
@@ -151,6 +174,9 @@ class GameState:
 
     # Human-readable log of completed moves
     move_log: List[str] = field(default_factory=list)
+
+    # The same moves as records: what each is logged under and its steps.
+    played: List[PlayedMove] = field(default_factory=list)
 
     @property
     def is_over(self) -> bool:
@@ -193,7 +219,9 @@ class EndoporeuticGame:
     # where one may scribe anything. That is why INS is available throughout.
     #
     #   IT-  the exposed, unenclosed pieces that map to the domain model are
-    #        already accounted for, so they deiterate away.
+    #        already accounted for, so they deiterate away. A piece hooked
+    #        onto the model's own line of identity goes the same way, as the
+    #        derived rule DEITERATE_JOINED: one move, several recorded steps.
     #   INS  only of a negation around a negation: with the cut already sitting
     #        in a negative area, a doubly-negated copy may be scribed beside it
     #        (one may scribe anything in a negative area), which is the player
@@ -325,6 +353,7 @@ class EndoporeuticGame:
             return state, f"Illegal move: {permission_error}"
 
         polarity, depth = self._area_polarity(state.current_egi, target_area)
+        recorded_as, derivation = rule_name, (rule_name,)
 
         # --- INS: merge parsed EGIF into target area ---
         if rule_name == "INS":
@@ -341,6 +370,13 @@ class EndoporeuticGame:
             )
             rule = self._rules[rule_name]
             result, _ = rule_apply(rule_name, rule, context)
+            if rule_name == "IT-" and not result.success:
+                along = self._deiterate_along_the_line(
+                    state.current_egi, selected_subgraph, result)
+                if along is not None:
+                    result, derivation = along
+                    if result.success and len(derivation) > 1:
+                        recorded_as = self.ALONG_THE_LINE
 
         if not result.success:
             return state, f"Rule failed: {result.error_message}"
@@ -354,7 +390,7 @@ class EndoporeuticGame:
             nesting_depth=depth,
         )
         state.history.add_transformation(
-            rule_name=f"{rule_name} ({state.current_player.value})",
+            rule_name=f"{recorded_as} ({state.current_player.value})",
             context=stub_context,
             result=result,
         )
@@ -362,11 +398,26 @@ class EndoporeuticGame:
         # --- Update state ---
         state.current_egi = result.result_egi
         state.move_number += 1
+        if recorded_as == rule_name:
+            applied = rule_name
+        else:
+            applied = (
+                f"{rule_name} along the line of identity ({recorded_as}: "
+                f"{' · '.join(derivation)} — one move, {len(derivation)} steps "
+                f"of Dau's calculus)"
+            )
         msg = (
             f"Move {state.move_number}: {state.current_player.value} "
-            f"applied {rule_name} in area {target_area}"
+            f"applied {applied} in area {target_area}"
         )
         state.move_log.append(msg)
+        state.played.append(PlayedMove(
+            move_number=state.move_number,
+            player=state.current_player,
+            rule_name=recorded_as,
+            asked_as=rule_name,
+            derivation=tuple(derivation),
+        ))
 
         # --- Win check ---
         outcome, reason = self._check_outcome(state)
@@ -377,6 +428,31 @@ class EndoporeuticGame:
             state.current_player = state.current_player.opponent()
 
         return state, msg
+
+    # What a deiteration along a line of identity is logged under (R25).
+    ALONG_THE_LINE = "DEITERATE_JOINED"
+
+    def _deiterate_along_the_line(
+        self,
+        egi: RelationalGraphWithCuts,
+        selected_subgraph: FrozenSet[ElementID],
+        refused: TransformationResult,
+    ) -> Optional[Tuple[TransformationResult, Tuple[str, ...]]]:
+        """The derived deiteration, where Dau's one IT- was refused because the
+        candidate hooks a line it does not hold — the refusal names the derived
+        rule, and that wording is what is read. ``None`` for any other refusal,
+        which then stands. Every step goes through the door inside
+        ``deiterate_joined``; a step the kernel rejects raises there."""
+        if self.ALONG_THE_LINE not in (refused.error_message or ""):
+            return None
+        try:
+            graph, steps = deiterate_joined(egi, sorted(selected_subgraph))
+        except (EngineRefusal, ValueError) as declined:
+            return TransformationResult(False, None, str(declined), {}), ()
+        made = TransformationResult(
+            True, graph, None,
+            {"derived_rule": self.ALONG_THE_LINE, "derivation": list(steps)})
+        return made, tuple(steps)
 
     def concede(self, state: GameState) -> Tuple[GameState, str]:
         """Current player concedes."""

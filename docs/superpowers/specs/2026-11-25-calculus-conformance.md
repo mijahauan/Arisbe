@@ -2040,8 +2040,9 @@ to both." Built on branch `derived-gestures`:
   any other refusal stands.
 - *IT+* copies a line the selection names and leaves shared a line it does not name
   (ITERATE_AND_JOIN with those joins); `iteration_form="separate"` is Dau's one iteration.
-  **That reading of R23 is the builder's**: it keeps R12 (the selection as named) and avoids
-  a press that copies a bare line and merges it back to nothing. The author may overrule it.
+  That reading of R23 was the builder's: it keeps R12 (the selection as named) and avoids
+  a press that copies a bare line and merges it back to nothing. **The author confirmed it
+  on 2026-11-30** ("confirm").
 - One press is one stored step under the derived rule's name, with its steps in
   `parameters["derivation"]` and in its certificate. A press that amounts to one rule is
   stored under that rule's name.
@@ -2056,10 +2057,36 @@ to both." Built on branch `derived-gestures`:
   recording opened outside it, and still raises on a rejected step. The two routes that only
   ask call `workshop_gestures.preview`.
 
-**Not built, and not asked:** the game. `endoporeutic_game.apply_move` still refuses a
-deiteration along a line. `POST /api/transform/apply` is as it was. Found on the way and left:
-the page's scripts carry no version in their address, so a browser holding an older
-`rule-buttons.js` shows the move working and the label blank.
+`POST /api/transform/apply` is as it was. Found on the way and left: the page's scripts carry
+no version in their address, so a browser holding an older `rule-buttons.js` shows the move
+working and the label blank.
+
+*The game, ruled and built 2026-11-30 (R25).* The game was not among the two questions, and
+until it was ruled `endoporeutic_game.apply_move` refused a deiteration along a line: with one
+constant on one line, "Socrates is human" under a cut is hooked onto the line its twin in the
+model stands on, so IT− mapped a piece to the model on propositional boards only. Asked, the
+author: "take a deiteration along a line as one move."
+
+- `EndoporeuticGame.apply_move` performs `derived_rules.deiterate_joined` where the engine's
+  own IT− refuses the candidate as ink hooked onto a line it does not hold — the refusal names
+  the derived rule, and that wording is what is read. Any other refusal stands, and a closed
+  copy is still one plain IT−.
+- It is one move: the territory check is IT−'s, at the candidate's level; the turn passes
+  once; the move is logged as DEITERATE_JOINED with the rule asked for and the steps
+  (`GameState.played`, a `PlayedMove` per move; the history and the move log say the same).
+- Every step goes through the door inside the derived rule. The contest route records the
+  move under the derived rule's name with `parameters["derivation"]`, and its certificate —
+  each step, with the graphs between — goes into the chain the contest saves and is
+  re-checked on reading.
+- The Agon page lists the move by name with its steps beneath.
+- Held by `tests/test_epg_exemplar_scripts.py` (Script P) and `tests/test_agon_routes.py`,
+  written first; the page was tried by hand in a browser. No calculus-map module is changed.
+
+**Found on the way and left, the author's to say:** the Agon page's role hint is older than
+the game's rules. Since 2026-09-07 both players play IT−, INS and DC−; the page still tells
+the Graphist "INS · IT+ · DC+" and the Grapheus "ERA · IT− · DC−" and disables the other
+buttons, so on the page the Graphist cannot press IT− at all and the Grapheus cannot press
+INS. The engine refuses DC+, IT+ and ERA whoever presses them.
 
 ### 3.4 Which acts the soundness claim covers
 
@@ -2564,8 +2591,9 @@ chain files change, that the result re-checks, and that a second run changes not
 | R20 | The identity edge iteration adds: ν = ((w,1),(v,2)) in 2006, ((v,2),(w,1)) in 2008. A: conform to 2008, implement the rule that turns an identity edge round (Def 12.14), regenerate the certificates that hold such a link. B: license both orientations | A | **Ruled 2026-11-29: "A"**; built the same day (§3.3o) |
 | R21 | R11's clause 5 — an iterated or deiterated edge left hooked to a vertex standing in a context that encloses the subgraph's — is Arisbe's reading. Since §3.3o found that Def 12.14's "adding a vertex to a ligature" is the split with one hook, Dau's own road is open: add a vertex, iterate, remove the added vertices | Conform by expansion, as R13 | **Ruled 2026-11-29:** "Let's expand 'adding a vertex to a ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines." Built on `r21-outer-line` (§3.3q): kernel, engine, protocol, records at `rule_version` 3, one corpus step recorded again. The exhaustive pass on that tree is pinned (2026-11-30: two passes agree, none rejected). One question waits — whether the workshop and the game offer the derived rules |
 | R22 | The kernel's comparison by names before it searches, made without an order (§3.3p) | Keep | **The author, 2026-11-29, asking for a recommendation:** "I'm inclined to keep it as an improvement." Recommended: keep. **Ruled 2026-11-30:** "Then we can keep and push." Kept |
-| R23 | In the workshop, what "Iterate" means: Dau's one iteration, which copies every vertex and leaves the copy on a line of its own, or Peirce's, in which the copy stays on the line (4.506; Dau §14.2) and which is several of Dau's steps (ITERATE_AND_JOIN) | Peirce's form by default, Dau's separate copy as the named alternative | **Ruled 2026-11-30.** Asked "Should 'Iterate' in the workshop mean Peirce's form by default, with Dau's separate copy as the named alternative?" and, of IT−, "act directly with its label rather than refuse and then offer?", the author: "Yes to both." Read for building as: a line the selection names is copied, a line it does not name stays shared — the reading that keeps R12, and the author's to overrule |
-| R24 | In the workshop, the deiteration of ink hooked onto a line it does not hold: refused with the derived rule named, or performed by the derived rule (DEITERATE_JOINED) under the same button, its label saying what will be recorded | Performed, labelled | **Ruled 2026-11-30:** "Yes to both." Whether the game counts the derived deiteration as a move, which widens its stated rules, was not among the two questions and is put again |
+| R23 | In the workshop, what "Iterate" means: Dau's one iteration, which copies every vertex and leaves the copy on a line of its own, or Peirce's, in which the copy stays on the line (4.506; Dau §14.2) and which is several of Dau's steps (ITERATE_AND_JOIN) | Peirce's form by default, Dau's separate copy as the named alternative | **Ruled 2026-11-30.** Asked "Should 'Iterate' in the workshop mean Peirce's form by default, with Dau's separate copy as the named alternative?" and, of IT−, "act directly with its label rather than refuse and then offer?", the author: "Yes to both." Read for building as: a line the selection names is copied, a line it does not name stays shared — the reading that keeps R12. **Confirmed by the author 2026-11-30**, asked whether that reading stands: "confirm" |
+| R24 | In the workshop, the deiteration of ink hooked onto a line it does not hold: refused with the derived rule named, or performed by the derived rule (DEITERATE_JOINED) under the same button, its label saying what will be recorded | Performed, labelled | **Ruled 2026-11-30:** "Yes to both." Whether the game counts the derived deiteration as a move, which widens its stated rules, was not among the two questions; it was put again and ruled as R25 |
+| R25 | In the Endoporeutic Game, a piece hooked onto the model's own line of identity — `(Human "socrates")` under a cut, against its twin in the model: refused, as one deiteration of Dau's is, or taken as one IT− of the game, performed by the derived rule (DEITERATE_JOINED) | Taken as one move | **Ruled 2026-11-30.** Asked whether the hot-seat game should take a deiteration along a line as one move, the author: "take a deiteration along a line as one move." Built the same day: one move at the level IT− is allowed, logged as DEITERATE_JOINED with its steps, every step certified |
 
 ### 7a. R2 — what the printed text says (the reading aid the ruling was made on)
 
