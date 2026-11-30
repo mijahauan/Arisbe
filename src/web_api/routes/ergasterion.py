@@ -1683,7 +1683,7 @@ async def rule_check(session_id: str, request: ErgasterionRuleCheckRequest):
                 # The same decision the apply makes (R23, R24): where the press
                 # is a derived rule's it is performed here and discarded, so
                 # the verdict and the label come from the code that will act.
-                done = workshop_gestures.perform(rule, from_egi, parameters)
+                done = workshop_gestures.preview(rule, from_egi, parameters)
             except Exception as exc:
                 verdicts.append({"rule": rule, "legal": False,
                                  "reason": str(exc), "step_id": None})
@@ -2319,7 +2319,7 @@ async def deiteration_original(session_id: str, request: ErgasterionClosureReque
             # deiterates it along the line (R24), and the original shown is
             # the twin on that line.
             try:
-                done = workshop_gestures.perform(
+                done = workshop_gestures.preview(
                     "IT-", session.current_egi, {"selected_elements": sel})
             except Exception:
                 done = None

@@ -37,7 +37,7 @@ changes neither.
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from calculus_certify import recording
+from calculus_certify import previewing, recording
 from derived_rules import deiterate_joined, iterate_and_join
 from egi_core_dau import RelationalGraphWithCuts
 from formal_transformation_rules import DeiterationRule
@@ -188,6 +188,16 @@ def perform(rule: str, egi: RelationalGraphWithCuts,
     return Performed(rule_name, result, derivation, certificate, kept)
 
 
+def preview(rule: str, egi: RelationalGraphWithCuts,
+            parameters: Dict[str, Any]) -> Optional[Performed]:
+    """What ``perform`` would do, asked and not done: the same code runs and
+    its result is the caller's to throw away. The door tallies every step as a
+    dry run (``calculus_certify.previewing``), so a question is not counted
+    among the moves that were made."""
+    with previewing():
+        return perform(rule, egi, parameters)
+
+
 def label(rule_name: str, derivation: Sequence[str]) -> str:
     """What the button will do, said before it is pressed. Empty for a press
     that is one rule: the button's own name already says it."""
@@ -226,5 +236,6 @@ def originals_on_the_line(egi: RelationalGraphWithCuts,
 
 __all__ = [
     "FORMS", "GestureRefused", "JOINED", "NAMES", "Performed", "SEPARATE", "describe",
-    "iteration_form", "label", "originals_on_the_line", "perform", "shared_lines",
+    "iteration_form", "label", "originals_on_the_line", "perform", "preview",
+    "shared_lines",
 ]

@@ -193,6 +193,46 @@ def test_the_check_says_what_the_deiterate_button_will_record(client, isolated_t
     assert _session(isolated_tomos, sid).chain.steps == []
 
 
+def _performed():
+    """Certificates the door has tallied as performed — every way but a dry run's."""
+    from calculus_certify import OBSERVED
+    return sum(n for (way, _rule, _dau, _status), n in OBSERVED.counts.items()
+               if not way.endswith(":dry-run"))
+
+
+def _previewed():
+    from calculus_certify import OBSERVED
+    return sum(n for (way, _rule, _dau, _status), n in OBSERVED.counts.items()
+               if way.endswith(":dry-run"))
+
+
+def test_asking_what_a_gesture_will_do_is_tallied_as_a_dry_run(client, isolated_tomos):
+    """The check performs the derived rule and throws its result away. The
+    door's tally keeps a dry run apart from a move that was made, and that
+    holds for a derived rule's five steps as for the protocol's one."""
+    sid, egi = _open(client, isolated_tomos, "*x (P x) ~[ (P x) ]", "g_tally")
+    selection = [_edge(egi, "P", 1)]
+    made, asked = _performed(), _previewed()
+    assert _check(client, sid, "IT-", selected_elements=selection)["legal"] is True
+    assert _performed() == made                       # nothing was performed
+    assert _previewed() == asked + 5                  # the five steps, asked about
+    shown = client.post(f"/ergasterion/sessions/{sid}/deiteration-original",
+                        json={"selected_elements": selection}).json()
+    assert shown["data"]["gesture"]["records"] == "DEITERATE_JOINED"
+    assert _performed() == made
+    assert _apply(client, sid, "IT-", selected_elements=selection)["success"] is True
+    assert _performed() == made + 5                   # and now it was
+
+
+def test_asking_about_an_iteration_is_tallied_as_a_dry_run(client, isolated_tomos):
+    sid, egi = _open(client, isolated_tomos, "*x (P x) ~[ (Q x) ]", "g_tally_plus")
+    made = _performed()
+    verdict = _check(client, sid, "IT+", selected_elements=[_edge(egi, "P", 0)],
+                     target_area=_cut(egi, 1))
+    assert verdict["gesture"]["records"] == "ITERATE_AND_JOIN"
+    assert _performed() == made
+
+
 def test_the_check_of_a_plain_deiteration_names_one_step(client, isolated_tomos):
     sid, egi = _open(client, isolated_tomos, "(P *x) ~[ (P *y) ]", "g_check_plain")
     verdict = _check(client, sid, "IT-",

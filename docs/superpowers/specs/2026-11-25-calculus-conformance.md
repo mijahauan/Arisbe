@@ -2049,6 +2049,12 @@ to both." Built on branch `derived-gestures`:
   steps in the step list, and a checkbox for the separate copy.
 - Held by `tests/test_workshop_gestures.py`, written first, through the routes; the page was
   also tried by hand in a browser on `peirce_modus_ponens`.
+- *Found in the first full run's certificate log and repaired the same day:* the rule check
+  performs the derived rule to say what the button will do, and the door counted each such
+  question among the moves that were made. `calculus_certify.previewing()` marks the block;
+  the door tallies its certificates under their way with `:dry-run`, keeps them from a
+  recording opened outside it, and still raises on a rejected step. The two routes that only
+  ask call `workshop_gestures.preview`.
 
 **Not built, and not asked:** the game. `endoporeutic_game.apply_move` still refuses a
 deiteration along a line. `POST /api/transform/apply` is as it was. Found on the way and left:
