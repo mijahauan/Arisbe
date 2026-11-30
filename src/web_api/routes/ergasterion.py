@@ -116,6 +116,7 @@ from egif_parser_dau import parse_egif
 from subgraph_closure_validator import SubgraphClosureValidator
 from calculus_certify import CalculusViolation, protocol_apply
 from certificate_record import CertificateRejected, from_recording
+import workshop_gestures
 from rule_interaction import (
     RULE_INTERACTIONS,
     StepKind,
@@ -165,18 +166,27 @@ def _chain_summary(session: WorkshopSession) -> dict:
         "initial_state_id": session.chain.initial_state_id,
         "current_state_id": session.chain.current_state_id,
         "step_count": session.step_count,
-        "steps": [
-            {
-                "step_id": s.step_id,
-                "rule_name": s.rule_name,
-                "from_state_id": s.from_state_id,
-                "to_state_id": s.to_state_id,
-                "timestamp": s.timestamp,
-                "user_annotation": s.user_annotation,
-            }
-            for s in session.chain.steps
-        ],
+        "steps": [_step_summary(s) for s in session.chain.steps],
     }
+
+
+def _step_summary(step) -> dict:
+    """One step for the step list. A derived step carries the name a user
+    reads and the steps it amounted to (R23, R24: one move to the user, Dau's
+    steps in the record and in view)."""
+    out = {
+        "step_id": step.step_id,
+        "rule_name": step.rule_name,
+        "from_state_id": step.from_state_id,
+        "to_state_id": step.to_state_id,
+        "timestamp": step.timestamp,
+        "user_annotation": step.user_annotation,
+    }
+    derivation = (step.parameters or {}).get("derivation")
+    if step.rule_name in workshop_gestures.NAMES and derivation:
+        out["display_name"] = workshop_gestures.NAMES[step.rule_name]
+        out["derivation"] = list(derivation)
+    return out
 
 
 def _branches_summary(session: WorkshopSession) -> dict:
@@ -1378,6 +1388,29 @@ def _step_input_from_parameters(step_kind: StepKind, parameters: Dict[str, Any])
     return None
 
 
+def _protocol_would_apply(rule: str, egi, parameters: Dict[str, Any]) -> bool:
+    """Would the protocol's own walk perform ``rule`` here? A dry run: the
+    steps are walked, the apply is asked and its result discarded."""
+    try:
+        interaction = get_interaction(rule)
+        state = begin_interaction(rule, egi)
+        for step in interaction.steps():
+            result = advance_interaction(
+                state, _step_input_from_parameters(step.kind, parameters))
+            if not result.valid:
+                return False
+        applied, _ = protocol_apply(
+            state,
+            selection=parameters.get("selected_elements") or (),
+            target=parameters.get("target_area"),
+            content=parameters.get("egif_content"),
+            dry_run=True,
+        )
+        return bool(applied.success)
+    except Exception:
+        return False
+
+
 @router.post("/sessions/{session_id}/apply")
 async def apply_rule(session_id: str, request: ErgasterionApplyRequest):
     """Apply one Dau rule to the workshop session's current state.
@@ -1453,49 +1486,74 @@ async def apply_rule(session_id: str, request: ErgasterionApplyRequest):
                 phase=phase,
             )
 
-        state = begin_interaction(rule, from_egi)
-
-        # Walk through the declared steps, feeding the matching
-        # parameter into each.  ``advance_interaction`` validates the
-        # input and records a StepResult on the state.
-        for step in interaction.steps():
-            step_input = _step_input_from_parameters(step.kind, parameters)
-            step_result = advance_interaction(state, step_input)
-            # An optional step that was given and is invalid refuses the move
-            # too: dropping it would apply a different move from the one named
-            # (an optional step given nothing validates as valid).
-            if not step_result.valid:
-                error = {
-                    "code": "RULE_PRECONDITION_FAILED",
-                    "message": step_result.message,
-                    "step_id": step.step_id,
-                    "rule": rule,
-                }
-                # A selection refused because its closure is larger than
-                # what it names comes back with that closure, offered as the
-                # selection to name instead (the author's ruling R3).
-                proposed = getattr(step_result, "proposed_selection", None)
-                if proposed:
-                    error["proposed_selection"] = sorted(proposed)
-                return ApiResponse(success=False, error=error)
-
-        apply_result, issued = protocol_apply(
-            state,
-            selection=parameters.get("selected_elements") or (),
-            target=parameters.get("target_area"),
-            content=parameters.get("egif_content"),
-        )
-        if not apply_result.success:
+        # Iterate and Deiterate are Peirce's moves (the author's rulings R23
+        # and R24). Where one is several of Dau's steps, the derived rule
+        # performs it and the step is recorded under that rule's name with
+        # the steps it amounts to; elsewhere the protocol's own walk below is
+        # the move, refusals included.
+        try:
+            gesture = workshop_gestures.perform(rule, from_egi, parameters)
+        except CalculusViolation:
+            raise
+        except Exception as exc:
             return ApiResponse(
                 success=False,
-                error={
-                    "code": "RULE_APPLY_FAILED",
-                    "message": apply_result.message,
-                    "rule": rule,
-                },
+                error={"code": "RULE_PRECONDITION_FAILED", "message": str(exc),
+                       "rule": rule},
             )
 
-        new_egi = apply_result.result_egi
+        if gesture is not None:
+            recorded_as, new_egi = gesture.rule_name, gesture.result_egi
+            parameters, certificate = gesture.parameters, gesture.certificate
+            performed = workshop_gestures.describe(recorded_as, gesture.derivation)
+        else:
+            state = begin_interaction(rule, from_egi)
+
+            # Walk through the declared steps, feeding the matching
+            # parameter into each.  ``advance_interaction`` validates the
+            # input and records a StepResult on the state.
+            for step in interaction.steps():
+                step_input = _step_input_from_parameters(step.kind, parameters)
+                step_result = advance_interaction(state, step_input)
+                # An optional step that was given and is invalid refuses the
+                # move too: dropping it would apply a different move from the
+                # one named (an optional step given nothing validates as valid).
+                if not step_result.valid:
+                    error = {
+                        "code": "RULE_PRECONDITION_FAILED",
+                        "message": step_result.message,
+                        "step_id": step.step_id,
+                        "rule": rule,
+                    }
+                    # A selection refused because its closure is larger than
+                    # what it names comes back with that closure, offered as
+                    # the selection to name instead (the author's ruling R3).
+                    proposed = getattr(step_result, "proposed_selection", None)
+                    if proposed:
+                        error["proposed_selection"] = sorted(proposed)
+                    return ApiResponse(success=False, error=error)
+
+            apply_result, issued = protocol_apply(
+                state,
+                selection=parameters.get("selected_elements") or (),
+                target=parameters.get("target_area"),
+                content=parameters.get("egif_content"),
+            )
+            if not apply_result.success:
+                return ApiResponse(
+                    success=False,
+                    error={
+                        "code": "RULE_APPLY_FAILED",
+                        "message": apply_result.message,
+                        "rule": rule,
+                    },
+                )
+
+            recorded_as, new_egi = rule, apply_result.result_egi
+            # The move as the kernel was asked about it, kept with the step.
+            certificate = from_recording([(issued, from_egi, new_egi)], from_egi, new_egi)
+            performed = workshop_gestures.describe(rule, [rule])
+
         previous_layout = session.current_layout_dto
         new_dto, svg = generate_layout(
             new_egi, previous_layout=previous_layout, style_name=session.style_name
@@ -1512,19 +1570,21 @@ async def apply_rule(session_id: str, request: ErgasterionApplyRequest):
 
         manager.add_step(
             session_id,
-            rule_name=rule,
+            rule_name=recorded_as,
             parameters=parameters,
             result_egi=new_egi,
             new_layout_dto=new_dto,
             from_state_id=from_state_id,
             user_annotation=request.user_annotation,
-            # The move as the kernel was asked about it, kept with the step.
-            certificate=from_recording([(issued, from_egi, new_egi)], from_egi, new_egi),
+            certificate=certificate,
         )
 
         # Refresh session reference (manager mutated it in-place).
         session = manager.get_session(session_id)
-        return ApiResponse(success=True, data=_session_payload(session, svg))
+        payload = _session_payload(session, svg)
+        # What the press was recorded as, for the page to say so.
+        payload["performed"] = performed
+        return ApiResponse(success=True, data=payload)
 
     except CalculusViolation as exc:
         # The kernel rejected the graph the engine returned: nothing was
@@ -1618,6 +1678,29 @@ async def rule_check(session_id: str, request: ErgasterionRuleCheckRequest):
                                  "reason": phase_reason, "step_id": None})
                 continue
             legal, reason, step_id = True, "", None
+            gesture = None
+            try:
+                # The same decision the apply makes (R23, R24): where the press
+                # is a derived rule's it is performed here and discarded, so
+                # the verdict and the label come from the code that will act.
+                done = workshop_gestures.preview(rule, from_egi, parameters)
+            except Exception as exc:
+                verdicts.append({"rule": rule, "legal": False,
+                                 "reason": str(exc), "step_id": None})
+                continue
+            if done is not None:
+                gesture = workshop_gestures.describe(done.rule_name, done.derivation)
+                if rule == "IT+":
+                    gesture["alternative"] = {
+                        "iteration_form": workshop_gestures.SEPARATE,
+                        "legal": _protocol_would_apply(
+                            rule, from_egi,
+                            {**parameters,
+                             "iteration_form": workshop_gestures.SEPARATE}),
+                    }
+                verdicts.append({"rule": rule, "legal": True, "reason": "",
+                                 "step_id": None, "gesture": gesture})
+                continue
             try:
                 state = begin_interaction(rule, from_egi)
                 for step in interaction.steps():
@@ -1639,8 +1722,11 @@ async def rule_check(session_id: str, request: ErgasterionRuleCheckRequest):
                     # apply_result.result_egi is deliberately discarded.
             except Exception as exc:  # a dry run never 500s per-rule
                 legal, reason = False, str(exc)
-            verdicts.append({"rule": rule, "legal": legal,
-                             "reason": reason, "step_id": step_id})
+            verdict = {"rule": rule, "legal": legal,
+                       "reason": reason, "step_id": step_id}
+            if legal and rule in ("IT+", "IT-"):
+                verdict["gesture"] = workshop_gestures.describe(rule, [rule])
+            verdicts.append(verdict)
 
         return ApiResponse(
             success=True,
@@ -2220,12 +2306,30 @@ async def deiteration_original(session_id: str, request: ErgasterionClosureReque
         step_result = advance_interaction(state, sel)
         matches = (step_result.data or {}).get("original_matches") if step_result.data else None
         original = sorted(matches[0][1]) if matches else []
-        return ApiResponse(success=True, data={
+        data = {
             "found": bool(original),
             "valid": step_result.valid,
             "original_elements": original,
             "message": step_result.message,
-        })
+        }
+        if step_result.valid:
+            data["gesture"] = workshop_gestures.describe("IT-", ["IT-"])
+        else:
+            # Ink hooked onto a line it does not hold: the same button
+            # deiterates it along the line (R24), and the original shown is
+            # the twin on that line.
+            try:
+                done = workshop_gestures.preview(
+                    "IT-", session.current_egi, {"selected_elements": sel})
+            except Exception:
+                done = None
+            if done is not None:
+                original = workshop_gestures.originals_on_the_line(session.current_egi, sel)
+                data.update(
+                    found=bool(original), valid=True, original_elements=original,
+                    message="",
+                    gesture=workshop_gestures.describe(done.rule_name, done.derivation))
+        return ApiResponse(success=True, data=data)
     except Exception as exc:
         return ApiResponse(
             success=False,

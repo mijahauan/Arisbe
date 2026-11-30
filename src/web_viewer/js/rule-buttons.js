@@ -230,7 +230,7 @@
   var checkSeq = 0;
   var checkTimer = null;
 
-  function check(sessionId, parameters, fromStateId, root) {
+  function check(sessionId, parameters, fromStateId, root, onVerdicts) {
     if (!sessionId) return;
     clearTimeout(checkTimer);
     checkTimer = setTimeout(function () {
@@ -247,6 +247,9 @@
         .then(function (body) {
           if (seq !== checkSeq) return;                 // a newer check superseded this one
           if (!body || !body.success || !body.data) return;
+          // The page may want the verdicts themselves: an IT+ or IT− verdict
+          // says what the press will be recorded as (`gesture`).
+          if (typeof onVerdicts === "function") onVerdicts(body.data.verdicts || []);
           (body.data.verdicts || []).forEach(function (v) {
             if (v.legal) { setLegality(v.rule, { enabled: true }, root); return; }
             // A failure at a step whose input simply wasn't PROVIDED yet is a

@@ -169,6 +169,29 @@ def recording():
         _RECORDINGS[:] = [open_ for open_ in _RECORDINGS if open_ is not seen]   # by identity
 
 
+# Every preview now open: for each, how many recordings were open when it began.
+_PREVIEWS: List[int] = []
+
+
+@contextmanager
+def previewing():
+    """Mark the block as a dry run of something that is more than one protocol
+    application: a derived rule performed to see what it would do, its result
+    thrown away (the workshop's rule check, ``workshop_gestures.preview``).
+
+    Every certificate issued inside is tallied under its way with
+    ``:dry-run``, as ``protocol_apply``'s own dry run is, so the tally of moves
+    that were made does not count a question. A recording opened inside the
+    block collects them — the preview reads its own steps — and one opened
+    outside does not. Unlike the protocol's dry run a rejected step still
+    raises: the steps after it would run on a graph no rule produced."""
+    _PREVIEWS.append(len(_RECORDINGS))
+    try:
+        yield
+    finally:
+        _PREVIEWS.pop()
+
+
 def _log(record: dict) -> None:
     if _LOG:
         with open(_LOG, "a") as fh:
@@ -245,6 +268,8 @@ def name_move(g: G, rule: str, selection=(), target: Optional[str] = None,
 
 def _observe(way: str, rule: str, g: G, h: G, move: Move, may_raise: bool = True) -> Certificate:
     started = time.perf_counter()
+    if _PREVIEWS and not way.endswith(":dry-run"):
+        way = f"{way}:dry-run"
     try:
         check = dau_kernel.check_step(g, move, h)
         status, why = check.status, check.why
@@ -260,7 +285,7 @@ def _observe(way: str, rule: str, g: G, h: G, move: Move, may_raise: bool = True
     if MODE == "enforce" and may_raise and status == REJECTED:
         raise CalculusViolation(cert)
     if may_raise:                      # a dry run changed nothing and is not part of any record
-        for seen in _RECORDINGS:
+        for seen in _RECORDINGS[max(_PREVIEWS, default=0):]:
             seen.append((cert, g, h))
     return cert
 

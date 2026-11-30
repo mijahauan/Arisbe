@@ -221,6 +221,38 @@ def test_the_workshop_s_dry_run_is_tallied_apart_and_never_raises(monkeypatch):
     assert _count("protocol:dry-run") == before + 1
 
 
+def test_a_previewed_block_is_tallied_apart_and_kept_from_an_outer_recording(monkeypatch):
+    """``previewing`` is the dry run of something that is more than one
+    protocol application — a derived rule performed to see what it would do.
+    Every certificate inside is tallied under its way with ``:dry-run``; a
+    recording opened inside the block collects them (the preview reads its own
+    steps), one opened outside does not; and a rejected step still raises,
+    because the steps after it would run on a graph no rule produced."""
+    from calculus_certify import Act, CalculusViolation, certify, previewing, recording
+
+    g = parse_egif("(P *x)")
+    edge = next(iter(g.nu))
+    act = Act("engine", "DC+", (edge,), g.sheet)
+    made, asked = _count("engine"), _count("engine:dry-run")
+    with recording() as outer:
+        with previewing():
+            with recording() as inner:
+                certify(g, act)
+        assert len(inner) == 1 and outer == []
+        certify(g, act)
+    assert len(outer) == 1
+    assert _count("engine") == made + 1 and _count("engine:dry-run") == asked + 1
+
+    monkeypatch.setattr(calculus_certify, "MODE", "enforce")
+    monkeypatch.setattr(
+        calculus_certify.dau_kernel, "check_step",
+        lambda g, move, h: calculus_certify.dau_kernel.StepCheck(REJECTED, "stand-in"))
+    with pytest.raises(CalculusViolation):
+        with previewing():
+            certify(g, act)
+    assert _count("engine:dry-run", REJECTED) >= 1
+
+
 def test_production_s_unchecked_merge_and_split_are_observed():
     """Finding 5 of the map: production merged and split by the operations that
     check nothing. They come through the door, so the kernel sees each one.

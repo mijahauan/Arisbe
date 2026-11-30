@@ -2025,6 +2025,42 @@ recommendation: offer the derived rule where the refusal now names it, applied o
 user accepts, as the closure is offered; and let the game count DEITERATE_JOINED as a move
 wherever a player may play IT−, which widens the game's stated rules and is the author's to say.
 
+*Ruled and built 2026-11-30 (R23, R24).* Asked why the four moves were refused, the author was
+given Dau's own text (Def 12.10's "V_e′ ⊆ V′"; Def 15.2's V′ := V×{1} ∪ V₀×{2}; Def 15.3's
+proof as a sequence of rules of the calculus *or* transformation rules for ligatures; the
+proof of Lemma 16.1, which adds a vertex and then iterates) and then asked whether a user must
+learn the steps or they stay hidden. Answered: neither — one press, labelled before the click,
+the steps in the record and in view. To the two questions that followed the author said "Yes
+to both." Built on branch `derived-gestures`:
+
+- `src/workshop_gestures.py` decides which rule a press is and performs the derived one. The
+  workshop's `apply`, `rule-check` and `deiteration-original` routes ask it first and fall
+  back to the protocol's own walk. No calculus-map module is changed.
+- *IT−* of ink hooked onto a line it does not hold is DEITERATE_JOINED under the same button;
+  any other refusal stands.
+- *IT+* copies a line the selection names and leaves shared a line it does not name
+  (ITERATE_AND_JOIN with those joins); `iteration_form="separate"` is Dau's one iteration.
+  **That reading of R23 is the builder's**: it keeps R12 (the selection as named) and avoids
+  a press that copies a bare line and merges it back to nothing. The author may overrule it.
+- One press is one stored step under the derived rule's name, with its steps in
+  `parameters["derivation"]` and in its certificate. A press that amounts to one rule is
+  stored under that rule's name.
+- The page shows the label and the steps before the click, the derived step by name with its
+  steps in the step list, and a checkbox for the separate copy.
+- Held by `tests/test_workshop_gestures.py`, written first, through the routes; the page was
+  also tried by hand in a browser on `peirce_modus_ponens`.
+- *Found in the first full run's certificate log and repaired the same day:* the rule check
+  performs the derived rule to say what the button will do, and the door counted each such
+  question among the moves that were made. `calculus_certify.previewing()` marks the block;
+  the door tallies its certificates under their way with `:dry-run`, keeps them from a
+  recording opened outside it, and still raises on a rejected step. The two routes that only
+  ask call `workshop_gestures.preview`.
+
+**Not built, and not asked:** the game. `endoporeutic_game.apply_move` still refuses a
+deiteration along a line. `POST /api/transform/apply` is as it was. Found on the way and left:
+the page's scripts carry no version in their address, so a browser holding an older
+`rule-buttons.js` shows the move working and the label blank.
+
 ### 3.4 Which acts the soundness claim covers
 
 A recorded history is not one derivation: it contains acts that revise the model by choice. The
@@ -2528,6 +2564,8 @@ chain files change, that the result re-checks, and that a second run changes not
 | R20 | The identity edge iteration adds: ν = ((w,1),(v,2)) in 2006, ((v,2),(w,1)) in 2008. A: conform to 2008, implement the rule that turns an identity edge round (Def 12.14), regenerate the certificates that hold such a link. B: license both orientations | A | **Ruled 2026-11-29: "A"**; built the same day (§3.3o) |
 | R21 | R11's clause 5 — an iterated or deiterated edge left hooked to a vertex standing in a context that encloses the subgraph's — is Arisbe's reading. Since §3.3o found that Def 12.14's "adding a vertex to a ligature" is the split with one hook, Dau's own road is open: add a vertex, iterate, remove the added vertices | Conform by expansion, as R13 | **Ruled 2026-11-29:** "Let's expand 'adding a vertex to a ligature' to conform to Def. 12.14 and Dau's claim as recorded steps along R13 lines." Built on `r21-outer-line` (§3.3q): kernel, engine, protocol, records at `rule_version` 3, one corpus step recorded again. The exhaustive pass on that tree is pinned (2026-11-30: two passes agree, none rejected). One question waits — whether the workshop and the game offer the derived rules |
 | R22 | The kernel's comparison by names before it searches, made without an order (§3.3p) | Keep | **The author, 2026-11-29, asking for a recommendation:** "I'm inclined to keep it as an improvement." Recommended: keep. **Ruled 2026-11-30:** "Then we can keep and push." Kept |
+| R23 | In the workshop, what "Iterate" means: Dau's one iteration, which copies every vertex and leaves the copy on a line of its own, or Peirce's, in which the copy stays on the line (4.506; Dau §14.2) and which is several of Dau's steps (ITERATE_AND_JOIN) | Peirce's form by default, Dau's separate copy as the named alternative | **Ruled 2026-11-30.** Asked "Should 'Iterate' in the workshop mean Peirce's form by default, with Dau's separate copy as the named alternative?" and, of IT−, "act directly with its label rather than refuse and then offer?", the author: "Yes to both." Read for building as: a line the selection names is copied, a line it does not name stays shared — the reading that keeps R12, and the author's to overrule |
+| R24 | In the workshop, the deiteration of ink hooked onto a line it does not hold: refused with the derived rule named, or performed by the derived rule (DEITERATE_JOINED) under the same button, its label saying what will be recorded | Performed, labelled | **Ruled 2026-11-30:** "Yes to both." Whether the game counts the derived deiteration as a move, which widens its stated rules, was not among the two questions and is put again |
 
 ### 7a. R2 — what the printed text says (the reading aid the ruling was made on)
 
