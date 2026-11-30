@@ -15,6 +15,7 @@ RECORDED_OUTCOME = "REFUTED: no separation found at this budget"
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_engine
 def test_pk1_outcome_is_the_recorded_one():
     result = pk1()
     print(result)

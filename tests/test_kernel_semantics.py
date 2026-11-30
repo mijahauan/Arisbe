@@ -52,11 +52,13 @@ def test_kernel_semantics_extent():
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_kernel
 def test_every_result_the_kernel_licenses_keeps_meaning_exhaustive():
     _no_failures("exhaustive")
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_kernel
 def test_kernel_semantics_extent_exhaustive():
     assert_extent("exhaustive:kernel-semantics", _extent("exhaustive"))
 

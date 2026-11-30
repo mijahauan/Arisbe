@@ -176,11 +176,13 @@ def test_structure_extent():
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_engine
 def test_structure_exhaustive():
     _layer("exhaustive")
 
 
 @pytest.mark.exhaustive
+@pytest.mark.exhaustive_engine
 def test_structure_extent_exhaustive():
     assert_extent("exhaustive:structure", _extent("exhaustive"))
 
