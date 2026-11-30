@@ -24,7 +24,17 @@ need to discuss the derived rules as gestures issue afterward."
 - *Push* — `main` was pushed that day, R21 included. The repository is public: Dau's 2008 PDF
   sits there beside the 2006 one, and the held letter drafts under `docs/share/` are as
   current as the tree. A commit made after that push is not covered by it.
-- *Split the exhaustive mode* — in hand; see "Exhaustive mode's size" below.
+- *Split the exhaustive mode* — built on branch `split-exhaustive` (`8f11238`, worktree
+  `../Arisbe-split`; not merged, not pushed). Every exhaustive test carries a second marker:
+  `-m exhaustive_engine` or `-m exhaustive_kernel`; `-m exhaustive` is still both. The extent
+  file is written one pin at a time under a lock. `tests/test_exhaustive_halves.py` holds
+  both. **Being measured, started 2026-11-30 08:49:** the two halves side by side in one
+  copy of that tree, re-pinning (expect the extent file byte for byte as pinned, the engine
+  half near 12:40 and the kernel half near 14:25), and the full suite on a second copy.
+  When they report: the extent file unchanged and both halves green is the proof; put the
+  measured times in CLAUDE.md's extent sentence, the full suite's figures in its Testing
+  headline (the census expects 6,137 = 6,124 + 13), merge, and ask before pushing — the
+  push of that morning does not cover it.
 
 **What waits on the author:**
 - *The derived rules as gestures* (item 5; §3.3q, "Tried by hand") — **to be discussed with
@@ -34,10 +44,11 @@ need to discuss the derived rules as gestures issue afterward."
   the derived rule where the refusal names it, applied only on acceptance; let the game count
   DEITERATE_JOINED where a player may play IT−. Yes or no, and whether the game's stated rules
   may widen.
-- *Exhaustive mode's size.* 9 h 25 min now, against the suite brief's three-hour rule: 3 h 48
-  min in the engine's enumeration and 5 h 34 min in the kernel-only walk. Recommended: give
-  the kernel walk its own marker and run the halves as two processes — no extent lost; the
-  extent file must then be written by key. Not measured: where the time goes inside each half.
+- *Exhaustive mode's size, beyond the split.* 9 h 25 min in one process: 3 h 48 min in the
+  engine's enumeration and 5 h 34 min in the kernel-only walk. The three-hour rule cited to
+  the author was the fix arc's Task 10 brief (the comment in `tests/calculus_run.py`); the
+  suite's design specification says "the exhaustive run in whatever it costs, reported". Not
+  measured: where the time goes inside each half. No cut of extent is proposed.
 - Standing: the five readings (§3.3n); the three places that take an identity edge either
   way; whether older stored certificates are remade under version 3; the letter's hold and its
   two quotations to check against the printed page.
