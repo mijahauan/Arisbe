@@ -85,9 +85,9 @@ need to discuss the derived rules as gestures issue afterward."
   two quotations to check against the printed page.
 
 **Next:** two measurements are running on scratch copies, and `a3abd55` waits on a "push".
-(1) The full suite on a copy of `a3abd55`, started 2026-11-30 about 16:20; the census expects
+(1) The full suite on a copy of `a3abd55`, started 2026-11-30 at 16:06; the census expects
 6,170 = 6,157 + 13. When it reports, its figures replace CLAUDE.md's headline. (2) Both
-exhaustive halves on a copy of `f0b7d2f`, started about 14:05, about five hours: the halves
+exhaustive halves on a copy of `f0b7d2f`, started at 13:53, about five hours: the halves
 were first measured on the tree before the gestures, which changed how the door tallies a
 preview (`calculus_certify._observe`) and nothing else the calculus suite reads. Both green
 and `tests/calculus_extent.json` byte for byte as pinned is the proof; then the headline
