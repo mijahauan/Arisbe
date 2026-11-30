@@ -78,7 +78,10 @@ specification's [§3.3n, §8b and §8c](docs/superpowers/specs/2026-11-25-calcul
    the exhaustive pass on that tree (its `exhaustive:` keys are the earlier tree's); and
    **one question for the author** — whether the workshop and the game should offer the two
    derived rules as gestures of their own. They refuse and name the rule, as they have since
-   R11 and R13.
+   R11 and R13. *Measured on `7d6f7c2`:* the full suite, 6,131 outcomes — 5,782 passed, 347
+   skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented flake; passed alone
+   afterwards) — beside 12 deselected, in 60 min; the census reconciles (6,118 + 13); 76,751
+   certificates, 76,653 accepted, 88 unjudged, and the ten that are each a test's own.
 
 **Measured.** The full suite on the tree this commit holds, 2026-11-29: 6,091 outcomes — 5,744
 passed, 345 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented flake; its

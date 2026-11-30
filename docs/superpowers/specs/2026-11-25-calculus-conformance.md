@@ -1944,6 +1944,13 @@ engine refuses it by that clause.
    correspondence clause on every state an expansion passes through.
    **The exhaustive pass on this tree has not been run**; the exhaustive extent keys are
    those of the tree before it.
+7. *Measured on the committed tree* (`7d6f7c2`, 2026-11-29). The full suite: 6,131 outcomes
+   — 5,782 passed, 347 skipped, 1 xfailed, 1 failed (`test_memory_stability`, the documented
+   flake; it passed alone afterwards) — beside 12 deselected, in 60 min; reconciled by the
+   census (6,118 + 13). The door issued 76,751 certificates: 76,653 accepted, 88 unjudged, 8
+   rejected and 2 on a kernel made to fall over — those ten each a test's own, the same ten
+   by name as on the tree before. The run before the pins were turned, on the tightened tree
+   uncommitted: 19 failed, 5,758 passed, 347 skipped, 1 xfailed, 12 deselected, in 58 min.
 
 **The question that waits, restated.** I wrote here that R21 would take "the commonest Beta
 move" out of the workshop. Measured, that overstated it. The common move — an edge iterated
