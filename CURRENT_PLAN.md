@@ -39,11 +39,16 @@ need to discuss the derived rules as gestures issue afterward."
 **What waits on the author:**
 - *The derived rules as gestures* — **ruled 2026-11-30 for the workshop ("Yes to both": R23,
   Iterate means Peirce's form by default with Dau's separate copy the named alternative; R24,
-  IT− acts directly with its label) and built on branch `derived-gestures`** (`4690421`,
+  IT− acts directly with its label) and built on branch `derived-gestures`** (`c6e66f7`,
   worktree `../Arisbe-gestures`, which stands on `split-exhaustive`; not merged, not pushed).
   `src/workshop_gestures.py`, the three workshop routes, the page and
   `tests/test_workshop_gestures.py`; the account is that branch's specification §3.3q,
-  "Ruled and built". Its full suite was started 10:25 on a copy. **Two things are the
+  "Ruled and built". Its full suite at `4690421` ran clean (6,160 outcomes = 6,147 + 13,
+  5,812 passed, none failed, 60 min), and its certificate log showed one fault: the rule
+  check performs the derived rule to say what the button will do, and the door counted each
+  such question among the moves made. Repaired in `c6e66f7` (`calculus_certify.previewing`,
+  `workshop_gestures.preview`; three tests first); the full suite on that commit was started
+  11:59 on a copy, and its figures are the ones for CLAUDE.md's headline. **Two things are the
   author's:** (1) R23 was built as "a line the selection names is copied, a line it does not
   name stays shared" — the builder's reading, to confirm or overrule; (2) **the game** was not
   among the two questions and is not touched: `endoporeutic_game` still refuses a deiteration
