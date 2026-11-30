@@ -37,13 +37,18 @@ need to discuss the derived rules as gestures issue afterward."
   push of that morning does not cover it.
 
 **What waits on the author:**
-- *The derived rules as gestures* (item 5; §3.3q, "Tried by hand") — **to be discussed with
-  the author before anything is built.** The workshop gives a copy
-  on its own line for IT+ and refuses the deiteration of ink on a shared line; the hot-seat
-  game's IT− was refused on both boards tried that hold a name or a line. Recommended: offer
-  the derived rule where the refusal names it, applied only on acceptance; let the game count
-  DEITERATE_JOINED where a player may play IT−. Yes or no, and whether the game's stated rules
-  may widen.
+- *The derived rules as gestures* — **ruled 2026-11-30 for the workshop ("Yes to both": R23,
+  Iterate means Peirce's form by default with Dau's separate copy the named alternative; R24,
+  IT− acts directly with its label) and built on branch `derived-gestures`** (`4690421`,
+  worktree `../Arisbe-gestures`, which stands on `split-exhaustive`; not merged, not pushed).
+  `src/workshop_gestures.py`, the three workshop routes, the page and
+  `tests/test_workshop_gestures.py`; the account is that branch's specification §3.3q,
+  "Ruled and built". Its full suite was started 10:25 on a copy. **Two things are the
+  author's:** (1) R23 was built as "a line the selection names is copied, a line it does not
+  name stays shared" — the builder's reading, to confirm or overrule; (2) **the game** was not
+  among the two questions and is not touched: `endoporeutic_game` still refuses a deiteration
+  along a line, so the hot-seat game takes that move on propositional boards only. Whether it
+  counts DEITERATE_JOINED as a move widens its stated rules.
 - *Exhaustive mode's size, beyond the split.* 9 h 25 min in one process: 3 h 48 min in the
   engine's enumeration and 5 h 34 min in the kernel-only walk. The three-hour rule cited to
   the author was the fix arc's Task 10 brief (the comment in `tests/calculus_run.py`); the
@@ -53,10 +58,10 @@ need to discuss the derived rules as gestures issue afterward."
   way; whether older stored certificates are remade under version 3; the letter's hold and its
   two quotations to check against the printed page.
 
-**After that discussion, if the author says yes to the gestures:** a branch from `main`; `rule_interaction`
-is on the calculus map, so the pause is raised first. Tests first: the workshop's refusal
-carries the offer and applying it records one DEITERATE_JOINED step with its expansion; IT+
-offers the joined form; the game takes the derived deiteration at the level IT− is allowed.
+**Next:** when the two halves and the gestures' full suite report — merge `split-exhaustive`,
+then `derived-gestures`, into `main`; ask before pushing. If the author says yes for the game:
+tests first in `tests/test_epg_exemplar_scripts.py`'s manner, the game's IT− taking the derived
+deiteration at the level IT− is allowed, the move logged under its own name with its steps.
 
 **What the author should read first.**
 0. *Which version of Dau's book — found 2026-11-29 while revising the letter, and ruled the
