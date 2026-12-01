@@ -14,6 +14,13 @@ rules were held to built results. The draft of 2026-07-28, built from
 and why is listed under the letter, with the test or page each sentence about the calculus
 rests on. That list is not part of the letter.
 
+**Brought up to date 2026-11-30**, when the author moved to close the conformance arc. Two of
+the five readings described what Arisbe no longer does: reading 2 (the author's ruling R21,
+2026-11-29, conformed the outer line by Dau's own road, so the "shortcut" it asked about is
+gone) and reading 3 (since R20 the derived deiteration turns the split's edge, so "all three"
+steps was a miscount). Both are rewritten to say what the system does now. The two quotations
+the letter leans on were read against the printed pages that day and stand as quoted.
+
 ---
 
 Dear Dr. Dau,
@@ -69,16 +76,21 @@ down. You can settle each of these in a sentence, and no one else can.
 1. Definition 12.4 (p. 123) calls each oddly enclosed cut a positive
    context. We read the area of an outermost cut as negative, as
    the calculus requires. A slip in the print, or in our reading?
-2. Iteration (Def. 15.2, p. 164) copies every vertex of the subgraph. We
-   copy each vertex that stands in the subgraph's own context, and leave an
-   edge hooked to a line from an *enclosing* context on that same line. By
-   your letter one would add a vertex to that ligature, iterate, and remove
-   the added vertices again; we fold all of that into one step and do not
-   yet record it apart. Does our shortcut stay inside your calculus?
+2. Iteration (Def. 15.2, p. 164) copies every vertex of the subgraph, and
+   a subgraph holds the vertices of its edges (Def. 12.10, p. 132). So an
+   edge hooked to a line from an *enclosing* context belongs to no subgraph
+   of its own context, and we refuse to iterate it in one step. We take
+   your road instead, the one you walk in §25.2 (p. 288): add a vertex to
+   that ligature, iterate, remove the added vertices again, each step
+   recorded and checked. We perform "adding a vertex to a ligature"
+   (Def. 12.14, p. 137) as your split of Def. 16.6 with one hook moved, on
+   the strength of your remark on p. 175. Do we read you rightly?
 3. Deiteration erases what iteration could have inserted, and we take that
    strictly. A copy hooked onto the very line its original stands on does
-   not go in one step: we split the vertex, deiterate, merge, and record all
-   three. Too strict?
+   not go in one step: we split the vertex, turn the new identity edge so
+   that it runs from the copy, as your 2008 text has iteration's link run,
+   deiterate, and merge again where the copy stood deeper than its
+   original. We record every step. Too strict?
 4. Definition 16.6 (p. 173), read with §24.4: we let two vertices carrying
    one object name merge, and let a split give the new vertex the name of
    the old. The definition's closing sentence — "derived from G by merging
@@ -186,8 +198,8 @@ Michael Hauan
 | The shape of the claim; its one condition | SOUNDNESS_BOUNDARY, "The soundness claim, stated once" |
 | No mechanization found | [CONTRIBUTION_AND_PRIOR_ART](../CONTRIBUTION_AND_PRIOR_ART.md), the mechanization gap. A literature search, not a proof of absence |
 | Reading 1 (Def 12.4) | `dau_kernel.positive`; the sentence stands unchanged in both versions (2006 p.125, 2008 p.123) |
-| Reading 2 (the enclosing line) | R11, clause 5 (Dau's own road for it, adding a vertex to the ligature, is what a split of one hook performs — specification §3.3o); `tests/test_deiteration_of_a_joined_copy.py::test_a_line_from_a_context_enclosing_the_original_is_another_matter` |
-| Reading 3 (strict deiteration) | R13; `tests/test_deiteration_of_a_joined_copy.py` |
+| Reading 2 (the enclosing line) | R21 (ruled 2026-11-29; specification §3.3q): `dau_kernel._hooks_outside` makes the one-step form illegal for IT+ and IT−; `derived_rules.iterate_and_join` and `deiterate_joined` take the road by recorded steps; `tests/test_outer_line_by_expansion.py`. Until R21 this reading was R11's clause 5, the edge left on the outer line, and the letter asked whether that shortcut stayed inside the calculus |
+| Reading 3 (strict deiteration) | R13 and R20; `derived_rules.deiterate_joined` (split · turn · deiterate beside the original; split · split · turn · deiterate · merge under a cut); `tests/test_deiteration_of_a_joined_copy.py`, `tests/test_identity_edge_orientation.py` |
 | Reading 4 (one name; which vertex vanishes) | R2 and R16; `dau_kernel._merge_vertices`, `split_vertex`. The closing sentence stands in both versions (2006 p.175, 2008 p.173). The informal merging rule read the wrong way round in 2006 ("e\|ᵢ = v₁ is replaced by e\|ᵢ = v₂", p.176) and is corrected in 2008 (p.174), which confirms the reading the kernel already had |
 | Reading 5 (the join's only edge) | `dau_kernel._move_branches`; `tests/test_move_branches_either_way.py` |
 | What "correspondence" means; the runtime check on every served drawing | [LINEAR_GRAPHICAL_CORRESPONDENCE](../LINEAR_GRAPHICAL_CORRESPONDENCE.md) §3.3; `tests/test_correspondence_attestation.py`, `tests/test_layout_service_attestation.py`; the drawing read back to its EGI in both styles, `tests/test_eg_reader.py`. Dau's own account of a diagram of an EGI is his §12.2 (2008 pp.124–131) |
@@ -248,7 +260,20 @@ the correspondence invariant says what the word means here — one EGI, several 
 any style of drawing, all denoting that EGI — before it claims anything.
 
 **For the author.** The five readings are the ones a sentence from Dau would settle. Two of
-them ask about what look like slips in the book (readings 1 and 4); both stand in the 2008
-version as quoted, and both quotations were read from text extracted from the PDF and should be
-checked against the page before the letter goes. Five further readings were taken on 2026-11-29 in building the Chapter 16 results
-and are not in the letter because the author has not yet ruled on them (specification §3.3n).
+them ask about what look like slips in the book (readings 1 and 4). Both quotations were read
+against the page images of the 2008 PDF on 2026-11-30, and both stand:
+
+- Def 12.4, p. 123: "The sheet of assertion ⊤ and each oddly enclosed cut is called a positive
+  context, and each an evenly enclosed cut is called negative context." The author ruled this a
+  slip on 2026-11-29 (R19); the letter still puts it to Dau as a question.
+- Def 16.6 opens on p. 173, and its closing sentence stands on p. 174: "Then we say that G′ is
+  derived from G by merging v₁ into v₂ and G is derived from G′ by splitting v₁." The
+  definition has just built G′ from G by adding v′, and names no v₁ or v₂. The informal rule
+  below it on the same page reads "v₂ may be merged into v₁, i.e. v₂ and e are erased", which
+  is the reading the kernel has.
+
+Five further readings were taken on 2026-11-29 in building the Chapter 16 results and are not
+in the letter because the author has not yet ruled on them (specification §3.3n). One thing
+the letter does not ask and could: the 2006 and 2008 versions differ in substance at one place
+the kernel implements, the way iteration's identity edge runs (above, difference 1). Whether
+Dau meant the change is a question only he can answer.
