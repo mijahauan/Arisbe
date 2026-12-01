@@ -44,6 +44,12 @@ standing outside the subgraph's context is not one step, and is recorded as
 the derived rule that adds a vertex to the ligature first (Def 12.14, p.137).
 A certificate of an earlier version that holds such a step is rejected on
 re-check; any other is as good as it was.
+**4, since R27 (the author's ruling of 2026-11-30),** reads the merge's edge
+with its orientation: ν(e) = (v₁, v₂), and v₂ — the vertex at the second end
+— is the one erased (Def 16.6, p.174). Earlier versions took the edge either
+way. A certificate of an earlier version whose merge runs against its edge is
+rejected on re-check; the corpus held none, and nothing was remade (R28: a
+certificate today's kernel accepts keeps the version it was issued under).
 """
 from __future__ import annotations
 
@@ -57,7 +63,7 @@ from act_classes import (
 from dau_kernel import ACCEPTED, REJECTED, UNJUDGED, Move
 from egi_io import from_dict, to_dict
 
-RULE_VERSION = 3
+RULE_VERSION = 4
 KERNEL_CRASHED = "kernel-crashed"
 
 # Worst first: a record is as good as its worst step.

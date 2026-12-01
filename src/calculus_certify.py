@@ -318,8 +318,9 @@ def _perform(g: G, act: Act) -> G:
         return _unwrap(FormalTransformationEngine().apply_rule(
             act.rule, g, act.target, frozenset(sel), insertion_egif=act.content,
             links=tuple(act.links),
-            # An edge's vertices come in argument order, which a set cannot hold.
-            edge_vertices=tuple(sel) if act.rule == "INS_EDGE" else ()))
+            # An edge's vertices come in argument order, which a set cannot
+            # hold — and so do the two ends of a constant identity link.
+            edge_vertices=tuple(sel) if act.rule in ("INS_EDGE", "CONSTANT_IDENTITY") else ()))
     if act.way == "ligature":
         # A plain frozenset: the engine's choice of vertex within the selection
         # is a function of the graph (its canonical signature), not of an order.

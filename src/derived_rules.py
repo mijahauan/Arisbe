@@ -340,7 +340,8 @@ __all__ = [
 
 # The rules ``iterate_and_join`` applies, for a record that must say what a
 # derivation may hold in place of the single "IT+" it used to.
-ITERATE_AND_JOIN_RULES = frozenset({"SPLIT_VERTEX", "ITERATE_VERTEX", "IT+", "MERGE_VERTICES"})
+ITERATE_AND_JOIN_RULES = frozenset({"SPLIT_VERTEX", "ITERATE_VERTEX", "IT+", "ORIENT_IDENTITY",
+                                    "MERGE_VERTICES"})
 
 
 def iterate_and_join(
@@ -368,7 +369,13 @@ def iterate_and_join(
       3. **MERGE_VERTICES** (Def 16.6, p.174): w into v′;
       4. **MERGE_VERTICES**: v′ into v, along the edge step 1 scribed.
     * target the same area — **IT+** with v′ linked to v itself (Θ is
-      reflexive), then one **MERGE_VERTICES**, v′ into v.
+      reflexive); **ORIENT_IDENTITY** (Def 12.14, p.137), because that link
+      runs from the copy, ν = (v′, v) (p.164), and a merge erases the vertex
+      at its edge's second end (Def 16.6, p.174; the author's ruling R27,
+      2026-11-30); then one **MERGE_VERTICES**, v′ into v.
+
+    The deeper case needs no turn: the link (v′, w) ends on w, which goes
+    first, and step 1's edge (v, w) then ends on v′.
 
     The two merges run in the order that works for a constant too: w, which
     is generic, is merged into the copy, and the copy into its namesake, so no
@@ -469,8 +476,10 @@ def iterate_and_join(
         link = link_of[v]
         copy = g.nu[link][0]
         if anchor[v] == v:
+            # The link runs from the copy; the copy is the vertex that goes.
+            g, _ = certify(g, Act("engine", "ORIENT_IDENTITY", (link,)))
             g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, copy, link)))
-            derivation.append("MERGE_VERTICES")
+            derivation += ["ORIENT_IDENTITY", "MERGE_VERTICES"]
             continue
         g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (copy, anchor[v], link)))
         g, _ = certify(g, Act("merge-checked", "MERGE_VERTICES", (v, copy, extension[v])))

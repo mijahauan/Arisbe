@@ -207,12 +207,13 @@ enumeration's figures did not move.
   second nothing performs and nothing certifies. The third of his rules for ligatures, turning
   an identity edge round, is performed and judged since 2026-11-29
   (`test_identity_edge_orientation.py`).
-- **An identity edge is still taken either way round in three places.** The kernel's merge
-  accepts its edge whichever way it runs, where Def 16.6 writes ν(e) = (v₁, v₂); the second
-  clause of iteration and the identity rule for constants each license their new edge in both
-  orientations. Now that an edge can be turned by a rule, each of these is a turn and a rule
-  accepted as one step. The author's ruling of 2026-11-29 conformed iteration's link; these
-  three were not put to him.
+- **An identity edge is taken either way round in two places, by the author's ruling.** The
+  second clause of iteration and the identity rule for constants each license their new edge
+  in both orientations: Dau writes "an identity-edge between v and w" (p.162), and the
+  constant rule's hypothesis is symmetric in v and w. A third place was conformed on
+  2026-11-30 (R27): the merge reads its edge as Def 16.6 writes it, ν(e) = (v₁, v₂), and
+  erases v₂ (p.174); a merge that would erase the vertex at the edge's first end is refused
+  and names the turn (`test_merge_follows_its_edge.py`).
 - **The quotation extension is not Dau's.** The kernel declines to judge a move on the
   quotation apparatus: 12,070 candidate moves in the enumeration, and 4,636 more on graphs
   that bear a quotation. A step of that kind is stored as *unjudged*, named, and never counted
