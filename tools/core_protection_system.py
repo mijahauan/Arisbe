@@ -111,6 +111,11 @@ class CoreProtectionSystem:
             # ghosts.
             'ligature_manipulation_rules.py',
             'single_object_ligature_detector.py',
+            # The judge. Added 2026-11-30 on the author's ruling (R29,
+            # calculus-conformance specification §7): the kernel reads Dau's
+            # rules and every certificate rests on it, so the pause covers it
+            # as it covers the engine it judges.
+            'dau_kernel.py',
         }
         
         self.src_path = self.project_root / "src"

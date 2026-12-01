@@ -156,7 +156,7 @@ time.)* See [ROADMAP.md](ROADMAP.md) #1.
 
 > **Retired as a guarantee, 2026-09-21 (the author's ruling).** The pre-commit guard described above is
 > a speed bump in a local git hook: absent on a fresh clone, invisible to CI, and bypassed by the
-> `--no-verify` this project's own workflow uses. It remains as a **map** of the fourteen modules and
+> `--no-verify` this project's own workflow uses. It remains as a **map** of fifteen modules (fourteen until the kernel joined on 2026-11-30) and
 > a **convention** — confirm with the author before changing the calculus. What attests those modules
 > is `tests/test_calculus_map.py`: each names the suite that pins its contract, that suite must reach
 > it, and it must be able to fail. What guards the calculus itself, since 2026-11-28, is bedrock 1.

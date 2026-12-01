@@ -129,7 +129,7 @@ capability/maturity table this README summarizes; it is the source of truth when
 ## 🔒 **Development Guidelines**
 
 - **📚 API Documentation**: `docs/ARISBE_CORE_API_REFERENCE.md`
-- **🛡️ The calculus map**: 14 modules named as the calculus (`tools/core_protection_system.py --report`),
+- **🛡️ The calculus map**: 15 modules named as the calculus, the kernel that judges it among them (`tools/core_protection_system.py --report`),
   each attested by a suite that reaches it (`tests/test_calculus_map.py`). A map and a convention —
   confirm with the author before changing one — and not a guarantee
 - **📊 Quality Monitoring**: Automated quality gates and daily dashboard

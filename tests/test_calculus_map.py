@@ -142,6 +142,17 @@ CALCULUS_MAP: dict[str, tuple[tuple[str, ...], str]] = {
         "requires, and `<` held to the context tree's partial order rather "
         "than a depth comparison",
     ),
+    # The judge. Added 2026-11-30 on the author's ruling (R29): the pause —
+    # confirm with the author before changing the calculus — covers the module
+    # that judges the calculus as it covers the modules it judges.
+    "dau_kernel.py": (
+        ("test_calculus_legal.py", "test_kernel_builds_ligature_results.py",
+         "test_dau_kernel.py"),
+        "Dau's rules as a judge of one step: legal() on hand-built legal and "
+        "illegal cases each cited to its page, check_step held to results "
+        "built by hand for the Chapter 16 rules, and the module's imports held "
+        "to the trusted base so that it never consults the engine it judges",
+    ),
 }
 
 # Modules on the map that NO suite exercises directly. Named here rather than
@@ -373,7 +384,7 @@ def test_every_mapped_module_is_reachable_from_src(module):
     moment its subject disappeared — the `test_discharges_cite_a_confirming
     _peel` archetype, which ran 19 parameters and skipped all 19 while this file
     claimed the discipline it measured. Widened to the whole map instead, which
-    is strictly stronger and cannot empty: every one of the 14 is verified
+    is strictly stronger and cannot empty: every module on the map is verified
     reachable, not just the ones without a suite.
     """
     stem = module[:-3]
@@ -395,8 +406,9 @@ def test_the_reachability_check_ranges_over_every_mapped_module():
     or reverting the parametrization to a set that can empty, is a failure here
     rather than a silent loss of coverage.
     """
-    assert len(CALCULUS_MAP) == 14, (
-        f"the calculus map now names {len(CALCULUS_MAP)} modules, not 14 — "
+    # 15 since 2026-11-30, when the kernel joined the map (R29); 14 before.
+    assert len(CALCULUS_MAP) == 15, (
+        f"the calculus map now names {len(CALCULUS_MAP)} modules, not 15 — "
         f"re-pin this deliberately")
     assert not UNATTESTED, (
         f"UNATTESTED is non-empty again: {sorted(UNATTESTED)}. That is allowed, "
