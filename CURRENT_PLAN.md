@@ -97,15 +97,16 @@ justification_shape` asked about whichever edge came first in set order, sometim
 its original's line (previewed since R24 as five certified steps) and sometimes not. It asks
 about every edge in a fixed order now; six runs of its file agree. So a full run's
 certificate total before that fix is good to within five. The figures in (1) are the tree
-before the repair. One measurement is running on a scratch copy.
+before the repair. Nothing is running.
 (1) The full suite on a copy of `a3abd55` is in and reconciles: 6,170 outcomes = 6,157 + 13,
 5,822 passed, none failed, 63 min; 76,901 certificates, the nine rejected being the same
 stand-ins and planted rejections as before. Its figures are CLAUDE.md's headline. (2) Both
-exhaustive halves on a copy of `f0b7d2f`, started at 13:53, about five hours: the halves
-were first measured on the tree before the gestures, which changed how the door tallies a
-preview (`calculus_certify._observe`) and nothing else the calculus suite reads. Both green
-and `tests/calculus_extent.json` byte for byte as pinned is the proof; then the headline
-drops "carried forward". `a3abd55` differs from `f0b7d2f` in the game, the contest route, the
+exhaustive halves on a copy of `f0b7d2f` are in: the engine half 10 passed in 3 h 49 min, the
+kernel half 2 passed in 5 h 00 min, 5 h 00 min from start to finish; the tree's hash and
+`tests/calculus_extent.json` the same after as before and the file byte for byte as pinned;
+221,229 certificates, key for key those of the split tree's run. The halves were first
+measured on the tree before the gestures, which changed how the door tallies a preview
+(`calculus_certify._observe`); the headline no longer says "carried forward". `a3abd55` differs from `f0b7d2f` in the game, the contest route, the
 Agon page, a docstring and two test files, none of which an exhaustive test reads.
 
 **What the author should read first.**
