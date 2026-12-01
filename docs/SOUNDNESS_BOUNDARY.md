@@ -168,11 +168,13 @@ enumeration's figures did not move.
   than are paired by hand, and every result the kernel is about to reject — the kernel
   searches, and a search over interchangeable elements may not finish. The engine's own
   searches are as they were. Nothing bounds them.
-- **Five readings were taken in building the Chapter 16 results**, each on the strict side, by
-  the implementing session and not yet by the author: which way a split's link runs, which
-  identity edges a named ligature holds, that a rearrangement keeps each name as often as it
-  stood, which vertex a retraction keeps, and that one application moves one hook
-  ([specification](superpowers/specs/2026-11-25-calculus-conformance.md) §3.3n).
+- **Five readings were taken in building the Chapter 16 results**, each on the strict side:
+  which way a split's link runs, which identity edges a named ligature holds, that a
+  rearrangement keeps each name as often as it stood, which vertex a retraction keeps, and
+  that one application moves one hook. The author confirmed all five on 2026-11-30 (R26;
+  [specification](superpowers/specs/2026-11-25-calculus-conformance.md) §3.3n). They remain
+  readings: the third is stricter than Dau's "set of its labels" and refuses some
+  rearrangements he allows.
 - **The book was read in an earlier version until 2026-11-29.** Every citation here, in the
   kernel and in the tests is to Dau's version of 23 January 2008, the one on his own site
   (`docs/references/Dau_Mathematical_Logic_with_Diagrams.pdf`). The code was written to the

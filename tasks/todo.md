@@ -1290,3 +1290,28 @@ transcribe Peirce.
 - Manuscript images carry rights; (c) stores a reference for that reason.
 - Any contact with Nikulainen or the Peirce Edition Project is the author's (the directive's
   "No outreach" holds for this arc and nothing here lifts it).
+
+
+## Item 14 — CARRIED OUT OF THE CONFORMANCE ARC (opened 2026-11-30)
+
+The author closed the calculus-conformance arc on 2026-11-30 and, of the things below, said:
+"I'm fine with carrying these rather than ruling now." None is ruled. The account of each is
+in the conformance specification (`docs/superpowers/specs/2026-11-25-calculus-conformance.md`,
+§7b and the sections it names).
+
+1. `POST /api/transform/apply` performs no derived rule (ITERATE_AND_JOIN, DEITERATE_JOINED),
+   returns a refusal's wording and no structured proposal, and stores no certificate.
+2. The workshop page's scripts carry no version in their address: a browser holding an older
+   `rule-buttons.js` shows a move working and its label blank (seen 2026-11-30).
+3. LIGATURE_VERTEX is unjudged under its own name (a split moving one hook performs it, Dau
+   p.175); SEPARATE_CONSTANT is performed by nothing.
+4. `ENGINE_PATTERN_CEILING` (64 elements) still keeps IT− moves out of the calculus run that
+   the repaired search finishes on; lifting it changes the pinned extent.
+5. A proposition-sorted name with no oval is copied by IT+ together with its sort
+   (`peirce_law_commentary`); whether such a name may be copied is the quotation extension's
+   question.
+6. `episode_discharge`'s ENTERTAIN and DISCHARGE_TO_M list in `parameters.derivation` the rule
+   names of the day they were recorded, beside certificates holding today's moves. What a
+   recorded parameter is — a record of the day, or a description kept true — is the question.
+7. `proof_character` reads ITERATE_AND_JOIN as opaque; rides with item 11.
+8. Where the time goes inside each exhaustive half (3 h 49 min and 5 h 00 min, 2026-11-30).

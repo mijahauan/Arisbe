@@ -1469,8 +1469,8 @@ landed — holds it to the lemma's conditions, builds that member from the sourc
 constructor, and compares (`SHOWN_BY_THE_RESULT`). Dau states both in that form: "Let G′ be
 obtained from G such that … G′ satisfies".
 
-**Readings taken in building, each on the strict side. They are the implementing session's, and
-the author's to overrule.**
+**Readings taken in building, each on the strict side. They were the implementing session's;
+the author confirmed all five on 2026-11-30 (R26).**
 
 1. *A split's link runs from the old vertex to the new:* ν′(e′) = (v, v′), as Def 16.6 writes
    it. The other orientation is rejected. (The merge's legality already takes its edge either
@@ -1717,7 +1717,8 @@ regeneration.**
   19,795 applied moves, 19,721 accepted, 74 unjudged, none rejected. The kernel-only walk:
   25,607 licensed results, none failing. The hunt past tier A's bound still reports nothing.
 
-**Three places still take an identity edge either way, and were not put to the author.** The
+**Three places took an identity edge either way.** *Put to the author on 2026-11-30 and ruled
+(R27): the merge is conformed, the other two stand as Dau's own symmetric wording.* As found: The
 kernel's merge accepts its edge whichever way it runs (`_merge_vertices`: "v₁ and v₂ are e's
 own ends"), where Def 16.6 writes ν(e) = (v₁, v₂) with v₂ the vertex erased. ITERATE_VERTEX
 licenses its new edge in both orientations (the clause says "an identity-edge between v and
@@ -2599,6 +2600,10 @@ chain files change, that the result re-checks, and that a second run changes not
 | R23 | In the workshop, what "Iterate" means: Dau's one iteration, which copies every vertex and leaves the copy on a line of its own, or Peirce's, in which the copy stays on the line (4.506; Dau §14.2) and which is several of Dau's steps (ITERATE_AND_JOIN) | Peirce's form by default, Dau's separate copy as the named alternative | **Ruled 2026-11-30.** Asked "Should 'Iterate' in the workshop mean Peirce's form by default, with Dau's separate copy as the named alternative?" and, of IT−, "act directly with its label rather than refuse and then offer?", the author: "Yes to both." Read for building as: a line the selection names is copied, a line it does not name stays shared — the reading that keeps R12. **Confirmed by the author 2026-11-30**, asked whether that reading stands: "confirm" |
 | R24 | In the workshop, the deiteration of ink hooked onto a line it does not hold: refused with the derived rule named, or performed by the derived rule (DEITERATE_JOINED) under the same button, its label saying what will be recorded | Performed, labelled | **Ruled 2026-11-30:** "Yes to both." Whether the game counts the derived deiteration as a move, which widens its stated rules, was not among the two questions; it was put again and ruled as R25 |
 | R25 | In the Endoporeutic Game, a piece hooked onto the model's own line of identity — `(Human "socrates")` under a cut, against its twin in the model: refused, as one deiteration of Dau's is, or taken as one IT− of the game, performed by the derived rule (DEITERATE_JOINED) | Taken as one move | **Ruled 2026-11-30.** Asked whether the hot-seat game should take a deiteration along a line as one move, the author: "take a deiteration along a line as one move." Built the same day: one move at the level IT− is allowed, logged as DEITERATE_JOINED with its steps, every step certified |
+| R26 | The five readings taken in building the six Chapter 16 results (§3.3n): a split's link runs ν′(e′) = (v, v′); a ligature's F is every identity edge of its context on W, loops included; a rearrangement keeps each constant as often as it stood; a retraction keeps the named vertex; one application of Lemma 16.1 moves one hook | Confirm all five | **Ruled 2026-11-30: "Confirm all five."** The first was read against the page that day (p.174: "ν′(e′) = (v, v′)"), and the fifth (p.167: "replacing v_a by v_b on the hook (e, i)"). The third is stricter than Dau's "set of its labels" (§24.4, p.273): it refuses some moves he allows and admits none he forbids |
+| R27 | The three places that take an identity edge either way round (§3.3o): the merge's edge, the second iteration clause's, and the constant identity rule's. With a rule that turns an edge, each is "turn, then the rule" accepted as one step, the pattern R20 ruled against for iteration's link | Conform the merge; keep the other two | **Ruled 2026-11-30: "conform the merge and keep the other two."** Dau's merge names its edge ν(e) = (v₁, v₂) and erases v₂ (Def 16.6, p.174). The second iteration clause says "an identity-edge between v and w" (p.162) and the constant identity rule's hypothesis is symmetric in v and w, so both orientations are within his letter there |
+| R28 | Stored certificates recorded under an older `rule_version` that today's kernel still accepts: remade under the present version, or left | Left | **Ruled 2026-11-30: "leave them."** A version records the reading a certificate was issued under. A stored certificate today's kernel rejects is made again, as at R20 and R21 |
+| R29 | Whether the kernel (`dau_kernel.py`) joins the calculus map, so that the pause — confirm with the author before changing the calculus — covers the judge as it covers the judged | Yes | **Ruled 2026-11-30: "Yes."** |
 
 ### 7a. R2 — what the printed text says (the reading aid the ruling was made on)
 
@@ -2646,6 +2651,36 @@ pp.164–167 and p.134. The extraction garbles some symbols, so each point wants
   "κ(v) = ⊤" is at the top of **p.166**; the corrupt Constant Identity Rule is on **p.271**.
 - One more oddity for the page: the vertex rule prints "E_v = ∅ and κ(v) = ⊤" (p.166), though κ
   labels edges in this chapter.
+
+### 7b. Closing the arc (2026-11-30)
+
+The author, 2026-11-30, after a summary of where the project stood: "Let's close the arc." Six
+things were put, and answered by number: "1. Confirm all five. 2. conform the merge and keep
+the other two. 3. leave them. 4. Yes. 5. I will ask you some questions and make some edits
+before sending. 6. I'm fine with carrying these rather than ruling now." The first four are
+R26–R29 above.
+
+*The letter (5).* `docs/share/LETTER_DAU_DRAFT.md` stays held. Its two quotations were read
+against the printed page that day and stand; readings 2 and 3 were rewritten to say what the
+system does since R21 and R20. The author will question and edit it before it goes; lifting
+the hold and sending are the author's.
+
+*Carried out of the arc (6), to `tasks/todo.md` item 14, none ruled:*
+- `POST /api/transform/apply` performs no derived rule and offers no structured proposal with
+  a refusal; it certifies and enforces and stores no certificate.
+- The workshop page's scripts carry no version in their address, so a browser can hold an
+  older copy.
+- Two of Dau's rules are unjudged under their own names: LIGATURE_VERTEX, which a split
+  moving one hook performs, and SEPARATE_CONSTANT, which nothing performs.
+- `ENGINE_PATTERN_CEILING` keeps out of the run every IT− whose selection expands past 64
+  elements, though the repaired search finishes on all of them (§3.3i).
+- A proposition-sorted name with no oval (`peirce_law_commentary`'s mention) is copied by IT+
+  with its sort (§3.3f).
+- `episode_discharge`'s two steps list in `parameters.derivation` the rule names of the day
+  they were recorded, beside certificates that hold today's moves (§5b).
+- `proof_character` reads ITERATE_AND_JOIN as opaque (it rides with the depth measure,
+  `tasks/todo.md` item 11).
+- Where the time goes inside each exhaustive half is not measured.
 
 ## 8. Done — the criterion for outreach
 
