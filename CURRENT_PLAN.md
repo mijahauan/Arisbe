@@ -89,9 +89,15 @@ need to discuss the derived rules as gestures issue afterward."
   way; whether older stored certificates are remade under version 3; the letter's hold and its
   two quotations to check against the printed page.
 
-**Next:** the page's repair waits on a "push", and its full suite is to be run (the census
-expects 6,172 = 6,159 + 13); the figures in (1) are the tree before it. One measurement is
-running on a scratch copy.
+**Next:** the page's repair waits on a "push". Its full suite is in and reconciles: 6,172
+outcomes = 6,159 + 13, 5,824 passed, none failed, 60 min, measured on `506df7c` — CLAUDE.md's
+headline. That run's certificate tally was four under the run before it where one more was
+expected, and the cause was a test, not the door: `test_deiteration_original_returns_
+justification_shape` asked about whichever edge came first in set order, sometimes a copy on
+its original's line (previewed since R24 as five certified steps) and sometimes not. It asks
+about every edge in a fixed order now; six runs of its file agree. So a full run's
+certificate total before that fix is good to within five. The figures in (1) are the tree
+before the repair. One measurement is running on a scratch copy.
 (1) The full suite on a copy of `a3abd55` is in and reconciles: 6,170 outcomes = 6,157 + 13,
 5,822 passed, none failed, 63 min; 76,901 certificates, the nine rejected being the same
 stand-ins and planted rejections as before. Its figures are CLAUDE.md's headline. (2) Both

@@ -253,20 +253,30 @@ def test_closure_preview_unknown_session_is_clean_error(client, fresh_session_ma
 
 def test_deiteration_original_returns_justification_shape(client, isolated_tomos):
     """The IT- justification endpoint returns the governing-original contract
-    (found / valid / original_elements / message) without changing state."""
+    (found / valid / original_elements / message) without changing state.
+
+    Asked of every edge of the seed graph, in a fixed order. Until 2026-11-30
+    it asked of whichever edge the introspection listed first, which follows
+    set order: on some runs that was a copy hooked onto its original's line —
+    previewed since R24 as the derived rule, five certified steps — and on
+    others an edge that is a copy of nothing, so the suite's certificate tally
+    differed from run to run by those five."""
     data = _open_session(client, f"uod:{isolated_tomos['seed_id']}")
     sid = data["session_id"]
     intro = data["introspection"]
-    edge = next((eid for eid, e in intro["elements"].items()
-                 if e["type"] == "edge"), None)
-    resp = client.post(
-        f"/ergasterion/sessions/{sid}/deiteration-original",
-        json={"selected_elements": [edge] if edge else []},
-    )
-    assert resp.status_code == 200
-    d = resp.json()["data"]
-    assert {"found", "valid", "original_elements", "message"}.issubset(d.keys())
-    assert isinstance(d["original_elements"], list)
+    edges = sorted(eid for eid, e in intro["elements"].items() if e["type"] == "edge")
+    assert edges, "the seed graph has no edge to ask about"
+    for edge in edges:
+        resp = client.post(
+            f"/ergasterion/sessions/{sid}/deiteration-original",
+            json={"selected_elements": [edge]},
+        )
+        assert resp.status_code == 200
+        d = resp.json()["data"]
+        assert {"found", "valid", "original_elements", "message"}.issubset(d.keys())
+        assert isinstance(d["original_elements"], list)
+    after = client.get(f"/ergasterion/sessions/{sid}").json()["data"]
+    assert after["introspection"] == intro, "asking changed the session's graph"
 
 
 def test_deiteration_original_unknown_session_is_clean_error(client, fresh_session_manager):
