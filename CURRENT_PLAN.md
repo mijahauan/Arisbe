@@ -64,6 +64,41 @@ need to discuss the derived rules as gestures issue afterward."
   carries them as `rules`, and the page reads that. Two tests first in
   `tests/test_agon_routes.py`; seen in a browser. Pushed later that evening (`13fbba5..f1a8267`).
 
+**Closing the arc — ruled 2026-11-30, late evening.** The author: "Let's close the arc", and to
+six things put: "1. Confirm all five. 2. conform the merge and keep the other two. 3. leave
+them. 4. Yes. 5. I will ask you some questions and make some edits before sending. 6. I'm fine
+with carrying these rather than ruling now." Recorded as R26–R29 and §7b of the specification
+(`6c26034` on `main`).
+- *R26, the five Chapter 16 readings* — confirmed. Nothing to build.
+- *R27, the merge* — **built on branch `merge-orientation`** (`d0ce577`, worktree
+  `../Arisbe-merge`; not merged, not pushed). A merge erases the vertex at its edge's second
+  end (Def 16.6, p.174); the kernel and the engine refuse the other way and name the turn.
+  `iterate_and_join` beside its original gains a turn. The constant identity rule scribes its
+  link in the order named (`formal_transformation_rules.py`, under the pause — not named by
+  the ruling, and told to the author). `RULE_VERSION` 4; no stored certificate remade.
+  Default extents re-pinned: only MERGE_VERTICES keys moved, 41 applied to 25.
+  `tests/test_merge_follows_its_edge.py`.
+- *R28, older certificates* — left. Nothing to build.
+- *R29, the kernel on the calculus map* — **built on the same branch** (`77d6311`): fifteen
+  modules.
+- *The letter* — held. Its two quotations stand against the printed page; readings 2 and 3
+  were brought up to R21 and R20 (`c595a36`). The author will question and edit it.
+- *Carried* — `tasks/todo.md` item 14, eight things, none ruled.
+
+**Running, started 2026-11-30 about 21:50, on copies of `d0ce577`:** the full suite, and both
+exhaustive halves re-pinning (about five hours). When they report: the full suite reconciled
+with the census; both halves green; the exhaustive pin's diff read key by key — only
+MERGE_VERTICES keys should move, with no `applied/illegal` and no `refused/legal` cell; the
+re-pinned `tests/calculus_extent.json` copied into the branch and committed with CLAUDE.md's
+headline; then merge `merge-orientation` into `main` (`--no-ff`), remove the worktree,
+`graphify update .`, write the closing note, and ask before pushing. `main` is ahead of
+`origin/main` (`f1a8267`) by `80ddb73`, `c595a36`, `6c26034` and this note.
+
+**After the arc.** The directive parked docket item 10 (the language of a Universe of
+Discourse, `tasks/todo.md`) behind it; ROADMAP was not edited during the arc and wants a pass
+before anyone steers by it; Workstream B's sweep takes Phase 5's two-test criterion. Which
+comes first is the author's.
+
 **What waits on the author:**
 - *The derived rules as gestures* — **ruled 2026-11-30 for the workshop ("Yes to both": R23,
   Iterate means Peirce's form by default with Dau's separate copy the named alternative; R24,
@@ -90,7 +125,8 @@ need to discuss the derived rules as gestures issue afterward."
   way; whether older stored certificates are remade under version 3; the letter's hold and its
   two quotations to check against the printed page.
 
-**Next:** nothing is running and nothing built waits on a push. The author asked for a
+**Next:** see "Closing the arc" above — two measurements are running and the branch
+`merge-orientation` waits on them. As of the push at `f1a8267`: The author asked for a
 summary of the whole arc and was given one, with a suggestion: close the conformance arc in
 one sitting (the standing rulings below and the Dau letter), bring ROADMAP up to date — it was
 not edited during the arc — and take up Workstream B, Share. That is a suggestion, not a
