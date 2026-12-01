@@ -2687,6 +2687,18 @@ R26–R29 above.
   `refused/legal` cell appeared. `CERTIFIED_DEFAULT` reads 19,659 applied moves, 19,585
   accepted, none rejected, 74 unjudged.
 - Held by `tests/test_merge_follows_its_edge.py`, written first.
+- *Measured on `d0ce577`, each on a copy whose hash was the same before and after.* The full
+  suite: 6,190 outcomes = 6,177 selected + 13 module skips, reconciled by `suite_census.py
+  --against`; 5,842 passed, 347 skipped, 1 xfailed, none failed; 60 min. Of its 76,936
+  certificates nine are rejected, each a stand-in or one a named test plants; the 18,433
+  merges the suite performs outside the enumeration are all accepted. The exhaustive mode,
+  as its two halves side by side, re-pinning: 10 passed in 3 h 41 min and 2 passed in
+  4 h 45 min. Read from the pinned diff, 29 keys moved and every one is a MERGE_VERTICES
+  key or the total that sums one: 303 merges were applied and legal, 156 are, and the other
+  147 are refused and illegal. 952,827 candidate moves, 220,718 applied and lawful, 715,397
+  refused and unlawful, none applied and unlawful, none refused and lawful. 221,082
+  certificates, 220,718 accepted, 364 unjudged, none rejected. The kernel-only walk:
+  302,868 licensed results, none fails.
 
 *R29 built the same day.* `dau_kernel.py` is the fifteenth module of
 `tools/core_protection_system.py`'s map, and `tests/test_calculus_map.py` attests it by
