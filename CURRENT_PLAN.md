@@ -9,7 +9,8 @@ names it keeps before it searches. Both trees' exhaustive extents are measured a
 After it, the same day: the exhaustive mode split into two halves and the workshop's Iterate
 and Deiterate performing Peirce's moves (R23, R24), both merged and pushed at `f0b7d2f`; then
 the game taking a deiteration along a line as one move (R25, `a3abd55`), pushed at `13fbba5`;
-then the Agon page's rule buttons repaired to follow the game, which is not pushed.**
+then the Agon page's rule buttons repaired to follow the game, pushed at `f1a8267` on the
+author's "Push the commits." Nothing built is unpushed.**
 
 **▶ START HERE.** The author's instruction of 2026-11-29, after Phase 5's report: "Please push.
 Then, let's close limit 1 and follow with the kernel-only semantic test. Follow that with review
@@ -61,7 +62,7 @@ need to discuss the derived rules as gestures issue afterward."
   "INS · IT+ · DC+" and the Grapheus "ERA · IT− · DC−", so on the page the Graphist could not
   press IT− at all. Now `EndoporeuticGame.rules_for` names the rules, the contest's payload
   carries them as `rules`, and the page reads that. Two tests first in
-  `tests/test_agon_routes.py`; seen in a browser. Committed after the push, so not pushed.
+  `tests/test_agon_routes.py`; seen in a browser. Pushed later that evening (`13fbba5..f1a8267`).
 
 **What waits on the author:**
 - *The derived rules as gestures* — **ruled 2026-11-30 for the workshop ("Yes to both": R23,
@@ -89,7 +90,11 @@ need to discuss the derived rules as gestures issue afterward."
   way; whether older stored certificates are remade under version 3; the letter's hold and its
   two quotations to check against the printed page.
 
-**Next:** the page's repair waits on a "push". Its full suite is in and reconciles: 6,172
+**Next:** nothing is running and nothing built waits on a push. The author asked for a
+summary of the whole arc and was given one, with a suggestion: close the conformance arc in
+one sitting (the standing rulings below and the Dau letter), bring ROADMAP up to date — it was
+not edited during the arc — and take up Workstream B, Share. That is a suggestion, not a
+ruling. The page repair's full suite is in and reconciles: 6,172
 outcomes = 6,159 + 13, 5,824 passed, none failed, 60 min, measured on `506df7c` — CLAUDE.md's
 headline. That run's certificate tally was four under the run before it where one more was
 expected, and the cause was a test, not the door: `test_deiteration_original_returns_
