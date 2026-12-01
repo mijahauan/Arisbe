@@ -7,9 +7,10 @@ this is the map to it. (Written from the STORM documentation audit, G4.)
 
 ## The one thing to understand first: protected core vs additive surface
 
-Arisbe has a small **protected mathematical core** — 14 modules that are the genuine
+Arisbe has a small **protected mathematical core** — 15 modules that are the genuine
 calculus (the immutable data model + IO, the diachronic state, the Dau rules + validators,
-the ligature machinery, and the three correspondence enforcers). They cannot be modified
+the ligature machinery, the three correspondence enforcers, and, since 2026-11-30, the
+kernel that judges every step, `dau_kernel.py`). They cannot be modified
 without deliberate authorization:
 
 ```bash

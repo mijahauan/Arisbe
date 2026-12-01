@@ -2660,6 +2660,50 @@ the other two. 3. leave them. 4. Yes. 5. I will ask you some questions and make 
 before sending. 6. I'm fine with carrying these rather than ruling now." The first four are
 R26–R29 above.
 
+*R27 built, 2026-11-30 (branch `merge-orientation`).*
+- The kernel's `_merge_vertices` reads ν(e) = (v₁, v₂): a merge that would erase the vertex at
+  the edge's first end is illegal, and the reason names the turn (ORIENT_IDENTITY, Def 12.14,
+  p.137). `merge_into` is as it was.
+- The engine's merge refuses the same move by the same reading, on both its ways in. Named
+  without an order, two vertices merge as their edge runs
+  (`VertexMergingRule._oriented_merge`); where the edge ends on a vertex that may not go, the
+  refusal says to turn it.
+- Of the derived rules one merged against its edge: `iterate_and_join` with the copy beside
+  its original, whose link runs from the copy (p.164). It is IT+ · ORIENT_IDENTITY ·
+  MERGE_VERTICES now. Into a deeper context, over an outer line, and in `deiterate_joined`
+  every merge already ran with its edge.
+- *One change the ruling did not name, in a calculus-map module, made under the pause.*
+  `join_constant_lines` links two vertices of one name and merges one into the other. The
+  engine's constant identity rule scribed that link by the order of the two ids, so the merge
+  ran against it for about half of all minted ids. The rule now scribes ν(id) = (v, w) in the
+  order its vertices are named, where they are named in order (`edge_vertices`); the kernel
+  still licenses the link both ways, as ruled. The join's steps are CONSTANT_IDENTITY ·
+  MERGE_VERTICES whatever the ids.
+- `RULE_VERSION` is 4. No stored certificate held a merge against its edge: the corpus
+  re-checks as it stood and the regeneration tool finds nothing to do (R28).
+- The default run, read from the pinned diff: only MERGE_VERTICES keys moved, in every layer.
+  41 merges were applied and legal; 25 are, and the other 16 — the enumerator offers each
+  identity edge both ways — are refused and illegal. No `applied/illegal` and no
+  `refused/legal` cell appeared. `CERTIFIED_DEFAULT` reads 19,659 applied moves, 19,585
+  accepted, none rejected, 74 unjudged.
+- Held by `tests/test_merge_follows_its_edge.py`, written first.
+- *Measured on `d0ce577`, each on a copy whose hash was the same before and after.* The full
+  suite: 6,190 outcomes = 6,177 selected + 13 module skips, reconciled by `suite_census.py
+  --against`; 5,842 passed, 347 skipped, 1 xfailed, none failed; 60 min. Of its 76,936
+  certificates nine are rejected, each a stand-in or one a named test plants; the 18,433
+  merges the suite performs outside the enumeration are all accepted. The exhaustive mode,
+  as its two halves side by side, re-pinning: 10 passed in 3 h 41 min and 2 passed in
+  4 h 45 min. Read from the pinned diff, 29 keys moved and every one is a MERGE_VERTICES
+  key or the total that sums one: 303 merges were applied and legal, 156 are, and the other
+  147 are refused and illegal. 952,827 candidate moves, 220,718 applied and lawful, 715,397
+  refused and unlawful, none applied and unlawful, none refused and lawful. 221,082
+  certificates, 220,718 accepted, 364 unjudged, none rejected. The kernel-only walk:
+  302,868 licensed results, none fails.
+
+*R29 built the same day.* `dau_kernel.py` is the fifteenth module of
+`tools/core_protection_system.py`'s map, and `tests/test_calculus_map.py` attests it by
+`test_calculus_legal.py`, `test_kernel_builds_ligature_results.py` and `test_dau_kernel.py`.
+
 *The letter (5).* `docs/share/LETTER_DAU_DRAFT.md` stays held. Its two quotations were read
 against the printed page that day and stand; readings 2 and 3 were rewritten to say what the
 system does since R21 and R20. The author will question and edit it before it goes; lifting

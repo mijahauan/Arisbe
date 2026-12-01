@@ -90,7 +90,7 @@ def _chain_file(tomos, uod_id) -> Path:
 def test_every_step_recorded_now_names_the_version_of_the_rules():
     chain = _built().to_chain()
     assert [s.rule_version for s in chain.steps] == [RULE_VERSION] * 5
-    assert RULE_VERSION == 3          # an edge on an outer line is in no subgraph (R21, 2026-11-29)
+    assert RULE_VERSION == 4          # a merge erases the vertex at its edge's second end (R27, 2026-11-30)
 
 
 def test_an_inferential_step_carries_the_moves_it_amounts_to():

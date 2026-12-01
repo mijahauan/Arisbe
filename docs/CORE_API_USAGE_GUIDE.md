@@ -17,10 +17,10 @@ This guide provides **definitive, tested API signatures** for the 14 protected c
 
 ## 📚 **QUICK REFERENCE INDEX**
 
-The 14 modules below are the live `protected_modules` set in
-`tools/core_protection_system.py` (verified 2026-07-21) — the genuine calculus core: the data
-model + IO, diachronic state, the Dau rules + validators, the ligature machinery, and the three
-correspondence enforcers. **The EGIF/CGIF/CLIF parsers/generators are *not* protected-core** —
+The 15 modules below are the live `protected_modules` set in
+`tools/core_protection_system.py` (verified 2026-11-30, when the kernel joined it) — the genuine
+calculus core: the data model + IO, diachronic state, the Dau rules + validators, the ligature
+machinery, the three correspondence enforcers, and the kernel that judges every step. **The EGIF/CGIF/CLIF parsers/generators are *not* protected-core** —
 they were removed from the set on 2026-06-27 as application-level I/O guarded by corpus
 round-trip tests instead (see CLAUDE.md's Core Protection System section).
 
@@ -32,6 +32,9 @@ round-trip tests instead (see CLAUDE.md's Core Protection System section).
 ### **🕰️ DIACHRONIC STATE**
 - **`universe_of_discourse`** - UoD entity (synchronic EGI + diachronic DAG history)
 - **`egi_transformation_history`** - DAG-based branching transformation history
+
+### **⚖️ THE JUDGE**
+- **`dau_kernel`** - Dau's rules as an independent judge of one step (`legal`, `check_step`); imports no engine code
 
 ### **🔄 TRANSFORMATIONS + VALIDATION**
 - **`formal_transformation_rules`** - Dau Chapter 14/15 rules (ERA, INS, IT+, IT−, DC+, DC−)
@@ -296,7 +299,7 @@ def test_my_functionality():
 - **API signatures** that cannot change without authorization
 
 ### **What Requires Authorization**
-- Modifying any of the 14 protected modules
+- Modifying any of the 15 protected modules
 - Changing function signatures
 - Adding/removing public methods or classes
 

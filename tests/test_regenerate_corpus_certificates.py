@@ -252,7 +252,7 @@ def test_the_remade_chains_recheck_and_their_other_lines_are_untouched(old_link)
         for was, now in zip(stored[plan.uod_id], plan.chain_file.read_text().splitlines()):
             record = json.loads(now)
             if record.get("type") == "step" and record["step_id"] in remade:
-                assert record["rule_version"] == RULE_VERSION == 3
+                assert record["rule_version"] == RULE_VERSION == 4
             else:
                 assert was == now
     again = regen.plan_corpus(root)

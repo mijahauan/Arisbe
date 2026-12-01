@@ -307,8 +307,11 @@ def test_a_link_must_end_in_the_target_and_start_in_the_subgraph():
 @pytest.mark.parametrize("text, relation, deeper, result, rules", [
     ("(P *x) ~[ (Q *y) ]", "P", True, "(P *x) ~[ (Q *y) (P x) ]",
      ["ITERATE_VERTEX", "IT+", "MERGE_VERTICES", "MERGE_VERTICES"]),
+    # The link runs from the copy (p.164) and a merge erases the vertex at its
+    # edge's second end (p.174), so beside its original the copy is merged
+    # back after a turn (R27, 2026-11-30).
     ("(P *x) ~[ (Q *y) ]", "P", False, "(P *x) (P x) ~[ (Q *y) ]",
-     ["IT+", "MERGE_VERTICES"]),
+     ["IT+", "ORIENT_IDENTITY", "MERGE_VERTICES"]),
     ('(P "a") ~[ (Q *y) ]', "P", True, '(P "a") ~[ (Q *y) (P "a") ]',
      ["ITERATE_VERTEX", "IT+", "MERGE_VERTICES", "MERGE_VERTICES"]),
     ('(R *x "a") ~[ ]', "R", True, '(R *x "a") ~[ (R x "a") ]',

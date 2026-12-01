@@ -340,43 +340,13 @@ class VertexMergingRule(FormalTransformationRule):
             return False, "Must select exactly two vertices for merging"
 
         egi = context.source_egi
-        v1_id, v2_id = self._merge_order(egi, context.selected_subgraph)
-
-        # Verify both are vertices
-        if not (
-            any(v.id == v1_id for v in egi.V) and any(v.id == v2_id for v in egi.V)
-        ):
+        vertex_ids = {v.id for v in egi.V}
+        if not all(x in vertex_ids for x in context.selected_subgraph):
             return False, "Both selected elements must be vertices"
 
-        # Def 16.6 (p.174) erases v2 and keeps v1, so Def 24.10's genericity
-        # condition (p.268) falls on v2 alone: merging a generic vertex INTO a
-        # constant keeps the name and is an equivalence; merging the constant
-        # away loses it. v2 is the vertex this rule's apply_transformation
-        # erases (both take it from the same list of the same selection).
-        refusal = self._refuse_losing_a_name(egi, v1_id, v2_id)
+        _merge, refusal = self._oriented_merge(egi, context.selected_subgraph)
         if refusal:
             return False, refusal
-
-        # Check if vertices are connected by identity edge
-        identity_edge = self._find_identity_edge_between_vertices(egi, v1_id, v2_id)
-        if identity_edge is None:
-            return False, "Vertices must be connected by an identity edge"
-
-        # Check context constraints for merging
-        v1_context = self._get_vertex_context(egi, v1_id)
-        v2_context = self._get_vertex_context(egi, v2_id)
-        edge_context = self._get_edge_context(egi, identity_edge)
-
-        # Dau's constraint: ctx(v1) ≥ ctx(e) = ctx(v2)
-        if not (
-            self._context_contains_or_equals(egi, v1_context, edge_context)
-            and edge_context == v2_context
-        ):
-            return (
-                False,
-                "Context constraints not satisfied: ctx(v1) ≥ ctx(e) = ctx(v2)",
-            )
-
         return True, None
 
     def apply_transformation(
@@ -390,12 +360,9 @@ class VertexMergingRule(FormalTransformationRule):
         try:
             egi = context.source_egi
             # The same choice check_preconditions made, from the same place, so
-            # the pair it vouched for is the pair this merges.
-            v1_id, v2_id = self._merge_order(egi, context.selected_subgraph)
-
-            # Find identity edge
-            identity_edge_id = self._find_identity_edge_between_vertices(
-                egi, v1_id, v2_id
+            # the merge it vouched for is the merge this performs.
+            (v1_id, v2_id, identity_edge_id), _ = self._oriented_merge(
+                egi, context.selected_subgraph
             )
 
             # Apply the merging
@@ -415,6 +382,70 @@ class VertexMergingRule(FormalTransformationRule):
 
         except Exception as e:
             return TransformationResult(False, None, str(e), {})
+
+    TURN_FIRST = (
+        "Def 16.6 names its identity edge ν(e) = (v1, v2) and erases v2 (p.174): "
+        "the vertex at the edge's first end is not merged away along it. Turn the "
+        "edge first (ORIENT_IDENTITY, Def 12.14, p.137)."
+    )
+
+    def _merge_conditions(
+        self,
+        egi: RelationalGraphWithCuts,
+        v1_id: ElementID,
+        v2_id: ElementID,
+        identity_edge_id: ElementID,
+    ) -> Optional[str]:
+        """Dau's conditions on one merge, v2 into v1 along e with ν(e) =
+        (v1, v2): v2's name is not lost (Def 24.10, p.268) and ctx(v1) ≥
+        ctx(e) = ctx(v2) (Def 16.6, p.174). ``None`` where they hold."""
+        refusal = self._refuse_losing_a_name(egi, v1_id, v2_id)
+        if refusal:
+            return refusal
+        v1_context = self._get_vertex_context(egi, v1_id)
+        v2_context = self._get_vertex_context(egi, v2_id)
+        edge_context = self._get_edge_context(egi, identity_edge_id)
+        if not (
+            self._context_contains_or_equals(egi, v1_context, edge_context)
+            and edge_context == v2_context
+        ):
+            return "Context constraints not satisfied: ctx(v1) ≥ ctx(e) = ctx(v2)"
+        return None
+
+    def _oriented_merge(self, egi: RelationalGraphWithCuts, vertex_ids):
+        """``((v1 kept, v2 erased, e), None)`` for two vertices named without
+        an order, or ``(None, refusal)``.
+
+        The order is the edge's: ν(e) = (v1, v2), and v2 goes (Def 16.6, p.174;
+        the author's ruling R27, 2026-11-30). Until then the pair's order was
+        chosen for it — the generic vertex of a mixed pair, else the canonical
+        order — and the edge was taken whichever way it ran. Where identity
+        edges run both ways between the two and both merges are lawful, that
+        older choice (``_merge_order``) still picks between them, so the result
+        is a function of the graph and not of a set's iteration order."""
+        try:
+            a, b = sorted(vertex_ids)
+        except ValueError:
+            return None, "Must select exactly two vertices for merging"
+        lawful, refusals = [], []
+        for edge_id in sorted(egi.nu):
+            ends = tuple(egi.nu[edge_id])
+            if egi.rel.get(edge_id) != "=" or ends not in ((a, b), (b, a)):
+                continue
+            refusal = self._merge_conditions(egi, ends[0], ends[1], edge_id)
+            if refusal is None:
+                lawful.append((ends[0], ends[1], edge_id))
+            else:
+                refusals.append(refusal)
+        if lawful:
+            preferred = self._merge_order(egi, (a, b))
+            lawful.sort(key=lambda merge: (merge[:2] != preferred, merge[2]))
+            return lawful[0], None
+        if not refusals:
+            return None, "Vertices must be connected by an identity edge"
+        # Every edge between the two ends on a vertex that may not go. Turned
+        # round, the edge would end on the other one.
+        return None, f"{refusals[0]} {self.TURN_FIRST}"
 
     def _merge_order(
         self, egi: RelationalGraphWithCuts, vertex_ids
@@ -517,6 +548,9 @@ class VertexMergingRule(FormalTransformationRule):
             return TransformationResult(
                 False, None, "Vertices must be connected by an identity edge", {}
             )
+        # ν(e) = (v1, v2): the edge ends on the vertex that goes (R27).
+        if tuple(egi.nu[identity_edge_id]) != (v1_id, v2_id):
+            return TransformationResult(False, None, self.TURN_FIRST, {})
 
         v1_context = self._get_vertex_context(egi, v1_id)
         v2_context = self._get_vertex_context(egi, v2_id)
@@ -613,18 +647,16 @@ class VertexMergingRule(FormalTransformationRule):
     def _find_identity_edge_between_vertices(
         self, egi: RelationalGraphWithCuts, v1_id: ElementID, v2_id: ElementID
     ) -> Optional[ElementID]:
-        """Find identity edge connecting two vertices."""
-        for edge_id, vertex_sequence in egi.nu.items():
-            if (
-                egi.rel.get(edge_id) == "="
-                and len(vertex_sequence) == 2
-                and (
-                    (vertex_sequence[0] == v1_id and vertex_sequence[1] == v2_id)
-                    or (vertex_sequence[0] == v2_id and vertex_sequence[1] == v1_id)
-                )
-            ):
-                return edge_id
-        return None
+        """An identity edge between the two: one running (v1, v2) where there
+        is one — the way a merge of v2 into v1 reads it (Def 16.6, p.174) —
+        else one running the other way, the first by id either time."""
+        between = sorted(
+            edge_id
+            for edge_id, ends in egi.nu.items()
+            if egi.rel.get(edge_id) == "=" and tuple(ends) in ((v1_id, v2_id), (v2_id, v1_id))
+        )
+        forward = [e for e in between if tuple(egi.nu[e]) == (v1_id, v2_id)]
+        return (forward or between or [None])[0]
 
     def _get_vertex_context(
         self, egi: RelationalGraphWithCuts, vertex_id: ElementID

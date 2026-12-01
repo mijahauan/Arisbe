@@ -1028,6 +1028,13 @@ def _merge_vertices(g: G, m: Move) -> Verdict:
     is replaced by e|ᵢ = v₂" — against its own "v₂ … erased"; 2008 corrects
     it, in the direction this was always read.)
 
+    **The edge has a way round and the rule reads it** (the author's ruling of
+    2026-11-30, R27): ν(e) = (v₁, v₂), and it is v₂ — the vertex at the second
+    end — that goes. Until then an edge was taken whichever way it ran, which
+    with a rule that turns an edge (Def 12.14, p.137) is "turn, then merge"
+    accepted as one step. Def 16.6's split scribes ν′(e′) = (v, v′), so the
+    merge that undoes a split erases the new vertex with no turn.
+
     ``ctx(e) ≤ ctx(v₁)`` is already guaranteed by Def 12.5 for any EGI, so the
     clause that bites is **ctx(e) = ctx(v₂)**: the identity edge must sit in the
     very context of the vertex being merged away. Collapsing along an edge
@@ -1049,6 +1056,10 @@ def _merge_vertices(g: G, m: Move) -> Verdict:
         return False, "e is not a two-ended identity edge (p.174)"
     if {v1, v2} != set(g.nu[e]):
         return False, "v₁ and v₂ are not e's own ends (p.174)"
+    if tuple(g.nu[e]) != (v1, v2):
+        return False, ("ν(e) = (v₂, v₁): Def 16.6 names ν(e) = (v₁, v₂) and erases v₂ (p.174), "
+                       "so the vertex at e's first end is not merged away along it — turn the "
+                       "edge first (ORIENT_IDENTITY, Def 12.14, p.137)")
     if g.get_context(e) != g.get_context(v2):
         return False, "ctx(e) = ctx(v₂) fails — the edge is not in v₂'s context (p.174)"
     if g.get_context(e) not in ancestors(g, g.get_context(e)) or \

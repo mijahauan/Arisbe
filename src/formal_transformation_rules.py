@@ -2450,7 +2450,16 @@ class ConstantIdentityRule(FormalTransformationRule):
                     True, result, None,
                     {"rule": "CONSTANT_IDENTITY", "erased_link": str(link)},
                 )
-            v, w = sorted(context.selected_subgraph)
+            # ν(id) = (v, w) in the order the two are named, where they are
+            # named in order (``edge_vertices``); else by id. Either way is
+            # the rule's — its hypothesis is symmetric in v and w (Def 24.10,
+            # p.269) — so the way is the caller's to say: a merge erases the
+            # vertex at its edge's second end (Def 16.6, p.174; R27).
+            named = tuple(context.edge_vertices)
+            if len(named) == 2 and set(named) == set(context.selected_subgraph):
+                v, w = named
+            else:
+                v, w = sorted(context.selected_subgraph)
             new_id = _fresh_id(egi, "constant_identity")
             area = dict(egi.area)
             area[context.target_area] = area.get(
@@ -2747,9 +2756,11 @@ class FormalTransformationEngine:
     ) -> TransformationResult:
         """Apply a transformation rule to an EGI.
 
-        ``edge_vertices`` is INS_EDGE's alone: the vertices the new edge
-        hooks, in argument order, with the relation's bare name in
-        ``insertion_egif`` (see ``EdgeInsertionRule``).
+        ``edge_vertices`` is INS_EDGE's — the vertices the new edge hooks,
+        in argument order, with the relation's bare name in ``insertion_egif``
+        (see ``EdgeInsertionRule``) — and, since 2026-11-30, CONSTANT_IDENTITY's:
+        its two vertices in the order the link is to run (see
+        ``ConstantIdentityRule``; without it the link runs by id, as before).
 
         ``links`` is IT+'s alone: pairs (v, w) joining the copy of v to a
         vertex w already in the target area (see ``IterationRule``).

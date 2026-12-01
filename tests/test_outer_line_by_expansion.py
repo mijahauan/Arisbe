@@ -126,7 +126,10 @@ def test_into_its_own_area_an_outer_line_needs_no_vertex_in_the_target():
     e = _edge(g, "P")
     h, steps = iterate_and_join(g, [e], g.get_context(e))
     assert same_graph(h, parse_egif('*x ~[ (P x) (P x) ]'))
-    assert steps == ["SPLIT_VERTEX", "IT+", "MERGE_VERTICES", "MERGE_VERTICES"]
+    # The turn since R27 (2026-11-30): the copy's link runs from the copy, and
+    # a merge erases the vertex at its edge's second end (Def 16.6, p.174).
+    assert steps == ["SPLIT_VERTEX", "IT+", "ORIENT_IDENTITY", "MERGE_VERTICES",
+                     "MERGE_VERTICES"]
 
 
 def test_a_subgraph_with_no_outer_line_is_iterated_as_before():

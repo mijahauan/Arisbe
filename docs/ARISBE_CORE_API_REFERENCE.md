@@ -1,8 +1,8 @@
 # Arisbe Core API Reference
 
-**Last Generated**: 2026-11-29T17:50:40-06:00  
+**Last Generated**: 2026-11-29T22:47:52-06:00  
 **Source of truth**: `tools/core_protection_system.py` (`protected_modules`)  
-**Module count**: 14
+**Module count**: 15
 
 ---
 
@@ -145,6 +145,276 @@ empty mapping for a full (uncollapsed) drawing, where this reduces to
 #### `is_in_correspondence(egi: egi_core_dau.RelationalGraphWithCuts, dto: layout_dto.LayoutDTO) -> bool`
 
 Predicate wrapper around ``check_correspondence``.
+
+---
+
+## dau_kernel.py
+
+**Path**: `src/dau_kernel.py`  
+**Status**: Protected Core Module
+
+### Module Description
+
+The kernel: Dau's rules as an independent judge of single steps.
+
+Two questions are answered here, and nothing else. ``legal(g, move)`` — may this
+rule be applied to this graph at this place, by Dau's stated precondition? And
+``licensed(g, move, h)`` — is ``h`` a result Dau's rule licenses? Every rule
+the kernel judges has its licensed results built here (``LICENSED``) and a
+step's result is compared with them; none is accepted on counts (2026-11-29).
+Every citation is to *Mathematical Logic with Diagrams* by definition and page,
+in Dau's version of 23 January 2008
+(``docs/references/Dau_Mathematical_Logic_with_Diagrams.pdf``; the author's
+ruling of 2026-11-29). Until that day the kernel was written to the version of
+13 September 2006, whose pages run about two later; the quotations below are
+the 2008 wording. Chapter 24 of that version says "object" where 2006 said
+"constant" — "the object identity rule", "the existence of objects rule" —
+and the names here keep "constant".
+
+**This module imports no engine code**, and ``tests/test_dau_kernel.py`` fails
+if it ever does. Its only imports from this repository are the data model
+(``egi_core_dau``), the isomorphism engine (``graph_isomorphism_engine``, for
+``same_graph``) and ``egif_parser_dau`` (for the content of an insertion). The
+rule engine, the interaction protocol, the closure analyser and the ligature
+engine are judged by this module and so may not be consulted by it.
+
+``same_graph`` is taken from the isomorphism engine directly (the author's
+ruling, 2026-11-25) rather than through ``eg_navigation``, whose import brings
+the presentation algebra, the layout's data types and a road to the closure
+analyser with it. What the kernel trusts is then five modules of this
+repository: the three named, ``hierarchical_index`` (every graph builds one)
+and ``canonical_signature`` (the isomorphism engine's colouring).
+
+Moved here unchanged on 2026-11-25 (calculus-conformance specification §3.1)
+from the calculus property suite, where it was written as the suite's oracle:
+``legal`` and its helpers from ``tests/calculus_rules.py``, the licensed results
+from ``tests/calculus_expected.py`` (with a ``postconditions`` check for six
+rules, which the built results of 2026-11-29 replaced). The suite now
+imports them from here. Which engine entry point performs each rule, and which
+candidate moves the suite tries, stayed in ``tests/calculus_rules.py``: the
+kernel names Dau's rules, never the code that performs them.
+
+### Classes
+
+#### `Move`
+
+Move(rule: 'str', selection: 'Tuple[str, ...]' = (), target: 'Optional[str]' = None, content: 'Optional[str]' = None, hooks: 'Tuple[Tuple[str, int], ...]' = (), links: 'Tuple[Tuple[str, str], ...]' = ())
+
+**Methods**:
+
+- `__init__(self, rule: 'str', selection: 'Tuple[str, ...]' = (), target: 'Optional[str]' = None, content: 'Optional[str]' = None, hooks: 'Tuple[Tuple[str, int], ...]' = (), links: 'Tuple[Tuple[str, str], ...]' = ()) -> None`
+  Initialize self.  See help(type(self)) for accurate signature.
+- `__repr__(self)`
+  Return repr(self).
+
+#### `Rule`
+
+Rule(name: 'str', cite: 'str', direction: 'str', judged: 'bool')
+
+**Methods**:
+
+- `__init__(self, name: 'str', cite: 'str', direction: 'str', judged: 'bool') -> None`
+  Initialize self.  See help(type(self)) for accurate signature.
+- `__repr__(self)`
+  Return repr(self).
+
+#### `StepCheck`
+
+StepCheck(status: 'str', why: 'str')
+
+**Methods**:
+
+- `__init__(self, status: 'str', why: 'str') -> None`
+  Initialize self.  See help(type(self)) for accurate signature.
+- `__repr__(self)`
+  Return repr(self).
+
+### Functions
+
+#### `acceptable(g: 'G', m: 'Move', h: 'Optional[G]' = None) -> 'Optional[List[G]]'`
+
+Every licensed result of a legal move (see ``licensed``).
+
+#### `add_edge(g: 'G', relation: 'str', hooks, target: 'str') -> 'G'`
+
+A fresh edge named ``relation`` in ``target``, on vertices already in
+``g``, in the order given: ν(e) = hooks (Def 15.2, p.163).
+
+#### `add_identity_link(g: 'G', v: 'str', w: 'str', target: 'str') -> 'G'`
+
+A fresh identity link with ν(id) = (v, w) in ``target``.
+
+#### `add_vertex(g: 'G', target: 'str', constant: 'Optional[str]' = None) -> 'G'`
+
+A fresh isolated vertex in ``target``: generic, or named ``constant``.
+
+#### `all_areas(g: 'G') -> 'List[str]'`
+
+#### `ancestors(g: 'G', area: 'str') -> 'List[str]'`
+
+``area`` and every context enclosing it, innermost first, ending at the sheet.
+
+#### `check_step(g: 'G', m: 'Move', h: 'G') -> 'StepCheck'`
+
+Is ``h`` what Dau's rule ``m`` makes of ``g``?
+
+ACCEPTED iff ``legal(g, m)`` holds and ``h`` is ``same_graph`` to a result
+the rule licenses, built here from ``g``. REJECTED when the move is not
+legal or the result is not a licensed one. UNJUDGED when the kernel cannot
+say: ``legal`` abstains, or nothing builds a result for the rule. An
+unjudged step is not a certified one.
+
+For two rules the licensed results are an unbounded family — an extension
+may add any connected network, a rearrangement any connected ligature — so
+which member is meant is read from ``h``, held to the lemma's conditions,
+and that member built from ``g`` (``SHOWN_BY_THE_RESULT``).
+
+#### `completed(g: 'G', S) -> 'set'`
+
+S with every vertex in ctx(S) that an edge of expand(S) reaches — the
+Def 12.10 (p.132) subgraph S generates (V_e ⊆ V′).
+
+#### `dominating_nodes(g: 'G') -> 'bool'`
+
+Dau Def 12.5: ctx(e) <= ctx(v) — each vertex's context is the edge's or encloses it.
+
+A copy, not a move: ``tests/tarski.py`` keeps its own, because the semantic
+evaluator that checks the kernel's results must not borrow from the kernel.
+
+#### `double_cut(g: 'G', S, target: 'str') -> 'G'`
+
+#### `edges_on(g: 'G', vid: 'str') -> 'List[str]'`
+
+#### `elements(g: 'G') -> 'List[str]'`
+
+#### `erase_double_cut(g: 'G', c1: 'str') -> 'G'`
+
+#### `expand(g: 'G', ids) -> 'set'`
+
+``ids`` with the whole contents of every cut among them.
+
+#### `expected(g: 'G', m: 'Move') -> 'Optional[G]'`
+
+The first licensed result, or None where none is built without the
+step's own result.
+
+#### `extend_ligature(g: 'G', v: 'str', fresh: 'int', links) -> 'G'`
+
+Lemma 16.2 (p.170): ``fresh`` new generic vertices and one new identity
+edge per pair in ``links``, all placed in ctx(v). A pair names its ends by
+number: 0 is v, 1…``fresh`` the new vertices.
+
+#### `insert(g: 'G', target: 'str', text: 'str') -> 'G'`
+
+#### `iterate(g: 'G', S, target: 'str', links=()) -> 'G'`
+
+Copy expand(S) into target; an edge of the copy whose vertex is outside
+it keeps that vertex. Each link (v, w) adds an identity edge from the copy
+of v to w, in target: ν′(e_v,w) = ((v, 2), (w, 1)) (Def 15.2, p.164).
+
+#### `iterate_vertex(g: 'G', v: 'str', target: 'str', outward: 'bool' = True) -> 'G'`
+
+A fresh generic vertex in ``target`` and an identity edge joining it to
+``v``, also in ``target`` (Def 15.2, second iteration clause, p.162).
+
+#### `legal(g: 'G', m: 'Move') -> 'Verdict'`
+
+#### `licensed(g: 'G', m: 'Move', h: 'Optional[G]' = None) -> 'Tuple[Optional[List[G]], str]'`
+
+The licensed results of a legal move, and — where there is none — why.
+None for a rule nothing builds, and for the two rules of
+``SHOWN_BY_THE_RESULT`` when no result is given.
+
+#### `maps_carried(g: 'G', h: 'G') -> 'List[str]'`
+
+The B-min maps must survive the step for every element that survives.
+
+There is no alphabet clause, and that is a decision, not an omission. This
+held ``set(g.alphabet.R) <= set(h.alphabet.R)`` — the alphabet must never
+lose a relation name — until the alphabet stopped being stored
+(egi_core_dau, 2026-09-24: derived from the ink, never kept). Derived,
+``h.alphabet.R`` *is* ``set(h.rel.values())``, so the clause says only
+"every name g uses, h uses too", which ERA falsifies by design the moment
+it erases a name's last edge — 1,205 of them in the default mode alone.
+The nearest true replacement, "h's alphabet equals h's own relation names",
+is true by construction of ``derive_alphabet`` and would test that function
+rather than the calculus; it is tested where it belongs, in
+``test_alphabet_derivation.py``. So the clause is gone rather than
+weakened.
+
+``rho`` stays, and means something it did not before: derived, ρ(v) is the
+label of the vertex object itself, so "a surviving vertex keeps its
+constant" is now a claim about the step's ink and not about a summary
+travelling alongside it.
+
+#### `merge_into(g: 'G', v1: 'str', v2: 'str', e: 'str') -> 'G'`
+
+Def 16.6 (p.174): v2 and the identity edge e are erased, and v1 stands
+on every hook v2 stood on.
+
+#### `move_branch(g: 'G', e: 'str', i: 'int', vb: 'str') -> 'G'`
+
+Lemma 16.1 (p.167): v_a replaced by v_b on the hook (e, i).
+
+#### `positive(g: 'G', area: 'str') -> 'bool'`
+
+The sheet is positive; an outermost cut's area is negative (the reading
+the calculus requires — Def 12.4's printed count includes the cut itself).
+
+#### `rearrange_ligature(g: 'G', W, new, links, hooks) -> 'G'`
+
+Def 16.4 (p.172): (W, F) replaced by a new ligature (W′, F′) in the
+same context. ``new`` gives W′, one entry per vertex — None for a generic
+vertex, else its constant; ``links`` gives F′ as pairs of positions in
+``new``; ``hooks`` says, for each hook (e, i) that stood on a vertex of W,
+the position of the vertex of W′ it now stands on.
+
+#### `remove(g: 'G', X) -> 'G'`
+
+#### `retract_ligature(g: 'G', W, w0: 'str') -> 'G'`
+
+Lemma 16.3 (p.171): W without w0, and F, are removed, and every hook that
+stood on a vertex of W stands on w0.
+
+#### `same_graph(g: 'G', h: 'G') -> 'bool'`
+
+Whether two EGIs are one graph up to the names of their elements — full
+isomorphism over every vertex, edge and cut. Settled by the names the two
+share where that can be done (``_same_keeping_names``), and otherwise by
+the search (``_isomorphic_by_search``).
+
+#### `split_vertex(g: 'G', v: 'str', hooks, target: 'str', named: 'bool' = False) -> 'G'`
+
+Def 16.6 (p.173): a new vertex v′ and a new identity edge with
+ν(e′) = (v, v′), both in ``target``; on each hook named, v′ replaces v.
+v′ is generic — or, with ``named``, carries v's own constant (the author's
+ruling of 2026-11-28; §24.4, p.273).
+
+#### `theta(g: 'G', v: 'str', w: 'str', without: 'Optional[str]' = None) -> 'bool'`
+
+Def 15.1 (Θ, p.161), stated here from the book, not from the engine.
+
+"vΘw iff there exist vertices v1, ..., vn (n ∈ N) with 1. either v = v1
+and vn = w, or w = v1 and vn = v, 2. ctx(v1) ≥ ctx(v2) ≥ ... ≥ ctx(vn),
+and 3. for each i = 1, ..., n − 1, there exists an identity edge
+ei = {vi, vi+1} between vi and vi+1 with ctx(ei) = ctx(vi+1)."
+
+Clause 3 is what distinguishes Θ from bare `=`-connectivity: an identity
+edge may lawfully lie DEEPER than the vertices it joins (Def 12.5, p.123,
+asks only that each vertex's context enclose the edge's), but there it
+asserts an identity under a cut rather than wiring two spots into one
+ligature, and Θ does not hold. Clause 2 makes each chain run inward, so
+the two orientations of clause 1 are separate claims — Dau notes Θ is
+reflexive and symmetric but not transitive (p.161).
+
+``without`` sets one identity edge aside, which is how Lemma 16.1's side
+condition is asked: does the join survive the hook about to be moved?
+
+#### `tops(g: 'G', X: 'set') -> 'List[str]'`
+
+#### `turn_identity_edge(g: 'G', e: 'str') -> 'G'`
+
+Def 12.14 (p.137): ν′(e) = (v2, v1), and nothing else changes.
 
 ---
 

@@ -335,7 +335,9 @@ CERTIFIED_DEFAULT = {
     # identity under a cut; a ligature of three vertices; a ligature with a
     # loop under a cut), which is where every row that grew that day grew:
     # 3,015 more applied moves, 2,693 of them iterations.
-    "MERGE_VERTICES:accepted": 41,
+    # 41 until 2026-11-30 (R27): the enumerator offers each identity edge both
+    # ways, and the 16 merges that ran against their edge are refused now.
+    "MERGE_VERTICES:accepted": 25,
     "MOVE_BRANCHES:accepted": 8,
     # New 2026-11-29: turning an identity edge round (Def 12.14, p.137), every
     # identity edge of every graph, each accepted.
@@ -353,7 +355,8 @@ CERTIFIED_DEFAULT = {
 
 
 def test_the_certificate_counts_are_pinned():
-    """19,675 applied moves: 19,601 accepted, none rejected, 74 unjudged.
+    """19,659 applied moves: 19,585 accepted, none rejected, 74 unjudged
+    (19,675 and 19,601 until R27 took out 16 merges that ran against their edge).
     Before Phase 3's first family it was 13,257 / 9,273 / 3,869 / 115, with
     VERTEX_ERA and ERA carrying some too; before its second, 14,546 / 10,798 /
     3,634 / 114; before its third, 14,552 / 11,089 / 3,349 / 114 — the third
@@ -389,7 +392,7 @@ def test_the_certificate_counts_are_pinned():
     by_status = Counter()
     for key, n in counted.items():
         by_status[key.split(":")[1]] += n
-    assert by_status == {ACCEPTED: 19601, UNJUDGED: 74}
+    assert by_status == {ACCEPTED: 19585, UNJUDGED: 74}
 
 
 def test_the_rejections_are_the_two_layers_failures_move_for_move():
