@@ -1,6 +1,6 @@
 # Calculus conformance and certified soundness
 
-**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6, 7 and 8 2026-11-27 (§3.3g, §3.3h, §3.3i, §3.3j) and items 9 and 10 2026-11-28 (§3.3k, §3.3l), R13's conformance the same day (§3.3m); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. R13 (a deiteration that shares a line with its original) ruled 2026-11-28, "conform", and built the same day (§3.3m); Phase 4 built 2026-11-28 (§5a) and the corpus regenerated (§5b), on the rulings R14–R17 of that day; Phase 5 measured and checked 2026-11-29 (§8a); the first limit closed and the Dau letter revised the same day (§3.3n, §8b, §8c). **Ruled 2026-11-29 and built the same day: Dau's version of 23 January 2008 governs, and iteration's identity edge is conformed to it (R18–R20, §3.3o). Open: five readings taken in building the Chapter 16 results (§3.3n); three places that still take an identity edge either way, and whether the reading of R11 clause 5 is now conformed by expansion (§3.3o); and a change to the kernel made without an order — its comparison reads the names two graphs share before it searches (§3.3p)**
+**Date:** 2026-11-25 · **Status:** Phases 0–2 built 2026-11-25 (§3.1 note, §3.3a, §3.3b); Phase 3 items 1, 2, 3 and 4 built 2026-11-26 (§3.3c, §3.3d, §3.3e, §3.3f) and items 5, 6, 7 and 8 2026-11-27 (§3.3g, §3.3h, §3.3i, §3.3j) and items 9 and 10 2026-11-28 (§3.3k, §3.3l), R13's conformance the same day (§3.3m); R2 ruled 2026-11-25 · **Rulings:** R1, R3–R8 ruled 2026-11-25, R7 amended the same day (CONSTANT_IDENTITY in scope, §4.4), R9 (chain of custody) and R10 (act classes) added, R2 ruled — every reading confirmed, with option A for the IT+ expansion (§7, §7a); R11 (IT+ reusing an unnamed vertex) and R12 (IT+ iterates a selection as named) ruled 2026-11-26. R13 (a deiteration that shares a line with its original) ruled 2026-11-28, "conform", and built the same day (§3.3m); Phase 4 built 2026-11-28 (§5a) and the corpus regenerated (§5b), on the rulings R14–R17 of that day; Phase 5 measured and checked 2026-11-29 (§8a); the first limit closed and the Dau letter revised the same day (§3.3n, §8b, §8c). **Ruled 2026-11-29 and built the same day: Dau's version of 23 January 2008 governs, and iteration's identity edge is conformed to it (R18–R20, §3.3o). What that left open is settled:** R11's clause 5 conformed by expansion (R21, §3.3q); the kernel's comparison by names kept (R22, §3.3p); the five readings of the Chapter 16 results confirmed (R26, §3.3n); of three places that took an identity edge either way, the merge conformed and the other two kept (R27). **The arc was closed by the author on 2026-11-30 and its last build merged on 2026-12-01 (§7b).** The Dau letter stays held, and eight things are carried out of the arc unruled (`tasks/todo.md` item 14)
 **Companions:** [2026-11-11-reassessment.md](2026-11-11-reassessment.md) ·
 [2026-09-10-calculus-property-suite-design.md](2026-09-10-calculus-property-suite-design.md) ·
 `tests/calculus_ledger.json` · `tests/calculus_rules.py` · `tests/calculus_expected.py`
@@ -2660,7 +2660,7 @@ the other two. 3. leave them. 4. Yes. 5. I will ask you some questions and make 
 before sending. 6. I'm fine with carrying these rather than ruling now." The first four are
 R26–R29 above.
 
-*R27 built, 2026-11-30 (branch `merge-orientation`).*
+*R27 built 2026-11-30 on branch `merge-orientation`, merged into `main` 2026-12-01.*
 - The kernel's `_merge_vertices` reads ν(e) = (v₁, v₂): a merge that would erase the vertex at
   the edge's first end is illegal, and the reason names the turn (ORIENT_IDENTITY, Def 12.14,
   p.137). `merge_into` is as it was.
@@ -2703,6 +2703,14 @@ R26–R29 above.
 *R29 built the same day.* `dau_kernel.py` is the fifteenth module of
 `tools/core_protection_system.py`'s map, and `tests/test_calculus_map.py` attests it by
 `test_calculus_legal.py`, `test_kernel_builds_ligature_results.py` and `test_dau_kernel.py`.
+
+*What the arc leaves standing.* Every inferential move is one of Dau's rules or a recorded
+sequence of them, and a kernel that imports no engine code checks each at runtime and again
+whenever a stored history loads (§8, criteria 1–4, each reported met). The ledger of
+departures is empty. Twenty-nine rulings (R1–R29) record each place where Dau's text admitted
+two readings or the engine had departed from it. The soundness claim rests on one condition
+— the kernel reads Dau's rules as he wrote them — which tests examine and nothing proves
+(§9). What is still incomplete is listed in `docs/SOUNDNESS_BOUNDARY.md`.
 
 *The letter (5).* `docs/share/LETTER_DAU_DRAFT.md` stays held. Its two quotations were read
 against the printed page that day and stand; readings 2 and 3 were rewritten to say what the

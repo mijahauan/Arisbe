@@ -1,6 +1,38 @@
 # Current Plan
 
-**Last Updated**: 2026-11-30 — **R21 is built, measured and merged: an edge hooked to a line
+**Last Updated**: 2026-12-01 — **The calculus-conformance arc is closed.** The author closed it
+on 2026-11-30 ("Let's close the arc") with six answers; the two that needed code — a merge
+follows its edge (R27), the kernel on the calculus map (R29) — are built, measured and merged
+into `main`. Every inferential move is one of Dau's rules or a recorded sequence of them,
+checked at runtime by a kernel that imports no engine code; the ledger of departures is empty;
+rulings R1–R29 are in the specification's §7. **The Dau letter stays held** — the author will
+question and edit it before it goes. `main` is ahead of `origin/main` (`f1a8267`) and waits on
+a "push".
+
+**▶ START HERE (2026-12-01).** Nothing is running. Three things are the author's to choose
+among, and none is begun:
+1. *The Dau letter* (`docs/share/LETTER_DAU_DRAFT.md`): the author's questions and edits. Its
+   two quotations stand against the printed page; readings 2 and 3 say what the system does
+   since R21 and R20. One question it does not ask and could: whether Dau meant the one
+   change of substance between his 2006 and 2008 texts (which way iteration's identity edge
+   runs).
+2. *Docket item 10*, the language of a Universe of Discourse (`tasks/todo.md`), which the
+   conformance directive parked behind the arc.
+3. *ROADMAP*, which was not edited during the arc and wants a pass before anyone steers by it
+   (it still calls the last West experiment "running"); then Workstream B's sweep, which
+   takes Phase 5's two-test criterion.
+Carried out of the arc, unruled: `tasks/todo.md` item 14, eight things.
+
+*As measured on the tree `main` holds* (`d0ce577`'s source, tests and tools; the pins added
+after): the full suite 6,190 outcomes = 6,177 + 13, 5,842 passed, none failed, 60 min; the
+exhaustive mode as two halves, 10 passed in 3 h 41 min and 2 passed in 4 h 45 min — 952,827
+candidate moves, 220,718 applied and lawful, 715,397 refused and unlawful, none applied and
+unlawful, none refused and lawful; 221,082 certificates, none rejected; the kernel-only walk
+302,868 licensed results, none fails.
+
+**The block below is the arc's own record, kept as it was written.**
+
+**Before the close — 2026-11-30** — **R21 is built, measured and merged: an edge hooked to a line
 standing outside its own context is iterated and deiterated by Dau's own road (add a vertex to
 the ligature, iterate, merge back), each step certified. Before it on the same day `limit-1`
 was merged: the first limit of Phase 5's §8 check closed, Dau cited in his version of 23
@@ -12,7 +44,7 @@ the game taking a deiteration along a line as one move (R25, `a3abd55`), pushed 
 then the Agon page's rule buttons repaired to follow the game, pushed at `f1a8267` on the
 author's "Push the commits." Nothing built is unpushed.**
 
-**▶ START HERE.** The author's instruction of 2026-11-29, after Phase 5's report: "Please push.
+**The author's instruction of 2026-11-29**, after Phase 5's report: "Please push.
 Then, let's close limit 1 and follow with the kernel-only semantic test. Follow that with review
 and revision of the Dau letter. TRUSTED_BASE.md may then need revision but, having done that, we
 can add it as a book chapter." All four are done on branch `limit-1`, its exhaustive figures measured and pinned on 2026-11-30; the author's rulings of the same day (item 0 below) continue on it. `limit-1` is merged into `main` (`6b7092a`, 2026-11-30; not pushed).
@@ -70,8 +102,8 @@ them. 4. Yes. 5. I will ask you some questions and make some edits before sendin
 with carrying these rather than ruling now." Recorded as R26–R29 and §7b of the specification
 (`6c26034` on `main`).
 - *R26, the five Chapter 16 readings* — confirmed. Nothing to build.
-- *R27, the merge* — **built on branch `merge-orientation`** (`d0ce577`, worktree
-  `../Arisbe-merge`; not merged, not pushed). A merge erases the vertex at its edge's second
+- *R27, the merge* — **built on branch `merge-orientation`** (`d0ce577`), measured, and
+  merged into `main` on 2026-12-01 (`4d07637`; not pushed). A merge erases the vertex at its edge's second
   end (Def 16.6, p.174); the kernel and the engine refuse the other way and name the turn.
   `iterate_and_join` beside its original gains a turn. The constant identity rule scribes its
   link in the order named (`formal_transformation_rules.py`, under the pause — not named by
@@ -79,20 +111,21 @@ with carrying these rather than ruling now." Recorded as R26–R29 and §7b of t
   Default extents re-pinned: only MERGE_VERTICES keys moved, 41 applied to 25.
   `tests/test_merge_follows_its_edge.py`.
 - *R28, older certificates* — left. Nothing to build.
-- *R29, the kernel on the calculus map* — **built on the same branch** (`77d6311`): fifteen
-  modules.
+- *R29, the kernel on the calculus map* — **built on the same branch** (`77d6311`) and merged
+  with it: fifteen modules.
 - *The letter* — held. Its two quotations stand against the printed page; readings 2 and 3
   were brought up to R21 and R20 (`c595a36`). The author will question and edit it.
 - *Carried* — `tasks/todo.md` item 14, eight things, none ruled.
 
-**Running, started 2026-11-30 about 21:50, on copies of `d0ce577`:** the full suite, and both
-exhaustive halves re-pinning (about five hours). When they report: the full suite reconciled
-with the census; both halves green; the exhaustive pin's diff read key by key — only
-MERGE_VERTICES keys should move, with no `applied/illegal` and no `refused/legal` cell; the
-re-pinned `tests/calculus_extent.json` copied into the branch and committed with CLAUDE.md's
-headline; then merge `merge-orientation` into `main` (`--no-ff`), remove the worktree,
-`graphify update .`, write the closing note, and ask before pushing. `main` is ahead of
-`origin/main` (`f1a8267`) by `80ddb73`, `c595a36`, `6c26034` and this note.
+**Measured on copies of `d0ce577`, started 2026-11-30 at 21:45 and 21:46.** The full suite
+reconciles with the census: 6,190 outcomes = 6,177 + 13, 5,842 passed, none failed, 60 min;
+of 76,936 certificates the nine rejected are stand-ins or planted, and the 18,433 merges the
+suite performs outside the enumeration are all accepted. Both exhaustive halves green,
+re-pinning: 3 h 41 min and 4 h 45 min, the tree's hash the same before and after. The pinned
+diff, read key by key: 29 keys moved, every one a MERGE_VERTICES key or the total that sums
+one — 303 merges applied and legal before, 156 now, 147 refused and illegal; no
+`applied/illegal` and no `refused/legal` cell; 221,082 certificates, none rejected. The pins
+are `b45cb4d`. The branch is merged, its worktree removed.
 
 **After the arc.** The directive parked docket item 10 (the language of a Universe of
 Discourse, `tasks/todo.md`) behind it; ROADMAP was not edited during the arc and wants a pass
