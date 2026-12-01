@@ -6,21 +6,32 @@ follows its edge (R27), the kernel on the calculus map (R29) — are built, meas
 into `main`. Every inferential move is one of Dau's rules or a recorded sequence of them,
 checked at runtime by a kernel that imports no engine code; the ledger of departures is empty;
 rulings R1–R29 are in the specification's §7. **The Dau letter stays held** — the author will
-question and edit it before it goes. `main` is ahead of `origin/main` (`f1a8267`) and waits on
-a "push".
+question and edit it before it goes. `main` was pushed on the author's "push" as the session
+closed; nothing built is unpushed.
 
-**▶ START HERE (2026-12-01).** Nothing is running. Three things are the author's to choose
-among, and none is begun:
-1. *The Dau letter* (`docs/share/LETTER_DAU_DRAFT.md`): the author's questions and edits. Its
-   two quotations stand against the printed page; readings 2 and 3 say what the system does
-   since R21 and R20. One question it does not ask and could: whether Dau meant the one
-   change of substance between his 2006 and 2008 texts (which way iteration's identity edge
-   runs).
-2. *Docket item 10*, the language of a Universe of Discourse (`tasks/todo.md`), which the
-   conformance directive parked behind the arc.
-3. *ROADMAP*, which was not edited during the arc and wants a pass before anyone steers by it
-   (it still calls the last West experiment "running"); then Workstream B's sweep, which
-   takes Phase 5's two-test criterion.
+**▶ START HERE (2026-12-01).** Nothing is running. The author, closing the session: "push.
+Then let's wrap this session while I go over the Dau letter. We will resume with updating the
+ROADMAP, the UoD language issue, and suggestions from the Claude Chat." `main` was pushed with
+this note. The next session takes up, in the order the author gave them:
+1. *Updating ROADMAP.* It was not edited during the arc, by the directive, and is stale in
+   places (it still calls the last West experiment "running"). Its Workstream B sweep takes
+   Phase 5's two-test criterion: each claim names its test; locative, not agentive.
+2. *The UoD language issue* — docket item 10 in `tasks/todo.md`, which the conformance
+   directive parked behind the arc: Dau's Σ belongs to the Universe of Discourse and has no
+   home; INS-within-Σ is a separate arc whose point is that languages change by a recorded
+   act (items 10a–10e carry the rulings so far).
+3. *Suggestions from the Claude Chat.* They arrive by the vault: read
+   `~/Vaults/Vorago/wiki/overviews/Arisbe Decision Queue.md` and the month's thread under
+   `wiki/threads/` (no December file existed on 2026-12-01; the November thread and the queue
+   were unchanged since 2026-11-26 and 2026-11-28). A Chat recommendation is not a ruling:
+   evaluate it, and check with the author before acting.
+
+*With the author meanwhile:* the Dau letter (`docs/share/LETTER_DAU_DRAFT.md`), held. Its two
+quotations stand against the printed page; readings 2 and 3 say what the system does since
+R21 and R20. One question it does not ask and could: whether Dau meant the one change of
+substance between his 2006 and 2008 texts (which way iteration's identity edge runs). Lifting
+the hold and sending are the author's.
+
 Carried out of the arc, unruled: `tasks/todo.md` item 14, eight things.
 
 *As measured on the tree `main` holds* (`d0ce577`'s source, tests and tools; the pins added
